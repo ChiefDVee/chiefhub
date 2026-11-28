@@ -1,12 +1,20 @@
 {
   "sections": [
     {
-      "id": "cards",
-      "title": "Card games"
+      "id": "puzzles",
+      "title": "Puzzles"
     },
     {
       "id": "words",
       "title": "Word games"
+    },
+    {
+      "id": "cards",
+      "title": "Card games"
+    },
+    {
+      "id": "board",
+      "title": "Board games"
     },
     {
       "id": "dice",

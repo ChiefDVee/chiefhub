@@ -35,6 +35,20 @@
   ],
   "apps": [
     {
+      "name": "ChiefToday",
+      "section": "puzzles",
+      "short": "today's daily puzzles",
+      "url": "https://chiefke.com/today/",
+      "tag": "Daily",
+      "category": "GameApplication",
+      "desc": "Every daily puzzle of today on one page: word puzzles and solitaire deals, with your status and score for each.",
+      "points": [
+        "One streak across all dailies, counted by the games",
+        "Tap a puzzle to play it, in English or Dutch",
+        "Share your day without spoilers"
+      ]
+    },
+    {
       "name": "ChiefPairs",
       "section": "cards",
       "short": "card-matching game",

@@ -103,6 +103,19 @@
       ]
     },
     {
+      "name": "ChiefHearts",
+      "section": "cards",
+      "short": "hearts card game",
+      "url": "https://www.chiefshuffle.com/hearts/",
+      "tag": "Card game",
+      "category": "GameApplication",
+      "desc": "The classic trick-taking game for four: pass three cards, dodge the hearts and the queen of spades, or shoot the moon. Lowest score wins. Against bots or pass-and-play.",
+      "points": [
+        "You and three bots, Easy to Hard, or pass-and-play",
+        "Play to 50 or 100 points, or a fixed 4 or 8 rounds"
+      ]
+    },
+    {
       "name": "ChiefJINX",
       "section": "cards",
       "short": "family card game",

@@ -94,6 +94,8 @@ CHANGELOGS = (
      "https://www.chiefshuffle.com/mahjong/updates/", None),
     ("solitaire", "ChiefSolitaire", "../18_CHIEFSHUFFLE/chiefshuffle/web/changelog/solitaire.json",
      "https://www.chiefshuffle.com/solitaire/updates/", None),
+    ("hearts", "ChiefHearts", "../18_CHIEFSHUFFLE/chiefshuffle/web/changelog/hearts.json",
+     "https://www.chiefshuffle.com/hearts/updates/", None),
     ("words", "ChiefWords", "../20_CHIEFLETTERS/chiefletters/web/changelog/words.json", "https://www.chiefletters.com/words/updates/", None),
     ("daily", "ChiefDaily", "../20_CHIEFLETTERS/chiefletters/web/changelog/daily.json", "https://www.chiefletters.com/daily/updates/", None),
     ("count", "ChiefCount", "../09_CHIEFCOUNT/changelog/count.json", "https://www.chiefcount.com/updates/", None),

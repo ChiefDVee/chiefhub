@@ -168,9 +168,9 @@
       "url": "https://www.chiefshuffle.com/hearts/",
       "tag": "Card game",
       "category": "GameApplication",
-      "desc": "The classic trick-taking game for four: pass three cards, dodge the hearts and the queen of spades, or shoot the moon. Lowest score wins. Against bots or pass-and-play.",
+      "desc": "The classic trick-taking game for four: pass three cards, dodge the hearts and the queen of spades, or shoot the moon. Lowest score wins. Against bots, pass-and-play or online with friends.",
       "points": [
-        "You and three bots, Easy to Hard, or pass-and-play",
+        "Three bots (Easy to Hard), pass-and-play, or online: share a link",
         "Play to 50 or 100 points, or a fixed 4 or 8 rounds",
         "A daily: the same four deals for everyone, every day"
       ],

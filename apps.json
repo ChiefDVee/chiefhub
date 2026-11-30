@@ -178,6 +178,23 @@
       "continue_pattern": "^[A-Za-z0-9]{6,32}$"
     },
     {
+      "name": "ChiefKingen",
+      "section": "cards",
+      "short": "Flemish card game Kingen",
+      "url": "https://www.chiefshuffle.com/kingen/",
+      "tag": "Card game",
+      "category": "GameApplication",
+      "desc": "The Flemish card game for four: six deals where you dodge tricks, hearts, queens or the king of hearts, then four trump deals. Highest total wins. Against bots, pass-and-play or online with friends.",
+      "points": [
+        "Three bots (Easy to Hard), pass-and-play, or online: share a link",
+        "Ten deals: six to dodge, four with trump chosen by the dealer",
+        "The table always adds up to zero"
+      ],
+      "play_now": "/chiefkingen/?start=1",
+      "continue_key": "chiefkingen.game",
+      "continue_pattern": "^[A-Za-z0-9]{6,32}$"
+    },
+    {
       "name": "ChiefJINX",
       "section": "cards",
       "short": "family card game",

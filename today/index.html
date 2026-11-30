@@ -158,17 +158,20 @@ noscript p{color:var(--chief-muted)}
 </footer>
 <!-- CHIEF-FOOTER:END -->
 
+<!-- TODAYCORE:START -->
 <script>
-(()=>{
+/* ChiefToday-kern (hub v2 fase 1, 2026-11-30) = de ENIGE plek met de dailies. build.py inlinet dit bestand byte-identiek
+   tussen de TODAYCORE-markers in today/index.html (ChiefToday) én index.html (Today-blok van de
+   hub); --check bewaakt beide kopieën. Nooit in de HTML bewerken, enkel hier + build.py draaien.
+   Een nieuwe daily = één regel in SOURCES hieronder + het today-status-contract in die app + één pad in TODAY_APIS
+   (CROSS_FETCH) in 00_SCRIPTS/engines/chiefke_dispatch_check.py.
+   Contract: GET <api> → {date, items: [{id, status: not_started|in_progress|solved|failed|given_up, score, ready?, place?}],
+   streak, best_streak, history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/
+   op chiefke.com), same-origin: de cookie van de app (Path=/) gaat mee, geen externe request; zonder sessie maakt een app
+   niets aan. pl = puzzeltaal meesturen (ChiefDaily). place (optioneel, ChiefHearts): plaats aan tafel. Optioneel per bron:
+   title [EN, NL] = koptekst zonder "Chief…", unit "time" = score in seconden → m:ss, family null = geen Family-pill. */
+window.ChiefTodayCore=(function(){
 "use strict";
-/* Bronnen = de ENIGE plek met de dailies. Een nieuwe daily = één regel hier + het today-status-contract in die app:
-   GET <api> → {date, items: [{id, status: not_started|in_progress|solved|failed|given_up, score, ready?, place?}], streak,
-   history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/ op chiefke.com),
-   same-origin: de cookie van de app (Path=/) gaat mee, geen externe request. pl = puzzeltaal meesturen (ChiefDaily).
-   place (optioneel, 2026-11-30, ChiefHearts): plaats aan tafel → score getoond als "N pts · 1st" (ook bij 0 punten).
-   [2026-11-30, chiefpuzzle] optioneel per bron: title [EN, NL] = koptekst zonder "Chief…" (één bron voor drie producten,
-   geen sitenaam zichtbaar), unit "time" = score in seconden → m:ss, family null = geen Family-pill (familieklassement per
-   product op /chief<naam>/family). */
 const SOURCES=[
   {id:"daily",name:"ChiefDaily",short:"Daily",api:"/chiefdaily/api/today-status",home:"/chiefdaily/",family:"/chiefdaily/family",pl:true,
    items:[["guess","Guess","Raden"],["ladder","Ladder","Ladder"],["ring","Ring","Ring"],["cipher","Cipher","Geheimschrift"],
@@ -180,7 +183,71 @@ const SOURCES=[
   {id:"puzzle",title:["Logic puzzles","Logicapuzzels"],short:"Puzzles",api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
    items:[["bits","ChiefBits","ChiefBits"],["stars","ChiefStars","ChiefStars"],["six","ChiefSix","ChiefSix"]],link:id=>"/chief"+id+"/"}
 ];
-const SHARE_URL="https://www.chiefke.com/chieftoday/",DAYS=60,TIMEOUT=8000,LS_LANG="chiefke.lang",LS_PL="chiefdaily.pl";
+const DAYS=60,LS_PL="chiefdaily.pl";
+const okLang=v=>v==="en"||v==="nl";
+/* puzzeltaal ChiefDaily: chiefdaily.pl (localStorage) > de UI-taal — dezelfde regel als ChiefDaily zelf */
+function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
+/* link naar één puzzel (ChiefDaily met ?pl=<puzzeltaal>) */
+function itemLink(src,id,pl){return src.link(id)+(src.pl?"?pl="+pl:"")}
+
+/* ---- datums: ISO YYYY-MM-DD, rekenen op 12:00 UTC (geen DST-gedoe) */
+function brussels(){
+  try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Brussels",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+  catch(e){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+}
+const prev=iso=>new Date(Date.parse(iso+"T12:00:00Z")-864e5).toISOString().slice(0,10);
+/* dag van de server (eerste bron met een geldige datum), anders Brussel */
+function dayOf(datas){for(const d of datas){if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d.date))return d.date}return brussels()}
+
+/* ---- streak over de apps heen: een dag telt als minstens één bron hem done heeft. Vandaag nog niets → tot gisteren.
+   Begrensde historiek (DAYS): loopt de reeks tot het begin van het venster, dan minstens de langste reeks van één bron. */
+function streak(datas,day){
+  const done=new Set();let start=null,own=0;
+  for(const d of datas){
+    if(!d||!Array.isArray(d.history))continue;
+    for(const h of d.history){if(h&&h.done)done.add(h.date)}
+    if(d.history.length&&(start===null||d.history[0].date<start))start=d.history[0].date;
+    if(Number.isInteger(d.streak))own=Math.max(own,d.streak);
+  }
+  let x=done.has(day)?day:prev(day),n=0;
+  while(done.has(x)){n++;x=prev(x)}
+  if(n>0&&start!==null&&x<start)n=Math.max(n,own);
+  return n;
+}
+function bestStreak(datas){let b=0;for(const d of datas)if(d&&Number.isInteger(d.best_streak))b=Math.max(b,d.best_streak);return b}
+
+/* ---- één bron ophalen, enkel lezen. Harde bovengrens = timeout (ms): AbortController + Promise.race (ook zonder
+   AbortController of bij een hangende body). → data (contract) of null (fout, time-out, geen JSON). Nooit een retry hier. */
+function fetchStatus(src,opt){
+  opt=opt||{};
+  const ms=opt.timeout||8000;
+  const ctl=typeof AbortController==="function"?new AbortController():null;
+  let timer=null;
+  const cap=new Promise(res=>{timer=setTimeout(()=>{if(ctl)ctl.abort();res(null)},ms)});
+  const go=(async()=>{
+    try{
+      const q="?days="+DAYS+(src.pl?"&pl="+(opt.pl||"en"):"");
+      const r=await fetch(src.api+q,{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"},signal:ctl?ctl.signal:undefined});
+      const ct=r.headers.get("Content-Type")||"";
+      if(r.ok&&ct.indexOf("json")>=0){const j=await r.json();if(j&&Array.isArray(j.items))return j}
+    }catch(e){/* netwerk, abort, ongeldige JSON */}
+    return null;
+  })();
+  return Promise.race([go,cap]).then(d=>{clearTimeout(timer);return d});
+}
+
+return {SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus};
+})();
+</script>
+<!-- TODAYCORE:END -->
+<script>
+(()=>{
+"use strict";
+/* Bronnen, streak, datums en ophalen komen uit window.ChiefTodayCore (src/today-core.js, door build.py hierboven
+   ingeplakt; dezelfde kern voedt het Today-blok op de hub). Een nieuwe daily = één regel in SOURCES van die kern +
+   het today-status-contract in die app + TODAY_APIS in chiefke_dispatch_check.py. Deze pagina: weergave, taal, share. */
+const C=window.ChiefTodayCore,SOURCES=C.SOURCES,streak=C.streak,bestStreak=C.bestStreak,brussels=C.brussels;
+const SHARE_URL="https://www.chiefke.com/chieftoday/",TIMEOUT=8000,LS_LANG="chiefke.lang";
 const T={
   en:{title:"Today",lead:"All of today's daily puzzles on one page.",share:"Share today",howto:"How to play",home:"All games",
       not_started:"Not played yet",in_progress:"In progress",solved:"Solved",failed:"Failed",given_up:"Gave up",soon:"Coming soon",
@@ -218,50 +285,19 @@ function setLang(l){
   paintChrome();render();
   if(pl()!==oldPl)load("daily");       // puzzeltaal volgt de UI-taal zolang chiefdaily.pl niet gekozen is
 }
-/* puzzeltaal ChiefDaily: chiefdaily.pl (localStorage) > de UI-taal — dezelfde regel als ChiefDaily zelf */
-function pl(){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return S.lang}
+/* puzzeltaal ChiefDaily: chiefdaily.pl (localStorage) > de UI-taal (C.puzzleLang, dezelfde regel als ChiefDaily zelf) */
+function pl(){return C.puzzleLang(S.lang)}
 const t=(k,n)=>{const s=(T[S.lang][k]!==undefined?T[S.lang][k]:T.en[k]);return n===undefined?s:String(s).replace("{n}",n)};
 
-/* ---- datums: ISO YYYY-MM-DD, rekenen op 12:00 UTC (geen DST-gedoe) */
-function brussels(){
-  try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Brussels",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
-  catch(e){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-}
-const prev=iso=>new Date(Date.parse(iso+"T12:00:00Z")-864e5).toISOString().slice(0,10);
-function today(){for(const s of SOURCES){const d=S.data[s.id];if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d.date))return d.date}return brussels()}
+/* ---- datum van de server (eerste bron met een geldige datum), anders Brussel (C.dayOf) */
+function today(){return C.dayOf(SOURCES.map(s=>S.data[s.id]))}
 function fmtDay(iso){const p=iso.split("-").map(Number);return p[2]+" "+t("months")[p[1]-1]+" "+p[0]}
 
-/* ---- streak over de apps heen: een dag telt als minstens één bron hem done heeft. Vandaag nog niets → tot gisteren.
-   Begrensde historiek (DAYS): loopt de reeks tot het begin van het venster, dan minstens de langste reeks van één bron. */
-function streak(datas,day){
-  const done=new Set();let start=null,own=0;
-  for(const d of datas){
-    if(!d||!Array.isArray(d.history))continue;
-    for(const h of d.history){if(h&&h.done)done.add(h.date)}
-    if(d.history.length&&(start===null||d.history[0].date<start))start=d.history[0].date;
-    if(Number.isInteger(d.streak))own=Math.max(own,d.streak);
-  }
-  let x=done.has(day)?day:prev(day),n=0;
-  while(done.has(x)){n++;x=prev(x)}
-  if(n>0&&start!==null&&x<start)n=Math.max(n,own);
-  return n;
-}
-function bestStreak(datas){let b=0;for(const d of datas)if(d&&Number.isInteger(d.best_streak))b=Math.max(b,d.best_streak);return b}
-
-/* ---- ophalen: per bron, time-out 8 s, geen eindeloze retry (enkel Retry, visibilitychange, pageshow) */
+/* ---- ophalen: per bron via C.fetchStatus, time-out 8 s, geen eindeloze retry (enkel Retry, visibilitychange, pageshow) */
 async function load(id){
   const src=SOURCES.find(s=>s.id===id);if(!src)return;
   const seq=++S.seq;S.busy[id]=seq;S.err[id]=false;render();
-  const ctl=typeof AbortController==="function"?new AbortController():null;
-  const timer=setTimeout(()=>{if(ctl)ctl.abort()},TIMEOUT);
-  let data=null;
-  try{
-    const q="?days="+DAYS+(src.pl?"&pl="+pl():"");
-    const r=await fetch(src.api+q,{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"},signal:ctl?ctl.signal:undefined});
-    const ct=r.headers.get("Content-Type")||"";
-    if(r.ok&&ct.indexOf("json")>=0){const j=await r.json();if(j&&Array.isArray(j.items))data=j}
-  }catch(e){data=null}
-  clearTimeout(timer);
+  const data=await C.fetchStatus(src,{timeout:TIMEOUT,pl:pl()});
   if(S.busy[id]!==seq)return;                    // een nieuwere load van deze bron loopt al
   delete S.busy[id];
   if(data){S.data[id]=data;S.err[id]=false}else{S.err[id]=true}

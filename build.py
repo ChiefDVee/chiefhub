@@ -48,6 +48,14 @@
 # /chief<naam>/ herschreven. "legacy"-producten (draaien nog op hun oude domein) houden in de doelbuild hun oude URL
 # (kaart, getoonde host, Latest updates, JSON-LD) — zo linkt de hub niet naar een 302 en klapt hij in ronde D vanzelf
 # om (status → live + deploy = sitebuild). Status ontbreekt of ongeldig = exit 2. Pages-uitvoer ongewijzigd.
+# [2026-11-30, hub v2 fase 1] Voordeur boven de spelsecties: kop (HEADER: wordmark + ankers Today/All games), FRONT
+# (hero met Play now + Today's puzzles, Today-blok, Continue-rij), ALSO (compacte rij "Also by Chief"), HUBDATA (inline
+# JSON voor de hub-JS: play_now-lijst, Continue-whitelist, UI-teksten) en TODAYCORE (src/today-core.js byte-identiek in
+# index.html én today/index.html = de enige bron van de dailies). Alle hubteksten in HUB_TEXT (één dict, voorbereiding
+# NL-hub /nl/). apps.json-uitbreidingen (optioneel): sections[].compact (true → niet als kaartgrid maar als pill in ALSO;
+# blijft in JSON-LD), apps[].play_now ("/chief…"-pad dat een gast meteen in een spel zet; ongeldig → exit 2, geen enkele
+# → exit 2), apps[].continue_key + continue_pattern (localStorage-key van een lopend spel op dezelfde origin + regex op de
+# waarde; de waarde wordt nooit getoond). Latest updates: LATEST_N = 5, onder de spelsecties.
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -122,7 +130,42 @@ LANG_JS = ('window.ChiefHubI18n=(function(){var K="chiefke.lang",cur="en";functi
            'try{localStorage.setItem(K,l)}catch(e){}document.documentElement.lang=l;'
            'try{if(/[?&]lang=/.test(location.search))history.replaceState(history.state,"",location.pathname+'
            'location.search.replace(/([?&]lang=)[^&#]*/,"$1"+l)+location.hash)}catch(e){}}}})();')
-LATEST_N = 6
+LATEST_N = 5   # [2026-11-30, hub v2] was 6
+# ---------------------------------------------------------------------- hub v2 fase 1 (2026-11-30)
+TODAY_CORE = os.path.join(HERE, "src", "today-core.js")     # enige bron van de dailies (SOURCES, streak, ophalen)
+TODAY_PAGE = os.path.join(HERE, "today", "index.html")
+HUB_TODAY_TIMEOUT_MS = 2500     # Today-blok op de hub: harde bovengrens per bron (ChiefToday zelf: 8 s)
+CONTINUE_MAX = 3
+PLAY_NOW_RE = re.compile(r"^/chief[a-z0-9-]+/[A-Za-z0-9/_.=&-]*$")
+CONTINUE_KEY_RE = re.compile(r"^chief[a-z0-9]+\.[a-z0-9_]+$")
+CONTINUE_KEY_DENY = re.compile(r"family|code|token|profile|nick|room|dev|session|auth", re.I)
+CONTINUE_PATTERN_RE = re.compile(r"^\^\[[A-Za-z0-9-]+\]\{\d{1,2},\d{1,2}\}\$$")   # bv. ^[a-z0-9]{6,32}$ (JS + Python)
+# Alle zichtbare hubteksten van de voordeur op één plek (EN; NL-hub /nl/ = later een tweede dict met dezelfde sleutels).
+# Hero = marketingtekst: enkel wat een gast kan, geen familie-functies, geen merknamen (marketing-guard + --check chiefhub).
+HUB_TEXT = {
+    "nav_label": "Hub",
+    "nav_today": "Today",
+    "nav_games": "All games",
+    "hero_line1": "Free browser games.",
+    "hero_line2": "No sign-up. No tracking.",
+    "hero_lead": "Logic puzzles, card games, word games and dice. Tap and play on phone, tablet or desktop.",
+    "hero_play": "Play now",
+    "hero_today": "Today's puzzles",
+    "today_title": "Today's puzzles",
+    "today_open": "Open Today →",
+    "today_play": "Play",
+    "today_done": "Done",
+    "today_soon": "Soon",
+    "today_pts": "{n} pts",
+    "today_sum": "{n} of {m} done",
+    "today_streak": "{n}-day streak",
+    "continue_title": "Continue",
+    "continue_label": "Game in progress",
+    "also_title": "Also by Chief",
+}
+HERO_MOSAIC = ("01", "★", "6", "A", "♠︎", "⚄︎")   # decoratief (aria-hidden), enkel desktop; tekstglyphs, geen emoji
+PLAY_SVG = ('<svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">'
+            '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>')
 # basis voor de relatieve CHANGELOGS-paden; CHIEF_HUB_CHANGELOG_BASE enkel voor tests (build op een kopie in 05_TMP)
 CHANGELOG_BASE = os.environ.get("CHIEF_HUB_CHANGELOG_BASE") or HERE
 FOOTER_RE = re.compile(r"<!-- CHIEF-FOOTER:START -->.*?<!-- CHIEF-FOOTER:END -->", re.S)
@@ -156,6 +199,8 @@ def load_apps():
             fail("apps.json sections[%d] id %r: lowercase a-z, 0-9, -" % (i, sec["id"]))
         if sec["id"] in ids:
             fail("apps.json sections[%d] duplicate id %r" % (i, sec["id"]))
+        if "compact" in sec and not isinstance(sec["compact"], bool):
+            fail("apps.json sections[%d] (%s) compact must be true/false" % (i, sec["id"]))
         ids.append(sec["id"])
     for i, app in enumerate(apps):
         if not isinstance(app, dict):
@@ -169,8 +214,39 @@ def load_apps():
             fail("apps.json apps[%d] url must start with https://" % i)
         if not isinstance(app["points"], list) or not 1 <= len(app["points"]) <= 3:
             fail("apps.json apps[%d] points must be a list of 1-3 strings" % i)
+        check_hub_fields(i, app)
+    if not any(a.get("play_now") for a in apps):
+        fail("apps.json: no app with play_now (Play now needs at least one direct-start path)")
     groups = [(sec, [a for a in apps if a["section"] == sec["id"]]) for sec in sections]
     return [(sec, grp) for sec, grp in groups if grp]
+
+
+def check_hub_fields(i, app):
+    """[2026-11-30, hub v2] play_now + continue_key/continue_pattern (optioneel) → fail (exit 2) bij een ongeldige waarde."""
+    where = "apps.json apps[%d] (%s)" % (i, app.get("name"))
+    if "play_now" in app:
+        p = app["play_now"]
+        if not isinstance(p, str) or not PLAY_NOW_RE.match(p) or "//" in p or "target" in p.lower():
+            fail("%s play_now %r: path on chiefke.com starting with /chief…/, no host, no target" % (where, p))
+    has_key, has_pat = "continue_key" in app, "continue_pattern" in app
+    if has_key != has_pat:
+        fail("%s continue_key and continue_pattern go together" % where)
+    if has_key:
+        k, pat = app["continue_key"], app["continue_pattern"]
+        if not isinstance(k, str) or not CONTINUE_KEY_RE.match(k) or CONTINUE_KEY_DENY.search(k.split(".", 1)[1]):
+            fail("%s continue_key %r: chief<game>.<name>, never a family/code/token/profile key" % (where, k))
+        if not isinstance(pat, str) or not CONTINUE_PATTERN_RE.match(pat):
+            fail("%s continue_pattern %r: form ^[chars]{min,max}$" % (where, pat))
+
+
+def grid_groups(groups):
+    """Secties die als kaartgrid gerenderd worden (niet compact)."""
+    return [(sec, grp) for sec, grp in groups if not sec.get("compact")]
+
+
+def compact_apps(groups):
+    """Apps in compacte secties (rij "Also by Chief"), in sectie- en apps.json-volgorde."""
+    return [a for sec, grp in groups if sec.get("compact") for a in grp]
 
 
 def flat(groups):
@@ -306,6 +382,122 @@ def render_latest(logs, nl, indent):
                    e(chief_updates.fmt_date(ent["date"], "en")), e(ent["en"]))]
     out += [indent + "  </ol>", indent + "</section>"]
     return nl.join(out)
+
+
+# ---------------------------------------------------------------------- hub v2 fase 1: voordeur (2026-11-30)
+def T(key):
+    return html.escape(HUB_TEXT[key], quote=False)
+
+
+def render_header(nl, indent):
+    """Kop: wordmark + ankers naar het Today-blok en de spelsecties (geen knoppen die niets doen)."""
+    return nl.join([
+        indent + '<header class="top">',
+        indent + '  <div class="wrap top-in">',
+        indent + '    <a class="wordmark" href="/">chief<span>ke</span></a>',
+        indent + '    <nav class="top-nav" aria-label="%s"><a href="#today">%s</a><a href="#games">%s</a></nav>'
+        % (html.escape(HUB_TEXT["nav_label"]), T("nav_today"), T("nav_games")),
+        indent + "  </div>",
+        indent + "</header>",
+    ])
+
+
+def play_now_list(apps):
+    """[(naam, pad)] van de apps met play_now, apps.json-volgorde; de eerste = no-JS-href van Play now."""
+    return [(a["name"], a["play_now"]) for a in apps if a.get("play_now")]
+
+
+def render_front(apps, nl, indent):
+    """Hero (Play now + Today's puzzles + mozaïek), Today-blok (tegels door de hub-JS) en Continue-rij (verborgen)."""
+    first = play_now_list(apps)[0][1]
+    a = html.escape
+    mosaic = "".join("<li>%s</li>" % html.escape(g, quote=False) for g in HERO_MOSAIC)
+    return nl.join([
+        indent + '<section class="hero" aria-labelledby="hero-title">',
+        indent + '  <div class="hero-text">',
+        indent + '    <h1 id="hero-title"><span class="hero-l1">%s</span> <span class="hero-l2">%s</span></h1>'
+        % (T("hero_line1"), T("hero_line2")),
+        indent + '    <p class="hero-lead">%s</p>' % T("hero_lead"),
+        indent + '    <div class="hero-actions">',
+        indent + '      <a class="btn-play" id="play-now" href="%s">%s<span>%s</span></a>' % (a(first), PLAY_SVG, T("hero_play")),
+        indent + '      <a class="btn-ghost" href="#today">%s</a>' % T("hero_today"),
+        indent + "    </div>",
+        indent + "  </div>",
+        indent + '  <ul class="hero-mosaic" aria-hidden="true">%s</ul>' % mosaic,
+        indent + "</section>",
+        indent + '<section class="block today" id="today" aria-labelledby="today-title">',
+        indent + '  <div class="block-head"><h2 class="section-title" id="today-title">%s</h2>'
+                 '<p class="today-sum" id="today-sum" aria-live="polite"></p></div>' % T("today_title"),
+        indent + '  <ul class="today-tiles" id="today-tiles"></ul>',
+        indent + '  <p class="block-more"><a class="more-link" href="https://chiefke.com/today/">%s</a></p>' % T("today_open"),
+        indent + "</section>",
+        indent + '<section class="block continue" id="continue" aria-labelledby="continue-title" hidden>',
+        indent + '  <h2 class="section-title" id="continue-title">%s</h2>' % T("continue_title"),
+        indent + '  <ul class="pill-row" id="continue-list"></ul>',
+        indent + "</section>",
+    ])
+
+
+def render_also(apps, nl, indent):
+    """Compacte rij "Also by Chief": pill-link per app (naam + short), geen kaart; leeg = niets."""
+    if not apps:
+        return indent + "<!-- geen compacte secties -->"
+    e = lambda s: html.escape(s, quote=False)
+    out = [indent + '<section class="block also" id="also" aria-labelledby="also-title">',
+           indent + '  <h2 class="section-title" id="also-title">%s</h2>' % T("also_title"),
+           indent + '  <ul class="pill-row">']
+    for app in apps:
+        out.append(indent + '    <li><a class="pill-link" href="%s">%s<span class="pill-sep" aria-hidden="true"> · </span>'
+                            '<span class="pill-short">%s</span></a></li>' % (html.escape(app["url"]), render_name(app["name"]), e(app["short"])))
+    out += [indent + "  </ul>", indent + "</section>"]
+    return nl.join(out)
+
+
+def site_url(url, origin):
+    """Doelmodus: link binnen de site pad-relatief (zoals link_relativizer voor href doet); Pages: ongewijzigd."""
+    if origin and (url == origin or url.startswith(origin + "/")):
+        return url[len(origin):] or "/"
+    return url
+
+
+def hub_data(apps, origin=None):
+    """Inline JSON voor de hub-JS: play_now, Continue-whitelist (key + regex, nooit een waarde), teksten, time-out."""
+    return {
+        "play_now": [{"name": n, "url": p} for n, p in play_now_list(apps)],
+        "continue": [{"name": a["name"], "url": site_url(a["url"], origin), "key": a["continue_key"], "pattern": a["continue_pattern"]}
+                     for a in apps if a.get("continue_key")],
+        "continue_max": CONTINUE_MAX,
+        "timeout": HUB_TODAY_TIMEOUT_MS,
+        "t": {k: v for k, v in HUB_TEXT.items() if k.startswith(("today_", "continue_"))},
+    }
+
+
+def render_hubdata(apps, origin, nl, indent):
+    body = json.dumps(hub_data(apps, origin), ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
+    return indent + '<script type="application/json" id="hub-data">%s</script>' % body
+
+
+def read_core():
+    try:
+        with open(TODAY_CORE, encoding="utf-8", newline="") as f:
+            core = f.read()
+    except OSError as e:
+        fail("today-core: %s" % e)
+    if "</script" in core.lower() or "<!--" in core or not core.strip():
+        fail("today-core: leeg, of bevat </script of <!-- (zou de markers breken)")
+    return core.rstrip("\n")
+
+
+def render_core(nl, indent):
+    """src/today-core.js byte-identiek (regeleinden van de pagina) in een <script> zonder attributen."""
+    core = read_core().replace("\r\n", "\n").replace("\n", nl)
+    return indent + "<script>" + nl + core + nl + indent + "</script>"
+
+
+def core_block(text):
+    """Inhoud tussen de TODAYCORE-markers (voor de één-bron-test en --check)."""
+    m = re.search(r"<!-- TODAYCORE:START -->(.*?)<!-- TODAYCORE:END -->", text, re.S)
+    return m.group(1) if m else None
 
 
 def bi(en, nl_text, bilingual):
@@ -513,7 +705,7 @@ TARGETS = ("chiefke",)
 DEFAULT_URLMAP = os.path.join(HERE, "..", "21_CHIEFKE", "chiefke", "mounts.json")
 # niet in de doeluitvoer: repo-/buildbestanden, Pages-config, en wat de chiefke-app zelf serveert (robots, sitemap-index)
 TARGET_SKIP_FILES = {"CNAME", "README.md", "build.py", "chief_updates.py", "apps.json", "robots.txt", "sitemap.xml"}
-TARGET_SKIP_DIRS = {".git", "__pycache__", "changelog"}
+TARGET_SKIP_DIRS = {".git", "__pycache__", "changelog", "src"}   # src/ = bron die build.py inlinet (today-core.js)
 TARGET_TEXT = (".html", ".js", ".css", ".json", ".xml", ".txt", ".webmanifest", ".svg")
 
 
@@ -690,30 +882,48 @@ def parse_args(argv):
     return a
 
 
+def build_index(src, groups, logs, origin=None):
+    """index.html: alle gegenereerde blokken (kaarten enkel voor niet-compacte secties; JSON-LD = alle apps)."""
+    apps = flat(groups)
+    nl = "\r\n" if "\r\n" in src else "\n"
+    out = replace_block(src, "HEADER", render_header, nl)
+    out = replace_block(out, "FRONT", lambda n, i: render_front(apps, n, i), nl)
+    out = replace_block(out, "APPS", lambda n, i: render_cards(grid_groups(groups), n, i), nl)
+    out = replace_block(out, "ALSO", lambda n, i: render_also(compact_apps(groups), n, i), nl)
+    out = replace_block(out, "JSONLD", lambda n, i: render_jsonld(apps, n, i), nl)
+    out = replace_block(out, "META", render_meta, nl)
+    out = replace_block(out, "LATEST", lambda n, i: render_latest(logs, n, i), nl)
+    out = replace_block(out, "HUBDATA", lambda n, i: render_hubdata(apps, origin, n, i), nl)
+    out = replace_block(out, "TODAYCORE", render_core, nl)
+    return out
+
+
+def build_own_page(cfg, data):
+    """dice/bingo/today index.html: UPDLINK (+ TODAYCORE voor today). → (pad, oud, nieuw)."""
+    page = os.path.join(HERE, cfg[4], "index.html")
+    with open(page, encoding="utf-8", newline="") as f:
+        psrc = f.read()
+    pnl = "\r\n" if "\r\n" in psrc else "\n"
+    new = replace_block(psrc, "UPDLINK", lambda n, i, c=cfg, d=data: render_updlink(c, d, n, i), pnl)
+    if page == TODAY_PAGE:
+        new = replace_block(new, "TODAYCORE", render_core, pnl)
+    return page, psrc, new
+
+
 def main_target(a):
     groups = load_apps()
     origin, pairs, dirs = load_urlmap(a["urlmap"])
     rewrite = url_rewriter(pairs, dirs)
     groups = [(sec, [dict(app, url=rewrite(app["url"])) for app in grp]) for sec, grp in groups]
-    apps = flat(groups)
     logs = load_changelogs()
     with open(INDEX, encoding="utf-8", newline="") as f:
         src = f.read()
-    nl = "\r\n" if "\r\n" in src else "\n"
-    out = replace_block(src, "APPS", lambda n, i: render_cards(groups, n, i), nl)
-    out = replace_block(out, "JSONLD", lambda n, i: render_jsonld(apps, n, i), nl)
-    out = replace_block(out, "META", render_meta, nl)
-    out = replace_block(out, "LATEST", lambda n, i: render_latest(logs, n, i), nl)
-    generated = {INDEX: out, MANIFEST: render_manifest()}
+    generated = {INDEX: build_index(src, groups, logs, origin), MANIFEST: render_manifest()}
     for cfg, data in logs:
-        own = cfg[4]
-        if own is None:
+        if cfg[4] is None:
             continue
-        page = os.path.join(HERE, own, "index.html")
-        with open(page, encoding="utf-8", newline="") as f:
-            psrc = f.read()
-        pnl = "\r\n" if "\r\n" in psrc else "\n"
-        generated[page] = replace_block(psrc, "UPDLINK", lambda n, i, c=cfg, d=data: render_updlink(c, d, n, i), pnl)
+        page, _old, new = build_own_page(cfg, data)
+        generated[page] = new
         path, _old, new = build_updates_page(cfg, data)
         generated[path] = new
     return build_target(generated, a["out"], a["urlmap"], a["check"], groups)
@@ -729,25 +939,16 @@ def main():
     logs = load_changelogs()
     with open(INDEX, encoding="utf-8", newline="") as f:
         src = f.read()
-    nl = "\r\n" if "\r\n" in src else "\n"
-    out = replace_block(src, "APPS", lambda n, i: render_cards(groups, n, i), nl)
-    out = replace_block(out, "JSONLD", lambda n, i: render_jsonld(apps, n, i), nl)
-    out = replace_block(out, "META", render_meta, nl)
-    out = replace_block(out, "LATEST", lambda n, i: render_latest(logs, n, i), nl)
+    out = build_index(src, groups, logs)
     plain = unprefixed(apps)
     if plain:
         print("NOTE: no '%s' prefix, title rendered plain: %s" % (NAME_PREFIX, ", ".join(plain)))
     # (pad, oud, nieuw) voor elk gegenereerd bestand; index.html eerst
     todo = [(INDEX, src, out), (MANIFEST, read_text(MANIFEST), render_manifest())]
     for cfg, data in logs:
-        own = cfg[4]
-        if own is None:
+        if cfg[4] is None:
             continue
-        page = os.path.join(HERE, own, "index.html")
-        with open(page, encoding="utf-8", newline="") as f:
-            psrc = f.read()
-        pnl = "\r\n" if "\r\n" in psrc else "\n"
-        todo.append((page, psrc, replace_block(psrc, "UPDLINK", lambda n, i, c=cfg, d=data: render_updlink(c, d, n, i), pnl)))
+        todo.append(build_own_page(cfg, data))
         todo.append(build_updates_page(cfg, data))
     stale = [p for p, old, new in todo if old != new]
     if not stale:

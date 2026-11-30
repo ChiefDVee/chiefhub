@@ -388,77 +388,121 @@
 <link rel="stylesheet" href="assets/brand/chief-tokens.css">
 <link rel="stylesheet" href="assets/brand/chief-footer.css">
 <style>
-  /* aliassen naar de huisstijl-tokens (assets/brand/chief-tokens.css, via chief-brand-sync — niet met de hand bewerken) */
-  :root {
-    --bg: var(--chief-bg);
-    --surface: var(--chief-surface);
-    --surface-2: var(--chief-surface-2);
-    --border: var(--chief-border);
-    --text: var(--chief-text);
-    --muted: var(--chief-muted);
-    --accent: var(--chief-accent);
-    --accent-dim: var(--chief-accent-dim);
-    --radius: var(--chief-radius);
-  }
+  /* Hub v2 fase 1 (2026-11-30): voordeur (kop, hero met Play now, Today-blok, Continue) boven de spelsecties; Also by Chief
+     onderaan. Huisstijl: kleuren/radius/fonts enkel var(--chief-*) (assets/brand/chief-tokens.css via chief-brand-sync),
+     lettergroottes enkel var(--chief-fs-*), gewichten var(--chief-fw-*), bedieningsknoppen ≥ var(--chief-tap), geen hex. */
   *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
   body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 16px/1.5 var(--chief-font-body);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+    margin: 0; background: var(--chief-bg); color: var(--chief-text);
+    font-family: var(--chief-font-body); font-size: var(--chief-fs-body); line-height: var(--chief-lh-body);
+    min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
   }
+  [hidden] { display: none !important; }
   a { color: inherit; }
-  .wrap { width: 100%; max-width: 960px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
-
-  header { padding: 48px 0 28px; }
-  .brand { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .55rem; row-gap: 2px; }
-  h1 { margin: 0; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
-  h1 .ke { color: var(--accent); }
-  h1 .tld { color: var(--muted); font-size: .55em; font-weight: 500; letter-spacing: 0; }
-  .subtitle { margin: 0; display: inline-flex; align-items: baseline; gap: .55rem; font-size: 1rem; font-weight: 400; color: var(--muted); }
-  .subtitle::before { content: "/"; color: #4a4a4a; }
-  @media (min-width: 640px) { h1 { font-size: 2.25rem; } }
-  @media (max-width: 419px) { .subtitle { flex-basis: 100%; } .subtitle::before { display: none; } }
-  .tagline { margin: 14px 0 0; color: var(--muted); font-size: 1.05rem; max-width: 42rem; }
-
-  main { flex: 1; padding-bottom: 40px; }
-  .apps-section + .apps-section { margin-top: 36px; }
-  .section-title { margin: 0 0 14px; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
-  .grid { display: grid; grid-template-columns: 1fr; gap: 14px; list-style: none; margin: 0; padding: 0; }
-  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 18px; } }
-
-  .card {
-    display: flex; flex-direction: column; height: 100%;
-    padding: 20px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    text-decoration: none;
-    transition: border-color .15s ease, background .15s ease, transform .15s ease;
-  }
-  .card:hover, .card:focus-visible { border-color: var(--accent); background: var(--surface-2); transform: translateY(-2px); }
-  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .card h3 { margin: 0; font-size: 1.25rem; }
+  a:focus-visible { outline: 2px solid var(--chief-accent); outline-offset: 2px; }
+  .wrap { width: 100%; max-width: 960px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .name-accent { color: var(--chief-accent); }
-  .tag {
-    flex: none;
-    font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
-    color: var(--accent); background: var(--accent-dim);
-    padding: 3px 9px; border-radius: 999px;
-  }
-  .card p { margin: 10px 0 12px; color: var(--muted); }
-  .points { list-style: none; margin: 0 0 18px; padding: 0; font-size: .9rem; color: var(--text); }
-  .points li { position: relative; padding-left: 16px; margin: 4px 0; }
-  .points li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-  .host { margin-top: auto; font-size: .85rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
-  .host::after { content: " →"; color: var(--accent); }
 
-  /* Latest updates (build.py uit de changelogs van elk spel, 2026-11-26): enkel tokens, lettergroottes via --chief-fs-* */
+  /* kop: wordmark + ankers */
+  .top { border-bottom: 1px solid var(--chief-border); }
+  .top-in { display: flex; align-items: center; justify-content: space-between; gap: var(--chief-space-3); min-height: 56px; }
+  .wordmark { display: inline-flex; align-items: center; min-height: var(--chief-tap); text-decoration: none; color: var(--chief-text);
+    font-size: var(--chief-fs-wordmark); font-weight: var(--chief-fw-heavy); letter-spacing: -0.02em; }
+  .wordmark span { color: var(--chief-accent); }
+  .top-nav { display: flex; gap: var(--chief-space-1); }
+  .top-nav a { display: inline-flex; align-items: center; min-height: var(--chief-tap); padding: 0 var(--chief-space-3);
+    border-radius: var(--chief-radius-pill); color: var(--chief-muted); text-decoration: none;
+    font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
+  .top-nav a:hover, .top-nav a:focus-visible { color: var(--chief-text); background: var(--chief-surface); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--chief-space-6); align-items: center;
+    padding: var(--chief-space-7) 0 var(--chief-space-2); }
+  .hero h1 { margin: 0; font-size: var(--chief-fs-title); font-weight: var(--chief-fw-heavy); line-height: var(--chief-lh-tight); letter-spacing: -0.02em; }
+  .hero-l1, .hero-l2 { display: block; }
+  .hero-l2 { color: var(--chief-accent); }
+  .hero-lead { margin: var(--chief-space-3) 0 0; max-width: 36rem; color: var(--chief-muted); font-size: var(--chief-fs-lg); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--chief-space-3); margin-top: var(--chief-space-5); }
+  .btn-play, .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: var(--chief-space-2);
+    min-height: var(--chief-tap-big); border-radius: var(--chief-radius-pill); text-decoration: none; font-size: var(--chief-fs-btn); }
+  .btn-play { padding: 0 var(--chief-space-6); background: var(--chief-accent); color: var(--chief-accent-ink); font-weight: var(--chief-fw-heavy); }
+  .btn-play:hover { filter: brightness(1.08); }
+  .btn-ghost { padding: 0 var(--chief-space-5); border: 1px solid var(--chief-border-strong); font-weight: var(--chief-fw-bold); }
+  .btn-ghost:hover, .btn-ghost:focus-visible { border-color: var(--chief-accent); }
+  .btn-icon { flex: none; }
+  .hero-mosaic { display: none; }
+  @media (min-width: 800px) {
+    .hero { grid-template-columns: minmax(0, 1fr) auto; }
+    .hero-mosaic { display: grid; grid-template-columns: repeat(3, 72px); gap: var(--chief-space-2); list-style: none; margin: 0; padding: 0; }
+    .hero-mosaic li { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; background: var(--chief-surface);
+      border: 1px solid var(--chief-border); border-radius: var(--chief-radius); color: var(--chief-muted);
+      font-size: var(--chief-fs-xl); font-weight: var(--chief-fw-heavy); }
+    .hero-mosaic li:nth-child(3n+1) { color: var(--chief-accent); }
+  }
+
+  /* blokken: Today, Continue, Latest, Also */
+  .block { margin-top: var(--chief-space-7); }
+  .block-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--chief-space-1) var(--chief-space-4);
+    margin: 0 0 var(--chief-space-3); }
+  .block-head .section-title { margin: 0; }
+  .section-title { margin: 0 0 var(--chief-space-3); font-size: var(--chief-fs-lg); font-weight: var(--chief-fw-bold); letter-spacing: -0.01em; color: var(--chief-text); }
+  .today-sum { margin: 0; color: var(--chief-muted); font-size: var(--chief-fs-sm); font-variant-numeric: tabular-nums; }
+  .today-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: 148px; gap: var(--chief-space-2); list-style: none;
+    margin: 0; padding: 0 0 var(--chief-space-2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
+  .today-tiles li { scroll-snap-align: start; }
+  @media (min-width: 640px) {   /* muis/tablet: tegels wrappen i.p.v. een strook die je moet swipen */
+    .today-tiles { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); overflow-x: visible; padding-bottom: 0; }
+  }
+  .tile { display: flex; flex-direction: column; gap: var(--chief-space-1); height: 100%; min-height: 104px; padding: var(--chief-space-3);
+    background: var(--chief-surface); border: 1px solid var(--chief-border); border-radius: var(--chief-radius); color: var(--chief-text); text-decoration: none; }
+  a.tile:hover, a.tile:focus-visible { border-color: var(--chief-accent); }
+  .tile-name { font-size: var(--chief-fs-md); font-weight: var(--chief-fw-heavy); line-height: var(--chief-lh-tight); overflow-wrap: anywhere; }
+  .tile-kind { font-size: var(--chief-fs-xs); color: var(--chief-muted); }
+  .chip { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; padding: 2px var(--chief-space-2);
+    border-radius: var(--chief-radius-pill); font-size: var(--chief-fs-xs); font-weight: var(--chief-fw-bold); font-variant-numeric: tabular-nums; }
+  .chip--play { background: var(--chief-accent-dim); color: var(--chief-accent); }
+  .chip--done { background: var(--chief-ok-dim); color: var(--chief-ok); }
+  .chip--soon { background: var(--chief-surface-2); color: var(--chief-muted); }
+  .tile--soon { border-style: dashed; color: var(--chief-muted); }
+  .block-more { margin: var(--chief-space-2) 0 0; }
+  .more-link { display: inline-flex; align-items: center; min-height: var(--chief-tap); color: var(--chief-accent); text-decoration: none;
+    font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
+  .more-link:hover, .more-link:focus-visible { text-decoration: underline; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: var(--chief-space-2); list-style: none; margin: 0; padding: 0; }
+  .pill-row li { max-width: 100%; }
+  .pill-link { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; min-height: var(--chief-tap);
+    padding: var(--chief-space-1) var(--chief-space-4); border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill);
+    background: var(--chief-surface); text-decoration: none; font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
+  .pill-link:hover, .pill-link:focus-visible { border-color: var(--chief-accent); }
+  .pill-sep, .pill-short { color: var(--chief-muted); font-weight: normal; white-space: pre; }
+  .continue .pill-link { border-color: var(--chief-accent); }
+
+  /* spelsecties (kaartgrid uit apps.json) */
+  main { flex: 1; padding-bottom: var(--chief-space-7); }
+  .games { margin-top: var(--chief-space-7); scroll-margin-top: var(--chief-space-4); }
+  .apps-section + .apps-section { margin-top: var(--chief-space-7); }
+  .grid { display: grid; grid-template-columns: 1fr; gap: var(--chief-space-3); list-style: none; margin: 0; padding: 0; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); gap: var(--chief-space-4); } }
+  .card {
+    display: flex; flex-direction: column; height: 100%; padding: var(--chief-space-5);
+    background: var(--chief-surface); border: 1px solid var(--chief-border); border-radius: var(--chief-radius);
+    text-decoration: none; transition: border-color .15s ease, background .15s ease, transform .15s ease;
+  }
+  .card:hover, .card:focus-visible { border-color: var(--chief-accent); background: var(--chief-surface-2); transform: translateY(-2px); }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--chief-space-2); }
+  .card h3 { margin: 0; font-size: var(--chief-fs-lg); font-weight: var(--chief-fw-bold); }
+  .tag { flex: none; padding: 3px 9px; border-radius: var(--chief-radius-pill); color: var(--chief-accent); background: var(--chief-accent-dim);
+    font-size: var(--chief-fs-xs); font-weight: var(--chief-fw-bold); letter-spacing: .06em; text-transform: uppercase; }
+  .card p { margin: var(--chief-space-2) 0 var(--chief-space-3); color: var(--chief-muted); }
+  .points { list-style: none; margin: 0 0 var(--chief-space-4); padding: 0; font-size: var(--chief-fs-sm); color: var(--chief-text); }
+  .points li { position: relative; padding-left: 16px; margin: 4px 0; }
+  .points li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--chief-accent); }
+  .host { margin-top: auto; font-size: var(--chief-fs-sm); color: var(--chief-muted); font-family: var(--chief-font-mono); word-break: break-all; }
+  .host::after { content: " →"; color: var(--chief-accent); }
+
+  /* Latest updates (build.py uit de changelogs van elk spel) */
   .latest { margin-top: var(--chief-space-7); }
   .latest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--chief-space-2); }
   .latest-item { display: grid; gap: var(--chief-space-1); padding: var(--chief-space-3) var(--chief-space-4); min-height: var(--chief-tap);
@@ -468,26 +512,50 @@
   .latest-game { font-weight: var(--chief-fw-bold); color: var(--chief-text); }
   .latest-kind { text-transform: uppercase; letter-spacing: .06em; font-size: var(--chief-fs-xs); }
   .latest-text { font-size: var(--chief-fs-body); line-height: var(--chief-lh-body); }
-  .why { margin-top: 36px; padding: 20px; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); }
-  .why h2 { margin: 0 0 8px; font-size: 1rem; color: var(--text); }
+
+  .why { margin-top: var(--chief-space-7); padding: var(--chief-space-5); border: 1px dashed var(--chief-border); border-radius: var(--chief-radius); color: var(--chief-muted); }
+  .why h2 { margin: 0 0 var(--chief-space-2); font-size: var(--chief-fs-md); color: var(--chief-text); }
   .why p { margin: 0; max-width: 46em; }
-  .why p + p { margin-top: 10px; }
+  .why p + p { margin-top: var(--chief-space-3); }
 
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
 </style>
 </head>
 <body>
 
-<header class="wrap">
-  <div class="brand">
-    <h1>chief<span class="ke">ke</span><span class="tld">.com</span></h1>
-    <p class="subtitle">Chief's Tools</p>
+<!-- HEADER:START -->
+<header class="top">
+  <div class="wrap top-in">
+    <a class="wordmark" href="/">chief<span>ke</span></a>
+    <nav class="top-nav" aria-label="Hub"><a href="#today">Today</a><a href="#games">All games</a></nav>
   </div>
-  <p class="tagline">Small tools. No accounts, no strings.</p>
 </header>
+<!-- HEADER:END -->
 
-<main class="wrap">
-  <div id="apps">
+<main class="wrap" id="main">
+  <!-- FRONT:START -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <h1 id="hero-title"><span class="hero-l1">Free browser games.</span> <span class="hero-l2">No sign-up. No tracking.</span></h1>
+      <p class="hero-lead">Logic puzzles, card games, word games and dice. Tap and play on phone, tablet or desktop.</p>
+      <div class="hero-actions">
+        <a class="btn-play" id="play-now" href="/chiefdaily/guess/"><svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg><span>Play now</span></a>
+        <a class="btn-ghost" href="#today">Today's puzzles</a>
+      </div>
+    </div>
+    <ul class="hero-mosaic" aria-hidden="true"><li>01</li><li>★</li><li>6</li><li>A</li><li>♠︎</li><li>⚄︎</li></ul>
+  </section>
+  <section class="block today" id="today" aria-labelledby="today-title">
+    <div class="block-head"><h2 class="section-title" id="today-title">Today's puzzles</h2><p class="today-sum" id="today-sum" aria-live="polite"></p></div>
+    <ul class="today-tiles" id="today-tiles"></ul>
+    <p class="block-more"><a class="more-link" href="https://chiefke.com/today/">Open Today →</a></p>
+  </section>
+  <section class="block continue" id="continue" aria-labelledby="continue-title" hidden>
+    <h2 class="section-title" id="continue-title">Continue</h2>
+    <ul class="pill-row" id="continue-list"></ul>
+  </section>
+  <!-- FRONT:END -->
+  <div class="games" id="games">
     <!-- APPS:START -->
     <section class="apps-section" id="puzzles" aria-labelledby="puzzles-title">
       <h2 class="section-title" id="puzzles-title">Puzzles</h2>
@@ -637,53 +705,6 @@
         </li>
       </ul>
     </section>
-    <section class="apps-section" id="bitcoin" aria-labelledby="bitcoin-title">
-      <h2 class="section-title" id="bitcoin-title">Bitcoin</h2>
-      <ul class="grid">
-        <li>
-          <a class="card" href="https://chiefdca.com" rel="noopener">
-            <div class="card-top"><h3>Chief<span class="name-accent">DCA</span></h3><span class="tag">Bitcoin</span></div>
-            <p>Backtest a Bitcoin DCA strategy against real price history.</p>
-            <ul class="points"><li>Pick amount, interval and start date</li><li>See what stacking sats would've done</li><li>Real price history, no hindsight fairy tales</li></ul>
-            <span class="host">chiefdca.com</span>
-          </a>
-        </li>
-        <li>
-          <a class="card" href="https://fees.chiefke.com" rel="noopener">
-            <div class="card-top"><h3>Chief<span class="name-accent">Fees</span></h3><span class="tag">Bitcoin</span></div>
-            <p>Live Bitcoin fees and mempool. Know before you overpay.</p>
-            <ul class="points"><li>Current sat/vB per priority</li><li>Next block, hashrate, difficulty</li><li>Fee calculator for your transaction</li></ul>
-            <span class="host">fees.chiefke.com</span>
-          </a>
-        </li>
-      </ul>
-    </section>
-    <section class="apps-section" id="quotes" aria-labelledby="quotes-title">
-      <h2 class="section-title" id="quotes-title">Quotes</h2>
-      <ul class="grid">
-        <li>
-          <a class="card" href="https://chiefke.com/qotd/" rel="noopener">
-            <div class="card-top"><h3>Chief<span class="name-accent">QOTD</span></h3><span class="tag">Quotes</span></div>
-            <p>Chief's Quote Of The Day. Dark, dry, relatable quotes in one searchable archive. Take one, they're free.</p>
-            <ul class="points"><li>Search every quote, or pull a random one</li><li>Copy, share or save one as a Post or Story image</li><li>Keep your favorites on this device</li></ul>
-            <span class="host">chiefke.com/qotd</span>
-          </a>
-        </li>
-      </ul>
-    </section>
-    <section class="apps-section" id="tools" aria-labelledby="tools-title">
-      <h2 class="section-title" id="tools-title">Tools</h2>
-      <ul class="grid">
-        <li>
-          <a class="card" href="https://chiefmix.com" rel="noopener">
-            <div class="card-top"><h3>Chief<span class="name-accent">Mix</span></h3><span class="tag">Privacy</span></div>
-            <p>Password-based AES-256 encryption for text and files. Not a coin mixer — it's for messages, not money.</p>
-            <ul class="points"><li>Encrypt text or files with a password</li><li>Runs in your browser — server never sees your text or key</li><li>No account, no uploads, no cloud</li></ul>
-            <span class="host">chiefmix.com</span>
-          </a>
-        </li>
-      </ul>
-    </section>
     <!-- APPS:END -->
   </div>
   <!-- LATEST:START -->
@@ -695,10 +716,20 @@
       <li><a class="latest-item" href="https://www.chiefshuffle.com/hearts/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Hearts</span></span><span class="latest-kind">Improved</span><time datetime="2026-11-30">30 November 2026</time></span><span class="latest-text">Family: enter the code once and it now works for every game on this device.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefjinx.com/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">JINX</span></span><span class="latest-kind">Improved</span><time datetime="2026-11-30">30 November 2026</time></span><span class="latest-text">Family: enter the code once and it now works for every game on this device.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefshuffle.com/mahjong/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Mahjong</span></span><span class="latest-kind">Improved</span><time datetime="2026-11-30">30 November 2026</time></span><span class="latest-text">Family: enter the code once and it now works for every game on this device.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefshuffle.com/pairs/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Pairs</span></span><span class="latest-kind">Improved</span><time datetime="2026-11-30">30 November 2026</time></span><span class="latest-text">Family: enter the code once and it now works for every game on this device.</span></a></li>
     </ol>
   </section>
   <!-- LATEST:END -->
+  <!-- ALSO:START -->
+  <section class="block also" id="also" aria-labelledby="also-title">
+    <h2 class="section-title" id="also-title">Also by Chief</h2>
+    <ul class="pill-row">
+      <li><a class="pill-link" href="https://chiefdca.com">Chief<span class="name-accent">DCA</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">Bitcoin DCA backtester</span></a></li>
+      <li><a class="pill-link" href="https://fees.chiefke.com">Chief<span class="name-accent">Fees</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">live Bitcoin fees</span></a></li>
+      <li><a class="pill-link" href="https://chiefke.com/qotd/">Chief<span class="name-accent">QOTD</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">daily dark quotes</span></a></li>
+      <li><a class="pill-link" href="https://chiefmix.com">Chief<span class="name-accent">Mix</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">text/file encryption</span></a></li>
+    </ul>
+  </section>
+  <!-- ALSO:END -->
   <section class="why" aria-labelledby="why-title">
     <h2 id="why-title">Why these exist</h2>
     <p>Everyone I know — me included — was going mad from the ads. Pop-ups, banners, "watch this video to continue", "create an account first". Just to roll some dice or play a game of cards.</p>
@@ -716,5 +747,195 @@
 </footer>
 <!-- CHIEF-FOOTER:END -->
 
+<!-- HUBDATA:START -->
+<script type="application/json" id="hub-data">{"continue": [{"key": "chiefwords.game", "name": "ChiefWords", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefletters.com/words/"}, {"key": "chiefpairs.game", "name": "ChiefPairs", "pattern": "^[a-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/pairs/"}, {"key": "chieframi.game", "name": "ChiefRami", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/rami/"}, {"key": "chiefmahjong.game", "name": "ChiefMahjong", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/mahjong/"}, {"key": "chiefsolitaire.game", "name": "ChiefSolitaire", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/solitaire/"}, {"key": "chiefhearts.game", "name": "ChiefHearts", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/hearts/"}, {"key": "chiefyatzy.game", "name": "ChiefYatzy", "pattern": "^[a-z0-9]{6,32}$", "url": "https://www.chiefyatzy.com"}], "continue_max": 3, "play_now": [{"name": "ChiefDaily", "url": "/chiefdaily/guess/"}], "t": {"continue_label": "Game in progress", "continue_title": "Continue", "today_done": "Done", "today_open": "Open Today →", "today_play": "Play", "today_pts": "{n} pts", "today_soon": "Soon", "today_streak": "{n}-day streak", "today_sum": "{n} of {m} done", "today_title": "Today's puzzles"}, "timeout": 2500}</script>
+<!-- HUBDATA:END -->
+<!-- TODAYCORE:START -->
+<script>
+/* ChiefToday-kern (hub v2 fase 1, 2026-11-30) = de ENIGE plek met de dailies. build.py inlinet dit bestand byte-identiek
+   tussen de TODAYCORE-markers in today/index.html (ChiefToday) én index.html (Today-blok van de
+   hub); --check bewaakt beide kopieën. Nooit in de HTML bewerken, enkel hier + build.py draaien.
+   Een nieuwe daily = één regel in SOURCES hieronder + het today-status-contract in die app + één pad in TODAY_APIS
+   (CROSS_FETCH) in 00_SCRIPTS/engines/chiefke_dispatch_check.py.
+   Contract: GET <api> → {date, items: [{id, status: not_started|in_progress|solved|failed|given_up, score, ready?, place?}],
+   streak, best_streak, history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/
+   op chiefke.com), same-origin: de cookie van de app (Path=/) gaat mee, geen externe request; zonder sessie maakt een app
+   niets aan. pl = puzzeltaal meesturen (ChiefDaily). place (optioneel, ChiefHearts): plaats aan tafel. Optioneel per bron:
+   title [EN, NL] = koptekst zonder "Chief…", unit "time" = score in seconden → m:ss, family null = geen Family-pill. */
+window.ChiefTodayCore=(function(){
+"use strict";
+const SOURCES=[
+  {id:"daily",name:"ChiefDaily",short:"Daily",api:"/chiefdaily/api/today-status",home:"/chiefdaily/",family:"/chiefdaily/family",pl:true,
+   items:[["guess","Guess","Raden"],["ladder","Ladder","Ladder"],["ring","Ring","Ring"],["cipher","Cipher","Geheimschrift"],
+          ["swap","Swap","Wissel"],["chain","Chain","Ketting"]],link:id=>"/chiefdaily/"+id+"/"},
+  {id:"solitaire",name:"ChiefSolitaire",short:"Solitaire",api:"/chiefsolitaire/api/today-status",home:"/chiefsolitaire/",family:"/chiefsolitaire/family",pl:false,
+   items:[["klondike","Klondike","Klondike"],["freecell","FreeCell","FreeCell"],["spider","Spider","Spider"]],link:()=>"/chiefsolitaire/"},
+  {id:"hearts",name:"ChiefHearts",short:"Hearts",api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
+   items:[["daily","Daily","Daily"]],link:()=>"/chiefhearts/"},
+  {id:"puzzle",title:["Logic puzzles","Logicapuzzels"],short:"Puzzles",api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
+   items:[["bits","ChiefBits","ChiefBits"],["stars","ChiefStars","ChiefStars"],["six","ChiefSix","ChiefSix"]],link:id=>"/chief"+id+"/"}
+];
+const DAYS=60,LS_PL="chiefdaily.pl";
+const okLang=v=>v==="en"||v==="nl";
+/* puzzeltaal ChiefDaily: chiefdaily.pl (localStorage) > de UI-taal — dezelfde regel als ChiefDaily zelf */
+function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
+/* link naar één puzzel (ChiefDaily met ?pl=<puzzeltaal>) */
+function itemLink(src,id,pl){return src.link(id)+(src.pl?"?pl="+pl:"")}
+
+/* ---- datums: ISO YYYY-MM-DD, rekenen op 12:00 UTC (geen DST-gedoe) */
+function brussels(){
+  try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Brussels",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+  catch(e){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+}
+const prev=iso=>new Date(Date.parse(iso+"T12:00:00Z")-864e5).toISOString().slice(0,10);
+/* dag van de server (eerste bron met een geldige datum), anders Brussel */
+function dayOf(datas){for(const d of datas){if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d.date))return d.date}return brussels()}
+
+/* ---- streak over de apps heen: een dag telt als minstens één bron hem done heeft. Vandaag nog niets → tot gisteren.
+   Begrensde historiek (DAYS): loopt de reeks tot het begin van het venster, dan minstens de langste reeks van één bron. */
+function streak(datas,day){
+  const done=new Set();let start=null,own=0;
+  for(const d of datas){
+    if(!d||!Array.isArray(d.history))continue;
+    for(const h of d.history){if(h&&h.done)done.add(h.date)}
+    if(d.history.length&&(start===null||d.history[0].date<start))start=d.history[0].date;
+    if(Number.isInteger(d.streak))own=Math.max(own,d.streak);
+  }
+  let x=done.has(day)?day:prev(day),n=0;
+  while(done.has(x)){n++;x=prev(x)}
+  if(n>0&&start!==null&&x<start)n=Math.max(n,own);
+  return n;
+}
+function bestStreak(datas){let b=0;for(const d of datas)if(d&&Number.isInteger(d.best_streak))b=Math.max(b,d.best_streak);return b}
+
+/* ---- één bron ophalen, enkel lezen. Harde bovengrens = timeout (ms): AbortController + Promise.race (ook zonder
+   AbortController of bij een hangende body). → data (contract) of null (fout, time-out, geen JSON). Nooit een retry hier. */
+function fetchStatus(src,opt){
+  opt=opt||{};
+  const ms=opt.timeout||8000;
+  const ctl=typeof AbortController==="function"?new AbortController():null;
+  let timer=null;
+  const cap=new Promise(res=>{timer=setTimeout(()=>{if(ctl)ctl.abort();res(null)},ms)});
+  const go=(async()=>{
+    try{
+      const q="?days="+DAYS+(src.pl?"&pl="+(opt.pl||"en"):"");
+      const r=await fetch(src.api+q,{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"},signal:ctl?ctl.signal:undefined});
+      const ct=r.headers.get("Content-Type")||"";
+      if(r.ok&&ct.indexOf("json")>=0){const j=await r.json();if(j&&Array.isArray(j.items))return j}
+    }catch(e){/* netwerk, abort, ongeldige JSON */}
+    return null;
+  })();
+  return Promise.race([go,cap]).then(d=>{clearTimeout(timer);return d});
+}
+
+return {SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus};
+})();
+</script>
+<!-- TODAYCORE:END -->
+<script>
+/* Hub v2 fase 1 (2026-11-30): Play now (willekeurig uit apps.json play_now), Today-blok (window.ChiefTodayCore = dezelfde
+   bron als ChiefToday, src/today-core.js), Continue (whitelist uit apps.json: key + regex, de waarde wordt nooit getoond).
+   Data + teksten = #hub-data (build.py). Enkel DOM-API's + textContent, localStorage altijd in try/catch, geen spinner:
+   een bron die faalt of de time-out haalt, laat zijn tegels gewoon op "Play" staan. */
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+let D=null;
+try{D=JSON.parse($("hub-data").textContent)}catch(e){return}
+const C=window.ChiefTodayCore,T=D.t;
+const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!==undefined?String(o[k]):m);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function nameNode(name){
+  const f=document.createDocumentFragment();
+  if(name.indexOf("Chief")===0&&name.length>5){f.appendChild(document.createTextNode("Chief"));f.appendChild(el("span","name-accent",name.slice(5)))}
+  else f.appendChild(document.createTextNode(name));
+  return f;
+}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+
+/* ---- Play now: willekeurig (crypto.getRandomValues) uit de apps met play_now; zonder JS = de eerste (href van build.py) */
+function rnd(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return 0}}
+const pick=D.play_now.length?D.play_now[rnd(D.play_now.length)]:null;
+if(pick){const b=$("play-now");b.setAttribute("href",pick.url);b.dataset.game=pick.name}
+
+/* ---- Continue: enkel whitelisted keys, max continue_max, zonder lopend spel = rij weg */
+function running(){
+  const out=[];
+  for(const c of D.continue){
+    if(out.length>=D.continue_max)break;
+    let re=null;try{re=new RegExp(c.pattern)}catch(e){continue}
+    const v=lsGet(c.key);
+    if(typeof v==="string"&&re.test(v))out.push(c);
+  }
+  return out;
+}
+function paintContinue(){
+  const list=running();
+  $("continue-list").replaceChildren(...list.map(c=>{
+    const a=el("a","pill-link");a.href=c.url;a.dataset.game=c.name;
+    a.appendChild(nameNode(c.name));
+    const sep=el("span","pill-sep"," · ");sep.setAttribute("aria-hidden","true");a.appendChild(sep);
+    a.appendChild(el("span","pill-short",T.continue_label));
+    const li=el("li");li.appendChild(a);return li;
+  }));
+  $("continue").hidden=!list.length;
+}
+
+/* ---- Today: tegels uit C.SOURCES, status per bron zodra ze binnen is (parallel, time-out D.timeout per bron) */
+const S={data:{},seq:0,t0:0,ms:null};
+const uiLang=(()=>{const v=lsGet("chiefke.lang");return C.okLang(v)?v:"en"})();
+function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function chipText(it,src){
+  if(!it||it.status!=="solved")return T.today_play;
+  let x="";
+  if(src.unit==="time"){if(typeof it.score==="number")x=mmss(it.score)}
+  else if(typeof it.score==="number"&&it.score>0)x=fmt(T.today_pts,{n:it.score});
+  return T.today_done+(x?" · "+x:"");
+}
+function paintToday(){
+  const lis=[],pl=C.puzzleLang(uiLang);let n=0,m=0;
+  for(const src of C.SOURCES){
+    const d=S.data[src.id],map={};
+    if(d)for(const it of d.items)if(it&&typeof it.id==="string")map[it.id]=it;
+    for(const item of src.items){
+      const it=map[item[0]],soon=!!(d&&it&&it.ready===false);
+      const st=soon?"soon":(d?(it&&it.status==="solved"?"done":"play"):"none");
+      if(!soon){m++;if(st==="done")n++}
+      const tile=soon?el("div","tile tile--soon"):el("a","tile");
+      if(!soon)tile.href=C.itemLink(src,item[0],pl);
+      tile.dataset.src=src.id;tile.dataset.item=item[0];tile.dataset.status=st;
+      tile.appendChild(el("span","tile-name",item[1]));
+      tile.appendChild(el("span","tile-kind",src.title?src.title[0]:src.name));
+      tile.appendChild(el("span","chip chip--"+(st==="done"||st==="soon"?st:"play"),soon?T.today_soon:chipText(it,src)));
+      const li=el("li");li.appendChild(tile);lis.push(li);
+    }
+  }
+  $("today-tiles").replaceChildren(...lis);
+  const datas=C.SOURCES.map(s=>S.data[s.id]).filter(Boolean);
+  if(!datas.length){$("today-sum").textContent="";return}
+  const k=C.streak(datas,C.dayOf(datas));
+  $("today-sum").textContent=fmt(T.today_sum,{n,m})+(k>0?" · "+fmt(T.today_streak,{n:k}):"");
+}
+function loadToday(){
+  const seq=++S.seq,pl=C.puzzleLang(uiLang);let left=C.SOURCES.length;
+  S.t0=Date.now();S.ms=null;
+  for(const src of C.SOURCES){
+    C.fetchStatus(src,{timeout:D.timeout,pl}).then(d=>{
+      if(seq!==S.seq)return;
+      if(d)S.data[src.id]=d;
+      paintToday();
+      if(--left===0)S.ms=Date.now()-S.t0;
+    });
+  }
+}
+
+/* terug uit de bfcache = verse status en Continue (er kan intussen gespeeld zijn) */
+window.addEventListener("pageshow",e=>{if(e.persisted){paintContinue();loadToday()}});
+/* test/console-hook (headless-check) */
+window.ChiefHub={state:()=>({ms:S.ms,loaded:Object.keys(S.data),playNow:pick,continue:running().map(c=>c.name)}),loadToday,paintContinue};
+
+paintToday();paintContinue();loadToday();
+})();
+</script>
 </body>
 </html>

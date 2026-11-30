@@ -41,11 +41,53 @@
       "url": "https://chiefke.com/today/",
       "tag": "Daily",
       "category": "GameApplication",
-      "desc": "Every daily puzzle of today on one page: word puzzles and solitaire deals, with your status and score for each.",
+      "desc": "Every daily puzzle of today on one page: word puzzles, logic puzzles and card deals, with your status and score for each.",
       "points": [
         "One streak across all dailies, counted by the games",
         "Tap a puzzle to play it, in English or Dutch",
         "Share your day without spoilers"
+      ]
+    },
+    {
+      "name": "ChiefBits",
+      "section": "puzzles",
+      "short": "0 and 1 logic puzzle",
+      "url": "https://www.chiefke.com/chiefbits/",
+      "tag": "Logic puzzle",
+      "category": "GameApplication",
+      "desc": "Fill the grid with 0s and 1s: never three in a row, every line balanced. A new daily puzzle, plus free play at three levels.",
+      "points": [
+        "A new daily grid, the same for everyone",
+        "Easy 6×6 up to hard 10×10",
+        "Hints that show the next logical step"
+      ]
+    },
+    {
+      "name": "ChiefStars",
+      "section": "puzzles",
+      "short": "star placement logic puzzle",
+      "url": "https://www.chiefke.com/chiefstars/",
+      "tag": "Logic puzzle",
+      "category": "GameApplication",
+      "desc": "Place one star in every row, column and region, and stars never touch. A new daily puzzle, plus free play at three levels.",
+      "points": [
+        "A new daily grid, the same for everyone",
+        "Hard level: two stars per row, column and region",
+        "Hints that show the next logical step"
+      ]
+    },
+    {
+      "name": "ChiefSix",
+      "section": "puzzles",
+      "short": "6×6 number puzzle",
+      "url": "https://www.chiefke.com/chiefsix/",
+      "tag": "Logic puzzle",
+      "category": "GameApplication",
+      "desc": "Put 1 to 6 in every row, column and box of a 6×6 grid. A new daily puzzle, plus free play at three levels.",
+      "points": [
+        "A new daily grid, the same for everyone",
+        "Pencil notes for your candidates",
+        "Hints that show the next logical step"
       ]
     },
     {

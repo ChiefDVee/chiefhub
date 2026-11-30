@@ -99,6 +99,11 @@ CHANGELOGS = (
     ("words", "ChiefWords", "../20_CHIEFLETTERS/chiefletters/web/changelog/words.json", "https://www.chiefletters.com/words/updates/", None),
     ("daily", "ChiefDaily", "../20_CHIEFLETTERS/chiefletters/web/changelog/daily.json", "https://www.chiefletters.com/daily/updates/", None),
     ("count", "ChiefCount", "../09_CHIEFCOUNT/changelog/count.json", "https://www.chiefcount.com/updates/", None),
+    # [2026-11-30] chiefpuzzle ronde 2: geen oud domein → meteen de chiefke-URL (doelbuild maakt hem pad-relatief)
+    ("bits", "ChiefBits", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/bits.json", "https://www.chiefke.com/chiefbits/updates/", None),
+    ("stars", "ChiefStars", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/stars.json",
+     "https://www.chiefke.com/chiefstars/updates/", None),
+    ("six", "ChiefSix", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/six.json", "https://www.chiefke.com/chiefsix/updates/", None),
     ("dice", "ChiefDice", "changelog/dice.json", "https://chiefke.com/dice/updates/", "dice"),
     ("bingo", "ChiefBingo", "changelog/bingo.json", "https://chiefke.com/bingo/updates/", "bingo"),
     ("today", "ChiefToday", "changelog/today.json", "https://chiefke.com/today/updates/", "today"),
@@ -523,7 +528,8 @@ def load_urlmap(path):
         for p in cfg["products"]:
             if p.get("status") not in ("legacy", "live"):
                 fail("urlmap %s: product %s zonder geldige status (legacy|live)" % (path, p.get("path")))
-        pairs = [(p["old"], origin + p["path"]) for p in cfg["products"] if p["status"] == "live"]
+        # [2026-11-30] een product zonder oud domein (chiefpuzzle: "old" null) heeft niets te herschrijven
+        pairs = [(p["old"], origin + p["path"]) for p in cfg["products"] if p["status"] == "live" and p.get("old")]
         pairs += [(s["old"], origin + s["path"]) for s in cfg["sites"]]
         dirs = {s["dir"]: s["path"].strip("/") for s in cfg["sites"] if s.get("dir") and s.get("site") == "hub"}
     except (OSError, ValueError, KeyError, TypeError) as e:

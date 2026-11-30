@@ -118,7 +118,7 @@ noscript p{color:var(--chief-muted)}
     <div class="streak" id="streak" aria-live="polite"><span aria-hidden="true">🔥</span><b id="streak-n">0</b><span class="sl"><span id="streak-l">day streak</span><small id="streak-best"></small></span></div>
   </div>
   <div id="sources">
-    <noscript><p>ChiefToday needs JavaScript to load the status of today's puzzles. Play <a href="/chiefdaily/">ChiefDaily</a>, <a href="/chiefsolitaire/">ChiefSolitaire</a> or <a href="/chiefhearts/">ChiefHearts</a>.</p></noscript>
+    <noscript><p>ChiefToday needs JavaScript to load the status of today's puzzles. Play <a href="/chiefdaily/">ChiefDaily</a>, <a href="/chiefsolitaire/">ChiefSolitaire</a>, <a href="/chiefhearts/">ChiefHearts</a>, <a href="/chiefbits/">ChiefBits</a>, <a href="/chiefstars/">ChiefStars</a> or <a href="/chiefsix/">ChiefSix</a>.</p></noscript>
   </div>
   <div class="share">
     <button class="cta" id="share" type="button" disabled data-t="share">Share today</button>
@@ -130,9 +130,9 @@ noscript p{color:var(--chief-muted)}
 <!-- How to play: the ONE source (EN in the text, NL in data-nl). The ?-sheet and the <details> both clone this list. -->
 <template id="howto-src">
 <ul class="howto">
-  <li data-nl="ChiefToday toont alle dagpuzzels van vandaag: de zes puzzels van ChiefDaily, de drie dagelijkse deals van ChiefSolitaire en de daily van ChiefHearts. Tik op een puzzel om hem te spelen.">ChiefToday shows every daily puzzle of today: the six puzzles of ChiefDaily, the three daily deals of ChiefSolitaire and the ChiefHearts daily. Tap a puzzle to play it.</li>
-  <li data-nl="Per puzzel zie je of je hem nog niet speelde, bezig bent, hem oploste, er niet in slaagde of opgaf, met je score (bij ChiefHearts je strafpunten en je plaats aan tafel: lager is beter).">For each puzzle you see whether you have not played it yet, are playing it, solved it, failed or gave up, with your score (for ChiefHearts your penalty points and your place at the table: lower is better).</li>
-  <li data-nl="Je reeks telt de dagen na elkaar waarop je minstens één daily afwerkte met punten (een opgeloste ChiefDaily-puzzel, een gewonnen ChiefSolitaire-deal of een uitgespeelde ChiefHearts-daily). Heb je vandaag nog niets afgewerkt, dan telt de reeks tot gisteren.">Your streak counts the days in a row on which you finished at least one daily with points (a solved ChiefDaily puzzle, a won ChiefSolitaire deal or a finished ChiefHearts daily). If you have not finished one today yet, the streak counts up to yesterday.</li>
+  <li data-nl="ChiefToday toont alle dagpuzzels van vandaag: de zes puzzels van ChiefDaily, de drie dagelijkse deals van ChiefSolitaire, de daily van ChiefHearts en de logicapuzzels van ChiefBits, ChiefStars en ChiefSix. Tik op een puzzel om hem te spelen.">ChiefToday shows every daily puzzle of today: the six puzzles of ChiefDaily, the three daily deals of ChiefSolitaire, the ChiefHearts daily and the logic puzzles of ChiefBits, ChiefStars and ChiefSix. Tap a puzzle to play it.</li>
+  <li data-nl="Per puzzel zie je of je hem nog niet speelde, bezig bent, hem oploste, er niet in slaagde of opgaf, met je score (bij ChiefHearts je strafpunten en je plaats aan tafel: lager is beter; bij de logicapuzzels je tijd).">For each puzzle you see whether you have not played it yet, are playing it, solved it, failed or gave up, with your score (for ChiefHearts your penalty points and your place at the table: lower is better; for the logic puzzles your time).</li>
+  <li data-nl="Je reeks telt de dagen na elkaar waarop je minstens één daily afwerkte met punten (een opgeloste ChiefDaily-puzzel, een gewonnen ChiefSolitaire-deal, een uitgespeelde ChiefHearts-daily of een opgeloste logicapuzzel). Heb je vandaag nog niets afgewerkt, dan telt de reeks tot gisteren.">Your streak counts the days in a row on which you finished at least one daily with points (a solved ChiefDaily puzzle, a won ChiefSolitaire deal, a finished ChiefHearts daily or a solved logic puzzle). If you have not finished one today yet, the streak counts up to yesterday.</li>
   <li data-nl="Je speelt als wie je in elk spel bent: je familieprofiel of als gast op dit toestel. Familiescores staan op de pagina's van de spellen zelf (Familie).">You play as who you are in each game: your family profile, or as a guest on this device. Family scores live on the game pages themselves (Family).</li>
   <li data-nl="Delen kopieert enkel je statussen en je reeks, nooit een antwoord.">Share today copies only your statuses and your streak, never an answer.</li>
 </ul>
@@ -165,7 +165,10 @@ noscript p{color:var(--chief-muted)}
    GET <api> → {date, items: [{id, status: not_started|in_progress|solved|failed|given_up, score, ready?, place?}], streak,
    history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/ op chiefke.com),
    same-origin: de cookie van de app (Path=/) gaat mee, geen externe request. pl = puzzeltaal meesturen (ChiefDaily).
-   place (optioneel, 2026-11-30, ChiefHearts): plaats aan tafel → score getoond als "N pts · 1st" (ook bij 0 punten). */
+   place (optioneel, 2026-11-30, ChiefHearts): plaats aan tafel → score getoond als "N pts · 1st" (ook bij 0 punten).
+   [2026-11-30, chiefpuzzle] optioneel per bron: title [EN, NL] = koptekst zonder "Chief…" (één bron voor drie producten,
+   geen sitenaam zichtbaar), unit "time" = score in seconden → m:ss, family null = geen Family-pill (familieklassement per
+   product op /chief<naam>/family). */
 const SOURCES=[
   {id:"daily",name:"ChiefDaily",short:"Daily",api:"/chiefdaily/api/today-status",home:"/chiefdaily/",family:"/chiefdaily/family",pl:true,
    items:[["guess","Guess","Raden"],["ladder","Ladder","Ladder"],["ring","Ring","Ring"],["cipher","Cipher","Geheimschrift"],
@@ -173,7 +176,9 @@ const SOURCES=[
   {id:"solitaire",name:"ChiefSolitaire",short:"Solitaire",api:"/chiefsolitaire/api/today-status",home:"/chiefsolitaire/",family:"/chiefsolitaire/family",pl:false,
    items:[["klondike","Klondike","Klondike"],["freecell","FreeCell","FreeCell"],["spider","Spider","Spider"]],link:()=>"/chiefsolitaire/"},
   {id:"hearts",name:"ChiefHearts",short:"Hearts",api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
-   items:[["daily","Daily","Daily"]],link:()=>"/chiefhearts/"}
+   items:[["daily","Daily","Daily"]],link:()=>"/chiefhearts/"},
+  {id:"puzzle",title:["Logic puzzles","Logicapuzzels"],short:"Puzzles",api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
+   items:[["bits","ChiefBits","ChiefBits"],["stars","ChiefStars","ChiefStars"],["six","ChiefSix","ChiefSix"]],link:id=>"/chief"+id+"/"}
 ];
 const SHARE_URL="https://www.chiefke.com/chieftoday/",DAYS=60,TIMEOUT=8000,LS_LANG="chiefke.lang",LS_PL="chiefdaily.pl";
 const T={
@@ -267,8 +272,10 @@ function loadAll(){SOURCES.forEach(s=>load(s.id))}
 /* ---- tekenen (DOM-API's + textContent, nooit innerHTML met data) */
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function itemsOf(src){const d=S.data[src.id];const map={};if(d)for(const it of d.items)if(it&&typeof it.id==="string")map[it.id]=it;return map}
-function scoreText(it){
+function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function scoreText(it,src){
   if(!it)return "";
+  if(src&&src.unit==="time")return it.status==="solved"&&typeof it.score==="number"?mmss(it.score):"";   // seconden, enkel opgelost
   if(Number.isInteger(it.place)&&it.place>=1&&typeof it.score==="number"){      // plaats aan tafel (lager = beter)
     const pl=t("places")[it.place-1];return t("pts",it.score)+(pl?" · "+pl:"");
   }
@@ -287,17 +294,19 @@ function card(src,item,it){
   a.appendChild(el("span","cn",S.lang==="nl"?item[2]:item[1]));
   const cs=el("span","cs");const i=el("i","",loaded?MARK[st]:"·");i.setAttribute("aria-hidden","true");
   cs.appendChild(i);cs.appendChild(el("span","",loaded?t(st):(S.err[src.id]?t("err"):t("loading"))));a.appendChild(cs);
-  a.appendChild(el("span","cp",soon?"":scoreText(it)));
+  a.appendChild(el("span","cp",soon?"":scoreText(it,src)));
   const li=el("li");li.appendChild(a);return li;
 }
 function group(src){
   const sec=el("section","src");sec.dataset.src=src.id;sec.setAttribute("aria-labelledby","h-"+src.id);
   const head=el("div","src-head");const h=el("h2");h.id="h-"+src.id;
-  const ha=el("a");ha.href=src.home+(src.pl?"?pl="+pl():"");ha.appendChild(document.createTextNode("Chief"));ha.appendChild(el("span","",src.name.slice(5)));
+  const ha=el("a");ha.href=src.home+(src.pl?"?pl="+pl():"");
+  if(src.title){ha.appendChild(document.createTextNode(S.lang==="nl"?src.title[1]:src.title[0]))}
+  else{ha.appendChild(document.createTextNode("Chief"));ha.appendChild(el("span","",src.name.slice(5)))}
   h.appendChild(ha);head.appendChild(h);
   const links=el("div","src-links");
   const d=S.data[src.id];
-  if(d&&d.family===true){const f=el("a","pill",t("family"));f.href=src.family+(src.pl?"?pl="+pl():"");links.appendChild(f)}
+  if(d&&d.family===true&&src.family){const f=el("a","pill",t("family"));f.href=src.family+(src.pl?"?pl="+pl():"");links.appendChild(f)}
   head.appendChild(links);sec.appendChild(head);
   const ul=el("ul","cards");const map=itemsOf(src);
   for(const item of src.items)ul.appendChild(card(src,item,map[item[0]]));

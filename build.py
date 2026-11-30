@@ -53,8 +53,8 @@
 # JSON voor de hub-JS: play_now-lijst, Continue-whitelist, UI-teksten) en TODAYCORE (src/today-core.js byte-identiek in
 # index.html én today/index.html = de enige bron van de dailies). Alle hubteksten in HUB_TEXT (één dict, voorbereiding
 # NL-hub /nl/). apps.json-uitbreidingen (optioneel): sections[].compact (true → niet als kaartgrid maar als pill in ALSO;
-# blijft in JSON-LD), apps[].play_now ("/chief…"-pad dat een gast meteen in een spel zet; ongeldig → exit 2, geen enkele
-# → exit 2), apps[].continue_key + continue_pattern (localStorage-key van een lopend spel op dezelfde origin + regex op de
+# blijft in JSON-LD), apps[].play_now ("/chief…"-pad dat een gast meteen in een spel zet, enige toegelaten query = ?start=1
+# [2026-11-30]; ongeldig → exit 2, geen enkele → exit 2), apps[].continue_key + continue_pattern (localStorage-key van een lopend spel op dezelfde origin + regex op de
 # waarde; de waarde wordt nooit getoond). Latest updates: LATEST_N = 5, onder de spelsecties.
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
@@ -136,7 +136,8 @@ TODAY_CORE = os.path.join(HERE, "src", "today-core.js")     # enige bron van de 
 TODAY_PAGE = os.path.join(HERE, "today", "index.html")
 HUB_TODAY_TIMEOUT_MS = 2500     # Today-blok op de hub: harde bovengrens per bron (ChiefToday zelf: 8 s)
 CONTINUE_MAX = 3
-PLAY_NOW_RE = re.compile(r"^/chief[a-z0-9-]+/[A-Za-z0-9/_.=&-]*$")
+# [2026-11-30, play now random] enige toegelaten query = "?start=1" (directe start op de spellanding), aan het einde
+PLAY_NOW_RE = re.compile(r"^/chief[a-z0-9-]+/[A-Za-z0-9/_.=&-]*(\?start=1)?$")
 CONTINUE_KEY_RE = re.compile(r"^chief[a-z0-9]+\.[a-z0-9_]+$")
 CONTINUE_KEY_DENY = re.compile(r"family|code|token|profile|nick|room|dev|session|auth", re.I)
 CONTINUE_PATTERN_RE = re.compile(r"^\^\[[A-Za-z0-9-]+\]\{\d{1,2},\d{1,2}\}\$$")   # bv. ^[a-z0-9]{6,32}$ (JS + Python)
@@ -227,7 +228,7 @@ def check_hub_fields(i, app):
     if "play_now" in app:
         p = app["play_now"]
         if not isinstance(p, str) or not PLAY_NOW_RE.match(p) or "//" in p or "target" in p.lower():
-            fail("%s play_now %r: path on chiefke.com starting with /chief…/, no host, no target" % (where, p))
+            fail("%s play_now %r: path on chiefke.com starting with /chief…/, no host, no target, only query ?start=1" % (where, p))
     has_key, has_pat = "continue_key" in app, "continue_pattern" in app
     if has_key != has_pat:
         fail("%s continue_key and continue_pattern go together" % where)

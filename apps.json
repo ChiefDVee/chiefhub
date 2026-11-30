@@ -112,7 +112,8 @@
       "desc": "The classic trick-taking game for four: pass three cards, dodge the hearts and the queen of spades, or shoot the moon. Lowest score wins. Against bots or pass-and-play.",
       "points": [
         "You and three bots, Easy to Hard, or pass-and-play",
-        "Play to 50 or 100 points, or a fixed 4 or 8 rounds"
+        "Play to 50 or 100 points, or a fixed 4 or 8 rounds",
+        "A daily: the same four deals for everyone, every day"
       ]
     },
     {

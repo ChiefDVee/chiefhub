@@ -118,7 +118,7 @@ noscript p{color:var(--chief-muted)}
     <div class="streak" id="streak" aria-live="polite"><span aria-hidden="true">🔥</span><b id="streak-n">0</b><span class="sl"><span id="streak-l">day streak</span><small id="streak-best"></small></span></div>
   </div>
   <div id="sources">
-    <noscript><p>ChiefToday needs JavaScript to load the status of today's puzzles. Play <a href="/chiefdaily/">ChiefDaily</a> or <a href="/chiefsolitaire/">ChiefSolitaire</a>.</p></noscript>
+    <noscript><p>ChiefToday needs JavaScript to load the status of today's puzzles. Play <a href="/chiefdaily/">ChiefDaily</a>, <a href="/chiefsolitaire/">ChiefSolitaire</a> or <a href="/chiefhearts/">ChiefHearts</a>.</p></noscript>
   </div>
   <div class="share">
     <button class="cta" id="share" type="button" disabled data-t="share">Share today</button>
@@ -130,9 +130,9 @@ noscript p{color:var(--chief-muted)}
 <!-- How to play: the ONE source (EN in the text, NL in data-nl). The ?-sheet and the <details> both clone this list. -->
 <template id="howto-src">
 <ul class="howto">
-  <li data-nl="ChiefToday toont alle dagpuzzels van vandaag: de zes puzzels van ChiefDaily en de drie dagelijkse deals van ChiefSolitaire. Tik op een puzzel om hem te spelen.">ChiefToday shows every daily puzzle of today: the six puzzles of ChiefDaily and the three daily deals of ChiefSolitaire. Tap a puzzle to play it.</li>
-  <li data-nl="Per puzzel zie je of je hem nog niet speelde, bezig bent, hem oploste, er niet in slaagde of opgaf, met je score.">For each puzzle you see whether you have not played it yet, are playing it, solved it, failed or gave up, with your score.</li>
-  <li data-nl="Je reeks telt de dagen na elkaar waarop je minstens één daily afwerkte met punten (een opgeloste ChiefDaily-puzzel of een gewonnen ChiefSolitaire-deal). Heb je vandaag nog niets afgewerkt, dan telt de reeks tot gisteren.">Your streak counts the days in a row on which you finished at least one daily with points (a solved ChiefDaily puzzle or a won ChiefSolitaire deal). If you have not finished one today yet, the streak counts up to yesterday.</li>
+  <li data-nl="ChiefToday toont alle dagpuzzels van vandaag: de zes puzzels van ChiefDaily, de drie dagelijkse deals van ChiefSolitaire en de daily van ChiefHearts. Tik op een puzzel om hem te spelen.">ChiefToday shows every daily puzzle of today: the six puzzles of ChiefDaily, the three daily deals of ChiefSolitaire and the ChiefHearts daily. Tap a puzzle to play it.</li>
+  <li data-nl="Per puzzel zie je of je hem nog niet speelde, bezig bent, hem oploste, er niet in slaagde of opgaf, met je score (bij ChiefHearts je strafpunten en je plaats aan tafel: lager is beter).">For each puzzle you see whether you have not played it yet, are playing it, solved it, failed or gave up, with your score (for ChiefHearts your penalty points and your place at the table: lower is better).</li>
+  <li data-nl="Je reeks telt de dagen na elkaar waarop je minstens één daily afwerkte met punten (een opgeloste ChiefDaily-puzzel, een gewonnen ChiefSolitaire-deal of een uitgespeelde ChiefHearts-daily). Heb je vandaag nog niets afgewerkt, dan telt de reeks tot gisteren.">Your streak counts the days in a row on which you finished at least one daily with points (a solved ChiefDaily puzzle, a won ChiefSolitaire deal or a finished ChiefHearts daily). If you have not finished one today yet, the streak counts up to yesterday.</li>
   <li data-nl="Je speelt als wie je in elk spel bent: je familieprofiel of als gast op dit toestel. Familiescores staan op de pagina's van de spellen zelf (Familie).">You play as who you are in each game: your family profile, or as a guest on this device. Family scores live on the game pages themselves (Family).</li>
   <li data-nl="Delen kopieert enkel je statussen en je reeks, nooit een antwoord.">Share today copies only your statuses and your streak, never an answer.</li>
 </ul>
@@ -162,27 +162,32 @@ noscript p{color:var(--chief-muted)}
 (()=>{
 "use strict";
 /* Bronnen = de ENIGE plek met de dailies. Een nieuwe daily = één regel hier + het today-status-contract in die app:
-   GET <api> → {date, items: [{id, status: not_started|in_progress|solved|failed|given_up, score, ready?}], streak,
+   GET <api> → {date, items: [{id, status: not_started|in_progress|solved|failed|given_up, score, ready?, place?}], streak,
    history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/ op chiefke.com),
-   same-origin: de cookie van de app (Path=/) gaat mee, geen externe request. pl = puzzeltaal meesturen (ChiefDaily). */
+   same-origin: de cookie van de app (Path=/) gaat mee, geen externe request. pl = puzzeltaal meesturen (ChiefDaily).
+   place (optioneel, 2026-11-30, ChiefHearts): plaats aan tafel → score getoond als "N pts · 1st" (ook bij 0 punten). */
 const SOURCES=[
   {id:"daily",name:"ChiefDaily",short:"Daily",api:"/chiefdaily/api/today-status",home:"/chiefdaily/",family:"/chiefdaily/family",pl:true,
    items:[["guess","Guess","Raden"],["ladder","Ladder","Ladder"],["ring","Ring","Ring"],["cipher","Cipher","Geheimschrift"],
           ["swap","Swap","Wissel"],["chain","Chain","Ketting"]],link:id=>"/chiefdaily/"+id+"/"},
   {id:"solitaire",name:"ChiefSolitaire",short:"Solitaire",api:"/chiefsolitaire/api/today-status",home:"/chiefsolitaire/",family:"/chiefsolitaire/family",pl:false,
-   items:[["klondike","Klondike","Klondike"],["freecell","FreeCell","FreeCell"],["spider","Spider","Spider"]],link:()=>"/chiefsolitaire/"}
+   items:[["klondike","Klondike","Klondike"],["freecell","FreeCell","FreeCell"],["spider","Spider","Spider"]],link:()=>"/chiefsolitaire/"},
+  {id:"hearts",name:"ChiefHearts",short:"Hearts",api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
+   items:[["daily","Daily","Daily"]],link:()=>"/chiefhearts/"}
 ];
 const SHARE_URL="https://www.chiefke.com/chieftoday/",DAYS=60,TIMEOUT=8000,LS_LANG="chiefke.lang",LS_PL="chiefdaily.pl";
 const T={
   en:{title:"Today",lead:"All of today's daily puzzles on one page.",share:"Share today",howto:"How to play",home:"All games",
       not_started:"Not played yet",in_progress:"In progress",solved:"Solved",failed:"Failed",given_up:"Gave up",soon:"Coming soon",
       loading:"Loading…",err:"Couldn't load",retry:"Retry",family:"Family",pts:"{n} pts",moves:"{n} moves",
+      places:["1st","2nd","3rd","4th"],
       streak1:"day streak",streakN:"day streak",streak0:"Start your streak today",best:"Best: {n}",
       copied:"Copied — paste it anywhere.",manual:"Select the text below and copy it.",nothing:"Nothing to share yet.",
       months:["January","February","March","April","May","June","July","August","September","October","November","December"]},
   nl:{title:"Vandaag",lead:"Alle dagpuzzels van vandaag op één pagina.",share:"Deel vandaag",howto:"Hoe speel je",home:"Alle spellen",
       not_started:"Nog niet gespeeld",in_progress:"Bezig",solved:"Opgelost",failed:"Mislukt",given_up:"Opgegeven",soon:"Binnenkort",
       loading:"Laden…",err:"Kon niet laden",retry:"Opnieuw",family:"Familie",pts:"{n} ptn",moves:"{n} zetten",
+      places:["1e","2e","3e","4e"],
       streak1:"dag op rij",streakN:"dagen op rij",streak0:"Begin vandaag aan je reeks",best:"Beste: {n}",
       copied:"Gekopieerd — plak het waar je wil.",manual:"Selecteer de tekst hieronder en kopieer hem.",nothing:"Nog niets om te delen.",
       months:["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"]}
@@ -264,6 +269,9 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function itemsOf(src){const d=S.data[src.id];const map={};if(d)for(const it of d.items)if(it&&typeof it.id==="string")map[it.id]=it;return map}
 function scoreText(it){
   if(!it)return "";
+  if(Number.isInteger(it.place)&&it.place>=1&&typeof it.score==="number"){      // plaats aan tafel (lager = beter)
+    const pl=t("places")[it.place-1];return t("pts",it.score)+(pl?" · "+pl:"");
+  }
   if(typeof it.score==="number"&&it.score>0)return t("pts",it.score);
   if(it.status!=="not_started"&&typeof it.moves==="number"&&it.moves>0)return t("moves",it.moves);
   return "";

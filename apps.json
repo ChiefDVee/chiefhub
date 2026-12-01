@@ -104,11 +104,11 @@
       "play_now": "/chiefpairs/?start=1",
       "tag": "Card game",
       "category": "GameApplication",
-      "desc": "Flip two cards, find the identical pairs. Solo on the clock or against bots.",
+      "desc": "Flip two cards, find the identical pairs. Solo on the clock, against bots or online with friends.",
       "points": [
         "6 to 52 pairs from a real deck, fairly shuffled",
         "Solo timer and move count, or 1–3 bots (Easy, Medium, Hard)",
-        "More card games right here on chiefke.com"
+        "Online with friends: open a room and share the link"
       ],
       "continue_key": "chiefpairs.game",
       "continue_pattern": "^[a-z0-9]{6,32}$"
@@ -120,10 +120,11 @@
       "url": "https://www.chiefshuffle.com/rami/",
       "tag": "Card game",
       "category": "GameApplication",
-      "desc": "Rummy with two decks and four jokers: build runs and sets, open with 50, go out first. Lowest score wins. Against bots or pass-and-play.",
+      "desc": "Rummy with two decks and four jokers: build runs and sets, open with 50, go out first. Lowest score wins. Against bots, pass-and-play or online with friends.",
       "points": [
         "2 to 6 players, bots from Easy to Hard",
-        "Drag or tap cards onto the table, groups sort themselves"
+        "Drag or tap cards onto the table, groups sort themselves",
+        "Online with friends: open a room and share the link"
       ],
       "continue_key": "chieframi.game",
       "continue_pattern": "^[A-Za-z0-9]{6,32}$"

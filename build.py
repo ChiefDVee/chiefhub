@@ -312,7 +312,20 @@ def render_cards(groups, nl, indent):
     return nl.join(out)
 
 
+# [2026-12-01] Officiële profielen van chiefke.com voor zoekmachines: enkel als sameAs in een Organization-blok (JSON-LD,
+# tweede script na de ItemList), nooit als zichtbare link of footer (footer = brand-sync). Een link is geen extern request.
+ORG_NAME = "Chiefke"
+SAME_AS = ["https://x.com/ChiefXBelgium", "https://www.facebook.com/playchiefgames"]
+
+
 def render_jsonld(apps, nl, indent):
+    org = {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": ORG_NAME,
+        "url": "https://chiefke.com/",
+        "sameAs": SAME_AS,
+    }
     data = {
         "@context": "https://schema.org",
         "@type": "ItemList",
@@ -335,8 +348,10 @@ def render_jsonld(apps, nl, indent):
             for i, app in enumerate(apps)
         ],
     }
-    body = json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
-    lines = ['<script type="application/ld+json">'] + body.split("\n") + ["</script>"]
+    lines = []
+    for block in (data, org):     # ItemList eerst (tests en guards lezen het eerste blok), dan Organization
+        body = json.dumps(block, ensure_ascii=False, indent=2).replace("</", "<\\/")
+        lines += ['<script type="application/ld+json">'] + body.split("\n") + ["</script>"]
     return nl.join(indent + l for l in lines)
 
 

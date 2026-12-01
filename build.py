@@ -56,6 +56,14 @@
 # blijft in JSON-LD), apps[].play_now ("/chief…"-pad dat een gast meteen in een spel zet, enige toegelaten query = ?start=1
 # [2026-11-30]; ongeldig → exit 2, geen enkele → exit 2), apps[].continue_key + continue_pattern (localStorage-key van een lopend spel op dezelfde origin + regex op de
 # waarde; de waarde wordt nooit getoond). Latest updates: LATEST_N = 5, onder de spelsecties.
+# [2026-12-01 og-cachebust] Elke og:image, og:image:secure_url, twitter:image en JSON-LD "image" in elke HTML van de hub
+# krijgt ?v=<eerste 10 hex van de sha256 van het beeld> (zelfde schema als chief_assets.file_version / asset_url() van de
+# Flask-sites): crawlers (Facebook, X, LinkedIn, Slack) cachen een beeld per URL, een vervangen beeld onder dezelfde
+# naam bleef oud. Pad en bestandsnaam blijven; enkel de query. Canonical, og:url en deellinks krijgen nooit ?v=.
+# Pages-modus: index.html, dice/bingo/today/qotd en de updates-pagina's (elk HTML-bestand met og:image) → --check
+# bewaakt de hash (beeld gewijzigd = stale). Doelmodus: target_files stempelt elk HTML-bestand vóór de URL-herschrijving.
+# og_versioner() is ook de stempel van de fees-uitvoer in 21_CHIEFKE/chiefke/sitebuild.py (geen tweede implementatie).
+# Beeld ontbreekt of host onbekend → exit 2.
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -63,6 +71,7 @@
 # Exit    : 0 = ok/up-to-date, 1 = --check: iets verouderd,
 #           2 = apps.json, markers, een changelog of de urlmap ongeldig/ontbrekend, of usage
 # ============================================================
+import hashlib
 import html
 import json
 import os
@@ -719,6 +728,71 @@ def replace_block(src, name, render, nl):
     return pat.sub(lambda m: m.group(1) + nl + render(nl, indent) + nl + indent + m.group(5), src)
 
 
+# ---------------------------------------------------------------------- og-beelden met ?v= (2026-12-01)
+OG_HASH_LEN = 10      # = chief_assets.HASH_LEN van de Flask-sites (sha256-prefix van de inhoud)
+OG_HOSTS = ("chiefke.com", "www.chiefke.com")
+OG_META_RX = re.compile(r'(<meta\s+(?:property="og:image(?::secure_url)?"|name="twitter:image")\s+content=")'
+                        r'(https://[^"?#]+)(?:\?v=[0-9a-f]*)?(")')
+OG_LDBLOCK_RX = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
+OG_LDIMG_RX = re.compile(r'("image"\s*:\s*")(https://[^"?#]+)(?:\?v=[0-9a-f]*)?(")')
+
+
+class OgImageError(ValueError):
+    """og-beeld ontbreekt of hoort niet bij deze site."""
+
+
+def og_versioner(root, hosts):
+    """→ stamp(text): ?v=<inhoudshash> op elke og:image(:secure_url), twitter:image en JSON-LD "image"-URL. De URL
+    (https://<host in hosts>/<pad>) wijst naar <root>/<pad>; hash één keer per bestand. Idempotent (oude ?v= vervangen)."""
+    root = os.path.abspath(root)
+    cache = {}
+
+    def version(url):
+        host, _, path = url[len("https://"):].partition("/")
+        if host not in hosts:
+            raise OgImageError("og-beeld op een vreemde host (verwacht %s): %s" % ("|".join(hosts), url))
+        f = os.path.normpath(os.path.join(root, *path.split("/")))
+        if not f.startswith(root + os.sep) or not os.path.isfile(f):
+            raise OgImageError("og-beeld ontbreekt: %s → %s" % (url, f))
+        if f not in cache:
+            with open(f, "rb") as fh:
+                cache[f] = hashlib.sha256(fh.read()).hexdigest()[:OG_HASH_LEN]
+        return cache[f]
+
+    def sub(m):
+        return m.group(1) + m.group(2) + "?v=" + version(m.group(2)) + m.group(3)
+
+    def stamp(text):
+        text = OG_META_RX.sub(sub, text)
+        return OG_LDBLOCK_RX.sub(lambda b: b.group(1) + OG_LDIMG_RX.sub(sub, b.group(2)) + b.group(3), text)
+    return stamp
+
+
+def hub_og_stamp():
+    """Stempel voor de hub-bronnen (https://chiefke.com/… en www → deze repo); OgImageError = exit 2."""
+    inner = og_versioner(HERE, OG_HOSTS)
+
+    def stamp(text):
+        try:
+            return inner(text)
+        except OgImageError as e:
+            fail(str(e))
+    return stamp
+
+
+def og_pages():
+    """Elk HTML-bestand van de hub met og:image (Pages-modus), zonder repo-/bronmappen."""
+    out = []
+    for base, subdirs, files in os.walk(HERE):
+        subdirs[:] = sorted(d for d in subdirs if d not in TARGET_SKIP_DIRS and not d.startswith("."))
+        for name in sorted(files):
+            if name.endswith(".html"):
+                p = os.path.join(base, name)
+                if 'property="og:image"' in read_text(p):
+                    out.append(p)
+    return out
+
+
 # ---------------------------------------------------------------------- doelmodus (chiefke-app, 2026-11-27)
 TARGETS = ("chiefke",)
 DEFAULT_URLMAP = os.path.join(HERE, "..", "21_CHIEFKE", "chiefke", "mounts.json")
@@ -801,8 +875,10 @@ def link_relativizer(origin):
 
 def target_files(generated, rewrite, dirs, relativize=None):
     """→ {relatief pad in de uitvoer: bytes}: elk bestand van de hub (min TARGET_SKIP_*), gegenereerde inhoud waar
-    build.py die maakt, tekstbestanden herschreven, mappen hernoemd; sitemap.xml → sitemap-hub.xml."""
+    build.py die maakt, tekstbestanden herschreven, mappen hernoemd; sitemap.xml → sitemap-hub.xml.
+    [og-cachebust] HTML: og-beelden gestempeld (?v=) vóór de herschrijving (bron-URL's → bestanden in deze repo)."""
     out = {}
+    stamp = hub_og_stamp()
     for base, subdirs, files in os.walk(HERE):
         rel_base = os.path.relpath(base, HERE)
         subdirs[:] = sorted(d for d in subdirs if d not in TARGET_SKIP_DIRS and not d.startswith("."))
@@ -823,7 +899,10 @@ def target_files(generated, rewrite, dirs, relativize=None):
                 with open(src, "rb") as f:
                     data = f.read()
             if name.endswith(TARGET_TEXT):
-                text = rewrite(data.decode("utf-8"))
+                text = data.decode("utf-8")
+                if name.endswith(".html"):
+                    text = stamp(text)
+                text = rewrite(text)
                 if relativize is not None and name.endswith(".html"):
                     text = relativize(text)
                 data = text.encode("utf-8")
@@ -969,6 +1048,14 @@ def main():
             continue
         todo.append(build_own_page(cfg, data))
         todo.append(build_updates_page(cfg, data))
+    # [og-cachebust] ?v= op de og-beelden van elk gegenereerd bestand en van elke andere hub-pagina met og:image (qotd/)
+    stamp = hub_og_stamp()
+    todo = [(p, old, stamp(new) if p.endswith(".html") else new) for p, old, new in todo]
+    done = {p for p, _old, _new in todo}
+    for p in og_pages():
+        if p not in done:
+            text = read_text(p)
+            todo.append((p, text, stamp(text)))
     stale = [p for p, old, new in todo if old != new]
     if not stale:
         print("index.html up-to-date (%d apps, %d sections, %d changelogs)" % (len(apps), len(groups), len(logs)))

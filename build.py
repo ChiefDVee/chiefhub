@@ -87,8 +87,9 @@ REQUIRED = ("name", "section", "short", "url", "tag", "category", "desc", "point
 SECTION_ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 # [2026-11-21] Eén vaste beschrijving voor <meta name="description">, og:description én twitter:description,
 # max META_MAX tekens (Google/WhatsApp kappen ±155 af). Bewust NIET uit apps.json: groeit niet mee met nieuwe apps.
-META_DESCRIPTION = ("Small tools, no accounts, no strings: free card games, dice games, word puzzles "
-                    "and Bitcoin tools by @ChiefXBelgium.")
+# [2026-12-01] tijdloos (geen app-namen/aantallen); was "Small tools, no accounts, no strings: free card games, …"
+META_DESCRIPTION = ("Free card, word, dice and logic games plus daily puzzles in your browser. "
+                    "No app, no account.")
 META_MAX = 155
 NAME_PREFIX = "Chief"  # kaarttitel: NAME_PREFIX + <span class="name-accent">rest</span>
 # [2026-11-26] Changelogs: (id, spelnaam, pad t.o.v. 14_CHIEFHUB, updates-URL, eigen pagina op chiefke.com of None).
@@ -329,7 +330,7 @@ def render_jsonld(apps, nl, indent):
     data = {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        "name": "Chief's Tools",
+        "name": "Chiefke — free games & daily puzzles",   # [2026-12-01] was "Chief's Tools"
         "url": "https://chiefke.com/",
         "itemListElement": [
             {

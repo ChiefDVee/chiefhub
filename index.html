@@ -3,17 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- taal (NL-hub 2026-12-05): LANGBOOT vóór CSS en eerste render, HEAD = title/canonical/hreflang/og per taal; build.py -->
+<!-- LANGBOOT:START -->
+<script>(function(){var K="chiefke.lang";function s(v){try{localStorage.setItem(K,v)}catch(e){}}document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest(".hub-lang a[data-lang]"):null;if(!a)return;s(a.getAttribute("data-lang"));if(location.hash){e.preventDefault();location.href=a.getAttribute("href")+location.hash}});var q=null;try{var m=/[?&]lang=([^&#]*)/.exec(location.search);q=m?decodeURIComponent(m[1]):null}catch(e){}if(q==="nl"){var r=location.search.replace(/([?&])lang=[^&#]*&?/,"$1").replace(/[?&]$/,"");location.replace("/nl/"+r+location.hash);return}if(q==="en"){s("en");return}var v=null;try{v=localStorage.getItem(K)}catch(e){}if(v==="nl")location.replace("/nl/"+location.search+location.hash)})();</script>
+<!-- LANGBOOT:END -->
+<!-- HEAD:START -->
 <title>Chiefke — free games &amp; daily puzzles</title>
+<link rel="canonical" href="https://chiefke.com/">
+<link rel="alternate" hreflang="en" href="https://chiefke.com/">
+<link rel="alternate" hreflang="nl" href="https://chiefke.com/nl/">
+<link rel="alternate" hreflang="x-default" href="https://chiefke.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chiefke.com/">
+<meta property="og:title" content="Chiefke — free games &amp; daily puzzles">
+<meta name="twitter:title" content="Chiefke — free games &amp; daily puzzles">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="nl_BE">
+<!-- HEAD:END -->
 <!-- META:START -->
 <meta name="description" content="Free card, word, dice and logic games plus daily puzzles in your browser. No app store, no account.">
 <meta property="og:description" content="Free card, word, dice and logic games plus daily puzzles in your browser. No app store, no account.">
 <meta name="twitter:description" content="Free card, word, dice and logic games plus daily puzzles in your browser. No app store, no account.">
 <!-- META:END -->
-<link rel="canonical" href="https://chiefke.com/">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://chiefke.com/">
-<meta property="og:title" content="Chiefke — free games &amp; daily puzzles">
-<meta name="twitter:title" content="Chiefke — free games &amp; daily puzzles">
 <meta property="og:image" content="https://chiefke.com/assets/og/chiefke.png?v=eb71b847e5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -463,6 +474,17 @@
     border-radius: var(--chief-radius-pill); color: var(--chief-muted); text-decoration: none;
     font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
   .top-nav a:hover, .top-nav a:focus-visible { color: var(--chief-text); background: var(--chief-surface); }
+  /* EN|NL (NL-hub 2026-12-05): twee links, elke taal zijn eigen URL (/ en /nl/); stijl zoals .chief-lang (legal.css) */
+  .top-in { flex-wrap: wrap; }
+  .top-right { display: flex; align-items: center; gap: var(--chief-space-2); min-width: 0; }
+  .hub-lang { display: inline-flex; flex: none; border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill); overflow: hidden; }
+  .hub-lang a { display: inline-flex; align-items: center; justify-content: center; min-width: var(--chief-tap); min-height: var(--chief-tap);
+    padding: 0 var(--chief-space-2); color: var(--chief-muted); text-decoration: none; touch-action: manipulation;
+    font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
+  .hub-lang a:hover { color: var(--chief-text); }
+  .hub-lang a[aria-current="page"] { background: var(--chief-accent); color: var(--chief-accent-ink); }
+  .hub-lang a:focus-visible { outline: 2px solid var(--chief-text); outline-offset: -3px; }
+  @media (max-width: 420px) { .top-nav { gap: 0; } .top-nav a { padding: 0 var(--chief-space-2); } }
 
   /* hero */
   .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--chief-space-6); align-items: center;
@@ -618,7 +640,10 @@
 <header class="top">
   <div class="wrap top-in">
     <a class="wordmark" href="/">chief<span>ke</span></a>
-    <nav class="top-nav" aria-label="Hub"><a href="#today">Today</a><a href="#games">All games</a></nav>
+    <div class="top-right">
+      <nav class="top-nav" aria-label="Hub"><a href="#today">Today</a><a href="#games">All games</a></nav>
+      <nav class="hub-lang" aria-label="Language"><a href="/" hreflang="en" lang="en" data-lang="en" aria-current="page">EN</a><a href="/nl/" hreflang="nl" lang="nl" data-lang="nl">NL</a></nav>
+    </div>
   </div>
 </header>
 <!-- HEADER:END -->
@@ -855,12 +880,14 @@
     </ul>
   </section>
   <!-- ALSO:END -->
+  <!-- WHY:START -->
   <section class="why" aria-labelledby="why-title">
     <h2 id="why-title">Why these exist</h2>
     <p>Everyone I know — me included — was going mad from the ads. Pop-ups, banners, "watch this video to continue", "create an account first". Just to roll some dice or play a game of cards.</p>
     <p>So I built my own. Some started as games for my daughter, some as tools I needed myself. I put them online because sooner or later everybody runs into ad rage, so you might as well use them too.</p>
     <p>No ads. No signup. No trackers. No personal data collected — there's nothing here worth harvesting anyway. Free, and they stay free. That's the whole business model.</p>
   </section>
+  <!-- WHY:END -->
 </main>
 
 <!-- CHIEF-FOOTER:START -->
@@ -874,7 +901,7 @@
 <!-- CHIEF-FOOTER:END -->
 
 <!-- HUBDATA:START -->
-<script type="application/json" id="hub-data">{"continue": [{"key": "chiefwords.game", "name": "ChiefWords", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefletters.com/words/"}, {"key": "chiefpairs.game", "name": "ChiefPairs", "pattern": "^[a-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/pairs/"}, {"key": "chieframi.game", "name": "ChiefRami", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/rami/"}, {"key": "chiefmahjong.game", "name": "ChiefMahjong", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/mahjong/"}, {"key": "chiefsolitaire.game", "name": "ChiefSolitaire", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/solitaire/"}, {"key": "chiefhearts.game", "name": "ChiefHearts", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/hearts/"}, {"key": "chiefkingen.game", "name": "ChiefKingen", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/kingen/"}, {"key": "chiefyatzy.game", "name": "ChiefYatzy", "pattern": "^[a-z0-9]{6,32}$", "url": "https://www.chiefyatzy.com"}], "continue_max": 3, "play_now": [{"name": "ChiefBits", "url": "/chiefbits/?start=1"}, {"name": "ChiefStars", "url": "/chiefstars/?start=1"}, {"name": "ChiefSix", "url": "/chiefsix/?start=1"}, {"name": "ChiefCode", "url": "/chiefcode/?start=1"}, {"name": "ChiefDaily", "url": "/chiefdaily/guess/"}, {"name": "ChiefPairs", "url": "/chiefpairs/?start=1"}, {"name": "ChiefMahjong", "url": "/chiefmahjong/?start=1"}, {"name": "ChiefSolitaire", "url": "/chiefsolitaire/?start=1"}, {"name": "ChiefKingen", "url": "/chiefkingen/?start=1"}], "t": {"continue_label": "Game in progress", "continue_title": "Continue", "today_all_done": "Done ✓", "today_done": "Done", "today_open": "Open Today →", "today_play": "Play", "today_pts": "{n} pts", "today_row_done": "✓ {x}", "today_soon": "Soon", "today_streak": "{n}-day streak", "today_sum": "{n} of {m} done", "today_title": "Today's puzzles"}, "timeout": 2500}</script>
+<script type="application/json" id="hub-data">{"continue": [{"key": "chiefwords.game", "name": "ChiefWords", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefletters.com/words/"}, {"key": "chiefpairs.game", "name": "ChiefPairs", "pattern": "^[a-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/pairs/"}, {"key": "chieframi.game", "name": "ChiefRami", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/rami/"}, {"key": "chiefmahjong.game", "name": "ChiefMahjong", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/mahjong/"}, {"key": "chiefsolitaire.game", "name": "ChiefSolitaire", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/solitaire/"}, {"key": "chiefhearts.game", "name": "ChiefHearts", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/hearts/"}, {"key": "chiefkingen.game", "name": "ChiefKingen", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/kingen/"}, {"key": "chiefyatzy.game", "name": "ChiefYatzy", "pattern": "^[a-z0-9]{6,32}$", "url": "https://www.chiefyatzy.com"}], "continue_max": 3, "play_now": [{"name": "ChiefBits", "url": "/chiefbits/?start=1"}, {"name": "ChiefStars", "url": "/chiefstars/?start=1"}, {"name": "ChiefSix", "url": "/chiefsix/?start=1"}, {"name": "ChiefCode", "url": "/chiefcode/?start=1"}, {"name": "ChiefDaily", "url": "/chiefdaily/guess/"}, {"name": "ChiefPairs", "url": "/chiefpairs/?start=1"}, {"name": "ChiefMahjong", "url": "/chiefmahjong/?start=1"}, {"name": "ChiefSolitaire", "url": "/chiefsolitaire/?start=1"}, {"name": "ChiefKingen", "url": "/chiefkingen/?start=1"}], "t": {"continue_label": "Game in progress", "continue_title": "Continue", "today_all_done": "Done ✓", "today_done": "Done", "today_open": "Open Today →", "today_play": "Play", "today_pts": "{n} pts", "today_row_done": "✓ {x}", "today_soon": "Soon", "today_streak": "{n}-day streak", "today_streak1": "{n}-day streak", "today_sum": "{n} of {m} done", "today_title": "Today's puzzles"}, "timeout": 2500}</script>
 <!-- HUBDATA:END -->
 <!-- TODAYCORE:START -->
 <script>
@@ -1056,7 +1083,11 @@ function paintContinue(){
    Status per bron parallel, time-out D.timeout per bron; faalt een bron → kaart zonder voortgang, rijen op "Play". */
 const S={data:{},seq:0,t0:0,ms:null,open:null};
 const SVGNS="http://www.w3.org/2000/svg";
-const uiLang=(()=>{const v=lsGet("chiefke.lang");return C.okLang(v)?v:"en"})();
+/* [2026-12-05, NL-hub] taal = die van de pagina (/ = en, /nl/ = nl; <html lang> van build.py), niet localStorage: LANGBOOT
+   heeft de bezoeker al naar de juiste URL gestuurd. LI = index in de [EN, NL]-paren van today-core; links naar een spel op
+   /nl/ krijgen lang=nl (zoals de kaarten van build.py). */
+const uiLang=document.documentElement.lang==="nl"?"nl":"en",LI=uiLang==="nl"?1:0;
+const L=u=>LI?u.replace(/^([^#]*?)(#.*)?$/,(m,b,h)=>b+(b.indexOf("?")<0?"?":"&")+"lang=nl"+(h||"")):u;
 function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function scoreText(it,src){
   if(!it||it.status!=="solved")return "";
@@ -1082,7 +1113,7 @@ function buildToday(){
     const card=multi?el("button","tg-card"):el("a","tg-card");
     if(multi){card.type="button";card.id="tg-btn-"+x.g.id;card.setAttribute("aria-expanded","false");card.setAttribute("aria-controls","tg-rows-"+x.g.id)}
     card.appendChild(thumb(x.g.thumb));
-    const txt=el("span","tg-text");txt.appendChild(el("span","tg-title",x.g.title[0]));txt.appendChild(el("span","tg-desc",x.g.desc[0]));
+    const txt=el("span","tg-text");txt.appendChild(el("span","tg-title",x.g.title[LI]));txt.appendChild(el("span","tg-desc",x.g.desc[LI]));
     const prog=el("span","tg-prog");txt.appendChild(prog);card.appendChild(txt);
     const side=multi?el("span","tg-chev"):el("span","tg-go","→");side.setAttribute("aria-hidden","true");card.appendChild(side);
     li.appendChild(card);
@@ -1090,7 +1121,7 @@ function buildToday(){
       const ul=el("ul","tg-rows");ul.id="tg-rows-"+x.g.id;ul.hidden=true;
       for(const {src,item} of x.items){
         const row=el("a","tg-row");row.dataset.src=src.id;row.dataset.item=item[0];row.dataset.status="none";
-        const rt=el("span","tg-row-text");rt.appendChild(el("span","tg-row-name",item[1]));rt.appendChild(el("span","tg-row-desc",item[3]));
+        const rt=el("span","tg-row-text");rt.appendChild(el("span","tg-row-name",item[1+LI]));rt.appendChild(el("span","tg-row-desc",item[3+LI]));
         const chip=el("span","chip chip--play",T.today_play);row.appendChild(rt);row.appendChild(chip);
         const rli=el("li");rli.appendChild(row);ul.appendChild(rli);x.rows.push({src,item,row,chip});
       }
@@ -1117,18 +1148,18 @@ function paintToday(){
         const {st,it}=itemState(r.src,r.item[0]);
         r.row.dataset.status=st;r.row.classList.toggle("tg-row--soon",st==="soon");
         if(st==="soon"){r.row.removeAttribute("href");r.row.setAttribute("aria-disabled","true")}
-        else{r.row.href=C.itemLink(r.src,r.item[0],pl);r.row.removeAttribute("aria-disabled")}
+        else{r.row.href=L(C.itemLink(r.src,r.item[0],pl));r.row.removeAttribute("aria-disabled")}
         r.chip.className="chip chip--"+(st==="done"||st==="soon"?st:"play");
         r.chip.textContent=st==="soon"?T.today_soon:(st==="done"?fmt(T.today_row_done,{x:scoreText(it,r.src)||T.today_done}):T.today_play);
       }
-    }else{const {src,item}=x.items[0];x.card.href=C.itemLink(src,item[0],pl)}
+    }else{const {src,item}=x.items[0];x.card.href=L(C.itemLink(src,item[0],pl))}
     const all=loaded&&m>0&&n===m;
     x.li.dataset.status=loaded?(all?"done":"play"):"none";
     x.prog.textContent=loaded&&m>0?(all?T.today_all_done:fmt(T.today_sum,{n,m})):"";
   }
   const datas=C.SOURCES.map(s=>S.data[s.id]).filter(Boolean);
   const k=datas.length?C.streak(datas,C.dayOf(datas)):0;
-  $("today-streak").textContent=k>0?fmt(T.today_streak,{n:k}):"";
+  $("today-streak").textContent=k>0?fmt(k===1&&T.today_streak1?T.today_streak1:T.today_streak,{n:k}):"";
 }
 function loadToday(){
   const seq=++S.seq,pl=C.puzzleLang(uiLang);let left=C.SOURCES.length;

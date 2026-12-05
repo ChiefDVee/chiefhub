@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- taal (NL-hub 2026-12-05): LANGBOOT vóór CSS en eerste render, HEAD = title/canonical/hreflang/og per taal; build.py -->
+<!-- LANGBOOT:START -->
+<script>(function(){var K="chiefke.lang";function s(v){try{localStorage.setItem(K,v)}catch(e){}}document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest(".hub-lang a[data-lang]"):null;if(!a)return;s(a.getAttribute("data-lang"));if(location.hash){e.preventDefault();location.href=a.getAttribute("href")+location.hash}});s("nl")})();</script>
+<!-- LANGBOOT:END -->
+<!-- HEAD:START -->
+<title>Chiefke — gratis spellen &amp; dagpuzzels</title>
+<link rel="canonical" href="https://chiefke.com/nl/">
+<link rel="alternate" hreflang="en" href="https://chiefke.com/">
+<link rel="alternate" hreflang="nl" href="https://chiefke.com/nl/">
+<link rel="alternate" hreflang="x-default" href="https://chiefke.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chiefke.com/nl/">
+<meta property="og:title" content="Chiefke — gratis spellen &amp; dagpuzzels">
+<meta name="twitter:title" content="Chiefke — gratis spellen &amp; dagpuzzels">
+<meta property="og:locale" content="nl_BE">
+<meta property="og:locale:alternate" content="en_US">
+<!-- HEAD:END -->
+<!-- META:START -->
+<meta name="description" content="Gratis kaart-, woord-, dobbel- en logicaspellen plus dagpuzzels in je browser. Geen app store, geen account.">
+<meta property="og:description" content="Gratis kaart-, woord-, dobbel- en logicaspellen plus dagpuzzels in je browser. Geen app store, geen account.">
+<meta name="twitter:description" content="Gratis kaart-, woord-, dobbel- en logicaspellen plus dagpuzzels in je browser. Geen app store, geen account.">
+<!-- META:END -->
+<meta property="og:image" content="https://chiefke.com/assets/og/chiefke.png?v=eb71b847e5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://chiefke.com/assets/og/chiefke.png?v=eb71b847e5">
+<meta name="twitter:site" content="@ChiefXBelgium">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- hub-PWA (hubnav 2026-11-27): manifest met scope / (gegenereerd door build.py, kleuren uit de tokens); elk spel houdt
+     zijn eigen manifest met scope = eigen pad -->
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Chief">
+<!-- JSONLD:START -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Chiefke — gratis spellen & dagpuzzels",
+  "url": "https://chiefke.com/nl/",
+  "inLanguage": "nl",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefToday",
+        "url": "https://chiefke.com/today/",
+        "description": "Alle dagpuzzels van vandaag op één pagina: woordpuzzels, logicapuzzels en kaartdeals, met je status en score per puzzel.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefBits",
+        "url": "https://www.chiefke.com/chiefbits/",
+        "description": "Vul het rooster met 0 en 1: nooit drie op een rij, elke lijn in balans. Elke dag een nieuwe puzzel, plus vrij spel op drie niveaus.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefStars",
+        "url": "https://www.chiefke.com/chiefstars/",
+        "description": "Zet één ster in elke rij, kolom en elk gebied, en sterren raken elkaar nooit. Elke dag een nieuwe puzzel, plus vrij spel op drie niveaus.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefSix",
+        "url": "https://www.chiefke.com/chiefsix/",
+        "description": "Zet 1 tot 6 in elke rij, kolom en elk blok van een 6×6-rooster. Elke dag een nieuwe puzzel, plus vrij spel op drie niveaus.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 5,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefCode",
+        "url": "https://www.chiefke.com/chiefcode/",
+        "description": "Kraak de geheime code van gekleurde vormen in zo weinig mogelijk pogingen. Elke dag een nieuwe code, plus vrij spel op drie niveaus.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 6,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefWords",
+        "url": "https://www.chiefletters.com/words/",
+        "description": "Speel een woordspel met lettertegels op een bord, in het Engels of Nederlands. Tegen bots of om beurten op één toestel.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 7,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefDaily",
+        "url": "https://www.chiefletters.com/daily/",
+        "description": "Elke dag kleine woordpuzzels: raad het woord, beklim een ladder, vul de ring, kraak het geheimschrift, wissel letters, koppel een ketting. Voor iedereen dezelfde puzzels, in het Engels of Nederlands.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 8,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefPairs",
+        "url": "https://www.chiefshuffle.com/pairs/",
+        "description": "Draai twee kaarten om en zoek de gelijke paren. Solo tegen de klok, tegen bots of online met vrienden.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 9,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefRami",
+        "url": "https://www.chiefshuffle.com/rami/",
+        "description": "Rami met twee kaartspellen en vier jokers: leg reeksen en sets, open met 50, ga als eerste uit. De laagste score wint. Tegen bots, om beurten op één toestel of online met vrienden.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 10,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefMahjong",
+        "url": "https://www.chiefshuffle.com/mahjong/",
+        "description": "Solitaire met stenen: neem telkens twee gelijke vrije stenen weg tot het bord leeg is. Elk bord is op te lossen. Solo tegen de klok, of race tegen een bot op hetzelfde bord.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 11,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefSolitaire",
+        "url": "https://www.chiefshuffle.com/solitaire/",
+        "description": "Klassieke solitaire in je browser: Klondike, FreeCell en Spider met 1, 2 of 4 kleuren. Tik of sleep je kaarten, met hints en onbeperkt ongedaan maken. Elke dag een nieuwe deal per spel, altijd op te lossen.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 12,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefHearts",
+        "url": "https://www.chiefshuffle.com/hearts/",
+        "description": "Het klassieke slagenspel voor vier: geef drie kaarten door, ontwijk de harten en de schoppenvrouw, of pak ze allemaal. De laagste score wint. Tegen bots, om beurten op één toestel of online met vrienden.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 13,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefKingen",
+        "url": "https://www.chiefshuffle.com/kingen/",
+        "description": "Het Vlaamse kaartspel voor vier: zes spellen waarin je slagen, harten, vrouwen of de hartenheer ontwijkt, daarna vier troefspellen. Het hoogste totaal wint. Tegen bots, om beurten op één toestel of online met vrienden.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 14,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefJINX",
+        "url": "https://www.chiefjinx.com",
+        "description": "Snel kaartspel voor het hele gezin. Race tegen 1–3 bots naar 250 of 500, of speel online: maak een kamer voor 2 tot 4, deel de link, lege plaatsen worden bots. Roep JINX! bij je laatste kaart.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 15,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefCount",
+        "url": "https://chiefcount.com",
+        "description": "Trainer voor de basisstrategie van blackjack. Het huis wint nog altijd, alleen trager.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 16,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefYatzy",
+        "url": "https://www.chiefyatzy.com",
+        "description": "Vijf dobbelstenen, drie worpen, één vakje. Speel tegen bots.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 17,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefDice",
+        "url": "https://chiefke.com/dice/",
+        "description": "Gooi 1 tot 10 dobbelstenen voor elk bordspel. Hou de stenen die je wilt, gooi de rest opnieuw.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 18,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefBingo",
+        "url": "https://chiefke.com/bingo/",
+        "description": "Bingotrekker voor 75 of 90 ballen. Speel met gekochte kaarten, of maak je eigen kaarten met live scores.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 19,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefDCA",
+        "url": "https://chiefdca.com",
+        "description": "Test een Bitcoin-DCA-strategie op de echte koershistoriek.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 20,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefFees",
+        "url": "https://fees.chiefke.com",
+        "description": "Live Bitcoin-fees en mempool. Weet het voor je te veel betaalt.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 21,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefQOTD",
+        "url": "https://chiefke.com/qotd/",
+        "description": "Chiefs Quote Of The Day. Donkere, droge, herkenbare quotes in één doorzoekbaar archief. Neem er een, ze zijn gratis.",
+        "applicationCategory": "EntertainmentApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 22,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": "ChiefMix",
+        "url": "https://chiefmix.com",
+        "description": "AES-256-versleuteling met wachtwoord voor tekst en bestanden. Geen coin mixer: voor berichten, niet voor geld.",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Chiefke",
+  "url": "https://chiefke.com/",
+  "sameAs": [
+    "https://x.com/ChiefXBelgium",
+    "https://www.facebook.com/playchiefgames"
+  ]
+}
+</script>
+<!-- JSONLD:END -->
+<link rel="stylesheet" href="../assets/brand/chief-tokens.css">
+<link rel="stylesheet" href="../assets/brand/chief-footer.css">
+<style>
+  /* Hub v2 fase 1 (2026-11-30): voordeur (kop, hero met Play now, Today-blok, Continue) boven de spelsecties; Also by Chief
+     onderaan. Huisstijl: kleuren/radius/fonts enkel var(--chief-*) (assets/brand/chief-tokens.css via chief-brand-sync),
+     lettergroottes enkel var(--chief-fs-*), gewichten var(--chief-fw-*), bedieningsknoppen ≥ var(--chief-tap), geen hex. */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
+  body {
+    margin: 0; background: var(--chief-bg); color: var(--chief-text);
+    font-family: var(--chief-font-body); font-size: var(--chief-fs-body); line-height: var(--chief-lh-body);
+    min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
+  }
+  [hidden] { display: none !important; }
+  a { color: inherit; }
+  a:focus-visible { outline: 2px solid var(--chief-accent); outline-offset: 2px; }
+  .wrap { width: 100%; max-width: 960px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .name-accent { color: var(--chief-accent); }
+
+  /* kop: wordmark + ankers */
+  .top { border-bottom: 1px solid var(--chief-border); }
+  .top-in { display: flex; align-items: center; justify-content: space-between; gap: var(--chief-space-3); min-height: 56px; }
+  .wordmark { display: inline-flex; align-items: center; min-height: var(--chief-tap); text-decoration: none; color: var(--chief-text);
+    font-size: var(--chief-fs-wordmark); font-weight: var(--chief-fw-heavy); letter-spacing: -0.02em; }
+  .wordmark span { color: var(--chief-accent); }
+  .top-nav { display: flex; gap: var(--chief-space-1); }
+  .top-nav a { display: inline-flex; align-items: center; min-height: var(--chief-tap); padding: 0 var(--chief-space-3);
+    border-radius: var(--chief-radius-pill); color: var(--chief-muted); text-decoration: none;
+    font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
+  .top-nav a:hover, .top-nav a:focus-visible { color: var(--chief-text); background: var(--chief-surface); }
+  /* EN|NL (NL-hub 2026-12-05): twee links, elke taal zijn eigen URL (/ en /nl/); stijl zoals .chief-lang (legal.css) */
+  .top-in { flex-wrap: wrap; }
+  .top-right { display: flex; align-items: center; gap: var(--chief-space-2); min-width: 0; }
+  .hub-lang { display: inline-flex; flex: none; border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill); overflow: hidden; }
+  .hub-lang a { display: inline-flex; align-items: center; justify-content: center; min-width: var(--chief-tap); min-height: var(--chief-tap);
+    padding: 0 var(--chief-space-2); color: var(--chief-muted); text-decoration: none; touch-action: manipulation;
+    font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
+  .hub-lang a:hover { color: var(--chief-text); }
+  .hub-lang a[aria-current="page"] { background: var(--chief-accent); color: var(--chief-accent-ink); }
+  .hub-lang a:focus-visible { outline: 2px solid var(--chief-text); outline-offset: -3px; }
+  @media (max-width: 420px) { .top-nav { gap: 0; } .top-nav a { padding: 0 var(--chief-space-2); } }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--chief-space-6); align-items: center;
+    padding: var(--chief-space-7) 0 var(--chief-space-2); }
+  .hero h1 { margin: 0; font-size: var(--chief-fs-title); font-weight: var(--chief-fw-heavy); line-height: var(--chief-lh-tight); letter-spacing: -0.02em; }
+  .hero-l1, .hero-l2 { display: block; }
+  .hero-l2 { color: var(--chief-accent); }
+  .hero-lead { margin: var(--chief-space-3) 0 0; max-width: 36rem; color: var(--chief-muted); font-size: var(--chief-fs-lg); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--chief-space-3); margin-top: var(--chief-space-5); }
+  .btn-play, .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: var(--chief-space-2);
+    min-height: var(--chief-tap-big); border-radius: var(--chief-radius-pill); text-decoration: none; font-size: var(--chief-fs-btn); }
+  .btn-play { padding: 0 var(--chief-space-6); background: var(--chief-accent); color: var(--chief-accent-ink); font-weight: var(--chief-fw-heavy); }
+  .btn-play:hover { filter: brightness(1.08); }
+  .btn-ghost { padding: 0 var(--chief-space-5); border: 1px solid var(--chief-border-strong); font-weight: var(--chief-fw-bold); }
+  .btn-ghost:hover, .btn-ghost:focus-visible { border-color: var(--chief-accent); }
+  .btn-icon { flex: none; }
+  .thumb-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .hero-mosaic { display: none; }
+  @media (min-width: 800px) {
+    .hero { grid-template-columns: minmax(0, 1fr) auto; }
+    .hero-mosaic { display: grid; grid-template-columns: repeat(3, 72px); gap: var(--chief-space-2); list-style: none; margin: 0; padding: 0; }
+    .hero-mosaic li { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; background: var(--chief-surface);
+      border: 1px solid var(--chief-border); border-radius: var(--chief-radius); }
+    .mosaic-thumb { display: block; width: 64px; height: 43px; }
+  }
+
+  /* blokken: Today, Continue, Latest, Also */
+  .block { margin-top: var(--chief-space-7); }
+  .block-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--chief-space-1) var(--chief-space-4);
+    margin: 0 0 var(--chief-space-3); }
+  .block-head .section-title { margin: 0; }
+  .section-title { margin: 0 0 var(--chief-space-3); font-size: var(--chief-fs-lg); font-weight: var(--chief-fw-bold); letter-spacing: -0.01em; color: var(--chief-text); }
+  /* Today-blok (2026-12-05): 4 groepkaarten (beeld + titel + wat het is + voortgang); meerdere items = inline openklappen
+     (echte <button>, aria-expanded, max. één open), één item = link. Beelden = sprite uit src/thumbs/ (build.py). */
+  .today-streak { margin: 0; color: var(--chief-accent); font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); font-variant-numeric: tabular-nums; }
+  .today-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--chief-space-2); align-items: start; list-style: none; margin: 0; padding: 0; }
+  @media (min-width: 640px) { .today-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--chief-space-3); } }
+  .tg { background: var(--chief-surface); border: 1px solid var(--chief-border); border-radius: var(--chief-radius); overflow: hidden; }
+  .tg:hover, .tg.is-open { border-color: var(--chief-border-strong); }
+  .tg-card { display: grid; grid-template-columns: 72px minmax(0, 1fr) 20px; align-items: center; gap: var(--chief-space-3);
+    width: 100%; min-height: var(--chief-tap); margin: 0; padding: var(--chief-space-3); border: 0; background: none; color: var(--chief-text);
+    font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+  .tg-card:hover, .tg-card:focus-visible { background: var(--chief-surface-2); }
+  .tg-card:focus-visible, .tg-row:focus-visible { outline: 2px solid var(--chief-accent); outline-offset: -2px; }
+  .tg-thumb { display: block; width: 72px; height: 48px; border-radius: var(--chief-radius-sm); background: var(--chief-bg); }
+  .tg-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .tg-title { font-size: var(--chief-fs-md); font-weight: var(--chief-fw-heavy); line-height: var(--chief-lh-tight); }
+  .tg-desc { font-size: var(--chief-fs-sm); color: var(--chief-muted); line-height: var(--chief-lh-tight); }
+  .tg-prog { font-size: var(--chief-fs-xs); font-weight: var(--chief-fw-bold); color: var(--chief-muted); font-variant-numeric: tabular-nums; }
+  .tg-prog:empty { display: none; }
+  .tg[data-status="done"] .tg-prog { color: var(--chief-ok); }
+  .tg-chev { justify-self: end; width: 9px; height: 9px; border-right: 2px solid var(--chief-muted); border-bottom: 2px solid var(--chief-muted);
+    transform: translateY(-2px) rotate(45deg); transition: transform .15s ease; }
+  .tg-go { justify-self: end; color: var(--chief-accent); font-weight: var(--chief-fw-bold); }
+  .tg-card[aria-expanded="true"] .tg-chev { transform: translateY(2px) rotate(-135deg); }
+  .tg-rows { list-style: none; margin: 0; padding: 0 var(--chief-space-3) var(--chief-space-2); }
+  .tg-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--chief-space-1) var(--chief-space-3);
+    min-height: var(--chief-tap); padding: var(--chief-space-2) var(--chief-space-1); border-top: 1px solid var(--chief-border);
+    color: var(--chief-text); text-decoration: none; }
+  a.tg-row:hover .tg-row-name { color: var(--chief-accent); }
+  .tg-row--soon { color: var(--chief-muted); }
+  .tg-row-text { display: flex; flex-direction: column; min-width: 0; }
+  .tg-row-name { font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
+  .tg-row-desc { font-size: var(--chief-fs-xs); color: var(--chief-muted); }
+  .chip { display: inline-flex; align-items: center; padding: 2px var(--chief-space-2); white-space: nowrap;
+    border-radius: var(--chief-radius-pill); font-size: var(--chief-fs-xs); font-weight: var(--chief-fw-bold); font-variant-numeric: tabular-nums; }
+  .chip--play { background: var(--chief-accent-dim); color: var(--chief-accent); }
+  .chip--done { background: var(--chief-ok-dim); color: var(--chief-ok); }
+  .chip--soon { background: var(--chief-surface-2); color: var(--chief-muted); }
+  @media (prefers-reduced-motion: reduce) { .tg-chev { transition: none; } }
+  .block-more { margin: var(--chief-space-2) 0 0; }
+  .more-link { display: inline-flex; align-items: center; min-height: var(--chief-tap); color: var(--chief-accent); text-decoration: none;
+    font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
+  .more-link:hover, .more-link:focus-visible { text-decoration: underline; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: var(--chief-space-2); list-style: none; margin: 0; padding: 0; }
+  .pill-row li { max-width: 100%; }
+  .pill-link { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; min-height: var(--chief-tap);
+    padding: var(--chief-space-1) var(--chief-space-4); border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill);
+    background: var(--chief-surface); text-decoration: none; font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
+  .pill-link:hover, .pill-link:focus-visible { border-color: var(--chief-accent); }
+  .pill-sep, .pill-short { color: var(--chief-muted); font-weight: normal; white-space: pre; }
+  .continue .pill-link { border-color: var(--chief-accent); }
+
+  /* spelsecties (kaartgrid uit apps.json) */
+  main { flex: 1; padding-bottom: var(--chief-space-7); }
+  .games { margin-top: var(--chief-space-7); scroll-margin-top: var(--chief-space-4); }
+  .apps-section + .apps-section { margin-top: var(--chief-space-7); }
+  .grid { display: grid; grid-template-columns: 1fr; gap: var(--chief-space-3); list-style: none; margin: 0; padding: 0; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); gap: var(--chief-space-4); } }
+  .card {
+    display: flex; flex-direction: column; height: 100%; padding: var(--chief-space-5);
+    background: var(--chief-surface); border: 1px solid var(--chief-border); border-radius: var(--chief-radius);
+    text-decoration: none; transition: border-color .15s ease, background .15s ease, transform .15s ease;
+  }
+  .card:hover, .card:focus-visible { border-color: var(--chief-accent); background: var(--chief-surface-2); transform: translateY(-2px); }
+  .card-thumb { display: block; width: 96px; height: 64px; margin: 0 0 var(--chief-space-3); border-radius: var(--chief-radius-sm); background: var(--chief-bg); }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--chief-space-2); }
+  .card h3 { margin: 0; font-size: var(--chief-fs-lg); font-weight: var(--chief-fw-bold); }
+  .tag { flex: none; padding: 3px 9px; border-radius: var(--chief-radius-pill); color: var(--chief-accent); background: var(--chief-accent-dim);
+    font-size: var(--chief-fs-xs); font-weight: var(--chief-fw-bold); letter-spacing: .06em; text-transform: uppercase; }
+  .card p { margin: var(--chief-space-2) 0 var(--chief-space-3); color: var(--chief-muted); }
+  .points { list-style: none; margin: 0 0 var(--chief-space-4); padding: 0; font-size: var(--chief-fs-sm); color: var(--chief-text); }
+  .points li { position: relative; padding-left: 16px; margin: 4px 0; }
+  .points li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--chief-accent); }
+  .host { margin-top: auto; font-size: var(--chief-fs-sm); color: var(--chief-muted); font-family: var(--chief-font-mono); word-break: break-all; }
+  .host::after { content: " →"; color: var(--chief-accent); }
+
+  /* Latest updates (build.py uit de changelogs van elk spel) */
+  .latest { margin-top: var(--chief-space-7); }
+  .latest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--chief-space-2); }
+  .latest-item { display: grid; gap: var(--chief-space-1); padding: var(--chief-space-3) var(--chief-space-4); min-height: var(--chief-tap);
+    color: var(--chief-text); text-decoration: none; background: var(--chief-surface); border: 1px solid var(--chief-border); border-radius: var(--chief-radius); }
+  .latest-item:hover, .latest-item:focus-visible { border-color: var(--chief-accent); }
+  .latest-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--chief-space-2); font-size: var(--chief-fs-sm); color: var(--chief-muted); }
+  .latest-game { font-weight: var(--chief-fw-bold); color: var(--chief-text); }
+  .latest-kind { text-transform: uppercase; letter-spacing: .06em; font-size: var(--chief-fs-xs); }
+  .latest-text { font-size: var(--chief-fs-body); line-height: var(--chief-lh-body); }
+
+  .why { margin-top: var(--chief-space-7); padding: var(--chief-space-5); border: 1px dashed var(--chief-border); border-radius: var(--chief-radius); color: var(--chief-muted); }
+  .why h2 { margin: 0 0 var(--chief-space-2); font-size: var(--chief-fs-md); color: var(--chief-text); }
+  .why p { margin: 0; max-width: 46em; }
+  .why p + p { margin-top: var(--chief-space-3); }
+
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+</style>
+</head>
+<body>
+<!-- THUMBS:START -->
+<svg class="thumb-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="th-bingo" viewBox="0 0 96 64"><rect x="8" y="10" width="44" height="51" rx="4" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1"/><rect x="10" y="12" width="40" height="5" rx="2" style="fill:var(--chief-accent)"/><rect x="10" y="19" width="12" height="12" rx="1.6" style="fill:var(--chief-bg)"/><circle cx="16" cy="25" r="4.2" style="fill:var(--chief-accent)"/><rect x="24" y="19" width="12" height="12" rx="1.6" style="fill:var(--chief-bg)"/><rect x="38" y="19" width="12" height="12" rx="1.6" style="fill:var(--chief-bg)"/><rect x="10" y="33" width="12" height="12" rx="1.6" style="fill:var(--chief-bg)"/><rect x="24" y="33" width="12" height="12" rx="1.6" style="fill:var(--chief-bg)"/><circle cx="30" cy="39" r="4.2" style="fill:var(--chief-accent)"/><rect x="38" y="33" width="12" height="12" rx="1.6" style="fill:var(--chief-bg)"/><rect x="10" y="47" width="12" height="12" rx="1.6" style="fill:var(--chief-bg)"/><rect x="24" y="47" width="12" height="12" rx="1.6" style="fill:var(--chief-bg)"/><circle cx="30" cy="53" r="4.2" style="fill:var(--chief-accent)"/><rect x="38" y="47" width="12" height="12" rx="1.6" style="fill:var(--chief-bg)"/><circle cx="68" cy="22" r="12" style="fill:var(--chief-chart-2)"/><circle cx="68" cy="22" r="6.96" style="fill:var(--chief-card-face)"/><path d="M0 0 H10 L4 14" transform="translate(64.88 17.63) scale(0.62)" style="fill:none;stroke:var(--chief-bg);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><circle cx="77" cy="46" r="11" style="fill:var(--chief-accent)"/><circle cx="77" cy="46" r="6.38" style="fill:var(--chief-card-face)"/><path d="M9 0 H1.5 V6.3 A5 4.5 0 1 1 0.9 12.1" transform="translate(74.14 42) scale(0.57)" style="fill:none;stroke:var(--chief-bg);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><circle cx="56" cy="47" r="9" style="fill:var(--chief-card-green)"/><circle cx="56" cy="47" r="5.22" style="fill:var(--chief-card-face)"/><path d="M2.5 14 L8.7 7 M5 9 A4.75 4.5 0 0 0 5 0 A4.75 4.5 0 0 0 5 9 Z" transform="translate(53.78 43.72) scale(0.47)" style="fill:none;stroke:var(--chief-bg);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/></symbol>
+  <symbol id="th-bits" viewBox="0 0 96 64"><rect x="20.6" y="4.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><path d="M0 3 L3 0 V14" transform="translate(26.22 7.36) scale(0.52)" style="fill:none;stroke:var(--chief-text);stroke-width:3.08;stroke-linecap:round;stroke-linejoin:round"/><rect x="34.6" y="4.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><path d="M4 0 A4 7 0 0 0 4 14 A4 7 0 0 0 4 0 Z" transform="translate(38.92 7.36) scale(0.52)" style="fill:none;stroke:var(--chief-text);stroke-width:3.08;stroke-linecap:round;stroke-linejoin:round"/><rect x="48.6" y="4.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><path d="M4 0 A4 7 0 0 0 4 14 A4 7 0 0 0 4 0 Z" transform="translate(52.92 7.36) scale(0.52)" style="fill:none;stroke:var(--chief-accent);stroke-width:3.08;stroke-linecap:round;stroke-linejoin:round"/><rect x="62.6" y="4.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><path d="M0 3 L3 0 V14" transform="translate(68.22 7.36) scale(0.52)" style="fill:none;stroke:var(--chief-text);stroke-width:3.08;stroke-linecap:round;stroke-linejoin:round"/><rect x="20.6" y="18.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><path d="M0 3 L3 0 V14" transform="translate(26.22 21.36) scale(0.52)" style="fill:none;stroke:var(--chief-accent);stroke-width:3.08;stroke-linecap:round;stroke-linejoin:round"/><rect x="34.6" y="18.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><path d="M0 3 L3 0 V14" transform="translate(40.22 21.36) scale(0.52)" style="fill:none;stroke:var(--chief-text);stroke-width:3.08;stroke-linecap:round;stroke-linejoin:round"/><rect x="48.6" y="18.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><path d="M4 0 A4 7 0 0 0 4 14 A4 7 0 0 0 4 0 Z" transform="translate(52.92 21.36) scale(0.52)" style="fill:none;stroke:var(--chief-text);stroke-width:3.08;stroke-linecap:round;stroke-linejoin:round"/><rect x="62.6" y="18.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><rect x="20.6" y="32.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><path d="M4 0 A4 7 0 0 0 4 14 A4 7 0 0 0 4 0 Z" transform="translate(24.92 35.36) scale(0.52)" style="fill:none;stroke:var(--chief-text);stroke-width:3.08;stroke-linecap:round;stroke-linejoin:round"/><rect x="34.6" y="32.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><rect x="48.6" y="32.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><path d="M0 3 L3 0 V14" transform="translate(54.22 35.36) scale(0.52)" style="fill:none;stroke:var(--chief-text);stroke-width:3.08;stroke-linecap:round;stroke-linejoin:round"/><rect x="62.6" y="32.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><path d="M0 3 L3 0 V14" transform="translate(68.22 35.36) scale(0.52)" style="fill:none;stroke:var(--chief-accent);stroke-width:3.08;stroke-linecap:round;stroke-linejoin:round"/><rect x="20.6" y="46.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><path d="M0 3 L3 0 V14" transform="translate(26.22 49.36) scale(0.52)" style="fill:none;stroke:var(--chief-text);stroke-width:3.08;stroke-linecap:round;stroke-linejoin:round"/><rect x="34.6" y="46.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><path d="M4 0 A4 7 0 0 0 4 14 A4 7 0 0 0 4 0 Z" transform="translate(38.92 49.36) scale(0.52)" style="fill:none;stroke:var(--chief-accent);stroke-width:3.08;stroke-linecap:round;stroke-linejoin:round"/><rect x="48.6" y="46.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><rect x="62.6" y="46.6" width="12.8" height="12.8" rx="2.1" style="fill:var(--chief-surface-2)"/><path d="M4 0 A4 7 0 0 0 4 14 A4 7 0 0 0 4 0 Z" transform="translate(66.92 49.36) scale(0.52)" style="fill:none;stroke:var(--chief-text);stroke-width:3.08;stroke-linecap:round;stroke-linejoin:round"/></symbol>
+  <symbol id="th-code" viewBox="0 0 96 64"><rect x="6" y="8" width="84" height="20" rx="5" style="fill:var(--chief-surface-2)"/><circle cx="17" cy="18" r="4.6" style="fill:var(--chief-accent)"/><rect x="27.04" y="14.04" width="7.91" height="7.91" rx="0.92" style="fill:var(--chief-card-blue)"/><path d="M45 12.94 L50.06 18 L45 23.06 L39.94 18Z" style="fill:var(--chief-card-face)"/><path d="M59 13.54 L63.46 21.27 L54.54 21.27Z" style="fill:var(--chief-card-green)"/><circle cx="74" cy="18" r="2.1" style="fill:var(--chief-text)"/><circle cx="86" cy="18" r="1.7" style="fill:none;stroke:var(--chief-text);stroke-width:1;stroke-linecap:round;stroke-linejoin:round"/><rect x="6" y="34" width="84" height="20" rx="5" style="fill:var(--chief-surface-2)"/><circle cx="17" cy="44" r="4.6" style="fill:var(--chief-accent)"/><path d="M31 39.54 L35.46 47.27 L26.54 47.27Z" style="fill:var(--chief-card-green)"/><path d="M45 38.71 L46.41 42.06 L50.03 42.37 L47.27 44.74 L48.11 48.28 L45 46.39 L41.89 48.28 L42.73 44.74 L39.97 42.37 L43.59 42.06Z" style="fill:var(--chief-muted)"/><path d="M60.8 39.67 L63.33 42.2 L63.33 45.8 L60.8 48.33 L57.2 48.33 L54.67 45.8 L54.67 42.2 L57.2 39.67Z" style="fill:var(--chief-card-red)"/><circle cx="74" cy="44" r="2.1" style="fill:var(--chief-text)"/><circle cx="80" cy="44" r="2.1" style="fill:var(--chief-text)"/><circle cx="86" cy="44" r="1.7" style="fill:none;stroke:var(--chief-text);stroke-width:1;stroke-linecap:round;stroke-linejoin:round"/></symbol>
+  <symbol id="th-count" viewBox="0 0 96 64"><g transform="rotate(-10 34 36)"><rect x="20" y="17" width="24" height="34" rx="2.88" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M0 14 L5.5 0 L11 14 M2 9 H9" transform="translate(23.17 20.02) scale(0.38)" style="fill:none;stroke:var(--chief-bg);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M0 -0.98 L1 0.05 A0.61 0.61 0 0 1 0 0.68 A0.61 0.61 0 0 1 -1 0.05 Z M0 0.39 L0.39 1.32 H-0.39 Z" transform="translate(32 37.4) scale(4.52)" style="fill:var(--chief-bg)"/></g><g transform="rotate(8 46 36)"><rect x="36" y="15" width="24" height="34" rx="2.88" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M0 0 V14 M10 0 L0 9 M4 5.4 L10 14" transform="translate(39.17 18.02) scale(0.38)" style="fill:none;stroke:var(--chief-card-red);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M0 0.95 L-1 -0.15 A0.63 0.63 0 0 1 0 -0.95 A0.63 0.63 0 0 1 1 -0.15 Z" transform="translate(48 35.4) scale(4.52)" style="fill:var(--chief-card-red)"/></g><circle cx="77" cy="41" r="12" style="fill:var(--chief-accent);stroke:var(--chief-bg);stroke-width:1"/><circle cx="77" cy="41" r="10.2" style="fill:none;stroke:var(--chief-accent-ink);stroke-width:3;stroke-dasharray:3.2 4.81"/><circle cx="77" cy="41" r="6.4" style="fill:var(--chief-accent);stroke:var(--chief-accent-ink);stroke-width:1"/><path d="M74 41 H80 M77 38 V44" style="fill:none;stroke:var(--chief-accent-ink);stroke-width:1.8;stroke-linecap:round"/></symbol>
+  <symbol id="th-daily" viewBox="0 0 96 64"><rect x="7.5" y="16.5" width="9" height="9" rx="2" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1"/><path d="M10 21h4" style="fill:none;stroke:var(--chief-muted);stroke-width:1.8;stroke-linecap:round"/><rect x="19.5" y="16.5" width="9" height="9" rx="2" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1"/><path d="M22 21h4" style="fill:none;stroke:var(--chief-muted);stroke-width:1.8;stroke-linecap:round"/><rect x="31.5" y="16.5" width="9" height="9" rx="2" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1"/><path d="M34 21h4" style="fill:none;stroke:var(--chief-muted);stroke-width:1.8;stroke-linecap:round"/><rect x="43.5" y="16.5" width="9" height="9" rx="2" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1"/><path d="M46 21h4" style="fill:none;stroke:var(--chief-muted);stroke-width:1.8;stroke-linecap:round"/><rect x="55.5" y="16.5" width="9" height="9" rx="2" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1"/><path d="M58 21h4" style="fill:none;stroke:var(--chief-muted);stroke-width:1.8;stroke-linecap:round"/><rect x="7" y="28" width="10" height="10" rx="2" style="fill:var(--chief-accent)"/><path d="M10 33h4" style="fill:none;stroke:var(--chief-accent-ink);stroke-width:1.8;stroke-linecap:round"/><rect x="19" y="28" width="10" height="10" rx="2" style="fill:var(--chief-accent)"/><path d="M22 33h4" style="fill:none;stroke:var(--chief-accent-ink);stroke-width:1.8;stroke-linecap:round"/><rect x="31" y="28" width="10" height="10" rx="2" style="fill:var(--chief-accent)"/><path d="M34 33h4" style="fill:none;stroke:var(--chief-accent-ink);stroke-width:1.8;stroke-linecap:round"/><rect x="43" y="28" width="10" height="10" rx="2" style="fill:var(--chief-accent)"/><path d="M46 33h4" style="fill:none;stroke:var(--chief-accent-ink);stroke-width:1.8;stroke-linecap:round"/><rect x="55" y="28" width="10" height="10" rx="2" style="fill:var(--chief-accent)"/><path d="M58 33h4" style="fill:none;stroke:var(--chief-accent-ink);stroke-width:1.8;stroke-linecap:round"/><rect x="7.5" y="40.5" width="9" height="9" rx="2" style="fill:none;stroke:var(--chief-border-strong);stroke-width:1;stroke-dasharray:2 1.5"/><rect x="19.5" y="40.5" width="9" height="9" rx="2" style="fill:none;stroke:var(--chief-border-strong);stroke-width:1;stroke-dasharray:2 1.5"/><rect x="31.5" y="40.5" width="9" height="9" rx="2" style="fill:none;stroke:var(--chief-border-strong);stroke-width:1;stroke-dasharray:2 1.5"/><rect x="43.5" y="40.5" width="9" height="9" rx="2" style="fill:none;stroke:var(--chief-border-strong);stroke-width:1;stroke-dasharray:2 1.5"/><rect x="55.5" y="40.5" width="9" height="9" rx="2" style="fill:none;stroke:var(--chief-border-strong);stroke-width:1;stroke-dasharray:2 1.5"/><rect x="70" y="12" width="20" height="22" rx="3" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1"/><path d="M70 19h20v-3a3 3 0 0 0-3-3h-14a3 3 0 0 0-3 3z" style="fill:var(--chief-accent)"/><path d="M76 10v5M84 10v5" style="fill:none;stroke:var(--chief-text);stroke-width:1.8;stroke-linecap:round"/><rect x="73" y="22" width="4" height="4" rx="1" style="fill:var(--chief-border-strong)"/><rect x="73" y="27.5" width="4" height="4" rx="1" style="fill:var(--chief-border-strong)"/><rect x="78.3" y="22" width="4" height="4" rx="1" style="fill:var(--chief-border-strong)"/><rect x="78.3" y="27.5" width="4" height="4" rx="1" style="fill:var(--chief-accent)"/><rect x="83.6" y="22" width="4" height="4" rx="1" style="fill:var(--chief-border-strong)"/><rect x="83.6" y="27.5" width="4" height="4" rx="1" style="fill:var(--chief-border-strong)"/></symbol>
+  <symbol id="th-dice" viewBox="0 0 96 64"><g transform="rotate(-10 33 34)"><rect x="18" y="19" width="30" height="30" rx="6" style="fill:var(--chief-die)"/><circle cx="24.9" cy="25.9" r="2.55" style="fill:var(--chief-bg)"/><circle cx="41.1" cy="25.9" r="2.55" style="fill:var(--chief-bg)"/><circle cx="33" cy="34" r="2.55" style="fill:var(--chief-bg)"/><circle cx="24.9" cy="42.1" r="2.55" style="fill:var(--chief-bg)"/><circle cx="41.1" cy="42.1" r="2.55" style="fill:var(--chief-bg)"/></g><g transform="rotate(8 65 31)"><rect x="50" y="16" width="30" height="30" rx="6" style="fill:var(--chief-die)"/><circle cx="65" cy="31" r="3.6" style="fill:var(--chief-accent)"/></g></symbol>
+  <symbol id="th-hearts" viewBox="0 0 96 64"><g transform="rotate(-4 48 17)"><rect x="38" y="3" width="20" height="28" rx="2.4" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M0 14 L5.5 0 L11 14 M2 9 H9" transform="translate(40.64 5.52) scale(0.32)" style="fill:none;stroke:var(--chief-card-red);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M48 22.73 L44.23 18.59 A2.39 2.39 0 0 1 48 15.55 A2.39 2.39 0 0 1 51.77 18.59 Z" style="fill:var(--chief-card-red)"/></g><g transform="rotate(-12 29 33)"><rect x="19" y="19" width="20" height="28" rx="2.4" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M2.5 14 L8.7 7 M5 9 A4.75 4.5 0 0 0 5 0 A4.75 4.5 0 0 0 5 9 Z" transform="translate(21.8 21.52) scale(0.32)" style="fill:none;stroke:var(--chief-card-red);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M29 38.73 L25.23 34.59 A2.39 2.39 0 0 1 29 31.55 A2.39 2.39 0 0 1 32.77 34.59 Z" style="fill:var(--chief-card-red)"/></g><g transform="rotate(10 67 31)"><rect x="57" y="17" width="20" height="28" rx="2.4" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M9 0 H1.5 V6.3 A5 4.5 0 1 1 0.9 12.1" transform="translate(59.8 19.52) scale(0.32)" style="fill:none;stroke:var(--chief-card-red);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M67 36.73 L63.23 32.59 A2.39 2.39 0 0 1 67 29.55 A2.39 2.39 0 0 1 70.77 32.59 Z" style="fill:var(--chief-card-red)"/></g><g transform="rotate(3 48 46)"><rect x="38" y="32" width="20" height="28" rx="2.4" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M6 0 A6 7 0 0 0 6 14 A6 7 0 0 0 6 0 Z M8 10 L12.5 14.5" transform="translate(40.48 34.52) scale(0.32)" style="fill:none;stroke:var(--chief-card-red);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M48 51.73 L44.23 47.59 A2.39 2.39 0 0 1 48 44.55 A2.39 2.39 0 0 1 51.77 47.59 Z" style="fill:var(--chief-card-red)"/></g></symbol>
+  <symbol id="th-jinx" viewBox="0 0 96 64"><g transform="rotate(-30 48 84)"><rect x="37" y="14" width="22" height="32" rx="2.2" style="fill:var(--chief-accent);stroke:var(--chief-bg);stroke-width:1.2"/><circle cx="48" cy="30" r="4.48" style="fill:var(--chief-bg)"/><circle cx="40.6" cy="18" r="1.24" style="fill:var(--chief-bg)"/><circle cx="55.4" cy="42" r="1.24" style="fill:var(--chief-bg)"/></g><g transform="rotate(-10 48 84)"><rect x="37" y="14" width="22" height="32" rx="2.2" style="fill:var(--chief-chart-2);stroke:var(--chief-bg);stroke-width:1.2"/><rect x="44" y="26" width="7.99" height="7.99" style="fill:var(--chief-bg)"/><rect x="39.49" y="16.89" width="2.22" height="2.22" style="fill:var(--chief-bg)"/><rect x="54.29" y="40.89" width="2.22" height="2.22" style="fill:var(--chief-bg)"/></g><g transform="rotate(10 48 84)"><rect x="37" y="14" width="22" height="32" rx="2.2" style="fill:var(--chief-card-green);stroke:var(--chief-bg);stroke-width:1.2"/><path d="M48 24.06 L53.83 34.1 H42.17 Z" style="fill:var(--chief-bg)"/><path d="M40.6 16.35 L42.22 19.14 H38.98 Z" style="fill:var(--chief-bg)"/><path d="M55.4 40.35 L57.02 43.14 H53.78 Z" style="fill:var(--chief-bg)"/></g><g transform="rotate(30 48 84)"><rect x="37" y="14" width="22" height="32" rx="2.2" style="fill:var(--chief-text);stroke:var(--chief-bg);stroke-width:1.2"/><rect x="40.4" y="22.4" width="7" height="7" rx="1.4" style="fill:var(--chief-accent);stroke:var(--chief-bg);stroke-width:.6"/><circle cx="43.9" cy="25.9" r="1.74" style="fill:var(--chief-bg)"/><rect x="48.6" y="22.4" width="7" height="7" rx="1.4" style="fill:var(--chief-chart-2);stroke:var(--chief-bg);stroke-width:.6"/><rect x="50.55" y="24.35" width="3.11" height="3.11" style="fill:var(--chief-bg)"/><rect x="40.4" y="30.6" width="7" height="7" rx="1.4" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:.6"/><path d="M43.9 31.87 L46.13 34.1 L43.9 36.33 L41.67 34.1 Z" style="fill:var(--chief-bg)"/><rect x="48.6" y="30.6" width="7" height="7" rx="1.4" style="fill:var(--chief-card-green);stroke:var(--chief-bg);stroke-width:.6"/><path d="M52.1 31.79 L54.37 35.7 H49.83 Z" style="fill:var(--chief-bg)"/></g></symbol>
+  <symbol id="th-kingen" viewBox="0 0 96 64"><g transform="rotate(-3 39.5 17)"><rect x="30" y="4" width="19" height="26" rx="2.28" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M2.5 14 L8.7 7 M5 9 A4.75 4.5 0 0 0 5 0 A4.75 4.5 0 0 0 5 9 Z" transform="translate(32.51 6.39) scale(0.3)" style="fill:none;stroke:var(--chief-card-red);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M0 0.95 L-1 -0.15 A0.63 0.63 0 0 1 0 -0.95 A0.63 0.63 0 0 1 1 -0.15 Z" transform="translate(39.5 19.6) scale(3.58)" style="fill:var(--chief-card-red)"/></g><g transform="rotate(-14 25.5 32)"><rect x="16" y="19" width="19" height="26" rx="2.28" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M0 0 V14 M10 0 L0 9 M4 5.4 L10 14" transform="translate(18.51 21.39) scale(0.3)" style="fill:none;stroke:var(--chief-card-red);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M0 -1.32 L1 0 L0 1.32 L-1 0 Z" transform="translate(25.5 34.6) scale(3.58)" style="fill:var(--chief-card-red)"/></g><g transform="rotate(12 53.5 31)"><rect x="44" y="18" width="19" height="26" rx="2.28" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M6 0 A6 7 0 0 0 6 14 A6 7 0 0 0 6 0 Z M8 10 L12.5 14.5" transform="translate(46.51 20.39) scale(0.3)" style="fill:none;stroke:var(--chief-bg);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><circle cx="53.5" cy="31.81" r="1.65" style="fill:var(--chief-bg)"/><circle cx="51.71" cy="34.32" r="1.65" style="fill:var(--chief-bg)"/><circle cx="55.29" cy="34.32" r="1.65" style="fill:var(--chief-bg)"/><path d="M53.5 33.6 L54.79 38.08 H52.21 Z" style="fill:var(--chief-bg)"/></g><g transform="rotate(5 39.5 46)"><rect x="30" y="33" width="19" height="26" rx="2.28" style="fill:var(--chief-card-face);stroke:var(--chief-accent);stroke-width:1.6"/><path d="M0 0 H10 L4 14" transform="translate(32.51 35.39) scale(0.3)" style="fill:none;stroke:var(--chief-bg);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M0 -0.98 L1 0.05 A0.61 0.61 0 0 1 0 0.68 A0.61 0.61 0 0 1 -1 0.05 Z M0 0.39 L0.39 1.32 H-0.39 Z" transform="translate(39.5 48.6) scale(3.58)" style="fill:var(--chief-bg)"/></g><circle cx="80" cy="32" r="10" style="fill:var(--chief-accent)"/><path d="M0 -0.98 L1 0.05 A0.61 0.61 0 0 1 0 0.68 A0.61 0.61 0 0 1 -1 0.05 Z M0 0.39 L0.39 1.32 H-0.39 Z" transform="translate(80 31.6) scale(5.2)" style="fill:var(--chief-accent-ink)"/></symbol>
+  <symbol id="th-logic" viewBox="0 0 96 64"><rect x="5.6" y="14.6" width="10.8" height="10.8" rx="1.8" style="fill:var(--chief-surface-2)"/><path d="M0 3 L3 0 V14" transform="translate(10.33 16.88) scale(0.45)" style="fill:none;stroke:var(--chief-text);stroke-width:3.59;stroke-linecap:round;stroke-linejoin:round"/><rect x="17.6" y="14.6" width="10.8" height="10.8" rx="1.8" style="fill:var(--chief-surface-2)"/><path d="M4 0 A4 7 0 0 0 4 14 A4 7 0 0 0 4 0 Z" transform="translate(21.22 16.88) scale(0.45)" style="fill:none;stroke:var(--chief-accent);stroke-width:3.59;stroke-linecap:round;stroke-linejoin:round"/><rect x="29.6" y="14.6" width="10.8" height="10.8" rx="1.8" style="fill:var(--chief-surface-2)"/><path d="M4 0 A4 7 0 0 0 4 14 A4 7 0 0 0 4 0 Z" transform="translate(33.22 16.88) scale(0.45)" style="fill:none;stroke:var(--chief-text);stroke-width:3.59;stroke-linecap:round;stroke-linejoin:round"/><rect x="5.6" y="26.6" width="10.8" height="10.8" rx="1.8" style="fill:var(--chief-surface-2)"/><path d="M4 0 A4 7 0 0 0 4 14 A4 7 0 0 0 4 0 Z" transform="translate(9.22 28.88) scale(0.45)" style="fill:none;stroke:var(--chief-text);stroke-width:3.59;stroke-linecap:round;stroke-linejoin:round"/><rect x="17.6" y="26.6" width="10.8" height="10.8" rx="1.8" style="fill:var(--chief-surface-2)"/><path d="M0 3 L3 0 V14" transform="translate(22.33 28.88) scale(0.45)" style="fill:none;stroke:var(--chief-accent);stroke-width:3.59;stroke-linecap:round;stroke-linejoin:round"/><rect x="29.6" y="26.6" width="10.8" height="10.8" rx="1.8" style="fill:var(--chief-surface-2)"/><path d="M0 3 L3 0 V14" transform="translate(34.33 28.88) scale(0.45)" style="fill:none;stroke:var(--chief-text);stroke-width:3.59;stroke-linecap:round;stroke-linejoin:round"/><rect x="5.6" y="38.6" width="10.8" height="10.8" rx="1.8" style="fill:var(--chief-surface-2)"/><path d="M0 3 L3 0 V14" transform="translate(10.33 40.88) scale(0.45)" style="fill:none;stroke:var(--chief-text);stroke-width:3.59;stroke-linecap:round;stroke-linejoin:round"/><rect x="17.6" y="38.6" width="10.8" height="10.8" rx="1.8" style="fill:var(--chief-surface-2)"/><path d="M4 0 A4 7 0 0 0 4 14 A4 7 0 0 0 4 0 Z" transform="translate(21.22 40.88) scale(0.45)" style="fill:none;stroke:var(--chief-text);stroke-width:3.59;stroke-linecap:round;stroke-linejoin:round"/><rect x="29.6" y="38.6" width="10.8" height="10.8" rx="1.8" style="fill:var(--chief-surface-2)"/><rect x="43" y="18" width="24" height="24" rx="4" style="fill:var(--chief-surface-2)"/><path d="M55 21 L57.51 27.04 L64.04 27.56 L59.07 31.82 L60.58 38.19 L55 34.77 L49.42 38.19 L50.93 31.82 L45.96 27.56 L52.49 27.04Z" style="fill:var(--chief-accent)"/><circle cx="76" cy="21" r="4.2" style="fill:var(--chief-accent)"/><rect x="83.39" y="17.39" width="7.22" height="7.22" rx="0.84" style="fill:var(--chief-card-blue)"/><path d="M76 29.93 L80.07 36.98 L71.93 36.98Z" style="fill:var(--chief-card-green)"/><path d="M87 29.38 L91.62 34 L87 38.62 L82.38 34Z" style="fill:var(--chief-card-face)"/><circle cx="76.5" cy="45" r="2.2" style="fill:var(--chief-text)"/><circle cx="83" cy="45" r="2.2" style="fill:var(--chief-text)"/><circle cx="89.5" cy="45" r="1.7" style="fill:none;stroke:var(--chief-text);stroke-width:1;stroke-linecap:round;stroke-linejoin:round"/></symbol>
+  <symbol id="th-mahjong" viewBox="0 0 96 64"><rect x="17" y="13" width="30" height="40" rx="4" style="fill:var(--chief-border-strong)"/><rect x="14" y="9" width="30" height="40" rx="4" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1.2"/><circle cx="23" cy="19" r="4.2" style="fill:none;stroke:var(--chief-card-blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><circle cx="23" cy="19" r="1.3" style="fill:var(--chief-card-blue)"/><circle cx="29" cy="29" r="4.2" style="fill:none;stroke:var(--chief-accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><circle cx="29" cy="29" r="1.3" style="fill:var(--chief-accent)"/><circle cx="35" cy="39" r="4.2" style="fill:none;stroke:var(--chief-card-green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><circle cx="35" cy="39" r="1.3" style="fill:var(--chief-card-green)"/><rect x="53" y="15" width="30" height="40" rx="4" style="fill:var(--chief-border-strong)"/><rect x="50" y="11" width="30" height="40" rx="4" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1.2"/><path d="M58 19 V43" style="fill:none;stroke:var(--chief-card-green);stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/><path d="M55.8 31 H60.2" style="fill:none;stroke:var(--chief-surface-2);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round"/><path d="M65 19 V43" style="fill:none;stroke:var(--chief-card-green);stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/><path d="M62.8 31 H67.2" style="fill:none;stroke:var(--chief-surface-2);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round"/><path d="M72 19 V43" style="fill:none;stroke:var(--chief-card-green);stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/><path d="M69.8 31 H74.2" style="fill:none;stroke:var(--chief-surface-2);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round"/></symbol>
+  <symbol id="th-pairs" viewBox="0 0 96 64"><rect x="24" y="3" width="22" height="28" rx="2.64" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1"/><rect x="26.64" y="5.64" width="16.72" height="22.72" rx="1.54" style="fill:none;stroke:var(--chief-accent);stroke-width:0.99"/><path d="M26.64 5.64 L43.36 28.36 M43.36 5.64 L26.64 28.36" style="fill:none;stroke:var(--chief-border-strong);stroke-width:0.77"/><path d="M35 13.04 l3.3 3.96 l-3.3 3.96 l-3.3 -3.96 Z" style="fill:var(--chief-accent)"/><rect x="50" y="3" width="22" height="28" rx="2.64" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1"/><rect x="52.64" y="5.64" width="16.72" height="22.72" rx="1.54" style="fill:none;stroke:var(--chief-accent);stroke-width:0.99"/><path d="M52.64 5.64 L69.36 28.36 M69.36 5.64 L52.64 28.36" style="fill:none;stroke:var(--chief-border-strong);stroke-width:0.77"/><path d="M61 13.04 l3.3 3.96 l-3.3 3.96 l-3.3 -3.96 Z" style="fill:var(--chief-accent)"/><rect x="24" y="34" width="22" height="28" rx="2.64" style="fill:var(--chief-card-face);stroke:var(--chief-accent);stroke-width:1.6"/><path d="M0 14 L5.5 0 L11 14 M2 9 H9" transform="translate(26.9 36.77) scale(0.35)" style="fill:none;stroke:var(--chief-card-red);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M0 0.95 L-1 -0.15 A0.63 0.63 0 0 1 0 -0.95 A0.63 0.63 0 0 1 1 -0.15 Z" transform="translate(35 50.8) scale(4.15)" style="fill:var(--chief-card-red)"/><rect x="50" y="34" width="22" height="28" rx="2.64" style="fill:var(--chief-card-face);stroke:var(--chief-accent);stroke-width:1.6"/><path d="M0 14 L5.5 0 L11 14 M2 9 H9" transform="translate(52.9 36.77) scale(0.35)" style="fill:none;stroke:var(--chief-card-red);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M0 0.95 L-1 -0.15 A0.63 0.63 0 0 1 0 -0.95 A0.63 0.63 0 0 1 1 -0.15 Z" transform="translate(61 50.8) scale(4.15)" style="fill:var(--chief-card-red)"/></symbol>
+  <symbol id="th-rami" viewBox="0 0 96 64"><rect x="6" y="12" width="84" height="40" rx="6" style="fill:var(--chief-surface-2)"/><rect x="14" y="15" width="24" height="34" rx="2.88" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M8 0 V10 A4 4 0 0 1 0 10" transform="translate(17.17 18.02) scale(0.38)" style="fill:none;stroke:var(--chief-bg);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><circle cx="19.28" cy="26.67" r="0.97" style="fill:var(--chief-bg)"/><circle cx="18.23" cy="28.14" r="0.97" style="fill:var(--chief-bg)"/><circle cx="20.33" cy="28.14" r="0.97" style="fill:var(--chief-bg)"/><path d="M19.28 27.72 L20.04 30.34 H18.52 Z" style="fill:var(--chief-bg)"/><rect x="28" y="15" width="24" height="34" rx="2.88" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M6 0 A6 7 0 0 0 6 14 A6 7 0 0 0 6 0 Z M8 10 L12.5 14.5" transform="translate(31.17 18.02) scale(0.38)" style="fill:none;stroke:var(--chief-bg);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><circle cx="33.28" cy="26.67" r="0.97" style="fill:var(--chief-bg)"/><circle cx="32.23" cy="28.14" r="0.97" style="fill:var(--chief-bg)"/><circle cx="34.33" cy="28.14" r="0.97" style="fill:var(--chief-bg)"/><path d="M33.28 27.72 L34.04 30.34 H32.52 Z" style="fill:var(--chief-bg)"/><rect x="42" y="15" width="24" height="34" rx="2.88" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M0 0 V14 M10 0 L0 9 M4 5.4 L10 14" transform="translate(45.17 18.02) scale(0.38)" style="fill:none;stroke:var(--chief-bg);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><circle cx="47.28" cy="26.67" r="0.97" style="fill:var(--chief-bg)"/><circle cx="46.23" cy="28.14" r="0.97" style="fill:var(--chief-bg)"/><circle cx="48.33" cy="28.14" r="0.97" style="fill:var(--chief-bg)"/><path d="M47.28 27.72 L48.04 30.34 H46.52 Z" style="fill:var(--chief-bg)"/><rect x="56" y="15" width="24" height="34" rx="2.88" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M0 14 L5.5 0 L11 14 M2 9 H9" transform="translate(59.17 18.02) scale(0.38)" style="fill:none;stroke:var(--chief-bg);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><circle cx="61.28" cy="26.67" r="0.97" style="fill:var(--chief-bg)"/><circle cx="60.23" cy="28.14" r="0.97" style="fill:var(--chief-bg)"/><circle cx="62.33" cy="28.14" r="0.97" style="fill:var(--chief-bg)"/><path d="M61.28 27.72 L62.04 30.34 H60.52 Z" style="fill:var(--chief-bg)"/><circle cx="68" cy="33.14" r="2.08" style="fill:var(--chief-bg)"/><circle cx="65.74" cy="36.3" r="2.08" style="fill:var(--chief-bg)"/><circle cx="70.26" cy="36.3" r="2.08" style="fill:var(--chief-bg)"/><path d="M68 35.4 L69.63 41.05 H66.37 Z" style="fill:var(--chief-bg)"/></symbol>
+  <symbol id="th-six" viewBox="0 0 96 64"><rect x="15" y="11" width="63" height="42" rx="3" style="fill:var(--chief-surface-2)"/><path d="M36 11 V53" style="fill:none;stroke:var(--chief-border-strong);stroke-width:0.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M57 11 V53" style="fill:none;stroke:var(--chief-border-strong);stroke-width:0.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M15 32 H78" style="fill:none;stroke:var(--chief-border-strong);stroke-width:0.8;stroke-linecap:round;stroke-linejoin:round"/><rect x="58" y="33" width="19" height="19" rx="2" style="fill:var(--chief-accent-dim)"/><rect x="15" y="11" width="63" height="42" rx="3" style="fill:none;stroke:var(--chief-muted);stroke-width:2"/><path d="M1.1 1.75 A4.5 3.5 0 1 1 5 7 A5 3.5 0 1 1 0.67 12.25" transform="translate(21.75 16.25) scale(0.75)" style="fill:none;stroke:var(--chief-text);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/><path d="M0 3 L3 0 V14" transform="translate(45.38 16.25) scale(0.75)" style="fill:none;stroke:var(--chief-text);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/><path d="M7.5 14 V0 L0 9.5 H10" transform="translate(63.75 16.25) scale(0.75)" style="fill:none;stroke:var(--chief-text);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/><path d="M7.5 0 L1.3 7 M5 5 A4.75 4.5 0 0 0 5 14 A4.75 4.5 0 0 0 5 5 Z" transform="translate(21.75 37.25) scale(0.75)" style="fill:none;stroke:var(--chief-text);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/><path d="M0.5 4 A4.5 4 0 1 1 8.9 6 L0 14 H10" transform="translate(42.75 37.25) scale(0.75)" style="fill:none;stroke:var(--chief-text);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/><path d="M9 0 H1.5 V6.3 A5 4.5 0 1 1 0.9 12.1" transform="translate(63.75 37.25) scale(0.75)" style="fill:none;stroke:var(--chief-accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"/></symbol>
+  <symbol id="th-solitaire" viewBox="0 0 96 64"><g transform="rotate(-27 48 62)"><rect x="35" y="11.5" width="26" height="37" rx="3.12" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M0 0 V14 M10 0 L0 9 M4 5.4 L10 14" transform="translate(38.61 14.83) scale(0.42)" style="fill:none;stroke:var(--chief-bg);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M48 26.72 L52.9 31.74 A2.99 2.99 0 0 1 48 34.85 A2.99 2.99 0 0 1 43.1 31.74 Z M48 33.42 L49.91 37.96 H46.09 Z" style="fill:var(--chief-bg)"/></g><g transform="rotate(-9 48 62)"><rect x="35" y="11.5" width="26" height="37" rx="3.12" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M6 0 A6 7 0 0 0 6 14 A6 7 0 0 0 6 0 Z M8 10 L12.5 14.5" transform="translate(38.18 14.83) scale(0.42)" style="fill:none;stroke:var(--chief-card-red);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M48 37.48 L43.1 32.1 A3.11 3.11 0 0 1 48 28.15 A3.11 3.11 0 0 1 52.9 32.1 Z" style="fill:var(--chief-card-red)"/></g><g transform="rotate(9 48 62)"><rect x="35" y="11.5" width="26" height="37" rx="3.12" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M8 0 V10 A4 4 0 0 1 0 10" transform="translate(39.03 14.83) scale(0.42)" style="fill:none;stroke:var(--chief-card-red);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M48 26.24 L52.54 32.22 L48 38.2 L43.46 32.22Z" style="fill:var(--chief-card-red)"/></g><g transform="rotate(27 48 62)"><rect x="35" y="11.5" width="26" height="37" rx="3.12" style="fill:var(--chief-card-face);stroke:var(--chief-bg);stroke-width:1"/><path d="M0 14 L5.5 0 L11 14 M2 9 H9" transform="translate(38.39 14.83) scale(0.42)" style="fill:none;stroke:var(--chief-bg);stroke-width:3.06;stroke-linecap:round;stroke-linejoin:round"/><path d="M48 26.72 L52.9 31.74 A2.99 2.99 0 0 1 48 34.85 A2.99 2.99 0 0 1 43.1 31.74 Z M48 33.42 L49.91 37.96 H46.09 Z" style="fill:var(--chief-bg)"/></g></symbol>
+  <symbol id="th-stars" viewBox="0 0 96 64"><rect x="20" y="4" width="56" height="56" rx="3" style="fill:var(--chief-surface-2)"/><path d="M34 4 V60" style="fill:none;stroke:var(--chief-border-strong);stroke-width:0.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M20 18 H76" style="fill:none;stroke:var(--chief-border-strong);stroke-width:0.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M48 4 V60" style="fill:none;stroke:var(--chief-border-strong);stroke-width:0.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M20 32 H76" style="fill:none;stroke:var(--chief-border-strong);stroke-width:0.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M62 4 V60" style="fill:none;stroke:var(--chief-border-strong);stroke-width:0.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M20 46 H76" style="fill:none;stroke:var(--chief-border-strong);stroke-width:0.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M48 4 V32 H76 V32" style="fill:none;stroke:var(--chief-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><path d="M20 46 H34 V60" style="fill:none;stroke:var(--chief-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><rect x="20" y="4" width="56" height="56" rx="3" style="fill:none;stroke:var(--chief-muted);stroke-width:2"/><path d="M41 6 L42.43 9.43 L46.14 9.73 L43.31 12.15 L44.17 15.77 L41 13.83 L37.83 15.77 L38.69 12.15 L35.86 9.73 L39.57 9.43Z" style="fill:var(--chief-accent)"/><circle cx="69" cy="25" r="1.4" style="fill:var(--chief-muted)"/><circle cx="27" cy="39" r="1.4" style="fill:var(--chief-muted)"/><path d="M55 48 L56.43 51.43 L60.14 51.73 L57.31 54.15 L58.17 57.77 L55 55.83 L51.83 57.77 L52.69 54.15 L49.86 51.73 L53.57 51.43Z" style="fill:var(--chief-accent)"/></symbol>
+  <symbol id="th-today" viewBox="0 0 96 64"><rect x="22" y="8" width="52" height="50" rx="5" style="fill:var(--chief-surface-2)"/><path d="M22 13 A5 5 0 0 1 27 8 H69 A5 5 0 0 1 74 13 V20 H22 Z" style="fill:var(--chief-accent)"/><rect x="32" y="4" width="4" height="9" rx="2" style="fill:var(--chief-text)"/><rect x="60" y="4" width="4" height="9" rx="2" style="fill:var(--chief-text)"/><rect x="29" y="25" width="10" height="10" rx="2" style="fill:var(--chief-accent)"/><path d="M31.2 30.2 l2.6 2.6 l4.4 -5" style="fill:none;stroke:var(--chief-accent-ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"/><rect x="43" y="25" width="10" height="10" rx="2" style="fill:var(--chief-accent)"/><path d="M45.2 30.2 l2.6 2.6 l4.4 -5" style="fill:none;stroke:var(--chief-accent-ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"/><rect x="57" y="25" width="10" height="10" rx="2" style="fill:none;stroke:var(--chief-border-strong);stroke-width:1.4"/><rect x="29" y="40" width="10" height="10" rx="2" style="fill:var(--chief-accent)"/><path d="M31.2 45.2 l2.6 2.6 l4.4 -5" style="fill:none;stroke:var(--chief-accent-ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"/><rect x="43" y="40" width="10" height="10" rx="2" style="fill:none;stroke:var(--chief-border-strong);stroke-width:1.4"/><rect x="57" y="40" width="10" height="10" rx="2" style="fill:none;stroke:var(--chief-border-strong);stroke-width:1.4"/></symbol>
+  <symbol id="th-words" viewBox="0 0 96 64"><g transform="rotate(-7 19 33)"><rect x="9.5" y="23.5" width="19" height="19" rx="3.04" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1.2"/><path d="M0 0 L3.25 14 L6.5 5 L9.75 14 L13 0" transform="translate(13.83 27.87) scale(0.68)" style="fill:none;stroke:var(--chief-text);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round"/><path d="M7.5 14 V0 L0 9.5 H10" transform="translate(23.48 36.99) scale(0.24)" style="fill:none;stroke:var(--chief-accent);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round"/></g><g transform="rotate(3 39 30)"><rect x="29.5" y="20.5" width="19" height="19" rx="3.04" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1.2"/><path d="M6 0 A6 7 0 0 0 6 14 A6 7 0 0 0 6 0 Z" transform="translate(34.17 24.87) scale(0.68)" style="fill:none;stroke:var(--chief-text);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round"/><path d="M0 3 L3 0 V14" transform="translate(44.33 33.99) scale(0.24)" style="fill:none;stroke:var(--chief-accent);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round"/></g><g transform="rotate(-3 59 33)"><rect x="49.5" y="23.5" width="19" height="19" rx="3.04" style="fill:var(--chief-accent);stroke:var(--chief-accent);stroke-width:1.2"/><path d="M0 14 V0 H6 A3.5 3.5 0 0 1 6 7 H0 M5 7 L10 14" transform="translate(54.85 27.87) scale(0.68)" style="fill:none;stroke:var(--chief-accent-ink);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round"/><path d="M0 3 L3 0 V14" transform="translate(64.33 36.99) scale(0.24)" style="fill:none;stroke:var(--chief-accent-ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round"/></g><g transform="rotate(6 78 30)"><rect x="68.5" y="20.5" width="19" height="19" rx="3.04" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1.2"/><path d="M0 0 V14 H4 A6 7 0 0 0 4 0 Z" transform="translate(73.85 24.87) scale(0.68)" style="fill:none;stroke:var(--chief-text);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round"/><path d="M0.5 4 A4.5 4 0 1 1 8.9 6 L0 14 H10" transform="translate(82.48 33.99) scale(0.24)" style="fill:none;stroke:var(--chief-accent);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round"/></g></symbol>
+  <symbol id="th-yatzy" viewBox="0 0 96 64"><rect x="6" y="9" width="28" height="46" rx="3" style="fill:var(--chief-surface-2);stroke:var(--chief-border-strong);stroke-width:1"/><path d="M6 16.67h28M6 24.33h28M6 32h28M6 39.67h28M6 47.33h28M23 9v46" style="fill:none;stroke:var(--chief-border-strong);stroke-width:.8"/><path d="M10 12.83h9" style="fill:none;stroke:var(--chief-muted);stroke-width:1.4;stroke-linecap:round"/><path d="M10 20.5h9" style="fill:none;stroke:var(--chief-muted);stroke-width:1.4;stroke-linecap:round"/><path d="M10 28.17h9" style="fill:none;stroke:var(--chief-muted);stroke-width:1.4;stroke-linecap:round"/><path d="M10 35.83h9" style="fill:none;stroke:var(--chief-muted);stroke-width:1.4;stroke-linecap:round"/><path d="M10 43.5h9" style="fill:none;stroke:var(--chief-muted);stroke-width:1.4;stroke-linecap:round"/><path d="M10 51.17h9" style="fill:none;stroke:var(--chief-muted);stroke-width:1.4;stroke-linecap:round"/><rect x="24.2" y="33.2" width="8.6" height="5.27" rx="1.5" style="fill:var(--chief-accent)"/><path d="M26 12.83h5" style="fill:none;stroke:var(--chief-text);stroke-width:1.4;stroke-linecap:round"/><path d="M26 20.5h5" style="fill:none;stroke:var(--chief-text);stroke-width:1.4;stroke-linecap:round"/><path d="M26 28.17h5" style="fill:none;stroke:var(--chief-text);stroke-width:1.4;stroke-linecap:round"/><rect x="41" y="12" width="15" height="15" rx="3" style="fill:var(--chief-die)"/><circle cx="44.7" cy="15.7" r="1.45" style="fill:var(--chief-bg)"/><circle cx="52.3" cy="15.7" r="1.45" style="fill:var(--chief-bg)"/><circle cx="48.5" cy="19.5" r="1.45" style="fill:var(--chief-bg)"/><circle cx="44.7" cy="23.3" r="1.45" style="fill:var(--chief-bg)"/><circle cx="52.3" cy="23.3" r="1.45" style="fill:var(--chief-bg)"/><rect x="58" y="12" width="15" height="15" rx="3" style="fill:var(--chief-die);stroke:var(--chief-accent);stroke-width:2"/><circle cx="61.7" cy="15.7" r="1.45" style="fill:var(--chief-bg)"/><circle cx="69.3" cy="15.7" r="1.45" style="fill:var(--chief-bg)"/><circle cx="65.5" cy="19.5" r="1.45" style="fill:var(--chief-bg)"/><circle cx="61.7" cy="23.3" r="1.45" style="fill:var(--chief-bg)"/><circle cx="69.3" cy="23.3" r="1.45" style="fill:var(--chief-bg)"/><rect x="75" y="12" width="15" height="15" rx="3" style="fill:var(--chief-die)"/><circle cx="78.7" cy="15.7" r="1.45" style="fill:var(--chief-bg)"/><circle cx="86.3" cy="15.7" r="1.45" style="fill:var(--chief-bg)"/><circle cx="82.5" cy="19.5" r="1.45" style="fill:var(--chief-bg)"/><circle cx="78.7" cy="23.3" r="1.45" style="fill:var(--chief-bg)"/><circle cx="86.3" cy="23.3" r="1.45" style="fill:var(--chief-bg)"/><rect x="49.5" y="32" width="15" height="15" rx="3" style="fill:var(--chief-die)"/><circle cx="53.2" cy="35.7" r="1.45" style="fill:var(--chief-bg)"/><circle cx="60.8" cy="43.3" r="1.45" style="fill:var(--chief-bg)"/><rect x="66.5" y="32" width="15" height="15" rx="3" style="fill:var(--chief-die)"/><circle cx="70.2" cy="35.7" r="1.45" style="fill:var(--chief-bg)"/><circle cx="74" cy="39.5" r="1.45" style="fill:var(--chief-bg)"/><circle cx="77.8" cy="43.3" r="1.45" style="fill:var(--chief-bg)"/></symbol>
+</svg>
+<!-- THUMBS:END -->
+
+<!-- HEADER:START -->
+<header class="top">
+  <div class="wrap top-in">
+    <a class="wordmark" href="/nl/">chief<span>ke</span></a>
+    <div class="top-right">
+      <nav class="top-nav" aria-label="Hub"><a href="#today">Vandaag</a><a href="#games">Alle spellen</a></nav>
+      <nav class="hub-lang" aria-label="Taal"><a href="/" hreflang="en" lang="en" data-lang="en">EN</a><a href="/nl/" hreflang="nl" lang="nl" data-lang="nl" aria-current="page">NL</a></nav>
+    </div>
+  </div>
+</header>
+<!-- HEADER:END -->
+
+<main class="wrap" id="main">
+  <!-- FRONT:START -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <h1 id="hero-title"><span class="hero-l1">Gratis browserspellen.</span> <span class="hero-l2">Geen registratie. Geen tracking.</span></h1>
+      <p class="hero-lead">Logicapuzzels, kaartspellen, woordspellen en dobbelstenen. Tik en speel op je gsm, tablet of computer.</p>
+      <div class="hero-actions">
+        <a class="btn-play" id="play-now" href="/chiefbits/?start=1&amp;lang=nl"><svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg><span>Speel nu</span></a>
+        <a class="btn-ghost" href="#today">Puzzels van vandaag</a>
+      </div>
+    </div>
+    <ul class="hero-mosaic" aria-hidden="true"><li><svg class="mosaic-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-bits"/></svg></li><li><svg class="mosaic-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-stars"/></svg></li><li><svg class="mosaic-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-code"/></svg></li><li><svg class="mosaic-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-words"/></svg></li><li><svg class="mosaic-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-solitaire"/></svg></li><li><svg class="mosaic-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-dice"/></svg></li></ul>
+  </section>
+  <section class="block today" id="today" aria-labelledby="today-title">
+    <div class="block-head"><h2 class="section-title" id="today-title">Puzzels van vandaag</h2><p class="today-streak" id="today-streak" aria-live="polite"></p></div>
+    <ul class="today-groups" id="today-groups"></ul>
+    <p class="block-more"><a class="more-link" href="https://chiefke.com/today/?lang=nl">Open Vandaag →</a></p>
+  </section>
+  <section class="block continue" id="continue" aria-labelledby="continue-title" hidden>
+    <h2 class="section-title" id="continue-title">Verder spelen</h2>
+    <ul class="pill-row" id="continue-list"></ul>
+  </section>
+  <!-- FRONT:END -->
+  <div class="games" id="games">
+    <!-- APPS:START -->
+    <section class="apps-section" id="puzzles" aria-labelledby="puzzles-title">
+      <h2 class="section-title" id="puzzles-title">Puzzels</h2>
+      <ul class="grid">
+        <li>
+          <a class="card" href="https://chiefke.com/today/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-today"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Today</span></h3><span class="tag">Dagelijks</span></div>
+            <p>Alle dagpuzzels van vandaag op één pagina: woordpuzzels, logicapuzzels en kaartdeals, met je status en score per puzzel.</p>
+            <ul class="points"><li>Eén reeks over alle dagpuzzels heen, bijgehouden door de spellen</li></ul>
+            <span class="host">chiefke.com/today</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://www.chiefke.com/chiefbits/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-bits"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Bits</span></h3><span class="tag">Logicapuzzel</span></div>
+            <p>Vul het rooster met 0 en 1: nooit drie op een rij, elke lijn in balans. Elke dag een nieuwe puzzel, plus vrij spel op drie niveaus.</p>
+            <ul class="points"><li>Elke dag een nieuw rooster, voor iedereen hetzelfde</li></ul>
+            <span class="host">chiefke.com/chiefbits</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://www.chiefke.com/chiefstars/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-stars"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Stars</span></h3><span class="tag">Logicapuzzel</span></div>
+            <p>Zet één ster in elke rij, kolom en elk gebied, en sterren raken elkaar nooit. Elke dag een nieuwe puzzel, plus vrij spel op drie niveaus.</p>
+            <ul class="points"><li>Elke dag een nieuw rooster, voor iedereen hetzelfde</li></ul>
+            <span class="host">chiefke.com/chiefstars</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://www.chiefke.com/chiefsix/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-six"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Six</span></h3><span class="tag">Logicapuzzel</span></div>
+            <p>Zet 1 tot 6 in elke rij, kolom en elk blok van een 6×6-rooster. Elke dag een nieuwe puzzel, plus vrij spel op drie niveaus.</p>
+            <ul class="points"><li>Elke dag een nieuw rooster, voor iedereen hetzelfde</li></ul>
+            <span class="host">chiefke.com/chiefsix</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://www.chiefke.com/chiefcode/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-code"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Code</span></h3><span class="tag">Deductie</span></div>
+            <p>Kraak de geheime code van gekleurde vormen in zo weinig mogelijk pogingen. Elke dag een nieuwe code, plus vrij spel op drie niveaus.</p>
+            <ul class="points"><li>Elke dag een nieuwe code, voor iedereen dezelfde</li></ul>
+            <span class="host">chiefke.com/chiefcode</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+    <section class="apps-section" id="words" aria-labelledby="words-title">
+      <h2 class="section-title" id="words-title">Woordspellen</h2>
+      <ul class="grid">
+        <li>
+          <a class="card" href="https://www.chiefletters.com/words/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-words"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Words</span></h3><span class="tag">Woordspel</span></div>
+            <p>Speel een woordspel met lettertegels op een bord, in het Engels of Nederlands. Tegen bots of om beurten op één toestel.</p>
+            <ul class="points"><li>Bots van Beginner tot Moeilijk, of om beurten op één toestel</li></ul>
+            <span class="host">chiefletters.com/words</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://www.chiefletters.com/daily/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-daily"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Daily</span></h3><span class="tag">Woordspel</span></div>
+            <p>Elke dag kleine woordpuzzels: raad het woord, beklim een ladder, vul de ring, kraak het geheimschrift, wissel letters, koppel een ketting. Voor iedereen dezelfde puzzels, in het Engels of Nederlands.</p>
+            <ul class="points"><li>Elke dag nieuwe puzzels, in het Engels en Nederlands</li></ul>
+            <span class="host">chiefletters.com/daily</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+    <section class="apps-section" id="cards" aria-labelledby="cards-title">
+      <h2 class="section-title" id="cards-title">Kaartspellen</h2>
+      <ul class="grid">
+        <li>
+          <a class="card" href="https://www.chiefshuffle.com/pairs/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-pairs"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Pairs</span></h3><span class="tag">Kaartspel</span></div>
+            <p>Draai twee kaarten om en zoek de gelijke paren. Solo tegen de klok, tegen bots of online met vrienden.</p>
+            <ul class="points"><li>6 tot 52 paren uit een echt kaartspel, eerlijk geschud</li></ul>
+            <span class="host">chiefshuffle.com/pairs</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://www.chiefshuffle.com/rami/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-rami"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Rami</span></h3><span class="tag">Kaartspel</span></div>
+            <p>Rami met twee kaartspellen en vier jokers: leg reeksen en sets, open met 50, ga als eerste uit. De laagste score wint. Tegen bots, om beurten op één toestel of online met vrienden.</p>
+            <ul class="points"><li>2 tot 6 spelers, bots van Makkelijk tot Moeilijk</li></ul>
+            <span class="host">chiefshuffle.com/rami</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://www.chiefshuffle.com/mahjong/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-mahjong"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Mahjong</span></h3><span class="tag">Stenenspel</span></div>
+            <p>Solitaire met stenen: neem telkens twee gelijke vrije stenen weg tot het bord leeg is. Elk bord is op te lossen. Solo tegen de klok, of race tegen een bot op hetzelfde bord.</p>
+            <ul class="points"><li>Drie borden: Pocket 36, Terrace 72, Summit 144 stenen</li></ul>
+            <span class="host">chiefshuffle.com/mahjong</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://www.chiefshuffle.com/solitaire/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-solitaire"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Solitaire</span></h3><span class="tag">Kaartspel</span></div>
+            <p>Klassieke solitaire in je browser: Klondike, FreeCell en Spider met 1, 2 of 4 kleuren. Tik of sleep je kaarten, met hints en onbeperkt ongedaan maken. Elke dag een nieuwe deal per spel, altijd op te lossen.</p>
+            <ul class="points"><li>Klondike 1 of 3 trekken, FreeCell, Spider 1, 2 of 4 kleuren</li></ul>
+            <span class="host">chiefshuffle.com/solitaire</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://www.chiefshuffle.com/hearts/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-hearts"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Hearts</span></h3><span class="tag">Kaartspel</span></div>
+            <p>Het klassieke slagenspel voor vier: geef drie kaarten door, ontwijk de harten en de schoppenvrouw, of pak ze allemaal. De laagste score wint. Tegen bots, om beurten op één toestel of online met vrienden.</p>
+            <ul class="points"><li>Drie bots (Makkelijk tot Moeilijk), om beurten, of online: deel een link</li></ul>
+            <span class="host">chiefshuffle.com/hearts</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://www.chiefshuffle.com/kingen/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-kingen"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Kingen</span></h3><span class="tag">Kaartspel</span></div>
+            <p>Het Vlaamse kaartspel voor vier: zes spellen waarin je slagen, harten, vrouwen of de hartenheer ontwijkt, daarna vier troefspellen. Het hoogste totaal wint. Tegen bots, om beurten op één toestel of online met vrienden.</p>
+            <ul class="points"><li>Drie bots (Makkelijk tot Moeilijk), om beurten, of online: deel een link</li></ul>
+            <span class="host">chiefshuffle.com/kingen</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://www.chiefjinx.com?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-jinx"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">JINX</span></h3><span class="tag">Spel</span></div>
+            <p>Snel kaartspel voor het hele gezin. Race tegen 1–3 bots naar 250 of 500, of speel online: maak een kamer voor 2 tot 4, deel de link, lege plaatsen worden bots. Roep JINX! bij je laatste kaart.</p>
+            <ul class="points"><li>Tegen 1–3 bots, wie eerst 250 of 500 haalt, wint</li></ul>
+            <span class="host">chiefjinx.com</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://chiefcount.com?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-count"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Count</span></h3><span class="tag">Trainer</span></div>
+            <p>Trainer voor de basisstrategie van blackjack. Het huis wint nog altijd, alleen trager.</p>
+            <ul class="points"><li>Oefen de basisstrategie hand per hand</li></ul>
+            <span class="host">chiefcount.com</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+    <section class="apps-section" id="dice" aria-labelledby="dice-title">
+      <h2 class="section-title" id="dice-title">Dobbelstenen &amp; bingo</h2>
+      <ul class="grid">
+        <li>
+          <a class="card" href="https://www.chiefyatzy.com?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-yatzy"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Yatzy</span></h3><span class="tag">Spel</span></div>
+            <p>Vijf dobbelstenen, drie worpen, één vakje. Speel tegen bots.</p>
+            <ul class="points"><li>Meteen spelen: 1–5 bots of geef de telefoon door, zonder registratie</li></ul>
+            <span class="host">chiefyatzy.com</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://chiefke.com/dice/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-dice"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Dice</span></h3><span class="tag">Spel</span></div>
+            <p>Gooi 1 tot 10 dobbelstenen voor elk bordspel. Hou de stenen die je wilt, gooi de rest opnieuw.</p>
+            <ul class="points"><li>Tik op een steen om hem vast te houden, tik op de tafel om te gooien</li></ul>
+            <span class="host">chiefke.com/dice</span>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://chiefke.com/bingo/?lang=nl" rel="noopener">
+            <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-bingo"/></svg>
+            <div class="card-top"><h3>Chief<span class="name-accent">Bingo</span></h3><span class="tag">Spel</span></div>
+            <p>Bingotrekker voor 75 of 90 ballen. Speel met gekochte kaarten, of maak je eigen kaarten met live scores.</p>
+            <ul class="points"><li>Spellen met 75 ballen (B-I-N-G-O) of 90 ballen</li></ul>
+            <span class="host">chiefke.com/bingo</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+    <!-- APPS:END -->
+  </div>
+  <!-- LATEST:START -->
+  <section class="latest" id="latest" aria-labelledby="latest-title">
+    <h2 class="section-title" id="latest-title">Laatste updates</h2>
+    <ol class="latest-list">
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefbits/updates/?lang=nl"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Bits</span></span><span class="latest-kind">Beter</span><time datetime="2026-12-05">5 december 2026</time></span><span class="latest-text">Na opgeven zie je nu de oplossing, en je foute invoer is gemarkeerd.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefcode/updates/?lang=nl"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Code</span></span><span class="latest-kind">Beter</span><time datetime="2026-12-05">5 december 2026</time></span><span class="latest-text">Je pogingen blijven op het bord staan nadat je de code kraakt.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefsix/updates/?lang=nl"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Six</span></span><span class="latest-kind">Beter</span><time datetime="2026-12-05">5 december 2026</time></span><span class="latest-text">Na opgeven zie je nu de oplossing, en je foute invoer is gemarkeerd.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefstars/updates/?lang=nl"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Stars</span></span><span class="latest-kind">Beter</span><time datetime="2026-12-05">5 december 2026</time></span><span class="latest-text">Na opgeven zie je nu de oplossing, en je foute sterren zijn gemarkeerd.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefcount.com/updates/?lang=nl"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Count</span></span><span class="latest-kind">Nieuw</span><time datetime="2026-12-02">2 december 2026</time></span><span class="latest-text">Schudden gebeurt nu met een veilige toevalsbron. Nieuw: de cut card — kies de penetratie, zie hem naderen, en de shoe wordt geschud met een verse telling.</span></a></li>
+    </ol>
+  </section>
+  <!-- LATEST:END -->
+  <!-- ALSO:START -->
+  <section class="block also" id="also" aria-labelledby="also-title">
+    <h2 class="section-title" id="also-title">Ook van Chief</h2>
+    <ul class="pill-row">
+      <li><a class="pill-link" href="https://chiefdca.com">Chief<span class="name-accent">DCA</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">Bitcoin-DCA-backtester</span></a></li>
+      <li><a class="pill-link" href="https://fees.chiefke.com">Chief<span class="name-accent">Fees</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">live Bitcoin-fees</span></a></li>
+      <li><a class="pill-link" href="https://chiefke.com/qotd/">Chief<span class="name-accent">QOTD</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">dagelijkse droge quotes</span></a></li>
+      <li><a class="pill-link" href="https://chiefmix.com">Chief<span class="name-accent">Mix</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">tekst- en bestandsversleuteling</span></a></li>
+    </ul>
+  </section>
+  <!-- ALSO:END -->
+  <!-- WHY:START -->
+  <section class="why" aria-labelledby="why-title">
+    <h2 id="why-title">Waarom deze spellen bestaan</h2>
+    <p>Iedereen die ik ken, ikzelf incluis, werd gek van de advertenties. Pop-ups, banners, "bekijk deze video om verder te gaan", "maak eerst een account aan". Gewoon om wat dobbelstenen te gooien of een spelletje kaart te spelen.</p>
+    <p>Dus maakte ik ze zelf. Sommige begonnen als spelletjes voor mijn dochter, andere als tools die ik zelf nodig had. Ik zette ze online, want vroeg of laat krijgt iedereen er genoeg van, dus gebruik ze gerust ook.</p>
+    <p>Geen advertenties. Geen registratie. Geen trackers. Er worden geen persoonsgegevens verzameld, er valt hier toch niets te rapen. Gratis, en dat blijft zo. Dat is het hele verdienmodel.</p>
+  </section>
+  <!-- WHY:END -->
+</main>
+
+<!-- CHIEF-FOOTER:START -->
+<!-- GENERATED by chief_brand_sync_engine.py — bron chief-assets brand/footer/chief-footer.html sha256:947c95965fb5 cfg:0451abee — NIET MET DE HAND BEWERKEN -->
+<footer class="chief-footer">
+  <div class="cf-inner">
+    <nav class="cf-links cf-legal" aria-label="Legal and contact"><a href="https://chiefke.com/privacy/">Privacy</a><a href="https://chiefke.com/terms/">Terms</a><a href="mailto:info@chiefke.com">info@chiefke.com</a><a href="https://x.com/ChiefXBelgium" target="_blank" rel="noopener" aria-label="@ChiefXBelgium on X"><span aria-hidden="true">𝕏</span> @ChiefXBelgium</a><a href="https://www.facebook.com/playchiefgames" target="_blank" rel="noopener">Facebook</a></nav>
+    <p class="cf-meta"><span class="cf-grp">© 2026 chiefke.com</span><span class="cf-sep" aria-hidden="true"> · </span><span class="cf-grp">Made in Belgium</span></p>
+  </div>
+</footer>
+<!-- CHIEF-FOOTER:END -->
+
+<!-- HUBDATA:START -->
+<script type="application/json" id="hub-data">{"continue": [{"key": "chiefwords.game", "name": "ChiefWords", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefletters.com/words/?lang=nl"}, {"key": "chiefpairs.game", "name": "ChiefPairs", "pattern": "^[a-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/pairs/?lang=nl"}, {"key": "chieframi.game", "name": "ChiefRami", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/rami/?lang=nl"}, {"key": "chiefmahjong.game", "name": "ChiefMahjong", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/mahjong/?lang=nl"}, {"key": "chiefsolitaire.game", "name": "ChiefSolitaire", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/solitaire/?lang=nl"}, {"key": "chiefhearts.game", "name": "ChiefHearts", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/hearts/?lang=nl"}, {"key": "chiefkingen.game", "name": "ChiefKingen", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefshuffle.com/kingen/?lang=nl"}, {"key": "chiefyatzy.game", "name": "ChiefYatzy", "pattern": "^[a-z0-9]{6,32}$", "url": "https://www.chiefyatzy.com?lang=nl"}], "continue_max": 3, "play_now": [{"name": "ChiefBits", "url": "/chiefbits/?start=1&lang=nl"}, {"name": "ChiefStars", "url": "/chiefstars/?start=1&lang=nl"}, {"name": "ChiefSix", "url": "/chiefsix/?start=1&lang=nl"}, {"name": "ChiefCode", "url": "/chiefcode/?start=1&lang=nl"}, {"name": "ChiefDaily", "url": "/chiefdaily/guess/?lang=nl"}, {"name": "ChiefPairs", "url": "/chiefpairs/?start=1&lang=nl"}, {"name": "ChiefMahjong", "url": "/chiefmahjong/?start=1&lang=nl"}, {"name": "ChiefSolitaire", "url": "/chiefsolitaire/?start=1&lang=nl"}, {"name": "ChiefKingen", "url": "/chiefkingen/?start=1&lang=nl"}], "t": {"continue_label": "Spel bezig", "continue_title": "Verder spelen", "today_all_done": "Klaar ✓", "today_done": "Klaar", "today_open": "Open Vandaag →", "today_play": "Speel", "today_pts": "{n} ptn", "today_row_done": "✓ {x}", "today_soon": "Binnenkort", "today_streak": "{n} dagen op rij", "today_streak1": "{n} dag op rij", "today_sum": "{n} van {m} klaar", "today_title": "Puzzels van vandaag"}, "timeout": 2500}</script>
+<!-- HUBDATA:END -->
+<!-- TODAYCORE:START -->
+<script>
+/* ChiefToday-kern (hub v2 fase 1, 2026-11-30) = de ENIGE plek met de dailies. build.py inlinet dit bestand byte-identiek
+   tussen de TODAYCORE-markers in today/index.html (ChiefToday) én index.html (Today-blok van de
+   hub); --check bewaakt beide kopieën. Nooit in de HTML bewerken, enkel hier + build.py draaien.
+   Een nieuwe daily = één regel in SOURCES hieronder + het today-status-contract in die app + één pad in TODAY_APIS
+   (CROSS_FETCH) in 00_SCRIPTS/engines/chiefke_dispatch_check.py.
+   Contract: GET <api> → {date, items: [{id, status: not_started|in_progress|solved|failed|given_up, score, ready?, place?}],
+   streak, best_streak, history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/
+   op chiefke.com), same-origin: de cookie van de app (Path=/) gaat mee, geen externe request; zonder sessie maakt een app
+   niets aan. pl = puzzeltaal meesturen (ChiefDaily). place (optioneel, ChiefHearts): plaats aan tafel. Optioneel per bron:
+   title [EN, NL] = koptekst zonder "Chief…", unit "time" = score in seconden → m:ss, family null = geen Family-pill.
+   [2026-12-05] Optioneel per item: attempts + max_attempts (ChiefCode) → attemptsText "5/8" vóór de tijd ("5/8 · 2:14").
+   [2026-12-05, hub Today-groepen] Verplicht per bron: group = id uit GROUPS (Today-blok van de hub = één kaart per groep,
+   vaste volgorde = GROUPS). Items = [id, naam EN, naam NL, omschrijving EN, omschrijving NL] (omschrijving ≤ 30 tekens,
+   feitelijk, enkel wat een gast kan). GROUPS: id, thumb (= 14_CHIEFHUB/src/thumbs/<thumb>.svg), title [EN, NL],
+   desc [EN, NL] (≤ 40 tekens), geen merk- of puzzelnamen. build.py leest beide tabellen (één regel per groep/bron, deze
+   vorm) en faalt (exit 2, ook bij --check) bij een bron zonder group, een onbekende group, een lege groep, een item
+   zonder omschrijving of een te lange tekst. */
+window.ChiefTodayCore=(function(){
+"use strict";
+const GROUPS=[
+  {id:"words",thumb:"words",title:["Word puzzles","Woordpuzzels"],desc:["Six small word puzzles","Zes kleine woordpuzzels"]},
+  {id:"solitaire",thumb:"solitaire",title:["Solitaire","Solitaire"],desc:["Three daily deals, always solvable","Drie dagelijkse deals, altijd oplosbaar"]},
+  {id:"hearts",thumb:"hearts",title:["Hearts daily","Harten van de dag"],desc:["The same four deals for everyone","Dezelfde vier deals voor iedereen"]},
+  {id:"logic",thumb:"logic",title:["Logic puzzles","Logicapuzzels"],desc:["Three grids and a code to crack","Drie roosters en een code om te kraken"]}
+];
+const SOURCES=[
+  {id:"daily",group:"words",name:"ChiefDaily",short:"Daily",api:"/chiefdaily/api/today-status",home:"/chiefdaily/",family:"/chiefdaily/family",pl:true,
+   items:[["guess","Guess","Raden","Guess the word in 6 tries","Raad het woord in 6 beurten"],
+          ["ladder","Ladder","Ladder","Change one letter per step","Eén letter per stap wisselen"],
+          ["ring","Ring","Ring","Make words from 7 letters","Woorden uit 7 letters"],
+          ["cipher","Cipher","Geheimschrift","Crack a coded sentence","Kraak een gecodeerde zin"],
+          ["swap","Swap","Wissel","Swap letters into 4 words","Wissel letters tot 4 woorden"],
+          ["chain","Chain","Ketting","Link compound words","Koppel samengestelde woorden"]],link:id=>"/chiefdaily/"+id+"/"},
+  {id:"solitaire",group:"solitaire",name:"ChiefSolitaire",short:"Solitaire",api:"/chiefsolitaire/api/today-status",home:"/chiefsolitaire/",family:"/chiefsolitaire/family",pl:false,
+   items:[["klondike","Klondike","Klondike","Draw 1, alternate colors","Trek 1, kleuren afwisselen"],
+          ["freecell","FreeCell","FreeCell","Every card open, 4 free cells","Alles open, 4 vrije vakken"],
+          ["spider","Spider","Spider","Build suits from King to Ace","Reeksen van heer tot aas"]],link:()=>"/chiefsolitaire/"},
+  {id:"hearts",group:"hearts",name:"ChiefHearts",short:"Hearts",api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
+   items:[["daily","Daily","Daily","Four deals vs three bots","Vier deals tegen drie bots"]],link:()=>"/chiefhearts/"},
+  {id:"puzzle",group:"logic",title:["Logic puzzles","Logicapuzzels"],short:"Puzzles",api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
+   items:[["bits","ChiefBits","ChiefBits","0s and 1s, balanced lines","0 en 1, elke lijn in balans"],
+          ["stars","ChiefStars","ChiefStars","One star per row and region","Eén ster per rij en gebied"],
+          ["six","ChiefSix","ChiefSix","1 to 6 in every row and box","1 tot 6 in elke rij en blok"],
+          ["code","ChiefCode","ChiefCode","Crack the code of shapes","Kraak de code van vormen"]],link:id=>"/chief"+id+"/"}
+];
+const DAYS=60,LS_PL="chiefdaily.pl";
+const okLang=v=>v==="en"||v==="nl";
+/* puzzeltaal ChiefDaily: chiefdaily.pl (localStorage) > de UI-taal — dezelfde regel als ChiefDaily zelf */
+function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
+/* link naar één puzzel (ChiefDaily met ?pl=<puzzeltaal>) */
+function itemLink(src,id,pl){return src.link(id)+(src.pl?"?pl="+pl:"")}
+
+/* ---- datums: ISO YYYY-MM-DD, rekenen op 12:00 UTC (geen DST-gedoe) */
+function brussels(){
+  try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Brussels",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+  catch(e){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+}
+const prev=iso=>new Date(Date.parse(iso+"T12:00:00Z")-864e5).toISOString().slice(0,10);
+/* dag van de server (eerste bron met een geldige datum), anders Brussel */
+function dayOf(datas){for(const d of datas){if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d.date))return d.date}return brussels()}
+
+/* ---- streak over de apps heen: een dag telt als minstens één bron hem done heeft. Vandaag nog niets → tot gisteren.
+   Begrensde historiek (DAYS): loopt de reeks tot het begin van het venster, dan minstens de langste reeks van één bron. */
+function streak(datas,day){
+  const done=new Set();let start=null,own=0;
+  for(const d of datas){
+    if(!d||!Array.isArray(d.history))continue;
+    for(const h of d.history){if(h&&h.done)done.add(h.date)}
+    if(d.history.length&&(start===null||d.history[0].date<start))start=d.history[0].date;
+    if(Number.isInteger(d.streak))own=Math.max(own,d.streak);
+  }
+  let x=done.has(day)?day:prev(day),n=0;
+  while(done.has(x)){n++;x=prev(x)}
+  if(n>0&&start!==null&&x<start)n=Math.max(n,own);
+  return n;
+}
+function bestStreak(datas){let b=0;for(const d of datas)if(d&&Number.isInteger(d.best_streak))b=Math.max(b,d.best_streak);return b}
+
+/* ---- één bron ophalen, enkel lezen. Harde bovengrens = timeout (ms): AbortController + Promise.race (ook zonder
+   AbortController of bij een hangende body). → data (contract) of null (fout, time-out, geen JSON). Nooit een retry hier. */
+function fetchStatus(src,opt){
+  opt=opt||{};
+  const ms=opt.timeout||8000;
+  const ctl=typeof AbortController==="function"?new AbortController():null;
+  let timer=null;
+  const cap=new Promise(res=>{timer=setTimeout(()=>{if(ctl)ctl.abort();res(null)},ms)});
+  const go=(async()=>{
+    try{
+      const q="?days="+DAYS+(src.pl?"&pl="+(opt.pl||"en"):"");
+      const r=await fetch(src.api+q,{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"},signal:ctl?ctl.signal:undefined});
+      const ct=r.headers.get("Content-Type")||"";
+      if(r.ok&&ct.indexOf("json")>=0){const j=await r.json();if(j&&Array.isArray(j.items))return j}
+    }catch(e){/* netwerk, abort, ongeldige JSON */}
+    return null;
+  })();
+  return Promise.race([go,cap]).then(d=>{clearTimeout(timer);return d});
+}
+
+/* pogingen van een opgelost item ("5/8"), enkel met gehele attempts/max_attempts (ChiefCode), anders "" */
+function attemptsText(it){return it&&Number.isInteger(it.attempts)&&Number.isInteger(it.max_attempts)&&it.max_attempts>0?it.attempts+"/"+it.max_attempts:""}
+
+/* items van een groep in SOURCES-volgorde → [{src, item}] (Today-blok van de hub) */
+function groupItems(gid){const out=[];for(const src of SOURCES)if(src.group===gid)for(const item of src.items)out.push({src,item});return out}
+
+return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus,attemptsText,groupItems};
+})();
+</script>
+<!-- TODAYCORE:END -->
+<script>
+/* Hub v2 fase 1 (2026-11-30): Play now (willekeurig uit apps.json play_now), Today-blok (window.ChiefTodayCore = dezelfde
+   bron als ChiefToday, src/today-core.js), Continue (whitelist uit apps.json: key + regex, de waarde wordt nooit getoond).
+   Data + teksten = #hub-data (build.py). Enkel DOM-API's + textContent, localStorage altijd in try/catch, geen spinner:
+   een bron die faalt of de time-out haalt, laat zijn groepkaart zonder voortgang en zijn rijen op "Play" staan. */
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+let D=null;
+try{D=JSON.parse($("hub-data").textContent)}catch(e){return}
+const C=window.ChiefTodayCore,T=D.t;
+const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!==undefined?String(o[k]):m);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function nameNode(name){
+  const f=document.createDocumentFragment();
+  if(name.indexOf("Chief")===0&&name.length>5){f.appendChild(document.createTextNode("Chief"));f.appendChild(el("span","name-accent",name.slice(5)))}
+  else f.appendChild(document.createTextNode(name));
+  return f;
+}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+/* ---- Play now: willekeurig (crypto.getRandomValues) uit de apps met play_now; zonder JS = de eerste (href van build.py).
+   Nooit twee keer na elkaar hetzelfde spel (2026-11-30): de laatste keuze staat in chiefhub.playnow_last (try/catch; zonder
+   storage enkel in het geheugen van deze pagina) en valt uit de trekking. Na een tik meteen een nieuwe keuze (na de
+   navigatie: setTimeout, zodat de tik zelf naar het getoonde doel gaat), ook bij terugkeren via bfcache (pageshow). */
+const LAST="chiefhub.playnow_last";
+let lastMem=null,pick=null;
+function rnd(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return 0}}
+function choose(){
+  const all=D.play_now,last=lsGet(LAST)||lastMem;
+  const pool=all.length>1?all.filter(p=>p.name!==last):all;
+  const from=pool.length?pool:all;
+  return from.length?from[rnd(from.length)]:null;
+}
+function setPick(){pick=choose();if(pick){const b=$("play-now");b.setAttribute("href",pick.url);b.dataset.game=pick.name}}
+setPick();
+$("play-now").addEventListener("click",()=>{if(pick){lastMem=pick.name;lsSet(LAST,pick.name)}setTimeout(setPick,0)});
+window.addEventListener("pageshow",e=>{if(e.persisted)setPick()});
+
+/* ---- Continue: enkel whitelisted keys, max continue_max, zonder lopend spel = rij weg */
+function running(){
+  const out=[];
+  for(const c of D.continue){
+    if(out.length>=D.continue_max)break;
+    let re=null;try{re=new RegExp(c.pattern)}catch(e){continue}
+    const v=lsGet(c.key);
+    if(typeof v==="string"&&re.test(v))out.push(c);
+  }
+  return out;
+}
+function paintContinue(){
+  const list=running();
+  $("continue-list").replaceChildren(...list.map(c=>{
+    const a=el("a","pill-link");a.href=c.url;a.dataset.game=c.name;
+    a.appendChild(nameNode(c.name));
+    const sep=el("span","pill-sep"," · ");sep.setAttribute("aria-hidden","true");a.appendChild(sep);
+    a.appendChild(el("span","pill-short",T.continue_label));
+    const li=el("li");li.appendChild(a);return li;
+  }));
+  $("continue").hidden=!list.length;
+}
+
+/* ---- Today (2026-12-05): één kaart per groep (C.GROUPS, vaste volgorde; items via C.groupItems = SOURCES-volgorde).
+   Kaart = beeld (sprite #th-<thumb>) + titel + omschrijving + "N of M done"/"Done ✓" (enkel als alle bronnen van de groep
+   binnen zijn). Meerdere items = <button aria-expanded> die inline rijen openklapt (max. één groep open); één item = link.
+   DOM één keer opgebouwd (buildToday), statussen in place bijgewerkt (paintToday): open/focus blijven staan bij nieuwe data.
+   Status per bron parallel, time-out D.timeout per bron; faalt een bron → kaart zonder voortgang, rijen op "Play". */
+const S={data:{},seq:0,t0:0,ms:null,open:null};
+const SVGNS="http://www.w3.org/2000/svg";
+/* [2026-12-05, NL-hub] taal = die van de pagina (/ = en, /nl/ = nl; <html lang> van build.py), niet localStorage: LANGBOOT
+   heeft de bezoeker al naar de juiste URL gestuurd. LI = index in de [EN, NL]-paren van today-core; links naar een spel op
+   /nl/ krijgen lang=nl (zoals de kaarten van build.py). */
+const uiLang=document.documentElement.lang==="nl"?"nl":"en",LI=uiLang==="nl"?1:0;
+const L=u=>LI?u.replace(/^([^#]*?)(#.*)?$/,(m,b,h)=>b+(b.indexOf("?")<0?"?":"&")+"lang=nl"+(h||"")):u;
+function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function scoreText(it,src){
+  if(!it||it.status!=="solved")return "";
+  if(src.unit==="time"){if(typeof it.score==="number"){const att=C.attemptsText(it);return (att?att+" · ":"")+mmss(it.score)}return ""}   // ChiefCode: "5/8 · 2:14"
+  if(typeof it.score==="number"&&it.score>0)return fmt(T.today_pts,{n:it.score});
+  return "";
+}
+function thumb(key){
+  const svg=document.createElementNS(SVGNS,"svg");svg.setAttribute("class","tg-thumb");svg.setAttribute("viewBox","0 0 96 64");
+  svg.setAttribute("aria-hidden","true");svg.setAttribute("focusable","false");
+  const use=document.createElementNS(SVGNS,"use");use.setAttribute("href","#th-"+key);svg.appendChild(use);return svg;
+}
+const G=C.GROUPS.map(g=>({g,items:C.groupItems(g.id),li:null,card:null,prog:null,rows:[],list:null}));
+function setOpen(id){
+  S.open=id;
+  for(const x of G){if(!x.list)continue;const on=x.g.id===id;x.list.hidden=!on;x.card.setAttribute("aria-expanded",on?"true":"false");x.li.classList.toggle("is-open",on)}
+}
+function buildToday(){
+  const lis=[];
+  for(const x of G){
+    const li=el("li","tg");li.dataset.group=x.g.id;li.dataset.status="none";
+    const multi=x.items.length>1;
+    const card=multi?el("button","tg-card"):el("a","tg-card");
+    if(multi){card.type="button";card.id="tg-btn-"+x.g.id;card.setAttribute("aria-expanded","false");card.setAttribute("aria-controls","tg-rows-"+x.g.id)}
+    card.appendChild(thumb(x.g.thumb));
+    const txt=el("span","tg-text");txt.appendChild(el("span","tg-title",x.g.title[LI]));txt.appendChild(el("span","tg-desc",x.g.desc[LI]));
+    const prog=el("span","tg-prog");txt.appendChild(prog);card.appendChild(txt);
+    const side=multi?el("span","tg-chev"):el("span","tg-go","→");side.setAttribute("aria-hidden","true");card.appendChild(side);
+    li.appendChild(card);
+    if(multi){
+      const ul=el("ul","tg-rows");ul.id="tg-rows-"+x.g.id;ul.hidden=true;
+      for(const {src,item} of x.items){
+        const row=el("a","tg-row");row.dataset.src=src.id;row.dataset.item=item[0];row.dataset.status="none";
+        const rt=el("span","tg-row-text");rt.appendChild(el("span","tg-row-name",item[1+LI]));rt.appendChild(el("span","tg-row-desc",item[3+LI]));
+        const chip=el("span","chip chip--play",T.today_play);row.appendChild(rt);row.appendChild(chip);
+        const rli=el("li");rli.appendChild(row);ul.appendChild(rli);x.rows.push({src,item,row,chip});
+      }
+      li.appendChild(ul);x.list=ul;
+      card.addEventListener("click",()=>setOpen(S.open===x.g.id?null:x.g.id));
+    }
+    x.li=li;x.card=card;x.prog=prog;lis.push(li);
+  }
+  $("today-groups").replaceChildren(...lis);
+}
+function itemState(src,id){
+  const d=S.data[src.id];if(!d)return {st:"none",it:null};
+  const it=d.items.find(o=>o&&o.id===id)||null;
+  if(it&&it.ready===false)return {st:"soon",it};
+  return {st:it&&it.status==="solved"?"done":"play",it};
+}
+function paintToday(){
+  const pl=C.puzzleLang(uiLang);
+  for(const x of G){
+    let n=0,m=0;const loaded=x.items.every(({src})=>!!S.data[src.id]);
+    for(const {src,item} of x.items){const {st}=itemState(src,item[0]);if(st!=="soon"){m++;if(st==="done")n++}}
+    if(x.rows.length){
+      for(const r of x.rows){
+        const {st,it}=itemState(r.src,r.item[0]);
+        r.row.dataset.status=st;r.row.classList.toggle("tg-row--soon",st==="soon");
+        if(st==="soon"){r.row.removeAttribute("href");r.row.setAttribute("aria-disabled","true")}
+        else{r.row.href=L(C.itemLink(r.src,r.item[0],pl));r.row.removeAttribute("aria-disabled")}
+        r.chip.className="chip chip--"+(st==="done"||st==="soon"?st:"play");
+        r.chip.textContent=st==="soon"?T.today_soon:(st==="done"?fmt(T.today_row_done,{x:scoreText(it,r.src)||T.today_done}):T.today_play);
+      }
+    }else{const {src,item}=x.items[0];x.card.href=L(C.itemLink(src,item[0],pl))}
+    const all=loaded&&m>0&&n===m;
+    x.li.dataset.status=loaded?(all?"done":"play"):"none";
+    x.prog.textContent=loaded&&m>0?(all?T.today_all_done:fmt(T.today_sum,{n,m})):"";
+  }
+  const datas=C.SOURCES.map(s=>S.data[s.id]).filter(Boolean);
+  const k=datas.length?C.streak(datas,C.dayOf(datas)):0;
+  $("today-streak").textContent=k>0?fmt(k===1&&T.today_streak1?T.today_streak1:T.today_streak,{n:k}):"";
+}
+function loadToday(){
+  const seq=++S.seq,pl=C.puzzleLang(uiLang);let left=C.SOURCES.length;
+  S.t0=Date.now();S.ms=null;
+  for(const src of C.SOURCES){
+    C.fetchStatus(src,{timeout:D.timeout,pl}).then(d=>{
+      if(seq!==S.seq)return;
+      if(d)S.data[src.id]=d;
+      paintToday();
+      if(--left===0)S.ms=Date.now()-S.t0;
+    });
+  }
+}
+
+/* terug uit de bfcache = verse status en Continue (er kan intussen gespeeld zijn) */
+window.addEventListener("pageshow",e=>{if(e.persisted){paintContinue();loadToday()}});
+/* test/console-hook (headless-check) */
+window.ChiefHub={state:()=>({ms:S.ms,loaded:Object.keys(S.data),open:S.open,playNow:pick,continue:running().map(c=>c.name)}),loadToday,paintContinue};
+
+buildToday();paintToday();paintContinue();loadToday();
+})();
+</script>
+</body>
+</html>

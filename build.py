@@ -81,6 +81,19 @@
 # [2026-12-05, privacy] Centrale privacyverklaring + gebruiksvoorwaarden: privacy/, terms/, nl/privacy/, nl/terms/
 # (index.html) uit src/legal/<doc>.<en|nl>.html (LEGAL_* hieronder; canonical + hreflang en/nl/x-default absoluut op
 # https://www.chiefke.com, footerblok van chief-brand-sync blijft staan). --check bewaakt ze mee; ontbrekend fragment → exit 2.
+# [2026-12-05, NL-hub /nl/ (P11 fase 1, vervroegd)] build.py schrijft naast index.html (EN, x-default) ook nl/index.html
+# (NL) uit DEZELFDE bron (index.html = template: elk gegenereerd blok in de taal van de pagina, relatieve paden ../, footer
+# van chief-brand-sync blijft). Eén NL-bron: kaart- en sectieteksten in apps.json (short_nl, tag_nl, desc_nl, points_nl per
+# app, title_nl per sectie; verplicht, ontbreekt er één → exit 2, ook met --check: nooit een stille EN-fallback op /nl/);
+# alle UI-teksten van de voordeur in HUB_TEXT_NL (zelfde sleutels als HUB_TEXT, anders exit 2); Today-groepen/-items uit
+# src/today-core.js ([EN, NL]); Latest updates = de nl-zin uit de changelogs. chief-social leest de NL-sectiekoppen uit
+# apps.json (title_nl), niet meer uit een eigen config. Nieuwe blokken: LANGBOOT (taalscript vóór de eerste render: EN-pagina
+# met geldige ?lang=nl → /nl/ (vangnet; de dispatcher geeft al een 301), ?lang=en → chiefke.lang=en, geen ?lang= en
+# chiefke.lang "nl" → location.replace("/nl/"…); NL-pagina schrijft chiefke.lang=nl; EN|NL-toggle wisselt van URL met hash
+# en schrijft chiefke.lang, nooit Accept-Language), HEAD (title, canonical naar zichzelf, hreflang en/nl/x-default,
+# og:url/og:title/twitter:title, og:locale) en WHY. Spelkaarten, Play now, Continue, Latest en Open Today op /nl/ krijgen
+# lang=nl (tot fase 2: NL-landings per spel); JSON-LD op /nl/ = NL-omschrijvingen + inLanguage "nl". Manifest blijft één
+# (scope /, start_url /: de redirect regelt de taal). ⌂ en wordmark op /nl/privacy/ en /nl/terms/ → /nl/.
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -101,6 +114,12 @@ import chief_updates  # noqa: E402  (kopie per repo, zelfde inhoud)
 
 APPS_JSON = os.path.join(HERE, "apps.json")
 INDEX = os.path.join(HERE, "index.html")
+INDEX_NL = os.path.join(HERE, "nl", "index.html")      # [2026-12-05] NL-hub /nl/, gegenereerd uit index.html
+HUB_LANGS = ("en", "nl")
+HUB_SRC_ORIGIN = "https://chiefke.com"                 # zoals de rest van index.html; de doelbuild maakt er www van
+HUB_PATH = {"en": "/", "nl": "/nl/"}
+HUB_LOCALE = {"en": "en_US", "nl": "nl_BE"}
+PAGE_TITLE = {"en": "Chiefke — free games & daily puzzles", "nl": "Chiefke — gratis spellen & dagpuzzels"}
 # [2026-11-27 hubnav] hub-PWA: manifest.webmanifest (gegenereerd, --check bewaakt hem) met id/scope/start_url "/", zodat
 # een geïnstalleerde chiefke.com alle spellen in hetzelfde venster opent. Kleuren = --chief-bg uit de brand-sync-kopie
 # van de tokens (nooit een getypte hex); iconen = de bestaande hub-set (chief_icon_engine.py --site hub, 192/512
@@ -110,6 +129,7 @@ TOKENS = os.path.join(HERE, "assets", "brand", "chief-tokens.css")
 MANIFEST_NAME = "Chief"
 MANIFEST_ICONS = (("icon-192.png", "192x192"), ("icon-512.png", "512x512"))
 REQUIRED = ("name", "section", "short", "url", "tag", "category", "desc", "points")
+REQUIRED_NL = ("short_nl", "tag_nl", "desc_nl", "points_nl")   # [2026-12-05] NL-hub: verplicht, geen EN-fallback
 SECTION_ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 # [2026-11-21] Eén vaste beschrijving voor <meta name="description">, og:description én twitter:description,
 # max META_MAX tekens (Google/WhatsApp kappen ±155 af). Bewust NIET uit apps.json: groeit niet mee met nieuwe apps.
@@ -117,9 +137,10 @@ SECTION_ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 # [2026-12-05, P7] "No app" → "No app store": de spellen installeren zich wél als app (PWA), enkel niet via een store.
 META_DESCRIPTION = ("Free card, word, dice and logic games plus daily puzzles in your browser. "
                     "No app store, no account.")
-# NL-tegenhanger (voorbereiding NL-hub /nl/, P11; nog niet gerenderd)
+# NL-tegenhanger: meta/og/twitter-description van /nl/ (NL-hub, 2026-12-05)
 META_DESCRIPTION_NL = ("Gratis kaart-, woord-, dobbel- en logicaspellen plus dagpuzzels in je browser. "
                        "Geen app store, geen account.")
+META_DESC = {"en": META_DESCRIPTION, "nl": META_DESCRIPTION_NL}
 META_MAX = 155
 NAME_PREFIX = "Chief"  # kaarttitel: NAME_PREFIX + <span class="name-accent">rest</span>
 # [2026-11-26] Changelogs: (id, spelnaam, pad t.o.v. 14_CHIEFHUB, updates-URL, eigen pagina op chiefke.com of None).
@@ -196,16 +217,56 @@ HUB_TEXT = {
     "today_all_done": "Done ✓",              # [2026-12-05] groepkaart: alles van de groep af
     "today_row_done": "✓ {x}",               # [2026-12-05] opengeklapte rij: afgewerkt (+ score of "Done")
     "today_streak": "{n}-day streak",        # kop van het blok, enkel bij > 0
+    "today_streak1": "{n}-day streak",       # [2026-12-05] enkelvoud (NL: "1 dag op rij")
     "continue_title": "Continue",
     "continue_label": "Game in progress",
     "also_title": "Also by Chief",
+    "latest_title": "Latest updates",        # [2026-12-05, NL-hub] was vast in render_latest
+    "lang_label": "Language",
+    "why_title": "Why these exist",          # [2026-12-05, NL-hub] was statische tekst in index.html
+    "why_p1": "Everyone I know — me included — was going mad from the ads. Pop-ups, banners, \"watch this video to continue\", "
+              "\"create an account first\". Just to roll some dice or play a game of cards.",
+    "why_p2": "So I built my own. Some started as games for my daughter, some as tools I needed myself. I put them online because "
+              "sooner or later everybody runs into ad rage, so you might as well use them too.",
+    "why_p3": "No ads. No signup. No trackers. No personal data collected — there's nothing here worth harvesting anyway. Free, "
+              "and they stay free. That's the whole business model.",
 }
-# [2026-12-05] NL-tegenhangers van de nieuwe hubteksten (voorbereiding NL-hub /nl/, P11; de hub zelf blijft EN). Sleutels ⊆ HUB_TEXT.
+# [2026-12-05, NL-hub /nl/] NL-tegenhangers = de enige NL-bron voor de UI-teksten van de voordeur; zelfde sleutels als HUB_TEXT
+# (anders exit 2). Kaart- en sectieteksten: apps.json (*_nl, title_nl). Marketing-guard + familiecode-regel gelden ook hier.
 HUB_TEXT_NL = {
+    "nav_label": "Hub",
+    "nav_today": "Vandaag",
+    "nav_games": "Alle spellen",
+    "hero_line1": "Gratis browserspellen.",
+    "hero_line2": "Geen registratie. Geen tracking.",
+    "hero_lead": "Logicapuzzels, kaartspellen, woordspellen en dobbelstenen. Tik en speel op je gsm, tablet of computer.",
+    "hero_play": "Speel nu",
+    "hero_today": "Puzzels van vandaag",
+    "today_title": "Puzzels van vandaag",
+    "today_open": "Open Vandaag →",
+    "today_play": "Speel",
+    "today_done": "Klaar",
+    "today_soon": "Binnenkort",
+    "today_pts": "{n} ptn",
     "today_sum": "{n} van {m} klaar",
     "today_all_done": "Klaar ✓",
     "today_row_done": "✓ {x}",
+    "today_streak": "{n} dagen op rij",
+    "today_streak1": "{n} dag op rij",
+    "continue_title": "Verder spelen",
+    "continue_label": "Spel bezig",
+    "also_title": "Ook van Chief",
+    "latest_title": "Laatste updates",
+    "lang_label": "Taal",
+    "why_title": "Waarom deze spellen bestaan",
+    "why_p1": "Iedereen die ik ken, ikzelf incluis, werd gek van de advertenties. Pop-ups, banners, \"bekijk deze video om verder "
+              "te gaan\", \"maak eerst een account aan\". Gewoon om wat dobbelstenen te gooien of een spelletje kaart te spelen.",
+    "why_p2": "Dus maakte ik ze zelf. Sommige begonnen als spelletjes voor mijn dochter, andere als tools die ik zelf nodig had. "
+              "Ik zette ze online, want vroeg of laat krijgt iedereen er genoeg van, dus gebruik ze gerust ook.",
+    "why_p3": "Geen advertenties. Geen registratie. Geen trackers. Er worden geen persoonsgegevens verzameld, er valt hier toch "
+              "niets te rapen. Gratis, en dat blijft zo. Dat is het hele verdienmodel.",
 }
+HUB_TEXTS = {"en": HUB_TEXT, "nl": HUB_TEXT_NL}
 # [2026-12-05] hero-mozaïek = zes mini-beelden uit de thumbs-set (was tekstglyphs 01 ★ 6 A ♠ ⚄); decoratief, enkel ≥ 800 px
 HERO_MOSAIC = ("bits", "stars", "code", "words", "solitaire", "dice")
 THUMBS_DIR = os.path.join(HERE, "src", "thumbs")
@@ -253,6 +314,8 @@ def load_apps():
             fail("apps.json sections[%d] duplicate id %r" % (i, sec["id"]))
         if "compact" in sec and not isinstance(sec["compact"], bool):
             fail("apps.json sections[%d] (%s) compact must be true/false" % (i, sec["id"]))
+        if not isinstance(sec.get("title_nl"), str) or not sec["title_nl"].strip():
+            fail("apps.json sections[%d] (%s) missing title_nl (NL-hub /nl/: no English fallback)" % (i, sec["id"]))
         ids.append(sec["id"])
     for i, app in enumerate(apps):
         if not isinstance(app, dict):
@@ -266,6 +329,13 @@ def load_apps():
             fail("apps.json apps[%d] url must start with https://" % i)
         if not isinstance(app["points"], list) or not 1 <= len(app["points"]) <= 3:
             fail("apps.json apps[%d] points must be a list of 1-3 strings" % i)
+        missing_nl = [k for k in REQUIRED_NL if not app.get(k)]
+        if missing_nl:
+            fail("apps.json apps[%d] (%s) missing NL field(s): %s (NL-hub /nl/: no English fallback)"
+                 % (i, app["name"], ", ".join(missing_nl)))
+        if (not isinstance(app["points_nl"], list) or not 1 <= len(app["points_nl"]) <= 3
+                or not all(isinstance(p, str) and p.strip() for p in app["points_nl"])):
+            fail("apps.json apps[%d] (%s) points_nl must be a list of 1-3 strings" % (i, app["name"]))
         check_hub_fields(i, app)
     thumbs = load_thumbs()
     compact_ids = {sec["id"] for sec in sections if sec.get("compact")}
@@ -331,10 +401,29 @@ def host(url):
     return re.sub(r"/$", "", re.sub(r"^https?://(www\.)?", "", url))
 
 
-def render_meta(nl, indent):
-    if len(META_DESCRIPTION) > META_MAX:
-        fail("META_DESCRIPTION is %d chars (max %d)" % (len(META_DESCRIPTION), META_MAX))
-    d = html.escape(META_DESCRIPTION, quote=False).replace('"', "&quot;")  # apostrof letterlijk
+def lang_url(url, lang):
+    """[2026-12-05, NL-hub] link vanaf /nl/ naar een spel: lang=nl erbij (vóór een #anker); EN ongewijzigd."""
+    if lang == "en":
+        return url
+    base, sep, frag = url.partition("#")
+    return base + ("&" if "?" in base else "?") + "lang=" + lang + sep + frag
+
+
+def check_texts():
+    """HUB_TEXT_NL heeft exact de sleutels van HUB_TEXT (geen ontbrekende NL-tekst, geen verweesde)."""
+    a, b = set(HUB_TEXT), set(HUB_TEXT_NL)
+    if a != b:
+        fail("HUB_TEXT_NL: sleutels verschillen van HUB_TEXT (ontbreekt: %s; extra: %s)"
+             % (", ".join(sorted(a - b)) or "-", ", ".join(sorted(b - a)) or "-"))
+    for lang in HUB_LANGS:
+        if len(META_DESC[lang]) > META_MAX:
+            fail("meta description %s is %d chars (max %d)" % (lang, len(META_DESC[lang]), META_MAX))
+
+
+def render_meta(nl, indent, lang="en"):
+    if len(META_DESC[lang]) > META_MAX:
+        fail("META_DESCRIPTION (%s) is %d chars (max %d)" % (lang, len(META_DESC[lang]), META_MAX))
+    d = html.escape(META_DESC[lang], quote=False).replace('"', "&quot;")  # apostrof letterlijk
     return nl.join([
         indent + '<meta name="description" content="%s">' % d,
         indent + '<meta property="og:description" content="%s">' % d,
@@ -355,7 +444,12 @@ def unprefixed(apps):
     return [a["name"] for a in apps if not (a["name"].startswith(NAME_PREFIX) and len(a["name"]) > len(NAME_PREFIX))]
 
 
-def render_cards(groups, nl, indent):
+def tr(obj, key, lang):
+    """Veld in de taal van de pagina: EN = key, NL = key_nl (verplicht, load_apps)."""
+    return obj[key] if lang == "en" else obj[key + "_" + lang]
+
+
+def render_cards(groups, nl, indent, lang="en"):
     e = lambda s: html.escape(s, quote=False)  # text nodes
     a = html.escape                             # attributes
     out = []
@@ -363,18 +457,18 @@ def render_cards(groups, nl, indent):
         sid = a(sec["id"])
         out += [
             indent + '<section class="apps-section" id="%s" aria-labelledby="%s-title">' % (sid, sid),
-            indent + '  <h2 class="section-title" id="%s-title">%s</h2>' % (sid, e(sec["title"])),
+            indent + '  <h2 class="section-title" id="%s-title">%s</h2>' % (sid, e(tr(sec, "title", lang))),
             indent + '  <ul class="grid">',
         ]
         i2 = indent + "    "
         for app in apps:
-            pts = "<li>%s</li>" % e(app["points"][0])     # [2026-12-05] max. één bullet zichtbaar (de eerste)
+            pts = "<li>%s</li>" % e(tr(app, "points", lang)[0])     # [2026-12-05] max. één bullet zichtbaar (de eerste)
             out += [
                 i2 + "<li>",
-                i2 + '  <a class="card" href="%s" rel="noopener">' % a(app["url"]),
+                i2 + '  <a class="card" href="%s" rel="noopener">' % a(lang_url(app["url"], lang)),
                 i2 + "    " + thumb_svg(app["thumb"], "card-thumb"),   # verplicht (load_apps), geen terugval meer
-                i2 + '    <div class="card-top"><h3>%s</h3><span class="tag">%s</span></div>' % (render_name(app["name"]), e(app["tag"])),
-                i2 + "    <p>%s</p>" % e(app["desc"]),
+                i2 + '    <div class="card-top"><h3>%s</h3><span class="tag">%s</span></div>' % (render_name(app["name"]), e(tr(app, "tag", lang))),
+                i2 + "    <p>%s</p>" % e(tr(app, "desc", lang)),
                 i2 + '    <ul class="points">%s</ul>' % pts,
                 i2 + '    <span class="host">%s</span>' % e(host(app["url"])),
                 i2 + "  </a>",
@@ -390,7 +484,7 @@ ORG_NAME = "Chiefke"
 SAME_AS = ["https://x.com/ChiefXBelgium", "https://www.facebook.com/playchiefgames"]
 
 
-def render_jsonld(apps, nl, indent):
+def render_jsonld(apps, nl, indent, lang="en"):
     org = {
         "@context": "https://schema.org",
         "@type": "Organization",
@@ -401,8 +495,12 @@ def render_jsonld(apps, nl, indent):
     data = {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        "name": "Chiefke — free games & daily puzzles",   # [2026-12-01] was "Chief's Tools"
-        "url": "https://chiefke.com/",
+        "name": PAGE_TITLE[lang],   # [2026-12-01] was "Chief's Tools"
+        "url": HUB_SRC_ORIGIN + HUB_PATH[lang],
+    }
+    if lang != "en":                                   # [2026-12-05, NL-hub] EN-blok byte-identiek aan vroeger
+        data["inLanguage"] = lang
+    data.update({
         "itemListElement": [
             {
                 "@type": "ListItem",
@@ -411,7 +509,7 @@ def render_jsonld(apps, nl, indent):
                     "@type": "SoftwareApplication",
                     "name": app["name"],
                     "url": app["url"],
-                    "description": app["desc"],
+                    "description": tr(app, "desc", lang),
                     "applicationCategory": app["category"],
                     "operatingSystem": "Web",
                     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
@@ -419,7 +517,7 @@ def render_jsonld(apps, nl, indent):
             }
             for i, app in enumerate(apps)
         ],
-    }
+    })
     lines = []
     for block in (data, org):     # ItemList eerst (tests en guards lezen het eerste blok), dan Organization
         body = json.dumps(block, ensure_ascii=False, indent=2).replace("</", "<\\/")
@@ -458,38 +556,96 @@ def latest_entries(logs, n=LATEST_N):
     return rows[:n]
 
 
-def render_latest(logs, nl, indent):
+def render_latest(logs, nl, indent, lang="en"):
     e = lambda s: html.escape(s, quote=False)
     a = html.escape
     out = [indent + '<section class="latest" id="latest" aria-labelledby="latest-title">',
-           indent + '  <h2 class="section-title" id="latest-title">Latest updates</h2>',
+           indent + '  <h2 class="section-title" id="latest-title">%s</h2>' % T("latest_title", lang),
            indent + '  <ol class="latest-list">']
     for cfg, ent in latest_entries(logs):
         gid, name, rel, url, own = cfg
         out += [indent + '    <li><a class="latest-item" href="%s"><span class="latest-meta"><span class="latest-game">%s</span>'
                          '<span class="latest-kind">%s</span><time datetime="%s">%s</time></span><span class="latest-text">%s</span></a></li>'
-                % (a(url), render_name(name), e(chief_updates.KIND_LABEL[ent["kind"]]["en"]), a(ent["date"]),
-                   e(chief_updates.fmt_date(ent["date"], "en")), e(ent["en"]))]
+                % (a(lang_url(url, lang)), render_name(name), e(chief_updates.KIND_LABEL[ent["kind"]][lang]), a(ent["date"]),
+                   e(chief_updates.fmt_date(ent["date"], lang)), e(ent[lang]))]
     out += [indent + "  </ol>", indent + "</section>"]
     return nl.join(out)
 
 
 # ---------------------------------------------------------------------- hub v2 fase 1: voordeur (2026-11-30)
-def T(key):
-    return html.escape(HUB_TEXT[key], quote=False)
+def T(key, lang="en"):
+    return html.escape(HUB_TEXTS[lang][key], quote=False)
 
 
-def render_header(nl, indent):
-    """Kop: wordmark + ankers naar het Today-blok en de spelsecties (geen knoppen die niets doen)."""
+def render_lang_toggle(lang):
+    """[2026-12-05, NL-hub] EN|NL = twee links (elke taal zijn eigen URL); LANGBOOT schrijft chiefke.lang en neemt het #anker mee."""
+    return '<nav class="hub-lang" aria-label="%s">%s</nav>' % (html.escape(HUB_TEXTS[lang]["lang_label"]), "".join(
+        '<a href="%s" hreflang="%s" lang="%s" data-lang="%s"%s>%s</a>'
+        % (HUB_PATH[l], l, l, l, ' aria-current="page"' if l == lang else "", l.upper()) for l in HUB_LANGS))
+
+
+def render_header(nl, indent, lang="en"):
+    """Kop: wordmark + ankers naar het Today-blok en de spelsecties + EN|NL (geen knoppen die niets doen)."""
     return nl.join([
         indent + '<header class="top">',
         indent + '  <div class="wrap top-in">',
-        indent + '    <a class="wordmark" href="/">chief<span>ke</span></a>',
-        indent + '    <nav class="top-nav" aria-label="%s"><a href="#today">%s</a><a href="#games">%s</a></nav>'
-        % (html.escape(HUB_TEXT["nav_label"]), T("nav_today"), T("nav_games")),
+        indent + '    <a class="wordmark" href="%s">chief<span>ke</span></a>' % HUB_PATH[lang],
+        indent + '    <div class="top-right">',
+        indent + '      <nav class="top-nav" aria-label="%s"><a href="#today">%s</a><a href="#games">%s</a></nav>'
+        % (html.escape(HUB_TEXTS[lang]["nav_label"]), T("nav_today", lang), T("nav_games", lang)),
+        indent + "      " + render_lang_toggle(lang),
+        indent + "    </div>",
         indent + "  </div>",
         indent + "</header>",
     ])
+
+
+# Taalscript in <head>, vóór CSS en eerste render. Geen Accept-Language: zonder ?lang= en zonder opgeslagen keuze = EN.
+LANG_CLICK_JS = ('document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('
+                 '".hub-lang a[data-lang]"):null;if(!a)return;s(a.getAttribute("data-lang"));if(location.hash){'
+                 'e.preventDefault();location.href=a.getAttribute("href")+location.hash}});')
+LANGBOOT_JS = {
+    "en": ('(function(){var K="chiefke.lang";function s(v){try{localStorage.setItem(K,v)}catch(e){}}' + LANG_CLICK_JS +
+           'var q=null;try{var m=/[?&]lang=([^&#]*)/.exec(location.search);q=m?decodeURIComponent(m[1]):null}catch(e){}'
+           'if(q==="nl"){var r=location.search.replace(/([?&])lang=[^&#]*&?/,"$1").replace(/[?&]$/,"");'
+           'location.replace("/nl/"+r+location.hash);return}'
+           'if(q==="en"){s("en");return}'
+           'var v=null;try{v=localStorage.getItem(K)}catch(e){}'
+           'if(v==="nl")location.replace("/nl/"+location.search+location.hash)})();'),
+    "nl": ('(function(){var K="chiefke.lang";function s(v){try{localStorage.setItem(K,v)}catch(e){}}' + LANG_CLICK_JS +
+           's("nl")})();'),
+}
+
+
+def render_langboot(nl, indent, lang="en"):
+    return indent + "<script>%s</script>" % LANGBOOT_JS[lang]
+
+
+def render_head(nl, indent, lang="en"):
+    """[2026-12-05, NL-hub] title, canonical (naar zichzelf), hreflang-paar + x-default, og:url/og:title/twitter:title, og:locale."""
+    a = html.escape
+    title = html.escape(PAGE_TITLE[lang], quote=False)
+    url = HUB_SRC_ORIGIN + HUB_PATH[lang]
+    other = [l for l in HUB_LANGS if l != lang]
+    lines = ["<title>%s</title>" % title,
+             '<link rel="canonical" href="%s">' % a(url)]
+    lines += ['<link rel="alternate" hreflang="%s" href="%s">' % (hl, a(HUB_SRC_ORIGIN + HUB_PATH[l]))
+              for hl, l in (("en", "en"), ("nl", "nl"), ("x-default", "en"))]
+    lines += ['<meta property="og:type" content="website">',
+              '<meta property="og:url" content="%s">' % a(url),
+              '<meta property="og:title" content="%s">' % title,
+              '<meta name="twitter:title" content="%s">' % title,
+              '<meta property="og:locale" content="%s">' % HUB_LOCALE[lang]]
+    lines += ['<meta property="og:locale:alternate" content="%s">' % HUB_LOCALE[l] for l in other]
+    return nl.join(indent + l for l in lines)
+
+
+def render_why(nl, indent, lang="en"):
+    """Blok "Why these exist" (was statische tekst in index.html; EN byte-identiek)."""
+    return nl.join([
+        indent + '<section class="why" aria-labelledby="why-title">',
+        indent + '  <h2 id="why-title">%s</h2>' % T("why_title", lang),
+    ] + [indent + "  <p>%s</p>" % T("why_p%d" % i, lang) for i in (1, 2, 3)] + [indent + "</section>"])
 
 
 def play_now_list(apps):
@@ -497,48 +653,50 @@ def play_now_list(apps):
     return [(a["name"], a["play_now"]) for a in apps if a.get("play_now")]
 
 
-def render_front(apps, nl, indent):
+def render_front(apps, nl, indent, lang="en"):
     """Hero (Play now + Today's puzzles + mozaïek), Today-blok (tegels door de hub-JS) en Continue-rij (verborgen)."""
-    first = play_now_list(apps)[0][1]
+    first = lang_url(play_now_list(apps)[0][1], lang)
     a = html.escape
     mosaic = "".join("<li>%s</li>" % thumb_svg(k, "mosaic-thumb") for k in HERO_MOSAIC)
     return nl.join([
         indent + '<section class="hero" aria-labelledby="hero-title">',
         indent + '  <div class="hero-text">',
         indent + '    <h1 id="hero-title"><span class="hero-l1">%s</span> <span class="hero-l2">%s</span></h1>'
-        % (T("hero_line1"), T("hero_line2")),
-        indent + '    <p class="hero-lead">%s</p>' % T("hero_lead"),
+        % (T("hero_line1", lang), T("hero_line2", lang)),
+        indent + '    <p class="hero-lead">%s</p>' % T("hero_lead", lang),
         indent + '    <div class="hero-actions">',
-        indent + '      <a class="btn-play" id="play-now" href="%s">%s<span>%s</span></a>' % (a(first), PLAY_SVG, T("hero_play")),
-        indent + '      <a class="btn-ghost" href="#today">%s</a>' % T("hero_today"),
+        indent + '      <a class="btn-play" id="play-now" href="%s">%s<span>%s</span></a>' % (a(first), PLAY_SVG, T("hero_play", lang)),
+        indent + '      <a class="btn-ghost" href="#today">%s</a>' % T("hero_today", lang),
         indent + "    </div>",
         indent + "  </div>",
         indent + '  <ul class="hero-mosaic" aria-hidden="true">%s</ul>' % mosaic,
         indent + "</section>",
         indent + '<section class="block today" id="today" aria-labelledby="today-title">',
         indent + '  <div class="block-head"><h2 class="section-title" id="today-title">%s</h2>'
-                 '<p class="today-streak" id="today-streak" aria-live="polite"></p></div>' % T("today_title"),
+                 '<p class="today-streak" id="today-streak" aria-live="polite"></p></div>' % T("today_title", lang),
         indent + '  <ul class="today-groups" id="today-groups"></ul>',
-        indent + '  <p class="block-more"><a class="more-link" href="https://chiefke.com/today/">%s</a></p>' % T("today_open"),
+        indent + '  <p class="block-more"><a class="more-link" href="%s">%s</a></p>'
+        % (a(lang_url("https://chiefke.com/today/", lang)), T("today_open", lang)),
         indent + "</section>",
         indent + '<section class="block continue" id="continue" aria-labelledby="continue-title" hidden>',
-        indent + '  <h2 class="section-title" id="continue-title">%s</h2>' % T("continue_title"),
+        indent + '  <h2 class="section-title" id="continue-title">%s</h2>' % T("continue_title", lang),
         indent + '  <ul class="pill-row" id="continue-list"></ul>',
         indent + "</section>",
     ])
 
 
-def render_also(apps, nl, indent):
+def render_also(apps, nl, indent, lang="en"):
     """Compacte rij "Also by Chief": pill-link per app (naam + short), geen kaart; leeg = niets."""
     if not apps:
         return indent + "<!-- geen compacte secties -->"
     e = lambda s: html.escape(s, quote=False)
     out = [indent + '<section class="block also" id="also" aria-labelledby="also-title">',
-           indent + '  <h2 class="section-title" id="also-title">%s</h2>' % T("also_title"),
+           indent + '  <h2 class="section-title" id="also-title">%s</h2>' % T("also_title", lang),
            indent + '  <ul class="pill-row">']
     for app in apps:
         out.append(indent + '    <li><a class="pill-link" href="%s">%s<span class="pill-sep" aria-hidden="true"> · </span>'
-                            '<span class="pill-short">%s</span></a></li>' % (html.escape(app["url"]), render_name(app["name"]), e(app["short"])))
+                            '<span class="pill-short">%s</span></a></li>' % (html.escape(app["url"]), render_name(app["name"]),
+                                                                              e(tr(app, "short", lang))))
     out += [indent + "  </ul>", indent + "</section>"]
     return nl.join(out)
 
@@ -550,20 +708,22 @@ def site_url(url, origin):
     return url
 
 
-def hub_data(apps, origin=None):
-    """Inline JSON voor de hub-JS: play_now, Continue-whitelist (key + regex, nooit een waarde), teksten, time-out."""
+def hub_data(apps, origin=None, lang="en"):
+    """Inline JSON voor de hub-JS: play_now, Continue-whitelist (key + regex, nooit een waarde), teksten, time-out.
+    [2026-12-05, NL-hub] /nl/: URL's met lang=nl, teksten uit HUB_TEXT_NL; de taal van de pagina = <html lang>."""
     return {
-        "play_now": [{"name": n, "url": p} for n, p in play_now_list(apps)],
-        "continue": [{"name": a["name"], "url": site_url(a["url"], origin), "key": a["continue_key"], "pattern": a["continue_pattern"]}
+        "play_now": [{"name": n, "url": lang_url(p, lang)} for n, p in play_now_list(apps)],
+        "continue": [{"name": a["name"], "url": lang_url(site_url(a["url"], origin), lang), "key": a["continue_key"],
+                      "pattern": a["continue_pattern"]}
                      for a in apps if a.get("continue_key")],
         "continue_max": CONTINUE_MAX,
         "timeout": HUB_TODAY_TIMEOUT_MS,
-        "t": {k: v for k, v in HUB_TEXT.items() if k.startswith(("today_", "continue_"))},
+        "t": {k: v for k, v in HUB_TEXTS[lang].items() if k.startswith(("today_", "continue_"))},
     }
 
 
-def render_hubdata(apps, origin, nl, indent):
-    body = json.dumps(hub_data(apps, origin), ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
+def render_hubdata(apps, origin, nl, indent, lang="en"):
+    body = json.dumps(hub_data(apps, origin, lang), ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
     return indent + '<script type="application/json" id="hub-data">%s</script>' % body
 
 
@@ -864,7 +1024,7 @@ def render_updates_page(cfg, data, footer):
 # document en taal in src/legal/<doc>.<taal>.html (src/ gaat niet mee naar de doeluitvoer); titel, description en datum
 # hier in LEGAL_META. De pagina's krijgen de gedeelde footer van chief-brand-sync (pagina's in footer.pages van doel hub,
 # het blok tussen de CHIEF-FOOTER-markers blijft staan, zoals bij de updates-pagina's). EN|NL = twee links (elke taal
-# zijn URL) die chiefke.lang zetten; ⌂ = de hub "/". Inventaris achter de tekst: 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md.
+# zijn URL) die chiefke.lang zetten; ⌂ = de hub in de taal van de pagina ("/" of "/nl/", NL-hub 2026-12-05). Inventaris achter de tekst: 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md.
 LEGAL_SRC = os.path.join(HERE, "src", "legal")
 LEGAL_ORIGIN = "https://www.chiefke.com"
 LEGAL_UPDATED = ("2026-12-05", {"en": "Last updated: 5 December 2026", "nl": "Laatst bijgewerkt: 5 december 2026"})
@@ -963,13 +1123,13 @@ def render_legal_page(doc, lang, footer):
         "</head>",
         "<body>",
         '<header class="chief-gamebar">',
-        '  <a class="chief-wordmark" href="/">chief<span>ke</span></a>',
+        '  <a class="chief-wordmark" href="%s">chief<span>ke</span></a>' % HUB_PATH[lang],     # [NL-hub] /nl/ op NL
         '  <div class="chief-gamebar__actions">',
         '    <nav class="chief-lang" aria-label="%s">%s</nav>' % ("Language" if lang == "en" else "Taal", "".join(
             '<a href="%s" hreflang="%s" lang="%s" data-lang="%s"%s>%s</a>'
             % (legal_path(doc, l), l, l, l, ' aria-current="page"' if l == lang else "", l.upper()) for l in LEGAL_LANGS)),
-        '    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="/" aria-label="%s" title="%s">⌂</a>'
-        % (LEGAL_HOME[lang], LEGAL_HOME[lang]),
+        '    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="%s" aria-label="%s" title="%s">⌂</a>'
+        % (HUB_PATH[lang], LEGAL_HOME[lang], LEGAL_HOME[lang]),
         "  </div>",
         "</header>",
         "",
@@ -1227,6 +1387,7 @@ def target_files(generated, rewrite, dirs, relativize=None):
     [og-cachebust] HTML: og-beelden gestempeld (?v=) vóór de herschrijving (bron-URL's → bestanden in deze repo)."""
     out = {}
     stamp = hub_og_stamp()
+    seen = set()
     for base, subdirs, files in os.walk(HERE):
         rel_base = os.path.relpath(base, HERE)
         subdirs[:] = sorted(d for d in subdirs if d not in TARGET_SKIP_DIRS and not d.startswith("."))
@@ -1236,6 +1397,7 @@ def target_files(generated, rewrite, dirs, relativize=None):
             if rel_base == "." and name in TARGET_SKIP_FILES:
                 continue
             src = os.path.join(base, name)
+            seen.add(src)
             rel = os.path.normpath(os.path.join(rel_base, name))
             parts = rel.split(os.sep)
             if parts[0] in dirs:
@@ -1255,6 +1417,15 @@ def target_files(generated, rewrite, dirs, relativize=None):
                     text = relativize(text)
                 data = text.encode("utf-8")
             out[dest] = data
+    for src in sorted(set(generated) - seen):                       # [2026-12-05] gegenereerd, nog niet in de repo (nl/)
+        rel = os.path.relpath(src, HERE).replace(os.sep, "/")
+        text = generated[src]
+        if src.endswith(".html"):
+            text = stamp(text)
+        text = rewrite(text)
+        if relativize is not None and src.endswith(".html"):
+            text = relativize(text)
+        out[rel] = text.encode("utf-8")
     sm = os.path.join(HERE, "sitemap.xml")
     if os.path.isfile(sm):
         with open(sm, encoding="utf-8", newline="") as f:
@@ -1328,21 +1499,60 @@ def parse_args(argv):
     return a
 
 
-def build_index(src, groups, logs, origin=None):
-    """index.html: alle gegenereerde blokken (kaarten enkel voor niet-compacte secties; JSON-LD = alle apps)."""
+def build_index(src, groups, logs, origin=None, lang="en"):
+    """index.html (lang en) of nl/index.html (lang nl, zie build_index_nl): alle gegenereerde blokken in de taal van de pagina
+    (kaarten enkel voor niet-compacte secties; JSON-LD = alle apps)."""
     apps = flat(groups)
     nl = "\r\n" if "\r\n" in src else "\n"
+    check_texts()                                                    # [2026-12-05] NL-teksten compleet, anders exit 2
     parse_core()                                                     # [2026-12-05] groepen geldig, anders exit 2
-    out = replace_block(src, "THUMBS", lambda n, i: render_thumbs(apps, n, i), nl)
-    out = replace_block(out, "HEADER", render_header, nl)
-    out = replace_block(out, "FRONT", lambda n, i: render_front(apps, n, i), nl)
-    out = replace_block(out, "APPS", lambda n, i: render_cards(grid_groups(groups), n, i), nl)
-    out = replace_block(out, "ALSO", lambda n, i: render_also(compact_apps(groups), n, i), nl)
-    out = replace_block(out, "JSONLD", lambda n, i: render_jsonld(apps, n, i), nl)
-    out = replace_block(out, "META", render_meta, nl)
-    out = replace_block(out, "LATEST", lambda n, i: render_latest(logs, n, i), nl)
-    out = replace_block(out, "HUBDATA", lambda n, i: render_hubdata(apps, origin, n, i), nl)
+    out = replace_block(src, "LANGBOOT", lambda n, i: render_langboot(n, i, lang), nl)
+    out = replace_block(out, "HEAD", lambda n, i: render_head(n, i, lang), nl)
+    out = replace_block(out, "THUMBS", lambda n, i: render_thumbs(apps, n, i), nl)
+    out = replace_block(out, "HEADER", lambda n, i: render_header(n, i, lang), nl)
+    out = replace_block(out, "FRONT", lambda n, i: render_front(apps, n, i, lang), nl)
+    out = replace_block(out, "APPS", lambda n, i: render_cards(grid_groups(groups), n, i, lang), nl)
+    out = replace_block(out, "ALSO", lambda n, i: render_also(compact_apps(groups), n, i, lang), nl)
+    out = replace_block(out, "WHY", lambda n, i: render_why(n, i, lang), nl)
+    out = replace_block(out, "JSONLD", lambda n, i: render_jsonld(apps, n, i, lang), nl)
+    out = replace_block(out, "META", lambda n, i: render_meta(n, i, lang), nl)
+    out = replace_block(out, "LATEST", lambda n, i: render_latest(logs, n, i, lang), nl)
+    out = replace_block(out, "HUBDATA", lambda n, i: render_hubdata(apps, origin, n, i, lang), nl)
     out = replace_block(out, "TODAYCORE", render_core, nl)
+    return out
+
+
+HTML_LANG_RX = re.compile(r'<html lang="[a-z]+">')
+REL_ATTR_RX = re.compile(r"""(\s(?:href|src)=")(?![a-zA-Z][a-zA-Z0-9+.-]*:|/|#|\.\./)([^"]+")""")
+
+
+def up_one(text):
+    """Relatieve href/src (favicon.ico, assets/…, manifest.webmanifest) één map hoger voor nl/index.html; absolute paden,
+    #ankers, schema's (https:, mailto:, data:) en ../ blijven. Enkel in tags, nooit in scripttekst of JSON."""
+    out, pos = [], 0
+    for m in SCRIPT_BLOCK_RX.finditer(text):
+        out.append(TAG_RX.sub(lambda t: REL_ATTR_RX.sub(r"\1../\2", t.group(0)), text[pos:m.start()]))
+        out.append(m.group(0))
+        pos = m.end()
+    out.append(TAG_RX.sub(lambda t: REL_ATTR_RX.sub(r"\1../\2", t.group(0)), text[pos:]))
+    return "".join(out)
+
+
+SCRIPT_BLOCK_RX = re.compile(r"<script\b[^>]*>.*?</script>", re.S | re.I)
+
+
+def build_index_nl(src, groups, logs, origin=None, existing=None):
+    """[2026-12-05, NL-hub] nl/index.html uit dezelfde template als index.html: blokken in het NL, <html lang="nl">,
+    relatieve paden één map hoger; het footerblok = dat van de bestaande nl/index.html (chief-brand-sync), anders dat van
+    index.html (zelfde brand-sync-footer, de hub-footer is taalonafhankelijk)."""
+    out = build_index(src, groups, logs, origin, lang="nl")
+    if len(HTML_LANG_RX.findall(out)) != 1:
+        fail("index.html: verwacht precies één <html lang=\"…\">")
+    out = HTML_LANG_RX.sub('<html lang="nl">', out, count=1)
+    out = up_one(out)
+    m = FOOTER_RE.search(existing or "")
+    if m:
+        out = FOOTER_RE.sub(lambda _x: m.group(0), out, count=1)
     return out
 
 
@@ -1366,7 +1576,8 @@ def main_target(a):
     logs = load_changelogs()
     with open(INDEX, encoding="utf-8", newline="") as f:
         src = f.read()
-    generated = {INDEX: build_index(src, groups, logs, origin), MANIFEST: render_manifest()}
+    generated = {INDEX: build_index(src, groups, logs, origin), MANIFEST: render_manifest(),
+                 INDEX_NL: build_index_nl(src, groups, logs, origin, read_text(INDEX_NL))}     # [2026-12-05] NL-hub /nl/
     for cfg, data in logs:
         if cfg[4] is None:
             continue
@@ -1395,6 +1606,8 @@ def main():
         print("NOTE: no '%s' prefix, title rendered plain: %s" % (NAME_PREFIX, ", ".join(plain)))
     # (pad, oud, nieuw) voor elk gegenereerd bestand; index.html eerst
     todo = [(INDEX, src, out), (MANIFEST, read_text(MANIFEST), render_manifest())]
+    old_nl = read_text(INDEX_NL)                                    # [2026-12-05] NL-hub /nl/ uit dezelfde template
+    todo.append((INDEX_NL, old_nl or None, build_index_nl(src, groups, logs, None, old_nl)))
     for cfg, data in logs:
         if cfg[4] is None:
             continue

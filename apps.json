@@ -2,37 +2,45 @@
   "sections": [
     {
       "id": "puzzles",
-      "title": "Puzzles"
+      "title": "Puzzles",
+      "title_nl": "Puzzels"
     },
     {
       "id": "words",
-      "title": "Word games"
+      "title": "Word games",
+      "title_nl": "Woordspellen"
     },
     {
       "id": "cards",
-      "title": "Card games"
+      "title": "Card games",
+      "title_nl": "Kaartspellen"
     },
     {
       "id": "board",
-      "title": "Board games"
+      "title": "Board games",
+      "title_nl": "Bordspellen"
     },
     {
       "id": "dice",
-      "title": "Dice & bingo"
+      "title": "Dice & bingo",
+      "title_nl": "Dobbelstenen & bingo"
     },
     {
       "id": "bitcoin",
       "title": "Bitcoin",
+      "title_nl": "Bitcoin",
       "compact": true
     },
     {
       "id": "quotes",
       "title": "Quotes",
+      "title_nl": "Quotes",
       "compact": true
     },
     {
       "id": "tools",
       "title": "Tools",
+      "title_nl": "Tools",
       "compact": true
     }
   ],
@@ -41,95 +49,131 @@
       "name": "ChiefToday",
       "section": "puzzles",
       "short": "today's daily puzzles",
+      "short_nl": "dagpuzzels van vandaag",
       "thumb": "today",
       "url": "https://chiefke.com/today/",
       "tag": "Daily",
+      "tag_nl": "Dagelijks",
       "category": "GameApplication",
       "desc": "Every daily puzzle of today on one page: word puzzles, logic puzzles and card deals, with your status and score for each.",
+      "desc_nl": "Alle dagpuzzels van vandaag op één pagina: woordpuzzels, logicapuzzels en kaartdeals, met je status en score per puzzel.",
       "points": [
         "One streak across all dailies, counted by the games",
         "Tap a puzzle to play it, in English or Dutch",
         "Share your day without spoilers"
+      ],
+      "points_nl": [
+        "Eén reeks over alle dagpuzzels heen, bijgehouden door de spellen"
       ]
     },
     {
       "name": "ChiefBits",
       "section": "puzzles",
       "short": "0 and 1 logic puzzle",
+      "short_nl": "logicapuzzel met 0 en 1",
       "thumb": "bits",
       "url": "https://www.chiefke.com/chiefbits/",
       "play_now": "/chiefbits/?start=1",
       "tag": "Logic puzzle",
+      "tag_nl": "Logicapuzzel",
       "category": "GameApplication",
       "desc": "Fill the grid with 0s and 1s: never three in a row, every line balanced. A new daily puzzle, plus free play at three levels.",
+      "desc_nl": "Vul het rooster met 0 en 1: nooit drie op een rij, elke lijn in balans. Elke dag een nieuwe puzzel, plus vrij spel op drie niveaus.",
       "points": [
         "A new daily grid, the same for everyone",
         "Easy 6×6 up to hard 10×10",
         "Hints that show the next logical step"
+      ],
+      "points_nl": [
+        "Elke dag een nieuw rooster, voor iedereen hetzelfde"
       ]
     },
     {
       "name": "ChiefStars",
       "section": "puzzles",
       "short": "star placement logic puzzle",
+      "short_nl": "logicapuzzel met sterren",
       "thumb": "stars",
       "url": "https://www.chiefke.com/chiefstars/",
       "play_now": "/chiefstars/?start=1",
       "tag": "Logic puzzle",
+      "tag_nl": "Logicapuzzel",
       "category": "GameApplication",
       "desc": "Place one star in every row, column and region, and stars never touch. A new daily puzzle, plus free play at three levels.",
+      "desc_nl": "Zet één ster in elke rij, kolom en elk gebied, en sterren raken elkaar nooit. Elke dag een nieuwe puzzel, plus vrij spel op drie niveaus.",
       "points": [
         "A new daily grid, the same for everyone",
         "Hard level: two stars per row, column and region",
         "Hints that show the next logical step"
+      ],
+      "points_nl": [
+        "Elke dag een nieuw rooster, voor iedereen hetzelfde"
       ]
     },
     {
       "name": "ChiefSix",
       "section": "puzzles",
       "short": "6×6 number puzzle",
+      "short_nl": "6×6-cijferpuzzel",
       "thumb": "six",
       "url": "https://www.chiefke.com/chiefsix/",
       "play_now": "/chiefsix/?start=1",
       "tag": "Logic puzzle",
+      "tag_nl": "Logicapuzzel",
       "category": "GameApplication",
       "desc": "Put 1 to 6 in every row, column and box of a 6×6 grid. A new daily puzzle, plus free play at three levels.",
+      "desc_nl": "Zet 1 tot 6 in elke rij, kolom en elk blok van een 6×6-rooster. Elke dag een nieuwe puzzel, plus vrij spel op drie niveaus.",
       "points": [
         "A new daily grid, the same for everyone",
         "Pencil notes for your candidates",
         "Hints that show the next logical step"
+      ],
+      "points_nl": [
+        "Elke dag een nieuw rooster, voor iedereen hetzelfde"
       ]
     },
     {
       "name": "ChiefCode",
       "section": "puzzles",
       "short": "code-breaking game",
+      "short_nl": "codekraker",
       "thumb": "code",
       "url": "https://www.chiefke.com/chiefcode/",
       "play_now": "/chiefcode/?start=1",
       "tag": "Deduction",
+      "tag_nl": "Deductie",
       "category": "GameApplication",
       "desc": "Crack the secret code of colored shapes in as few guesses as possible. A new daily code, plus free play at three levels.",
+      "desc_nl": "Kraak de geheime code van gekleurde vormen in zo weinig mogelijk pogingen. Elke dag een nieuwe code, plus vrij spel op drie niveaus.",
       "points": [
         "A new daily code, the same for everyone",
         "Every guess shows how close you are",
         "Colors with their own shape, easy to tell apart"
+      ],
+      "points_nl": [
+        "Elke dag een nieuwe code, voor iedereen dezelfde"
       ]
     },
     {
       "name": "ChiefPairs",
       "section": "cards",
       "short": "card-matching game",
+      "short_nl": "paren zoeken met kaarten",
       "thumb": "pairs",
       "url": "https://www.chiefshuffle.com/pairs/",
       "play_now": "/chiefpairs/?start=1",
       "tag": "Card game",
+      "tag_nl": "Kaartspel",
       "category": "GameApplication",
       "desc": "Flip two cards, find the identical pairs. Solo on the clock, against bots or online with friends.",
+      "desc_nl": "Draai twee kaarten om en zoek de gelijke paren. Solo tegen de klok, tegen bots of online met vrienden.",
       "points": [
         "6 to 52 pairs from a real deck, fairly shuffled",
         "Solo timer and move count, or 1–3 bots (Easy, Medium, Hard)",
         "Online with friends: open a room and share the link"
+      ],
+      "points_nl": [
+        "6 tot 52 paren uit een echt kaartspel, eerlijk geschud"
       ],
       "continue_key": "chiefpairs.game",
       "continue_pattern": "^[a-z0-9]{6,32}$"
@@ -138,15 +182,21 @@
       "name": "ChiefRami",
       "section": "cards",
       "short": "rummy card game",
+      "short_nl": "rami met twee kaartspellen",
       "thumb": "rami",
       "url": "https://www.chiefshuffle.com/rami/",
       "tag": "Card game",
+      "tag_nl": "Kaartspel",
       "category": "GameApplication",
       "desc": "Rummy with two decks and four jokers: build runs and sets, open with 50, go out first. Lowest score wins. Against bots, pass-and-play or online with friends.",
+      "desc_nl": "Rami met twee kaartspellen en vier jokers: leg reeksen en sets, open met 50, ga als eerste uit. De laagste score wint. Tegen bots, om beurten op één toestel of online met vrienden.",
       "points": [
         "2 to 6 players, bots from Easy to Hard",
         "Drag or tap cards onto the table, groups sort themselves",
         "Online with friends: open a room and share the link"
+      ],
+      "points_nl": [
+        "2 tot 6 spelers, bots van Makkelijk tot Moeilijk"
       ],
       "continue_key": "chieframi.game",
       "continue_pattern": "^[A-Za-z0-9]{6,32}$"
@@ -155,16 +205,22 @@
       "name": "ChiefMahjong",
       "section": "cards",
       "short": "tile-matching solitaire",
+      "short_nl": "solitaire met stenen",
       "thumb": "mahjong",
       "url": "https://www.chiefshuffle.com/mahjong/",
       "play_now": "/chiefmahjong/?start=1",
       "tag": "Tile game",
+      "tag_nl": "Stenenspel",
       "category": "GameApplication",
       "desc": "Tile-matching solitaire: pick two identical free tiles until the board is clear. Every board can be cleared. Solo against the clock, or race a bot on the same board.",
+      "desc_nl": "Solitaire met stenen: neem telkens twee gelijke vrije stenen weg tot het bord leeg is. Elk bord is op te lossen. Solo tegen de klok, of race tegen een bot op hetzelfde bord.",
       "points": [
         "Three boards: Pocket 36, Terrace 72, Summit 144 tiles",
         "Hint, undo and up to 2 shuffles, each with a small penalty",
         "Race a bot: Easy, Medium or Hard"
+      ],
+      "points_nl": [
+        "Drie borden: Pocket 36, Terrace 72, Summit 144 stenen"
       ],
       "continue_key": "chiefmahjong.game",
       "continue_pattern": "^[A-Za-z0-9]{6,32}$"
@@ -173,15 +229,21 @@
       "name": "ChiefSolitaire",
       "section": "cards",
       "short": "Klondike, FreeCell and Spider",
+      "short_nl": "Klondike, FreeCell en Spider",
       "thumb": "solitaire",
       "url": "https://www.chiefshuffle.com/solitaire/",
       "play_now": "/chiefsolitaire/?start=1",
       "tag": "Card game",
+      "tag_nl": "Kaartspel",
       "category": "GameApplication",
       "desc": "Classic solitaire in your browser: Klondike, FreeCell and Spider with 1, 2 or 4 suits. Tap or drag your cards, with hints and unlimited undo. A new daily deal for each game that is always solvable.",
+      "desc_nl": "Klassieke solitaire in je browser: Klondike, FreeCell en Spider met 1, 2 of 4 kleuren. Tik of sleep je kaarten, met hints en onbeperkt ongedaan maken. Elke dag een nieuwe deal per spel, altijd op te lossen.",
       "points": [
         "Klondike draw 1 or 3, FreeCell, Spider 1, 2 or 4 suits",
         "Daily deals: the same for everyone, proven solvable"
+      ],
+      "points_nl": [
+        "Klondike 1 of 3 trekken, FreeCell, Spider 1, 2 of 4 kleuren"
       ],
       "continue_key": "chiefsolitaire.game",
       "continue_pattern": "^[A-Za-z0-9]{6,32}$"
@@ -190,15 +252,21 @@
       "name": "ChiefHearts",
       "section": "cards",
       "short": "hearts card game",
+      "short_nl": "hartenjagen",
       "thumb": "hearts",
       "url": "https://www.chiefshuffle.com/hearts/",
       "tag": "Card game",
+      "tag_nl": "Kaartspel",
       "category": "GameApplication",
       "desc": "The classic trick-taking game for four: pass three cards, dodge the hearts and the queen of spades, or shoot the moon. Lowest score wins. Against bots, pass-and-play or online with friends.",
+      "desc_nl": "Het klassieke slagenspel voor vier: geef drie kaarten door, ontwijk de harten en de schoppenvrouw, of pak ze allemaal. De laagste score wint. Tegen bots, om beurten op één toestel of online met vrienden.",
       "points": [
         "Three bots (Easy to Hard), pass-and-play, or online: share a link",
         "Play to 50 or 100 points, or a fixed 4 or 8 rounds",
         "A daily: the same four deals for everyone, every day"
+      ],
+      "points_nl": [
+        "Drie bots (Makkelijk tot Moeilijk), om beurten, of online: deel een link"
       ],
       "continue_key": "chiefhearts.game",
       "continue_pattern": "^[A-Za-z0-9]{6,32}$"
@@ -207,15 +275,21 @@
       "name": "ChiefKingen",
       "section": "cards",
       "short": "Flemish card game Kingen",
+      "short_nl": "Vlaams kaartspel Kingen",
       "thumb": "kingen",
       "url": "https://www.chiefshuffle.com/kingen/",
       "tag": "Card game",
+      "tag_nl": "Kaartspel",
       "category": "GameApplication",
       "desc": "The Flemish card game for four: six deals where you dodge tricks, hearts, queens or the king of hearts, then four trump deals. Highest total wins. Against bots, pass-and-play or online with friends.",
+      "desc_nl": "Het Vlaamse kaartspel voor vier: zes spellen waarin je slagen, harten, vrouwen of de hartenheer ontwijkt, daarna vier troefspellen. Het hoogste totaal wint. Tegen bots, om beurten op één toestel of online met vrienden.",
       "points": [
         "Three bots (Easy to Hard), pass-and-play, or online: share a link",
         "Ten deals: six to dodge, four with trump chosen by the dealer",
         "The table always adds up to zero"
+      ],
+      "points_nl": [
+        "Drie bots (Makkelijk tot Moeilijk), om beurten, of online: deel een link"
       ],
       "play_now": "/chiefkingen/?start=1",
       "continue_key": "chiefkingen.game",
@@ -225,44 +299,62 @@
       "name": "ChiefJINX",
       "section": "cards",
       "short": "family card game",
+      "short_nl": "snel gezinskaartspel",
       "thumb": "jinx",
       "url": "https://www.chiefjinx.com",
       "tag": "Game",
+      "tag_nl": "Spel",
       "category": "GameApplication",
       "desc": "Fast family card game. Race 1–3 bots to 250 or 500, or play online: create a room for 2 to 4, share the link, empty seats are bots. Shout JINX! on your last card.",
+      "desc_nl": "Snel kaartspel voor het hele gezin. Race tegen 1–3 bots naar 250 of 500, of speel online: maak een kamer voor 2 tot 4, deel de link, lege plaatsen worden bots. Roep JINX! bij je laatste kaart.",
       "points": [
         "Vs 1–3 bots, first to 250 or 500 wins",
         "Forget to call JINX! and draw five cards"
+      ],
+      "points_nl": [
+        "Tegen 1–3 bots, wie eerst 250 of 500 haalt, wint"
       ]
     },
     {
       "name": "ChiefCount",
       "section": "cards",
       "short": "blackjack strategy trainer",
+      "short_nl": "blackjack-strategietrainer",
       "thumb": "count",
       "url": "https://chiefcount.com",
       "tag": "Trainer",
+      "tag_nl": "Trainer",
       "category": "GameApplication",
       "desc": "Blackjack basic strategy trainer. The house still wins, just slower.",
+      "desc_nl": "Trainer voor de basisstrategie van blackjack. Het huis wint nog altijd, alleen trager.",
       "points": [
         "Drill basic strategy hand by hand",
         "Instant feedback on every decision",
         "Practice without losing actual money"
+      ],
+      "points_nl": [
+        "Oefen de basisstrategie hand per hand"
       ]
     },
     {
       "name": "ChiefWords",
       "section": "words",
       "short": "letter tile word game",
+      "short_nl": "woordspel met lettertegels",
       "thumb": "words",
       "url": "https://www.chiefletters.com/words/",
       "tag": "Word game",
+      "tag_nl": "Woordspel",
       "category": "GameApplication",
       "desc": "Play a word game with letter tiles on a board, in English or Dutch. Against bots or pass-and-play.",
+      "desc_nl": "Speel een woordspel met lettertegels op een bord, in het Engels of Nederlands. Tegen bots of om beurten op één toestel.",
       "points": [
         "Bots from Beginner to Hard, or pass-and-play on one device",
         "Live score while you lay tiles",
         "English and Dutch, large and small board"
+      ],
+      "points_nl": [
+        "Bots van Beginner tot Moeilijk, of om beurten op één toestel"
       ],
       "continue_key": "chiefwords.game",
       "continue_pattern": "^[A-Za-z0-9]{6,32}$"
@@ -271,14 +363,20 @@
       "name": "ChiefDaily",
       "section": "words",
       "short": "daily word puzzles",
+      "short_nl": "dagelijkse woordpuzzels",
       "thumb": "daily",
       "url": "https://www.chiefletters.com/daily/",
       "tag": "Word game",
+      "tag_nl": "Woordspel",
       "category": "GameApplication",
       "desc": "Small word puzzles every day: guess the word, climb a ladder, fill the ring, crack the cipher, swap letters, link a chain. Same puzzles for everyone, in English or Dutch.",
+      "desc_nl": "Elke dag kleine woordpuzzels: raad het woord, beklim een ladder, vul de ring, kraak het geheimschrift, wissel letters, koppel een ketting. Voor iedereen dezelfde puzzels, in het Engels of Nederlands.",
       "points": [
         "New puzzles daily, in English and Dutch",
         "Share your result, keep a streak going"
+      ],
+      "points_nl": [
+        "Elke dag nieuwe puzzels, in het Engels en Nederlands"
       ],
       "play_now": "/chiefdaily/guess/"
     },
@@ -286,14 +384,20 @@
       "name": "ChiefYatzy",
       "section": "dice",
       "short": "family dice game",
+      "short_nl": "dobbelspel met vijf stenen",
       "thumb": "yatzy",
       "url": "https://www.chiefyatzy.com",
       "tag": "Game",
+      "tag_nl": "Spel",
       "category": "GameApplication",
       "desc": "Five dice, three rolls, one box. Play vs bots.",
+      "desc_nl": "Vijf dobbelstenen, drie worpen, één vakje. Speel tegen bots.",
       "points": [
         "Play right away: 1–5 bots or pass the phone, no signup",
         "Classic, Triple (×1 ×2 ×3) and Maxi with six dice"
+      ],
+      "points_nl": [
+        "Meteen spelen: 1–5 bots of geef de telefoon door, zonder registratie"
       ],
       "continue_key": "chiefyatzy.game",
       "continue_pattern": "^[a-z0-9]{6,32}$"
@@ -302,86 +406,122 @@
       "name": "ChiefDice",
       "section": "dice",
       "short": "dice roller",
+      "short_nl": "dobbelstenen gooien",
       "thumb": "dice",
       "url": "https://chiefke.com/dice/",
       "tag": "Game",
+      "tag_nl": "Spel",
       "category": "GameApplication",
       "desc": "Roll 1 to 10 dice for any board game. Hold the ones you like, re-roll the rest.",
+      "desc_nl": "Gooi 1 tot 10 dobbelstenen voor elk bordspel. Hou de stenen die je wilt, gooi de rest opnieuw.",
       "points": [
         "Tap a die to hold it, tap the table to roll",
         "Last 10 rolls with their totals",
         "Full-screen table view, fair crypto-random rolls"
+      ],
+      "points_nl": [
+        "Tik op een steen om hem vast te houden, tik op de tafel om te gooien"
       ]
     },
     {
       "name": "ChiefBingo",
       "section": "dice",
       "short": "bingo number caller",
+      "short_nl": "bingotrekker",
       "thumb": "bingo",
       "url": "https://chiefke.com/bingo/",
       "tag": "Game",
+      "tag_nl": "Spel",
       "category": "GameApplication",
       "desc": "Bingo caller for 75 or 90 balls. Play bought cards, or generate your own with live scoring.",
+      "desc_nl": "Bingotrekker voor 75 of 90 ballen. Speel met gekochte kaarten, of maak je eigen kaarten met live scores.",
       "points": [
         "75-ball (B-I-N-G-O) or 90-ball games",
         "Own cards (75-ball): live scoring, auto-pause on a win",
         "Full-screen caller view, read aloud in your device language"
+      ],
+      "points_nl": [
+        "Spellen met 75 ballen (B-I-N-G-O) of 90 ballen"
       ]
     },
     {
       "name": "ChiefDCA",
       "section": "bitcoin",
       "short": "Bitcoin DCA backtester",
+      "short_nl": "Bitcoin-DCA-backtester",
       "url": "https://chiefdca.com",
       "tag": "Bitcoin",
+      "tag_nl": "Bitcoin",
       "category": "FinanceApplication",
       "desc": "Backtest a Bitcoin DCA strategy against real price history.",
+      "desc_nl": "Test een Bitcoin-DCA-strategie op de echte koershistoriek.",
       "points": [
         "Pick amount, interval and start date",
         "See what stacking sats would've done",
         "Real price history, no hindsight fairy tales"
+      ],
+      "points_nl": [
+        "Kies bedrag, interval en startdatum"
       ]
     },
     {
       "name": "ChiefFees",
       "section": "bitcoin",
       "short": "live Bitcoin fees",
+      "short_nl": "live Bitcoin-fees",
       "url": "https://fees.chiefke.com",
       "tag": "Bitcoin",
+      "tag_nl": "Bitcoin",
       "category": "FinanceApplication",
       "desc": "Live Bitcoin fees and mempool. Know before you overpay.",
+      "desc_nl": "Live Bitcoin-fees en mempool. Weet het voor je te veel betaalt.",
       "points": [
         "Current sat/vB per priority",
         "Next block, hashrate, difficulty",
         "Fee calculator for your transaction"
+      ],
+      "points_nl": [
+        "Actuele sat/vB per prioriteit"
       ]
     },
     {
       "name": "ChiefQOTD",
       "section": "quotes",
       "short": "daily dark quotes",
+      "short_nl": "dagelijkse droge quotes",
       "url": "https://chiefke.com/qotd/",
       "tag": "Quotes",
+      "tag_nl": "Quotes",
       "category": "EntertainmentApplication",
       "desc": "Chief's Quote Of The Day. Dark, dry, relatable quotes in one searchable archive. Take one, they're free.",
+      "desc_nl": "Chiefs Quote Of The Day. Donkere, droge, herkenbare quotes in één doorzoekbaar archief. Neem er een, ze zijn gratis.",
       "points": [
         "Search every quote, or pull a random one",
         "Copy, share or save one as a Post or Story image",
         "Keep your favorites on this device"
+      ],
+      "points_nl": [
+        "Doorzoek alle quotes, of trek er een willekeurige"
       ]
     },
     {
       "name": "ChiefMix",
       "section": "tools",
       "short": "text/file encryption",
+      "short_nl": "tekst- en bestandsversleuteling",
       "url": "https://chiefmix.com",
       "tag": "Privacy",
+      "tag_nl": "Privacy",
       "category": "SecurityApplication",
       "desc": "Password-based AES-256 encryption for text and files. Not a coin mixer — it's for messages, not money.",
+      "desc_nl": "AES-256-versleuteling met wachtwoord voor tekst en bestanden. Geen coin mixer: voor berichten, niet voor geld.",
       "points": [
         "Encrypt text or files with a password",
         "Runs in your browser — server never sees your text or key",
         "No account, no uploads, no cloud"
+      ],
+      "points_nl": [
+        "Versleutel tekst of bestanden met een wachtwoord"
       ]
     }
   ]

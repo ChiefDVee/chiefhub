@@ -70,8 +70,12 @@
 # var(--chief-*), geen hex/<text>/href/id/externe URL, ≤ THUMB_MAX per stuk): build.py zet de gebruikte thumbs als
 # <symbol id="th-<sleutel>"> in één verborgen sprite tussen <!-- THUMBS:START -->/<!-- THUMBS:END --> (≤ THUMBS_TOTAL_MAX);
 # elk beeld = <svg …><use href="#th-<sleutel>"/></svg> (aria-hidden). Gebruikers: de groepkaarten (hub-JS), het hero-mozaïek
-# (HERO_MOSAIC) en de spelkaarten met het optionele apps[].thumb (onbekende sleutel → exit 2). Spelkaarten tonen voortaan
+# (HERO_MOSAIC) en de spelkaarten met apps[].thumb (onbekende sleutel → exit 2). Spelkaarten tonen voortaan
 # enkel de eerste bullet (points blijven volledig in apps.json voor chief-social/JSON-LD). --check bewaakt sprite + kaarten.
+# [2026-12-05, hub thumbs rest] thumb is verplicht voor elke kaart in een niet-compacte sectie (de spelkaarten): ontbreekt
+# hij, of verwijst hij naar een onbestaand src/thumbs/<sleutel>.svg → exit 2 (ook met --check), zodat een nieuw spel hem
+# nooit vergeet. Een spelkaart zonder beeld bestaat niet meer; compacte secties (pill-rij "Also by Chief") tonen geen thumb.
+# Sprite-budget THUMBS_TOTAL_MAX 40 → 50 KB.
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -201,7 +205,7 @@ HUB_TEXT_NL = {
 HERO_MOSAIC = ("bits", "stars", "code", "words", "solitaire", "dice")
 THUMBS_DIR = os.path.join(HERE, "src", "thumbs")
 THUMB_MAX = 6 * 1024              # bytes per bronbestand
-THUMBS_TOTAL_MAX = 40 * 1024      # bytes voor de volledige inline sprite
+THUMBS_TOTAL_MAX = 50 * 1024      # bytes voor de volledige inline sprite (2026-12-05: 40 → 50 KB, thumb op elke spelkaart)
 THUMB_VIEWBOX = "0 0 96 64"
 THUMB_KEY_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 THUMB_HEAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s">' % THUMB_VIEWBOX
@@ -259,7 +263,11 @@ def load_apps():
             fail("apps.json apps[%d] points must be a list of 1-3 strings" % i)
         check_hub_fields(i, app)
     thumbs = load_thumbs()
+    compact_ids = {sec["id"] for sec in sections if sec.get("compact")}
     for i, app in enumerate(apps):
+        if app["section"] not in compact_ids and not app.get("thumb"):
+            fail("apps.json apps[%d] (%s): game card in section %r needs a thumb (src/thumbs/<key>.svg; known: %s)"
+                 % (i, app["name"], app["section"], ", ".join(sorted(thumbs))))
         if "thumb" in app and app["thumb"] not in thumbs:
             fail("apps.json apps[%d] (%s) thumb %r: no src/thumbs/<key>.svg (known: %s)" % (i, app["name"], app["thumb"], ", ".join(sorted(thumbs))))
     if not any(a.get("play_now") for a in apps):
@@ -345,7 +353,7 @@ def render_cards(groups, nl, indent):
             out += [
                 i2 + "<li>",
                 i2 + '  <a class="card" href="%s" rel="noopener">' % a(app["url"]),
-            ] + ([i2 + "    " + thumb_svg(app["thumb"], "card-thumb")] if app.get("thumb") else []) + [
+                i2 + "    " + thumb_svg(app["thumb"], "card-thumb"),   # verplicht (load_apps), geen terugval meer
                 i2 + '    <div class="card-top"><h3>%s</h3><span class="tag">%s</span></div>' % (render_name(app["name"]), e(app["tag"])),
                 i2 + "    <p>%s</p>" % e(app["desc"]),
                 i2 + '    <ul class="points">%s</ul>' % pts,

@@ -1,0 +1,102 @@
+<!-- Bron van https://www.chiefke.com/privacy/ (EN). build.py zet dit fragment in de pagina (kop, titel, datum, footer).
+     Inhoud volgt de inventaris in 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md: nieuwe cookie/key/opslag of verwerker = daar + hier
+     + privacy.nl.html bijwerken in dezelfde run. Nooit de familiecode zelf, nooit een adres/telefoon of de naam van Chief's partner. -->
+<p class="legal-lead">chiefke.com is a set of free browser games and tools. No accounts, no ads, no analytics, no tracking.
+We only process what the games need to work, and we never sell or share it.</p>
+
+<nav class="legal-toc" aria-label="On this page">
+  <a href="#who">Who we are</a><a href="#data">What we process</a><a href="#storage">Cookies and device storage</a>
+  <a href="#processors">Processors</a><a href="#rights">Your rights</a><a href="#apps">Per app</a>
+</nav>
+
+<h2 id="who">Who we are</h2>
+<p>chiefke.com is run by Chief Devriendt, Belgium. Questions or requests about your data:
+<a href="mailto:info@chiefke.com">info@chiefke.com</a>.</p>
+
+<h2 id="data">What we process, why and for how long</h2>
+<h3>Server logs</h3>
+<p>Like any website, our hosting logs each request: IP address, time, the requested address (including anything after the
+<code>?</code>), browser type and status code. We use these logs to keep the site running and secure (legitimate interest).
+The hosting logs and our own security logs are kept for about 14 days. From them we make a daily visit count per game;
+the working copy with IP addresses on our own computer is deleted after 7 days. The log of slow requests contains no IP
+address and no full address, only the route, the duration and the status (14 days).</p>
+
+<h3>Family features (only if you ask for them)</h3>
+<p>Most games work as a guest without anything stored about you. Some games have family features for people who know our
+private family code: profiles, stats, rooms and progress. If you enter that code, we store on our server the profile name and
+avatar you choose, your scores and stats, and the games and rooms you play in. We keep this as long as the profile exists;
+ask us and we delete it. The code itself is never stored in a cookie.</p>
+<p>Guest games: the result of a finished guest game stays claimable for 15 minutes, then it is deleted. The summary of a
+finished game or room stays available to its players for 7 days. Daily-puzzle progress of a guest that has not changed for
+400 days is deleted.</p>
+
+<h3>"Report a problem" and error reports</h3>
+<p>If you use "Report a problem", we store your text, the game and screen you were on (game, screen, language, screen size,
+app version, page address), your browser type, a pseudonymous hash of your IP address (to stop spam) and, only in a family
+session, your profile name. If a game hits an error in your browser, it sends a short technical error report (error message,
+file and line, the same context). Reports are kept 180 days, error reports 30 days. Counters against spam with a hashed IP
+address are deleted after 1 hour (24 hours in the logic puzzles). Never sent: the family code, room links, tokens, cookies or
+hidden game state.</p>
+
+<h3>Email</h3>
+<p>If you mail <a href="mailto:info@chiefke.com">info@chiefke.com</a>, the message is forwarded to a Gmail mailbox. We use it
+only to answer you and keep it as long as needed for that.</p>
+
+<h3>Lightning tips</h3>
+<p>If you ever send a tip over Lightning, we process no personal data for it.</p>
+
+<h2 id="storage">Cookies and device storage</h2>
+<p>We use <strong>only strictly necessary and functional cookies</strong>. No tracking, analytics or advertising cookies, so
+there is no cookie banner. Cookies are first-party, HttpOnly where possible, SameSite=Lax and Secure on chiefke.com.</p>
+<div class="legal-table">
+<table>
+  <thead><tr><th scope="col">Name</th><th scope="col">Purpose</th><th scope="col">Duration</th></tr></thead>
+  <tbody>
+    <tr><td><code>chiefke_family</code></td><td>Remembers that this device entered the family code (a signed marker, never the code)</td><td>400 days</td></tr>
+    <tr><td><code>chief&lt;game&gt;_fam</code>, <code>chief&lt;game&gt;_prof</code></td><td>Family device and chosen family profile in a game</td><td>400 days, renewed when used</td></tr>
+    <tr><td><code>chief&lt;game&gt;</code>, <code>chief&lt;game&gt;_session</code></td><td>Technical game session: your guest seat, a just-finished guest game, the family session</td><td>Until you close the browser (family session in ChiefJINX: 400 days)</td></tr>
+    <tr><td><code>chiefcount_session</code></td><td>ChiefCount practice session</td><td>Until you close the browser</td></tr>
+    <tr><td><code>chiefmix_lang</code>, <code>chiefdca_lang</code></td><td>Language you picked in ChiefMix or ChiefDCA</td><td>1 year</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Names can start with <code>__Host-</code> or <code>__Secure-</code>: a browser security prefix, same cookie.</p>
+<p>Your browser also stores some data on your device (localStorage), for example your language (<code>chiefke.lang</code>),
+game settings, a game in progress, Bingo cards, your last Dice rolls, QOTD favourites and the seat in a room you joined. This
+stays on your device and is only sent to us when the game needs it (for example to take back your seat). Clearing the site
+data in your browser removes it.</p>
+
+<h2 id="processors">Processors and third parties</h2>
+<ul>
+  <li><strong>PythonAnywhere</strong>: hosting of the site, the games and their data (servers in the EU).</li>
+  <li><strong>Porkbun</strong>: domain names, DNS, forwarding of our old domain names and of mail to info@chiefke.com.</li>
+  <li><strong>Google (Gmail)</strong>: the mailbox that receives mail to info@chiefke.com.</li>
+  <li><strong>mempool.space</strong>: only on ChiefFees, see <a href="#chieffees">below</a>.</li>
+</ul>
+<p>No other parties: no analytics, no ad networks, no trackers, no social plugins, no external fonts or scripts. Links to X or
+Facebook are plain links; nothing is loaded from those sites until you click.</p>
+
+<h2 id="rights">Your rights</h2>
+<p>You can ask to see, correct or delete your data, to restrict its use or to object to it, and to get a copy. Mail
+<a href="mailto:info@chiefke.com">info@chiefke.com</a>; we answer within a month. You can also file a complaint with the
+Belgian Data Protection Authority: <a href="https://www.gegevensbeschermingsautoriteit.be" rel="noopener">gegevensbeschermingsautoriteit.be</a>.</p>
+
+<h2 id="apps">Per app</h2>
+<h3 id="chiefmix">ChiefMix</h3>
+<p>All encryption and decryption happens in your browser. Your text, files and key never leave your device and are never
+stored. A share link (<code>/decrypt?text=…</code>) carries only the encrypted text in its address, never the key; like every
+address it can show up in the server logs (14 days). A language cookie is set only when you pick a language. ChiefMix keeps a
+copy of its own page files on your device so it also works offline.</p>
+
+<h3 id="chiefcount">ChiefCount</h3>
+<p>The trainer and the card counter keep the state of your practice session (count and shoe) in a session on our server,
+linked to the <code>chiefcount_session</code> cookie. It contains no personal data and is deleted after at most 31 days.</p>
+
+<h3 id="chiefdca">ChiefDCA</h3>
+<p>Your backtest (amount, cycle, dates, currency) is calculated on our server from public price data. Those values are in
+the request address and can show up in the server logs (14 days). Your browser talks only to chiefke.com, not to a price
+service. Your currency choice stays on your device; a language cookie is set only when you pick a language.</p>
+
+<h3 id="chieffees">ChiefFees</h3>
+<p>The fee dashboard loads its data directly from the public mempool.space API in your browser. mempool.space therefore sees
+your IP address and browser type; their own privacy policy applies. We store nothing beyond our usual server logs.</p>

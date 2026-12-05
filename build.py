@@ -78,6 +78,9 @@
 # [2026-12-05, eigen beeld Daily + Yatzy] elke spelkaart heeft een eigen thumb: twee spelkaarten met dezelfde thumb →
 # exit 2 (ook --check; thumb_duplicates). Today-groepen en het hero-mozaïek mogen beelden hergebruiken.
 # Sprite-budget THUMBS_TOTAL_MAX 40 → 50 KB.
+# [2026-12-05, privacy] Centrale privacyverklaring + gebruiksvoorwaarden: privacy/, terms/, nl/privacy/, nl/terms/
+# (index.html) uit src/legal/<doc>.<en|nl>.html (LEGAL_* hieronder; canonical + hreflang en/nl/x-default absoluut op
+# https://www.chiefke.com, footerblok van chief-brand-sync blijft staan). --check bewaakt ze mee; ontbrekend fragment → exit 2.
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -855,6 +858,153 @@ def render_updates_page(cfg, data, footer):
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------------------- privacy + terms (2026-12-05)
+# Centrale privacyverklaring en gebruiksvoorwaarden voor heel chiefke.com: /privacy/ + /terms/ (EN, x-default) en
+# /nl/privacy/ + /nl/terms/ (NL), elk een eigen indexeerbare URL met hreflang ertussen. Bron = één HTML-fragment per
+# document en taal in src/legal/<doc>.<taal>.html (src/ gaat niet mee naar de doeluitvoer); titel, description en datum
+# hier in LEGAL_META. De pagina's krijgen de gedeelde footer van chief-brand-sync (pagina's in footer.pages van doel hub,
+# het blok tussen de CHIEF-FOOTER-markers blijft staan, zoals bij de updates-pagina's). EN|NL = twee links (elke taal
+# zijn URL) die chiefke.lang zetten; ⌂ = de hub "/". Inventaris achter de tekst: 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md.
+LEGAL_SRC = os.path.join(HERE, "src", "legal")
+LEGAL_ORIGIN = "https://www.chiefke.com"
+LEGAL_UPDATED = ("2026-12-05", {"en": "Last updated: 5 December 2026", "nl": "Laatst bijgewerkt: 5 december 2026"})
+LEGAL_DOCS = ("privacy", "terms")
+LEGAL_LANGS = ("en", "nl")
+LEGAL_META = {   # (h1 + og-titel, <title>, meta description ≤ META_MAX, in de taal van de pagina)
+    ("privacy", "en"): ("Privacy statement", "Privacy — chiefke.com",
+                        "How chiefke.com handles your data: no accounts, no ads, no analytics, no tracking. "
+                        "Only what the games need to work."),
+    ("privacy", "nl"): ("Privacyverklaring", "Privacy — chiefke.com",
+                        "Hoe chiefke.com met je gegevens omgaat: geen accounts, geen advertenties, geen analytics, "
+                        "geen tracking. Enkel wat de spellen nodig hebben."),
+    ("terms", "en"): ("Terms of use", "Terms — chiefke.com",
+                      "The short terms of use for the free games and tools on chiefke.com: free, as is, fair use, Belgian law."),
+    ("terms", "nl"): ("Gebruiksvoorwaarden", "Voorwaarden — chiefke.com",
+                      "De korte gebruiksvoorwaarden voor de gratis spellen en tools op chiefke.com: gratis, zoals ze zijn, "
+                      "eerlijk gebruik, Belgisch recht."),
+}
+LEGAL_HOME = {"en": "All games", "nl": "Alle spellen"}
+LEGAL_LOCALE = {"en": "en_US", "nl": "nl_BE"}
+LEGAL_JS = ('document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('
+            '".chief-lang a[data-lang]"):null;if(a){try{localStorage.setItem("chiefke.lang",a.getAttribute("data-lang"))}'
+            'catch(x){}}});')
+LEGAL_COMMENT = re.compile(r"\A\s*<!--.*?-->\s*", re.S)
+
+
+def legal_path(doc, lang):
+    """URL-pad van een legal-pagina: EN = /<doc>/, NL = /nl/<doc>/."""
+    return ("/%s/" % doc) if lang == "en" else ("/nl/%s/" % doc)
+
+
+def legal_file(doc, lang):
+    return os.path.join(HERE, *[x for x in legal_path(doc, lang).split("/") if x]) + os.sep + "index.html"
+
+
+def legal_fragment(doc, lang):
+    """src/legal/<doc>.<taal>.html zonder het doc-commentaar bovenaan; ontbreekt of leeg → exit 2."""
+    p = os.path.join(LEGAL_SRC, "%s.%s.html" % (doc, lang))
+    try:
+        with open(p, encoding="utf-8") as f:
+            text = LEGAL_COMMENT.sub("", f.read(), count=1).strip("\n")
+    except OSError as e:
+        fail("legal: %s" % e)
+    if not text.strip():
+        fail("legal: %s is leeg" % os.path.relpath(p, HERE))
+    if re.search(r"<script\b|\bsrc\s*=", text, re.I):
+        fail("legal: %s: geen scripts of ingeladen bronnen in een fragment" % os.path.relpath(p, HERE))
+    return text
+
+
+def render_legal_page(doc, lang, footer):
+    """Volledige statische pagina <doc>/index.html of nl/<doc>/index.html. canonical/hreflang/og absoluut op www."""
+    h1, title, desc = LEGAL_META[(doc, lang)]
+    if len(desc) > META_MAX:
+        fail("legal: description %s/%s > %d tekens" % (doc, lang, META_MAX))
+    e = lambda x: html.escape(x, quote=False)
+    a = html.escape
+    url = LEGAL_ORIGIN + legal_path(doc, lang)
+    up = "../" * legal_path(doc, lang).strip("/").count("/") + "../"
+    lines = [
+        "<!doctype html>",
+        '<html lang="%s">' % lang,
+        "<head>",
+        '<meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
+        '<meta name="theme-color" content="#0a0a0a">',
+        '<meta name="color-scheme" content="dark">',
+        "<!-- GENERATED by build.py uit src/legal/%s.%s.html (enkel het footerblok komt van chief-brand-sync) -->" % (doc, lang),
+        '<link rel="icon" href="%sfavicon.ico" sizes="16x16 32x32 48x48">' % up,
+        '<link rel="icon" href="%sfavicon.svg" type="image/svg+xml">' % up,
+        '<link rel="icon" type="image/png" sizes="32x32" href="%sfavicon-32.png">' % up,
+        '<link rel="apple-touch-icon" href="%sapple-touch-icon.png">' % up,
+        "<title>%s</title>" % e(title),
+        '<meta name="description" content="%s">' % a(desc),
+        '<link rel="canonical" href="%s">' % a(url),
+    ] + ['<link rel="alternate" hreflang="%s" href="%s">' % (hl, a(LEGAL_ORIGIN + legal_path(doc, l)))
+         for hl, l in (("en", "en"), ("nl", "nl"), ("x-default", "en"))] + [
+        '<meta property="og:type" content="website">',
+        '<meta property="og:url" content="%s">' % a(url),
+        '<meta property="og:title" content="%s">' % a(h1),
+        '<meta property="og:description" content="%s">' % a(desc),
+        '<meta property="og:site_name" content="chiefke">',
+        '<meta property="og:locale" content="%s">' % LEGAL_LOCALE[lang],
+        '<meta property="og:image" content="https://chiefke.com/assets/og/chiefke.png">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        '<meta name="twitter:site" content="@ChiefXBelgium">',
+        '<meta name="twitter:title" content="%s">' % a(h1),
+        '<meta name="twitter:description" content="%s">' % a(desc),
+        '<meta name="twitter:image" content="https://chiefke.com/assets/og/chiefke.png">',
+        '<link rel="stylesheet" href="%sassets/brand/chief-tokens.css">' % up,
+        '<link rel="stylesheet" href="%sassets/brand/chief-gamebar.css">' % up,
+        '<link rel="stylesheet" href="%sassets/brand/chief-footer.css">' % up,
+        '<link rel="stylesheet" href="%sassets/legal/legal.css">' % up,
+        "</head>",
+        "<body>",
+        '<header class="chief-gamebar">',
+        '  <a class="chief-wordmark" href="/">chief<span>ke</span></a>',
+        '  <div class="chief-gamebar__actions">',
+        '    <nav class="chief-lang" aria-label="%s">%s</nav>' % ("Language" if lang == "en" else "Taal", "".join(
+            '<a href="%s" hreflang="%s" lang="%s" data-lang="%s"%s>%s</a>'
+            % (legal_path(doc, l), l, l, l, ' aria-current="page"' if l == lang else "", l.upper()) for l in LEGAL_LANGS)),
+        '    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="/" aria-label="%s" title="%s">⌂</a>'
+        % (LEGAL_HOME[lang], LEGAL_HOME[lang]),
+        "  </div>",
+        "</header>",
+        "",
+        '<main class="legal">',
+        "<h1>%s</h1>" % e(h1),
+        '<p class="legal-updated"><time datetime="%s">%s</time></p>' % (LEGAL_UPDATED[0], e(LEGAL_UPDATED[1][lang])),
+        legal_fragment(doc, lang),
+        "</main>",
+        "",
+        footer,
+        "<script>%s</script>" % LEGAL_JS,
+        "</body>",
+        "</html>",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def build_legal_page(doc, lang):
+    """→ (pad, oude inhoud of None, nieuwe inhoud); het bestaande footerblok blijft (chief-brand-sync)."""
+    path = legal_file(doc, lang)
+    old, footer = None, EMPTY_FOOTER
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8", newline="") as f:
+            old = f.read()
+        m = FOOTER_RE.search(old)
+        if m:
+            footer = m.group(0)
+    return path, old, render_legal_page(doc, lang, footer)
+
+
+def legal_pages():
+    return [build_legal_page(d, l) for d in LEGAL_DOCS for l in LEGAL_LANGS]
+
+
 def updates_page_path(own):
     return os.path.join(HERE, own, "updates", "index.html")
 
@@ -1224,6 +1374,8 @@ def main_target(a):
         generated[page] = new
         path, _old, new = build_updates_page(cfg, data)
         generated[path] = new
+    for path, _old, new in legal_pages():                         # [2026-12-05] /privacy/, /terms/ (+ /nl/)
+        generated[path] = new
     return build_target(generated, a["out"], a["urlmap"], a["check"], groups)
 
 
@@ -1248,6 +1400,7 @@ def main():
             continue
         todo.append(build_own_page(cfg, data))
         todo.append(build_updates_page(cfg, data))
+    todo += legal_pages()                                          # [2026-12-05] /privacy/, /terms/ (+ /nl/)
     # [og-cachebust] ?v= op de og-beelden van elk gegenereerd bestand en van elke andere hub-pagina met og:image (qotd/)
     stamp = hub_og_stamp()
     todo = [(p, old, stamp(new) if p.endswith(".html") else new) for p, old, new in todo]

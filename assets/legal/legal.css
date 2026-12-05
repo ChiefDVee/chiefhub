@@ -1,0 +1,54 @@
+/* legal.css — centrale Privacy- en Terms-pagina's van chiefke.com (/privacy/, /terms/, /nl/…; gegenereerd door build.py
+   uit src/legal/*.html, 2026-12-05). Enkel var(--chief-*), lettergroottes enkel via --chief-fs-*; geen externe requests.
+   EN|NL = twee links (elke taal een eigen URL) in de stijl van .chief-lang uit chief-gamebar.css. */
+html { color-scheme: dark; }
+body {
+  margin: 0; background: var(--chief-bg); color: var(--chief-text); font-family: var(--chief-font-body);
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden;
+}
+.chief-lang a {
+  display: inline-flex; align-items: center; justify-content: center; min-width: var(--chief-tap); min-height: var(--chief-tap);
+  padding: 0 var(--chief-space-3); color: var(--chief-muted); font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold);
+  text-decoration: none; touch-action: manipulation;
+}
+.chief-lang a:hover { color: var(--chief-text); }
+.chief-lang a[aria-current="page"] { background: var(--chief-accent); color: var(--chief-accent-ink); }
+.chief-lang a:focus-visible { outline: 2px solid var(--chief-text); outline-offset: -3px; }
+@media (max-width: 520px) { .chief-lang a { padding: 0 var(--chief-space-2); } }
+
+.legal {
+  flex: 1; width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box;
+  padding: var(--chief-space-6) var(--chief-space-4) var(--chief-space-7);
+  font-size: var(--chief-fs-body); line-height: var(--chief-lh-body);
+}
+.legal h1 { margin: 0 0 var(--chief-space-2); font-size: var(--chief-fs-title); line-height: var(--chief-lh-tight); }
+.legal-updated { margin: 0 0 var(--chief-space-5); color: var(--chief-muted); font-size: var(--chief-fs-sm); }
+.legal-lead { margin: 0 0 var(--chief-space-5); font-size: var(--chief-fs-lg); }
+.legal h2 {
+  margin: var(--chief-space-7) 0 var(--chief-space-3); font-size: var(--chief-fs-lg); line-height: var(--chief-lh-tight);
+  scroll-margin-top: var(--chief-space-8);
+}
+.legal h3 { margin: var(--chief-space-5) 0 var(--chief-space-2); font-size: var(--chief-fs-md); scroll-margin-top: var(--chief-space-8); }
+.legal p, .legal ul { margin: 0 0 var(--chief-space-3); }
+.legal ul { padding-left: var(--chief-space-5); }
+.legal li { margin: 0 0 var(--chief-space-2); }
+.legal a { color: var(--chief-accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.legal a:focus-visible { outline: 2px solid var(--chief-accent); outline-offset: 2px; border-radius: var(--chief-radius-sm); }
+.legal code {
+  font-family: var(--chief-font-mono); font-size: var(--chief-fs-sm); color: var(--chief-text);
+  background: var(--chief-surface); border-radius: var(--chief-radius-sm); padding: 0 var(--chief-space-1); overflow-wrap: anywhere;
+}
+.legal-toc { display: flex; flex-wrap: wrap; gap: var(--chief-space-2); margin: 0 0 var(--chief-space-5); }
+.legal-toc a {
+  display: inline-flex; align-items: center; min-height: var(--chief-tap); padding: 0 var(--chief-space-4);
+  border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill); color: var(--chief-text);
+  text-decoration: none; font-size: var(--chief-fs-sm);
+}
+.legal-toc a:hover { border-color: var(--chief-accent); }
+.legal-table { overflow-x: auto; margin: 0 0 var(--chief-space-3); border: 1px solid var(--chief-border); border-radius: var(--chief-radius); }
+.legal table { width: 100%; border-collapse: collapse; font-size: var(--chief-fs-sm); }
+.legal th, .legal td { padding: var(--chief-space-2) var(--chief-space-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--chief-border); }
+.legal th { color: var(--chief-muted); font-weight: var(--chief-fw-bold); background: var(--chief-surface); }
+.legal tr:last-child td { border-bottom: 0; }
+.legal :target { scroll-margin-top: var(--chief-space-8); }
+@media print { .chief-gamebar, .legal-toc { display: none; } }

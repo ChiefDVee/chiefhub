@@ -7,7 +7,8 @@
    streak, best_streak, history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/
    op chiefke.com), same-origin: de cookie van de app (Path=/) gaat mee, geen externe request; zonder sessie maakt een app
    niets aan. pl = puzzeltaal meesturen (ChiefDaily). place (optioneel, ChiefHearts): plaats aan tafel. Optioneel per bron:
-   title [EN, NL] = koptekst zonder "Chief…", unit "time" = score in seconden → m:ss, family null = geen Family-pill. */
+   title [EN, NL] = koptekst zonder "Chief…", unit "time" = score in seconden → m:ss, family null = geen Family-pill.
+   [2026-12-05] Optioneel per item: attempts + max_attempts (ChiefCode) → attemptsText "5/8" vóór de tijd ("5/8 · 2:14"). */
 window.ChiefTodayCore=(function(){
 "use strict";
 const SOURCES=[
@@ -19,7 +20,7 @@ const SOURCES=[
   {id:"hearts",name:"ChiefHearts",short:"Hearts",api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
    items:[["daily","Daily","Daily"]],link:()=>"/chiefhearts/"},
   {id:"puzzle",title:["Logic puzzles","Logicapuzzels"],short:"Puzzles",api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
-   items:[["bits","ChiefBits","ChiefBits"],["stars","ChiefStars","ChiefStars"],["six","ChiefSix","ChiefSix"]],link:id=>"/chief"+id+"/"}
+   items:[["bits","ChiefBits","ChiefBits"],["stars","ChiefStars","ChiefStars"],["six","ChiefSix","ChiefSix"],["code","ChiefCode","ChiefCode"]],link:id=>"/chief"+id+"/"}
 ];
 const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
@@ -74,5 +75,8 @@ function fetchStatus(src,opt){
   return Promise.race([go,cap]).then(d=>{clearTimeout(timer);return d});
 }
 
-return {SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus};
+/* pogingen van een opgelost item ("5/8"), enkel met gehele attempts/max_attempts (ChiefCode), anders "" */
+function attemptsText(it){return it&&Number.isInteger(it.attempts)&&Number.isInteger(it.max_attempts)&&it.max_attempts>0?it.attempts+"/"+it.max_attempts:""}
+
+return {SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus,attemptsText};
 })();

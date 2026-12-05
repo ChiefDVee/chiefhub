@@ -118,7 +118,7 @@ noscript p{color:var(--chief-muted)}
     <div class="streak" id="streak" aria-live="polite"><span aria-hidden="true">🔥</span><b id="streak-n">0</b><span class="sl"><span id="streak-l">day streak</span><small id="streak-best"></small></span></div>
   </div>
   <div id="sources">
-    <noscript><p>ChiefToday needs JavaScript to load the status of today's puzzles. Play <a href="/chiefdaily/">ChiefDaily</a>, <a href="/chiefsolitaire/">ChiefSolitaire</a>, <a href="/chiefhearts/">ChiefHearts</a>, <a href="/chiefbits/">ChiefBits</a>, <a href="/chiefstars/">ChiefStars</a> or <a href="/chiefsix/">ChiefSix</a>.</p></noscript>
+    <noscript><p>ChiefToday needs JavaScript to load the status of today's puzzles. Play <a href="/chiefdaily/">ChiefDaily</a>, <a href="/chiefsolitaire/">ChiefSolitaire</a>, <a href="/chiefhearts/">ChiefHearts</a>, <a href="/chiefbits/">ChiefBits</a>, <a href="/chiefstars/">ChiefStars</a>, <a href="/chiefsix/">ChiefSix</a> or <a href="/chiefcode/">ChiefCode</a>.</p></noscript>
   </div>
   <div class="share">
     <button class="cta" id="share" type="button" disabled data-t="share">Share today</button>
@@ -130,7 +130,7 @@ noscript p{color:var(--chief-muted)}
 <!-- How to play: the ONE source (EN in the text, NL in data-nl). The ?-sheet and the <details> both clone this list. -->
 <template id="howto-src">
 <ul class="howto">
-  <li data-nl="ChiefToday toont alle dagpuzzels van vandaag: de zes puzzels van ChiefDaily, de drie dagelijkse deals van ChiefSolitaire, de daily van ChiefHearts en de logicapuzzels van ChiefBits, ChiefStars en ChiefSix. Tik op een puzzel om hem te spelen.">ChiefToday shows every daily puzzle of today: the six puzzles of ChiefDaily, the three daily deals of ChiefSolitaire, the ChiefHearts daily and the logic puzzles of ChiefBits, ChiefStars and ChiefSix. Tap a puzzle to play it.</li>
+  <li data-nl="ChiefToday toont alle dagpuzzels van vandaag: de zes puzzels van ChiefDaily, de drie dagelijkse deals van ChiefSolitaire, de daily van ChiefHearts en de logicapuzzels van ChiefBits, ChiefStars en ChiefSix en de codekraker ChiefCode. Tik op een puzzel om hem te spelen.">ChiefToday shows every daily puzzle of today: the six puzzles of ChiefDaily, the three daily deals of ChiefSolitaire, the ChiefHearts daily and the logic puzzles of ChiefBits, ChiefStars and ChiefSix and the ChiefCode code-breaker. Tap a puzzle to play it.</li>
   <li data-nl="Per puzzel zie je of je hem nog niet speelde, bezig bent, hem oploste, er niet in slaagde of opgaf, met je score (bij ChiefHearts je strafpunten en je plaats aan tafel: lager is beter; bij de logicapuzzels je tijd).">For each puzzle you see whether you have not played it yet, are playing it, solved it, failed or gave up, with your score (for ChiefHearts your penalty points and your place at the table: lower is better; for the logic puzzles your time).</li>
   <li data-nl="Je reeks telt de dagen na elkaar waarop je minstens één daily afwerkte met punten (een opgeloste ChiefDaily-puzzel, een gewonnen ChiefSolitaire-deal, een uitgespeelde ChiefHearts-daily of een opgeloste logicapuzzel). Heb je vandaag nog niets afgewerkt, dan telt de reeks tot gisteren.">Your streak counts the days in a row on which you finished at least one daily with points (a solved ChiefDaily puzzle, a won ChiefSolitaire deal, a finished ChiefHearts daily or a solved logic puzzle). If you have not finished one today yet, the streak counts up to yesterday.</li>
   <li data-nl="Je speelt als wie je in elk spel bent: je familieprofiel of als gast op dit toestel. Familiescores staan op de pagina's van de spellen zelf (Familie).">You play as who you are in each game: your family profile, or as a guest on this device. Family scores live on the game pages themselves (Family).</li>
@@ -169,7 +169,8 @@ noscript p{color:var(--chief-muted)}
    streak, best_streak, history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/
    op chiefke.com), same-origin: de cookie van de app (Path=/) gaat mee, geen externe request; zonder sessie maakt een app
    niets aan. pl = puzzeltaal meesturen (ChiefDaily). place (optioneel, ChiefHearts): plaats aan tafel. Optioneel per bron:
-   title [EN, NL] = koptekst zonder "Chief…", unit "time" = score in seconden → m:ss, family null = geen Family-pill. */
+   title [EN, NL] = koptekst zonder "Chief…", unit "time" = score in seconden → m:ss, family null = geen Family-pill.
+   [2026-12-05] Optioneel per item: attempts + max_attempts (ChiefCode) → attemptsText "5/8" vóór de tijd ("5/8 · 2:14"). */
 window.ChiefTodayCore=(function(){
 "use strict";
 const SOURCES=[
@@ -181,7 +182,7 @@ const SOURCES=[
   {id:"hearts",name:"ChiefHearts",short:"Hearts",api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
    items:[["daily","Daily","Daily"]],link:()=>"/chiefhearts/"},
   {id:"puzzle",title:["Logic puzzles","Logicapuzzels"],short:"Puzzles",api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
-   items:[["bits","ChiefBits","ChiefBits"],["stars","ChiefStars","ChiefStars"],["six","ChiefSix","ChiefSix"]],link:id=>"/chief"+id+"/"}
+   items:[["bits","ChiefBits","ChiefBits"],["stars","ChiefStars","ChiefStars"],["six","ChiefSix","ChiefSix"],["code","ChiefCode","ChiefCode"]],link:id=>"/chief"+id+"/"}
 ];
 const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
@@ -236,7 +237,10 @@ function fetchStatus(src,opt){
   return Promise.race([go,cap]).then(d=>{clearTimeout(timer);return d});
 }
 
-return {SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus};
+/* pogingen van een opgelost item ("5/8"), enkel met gehele attempts/max_attempts (ChiefCode), anders "" */
+function attemptsText(it){return it&&Number.isInteger(it.attempts)&&Number.isInteger(it.max_attempts)&&it.max_attempts>0?it.attempts+"/"+it.max_attempts:""}
+
+return {SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus,attemptsText};
 })();
 </script>
 <!-- TODAYCORE:END -->
@@ -311,7 +315,10 @@ function itemsOf(src){const d=S.data[src.id];const map={};if(d)for(const it of d
 function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function scoreText(it,src){
   if(!it)return "";
-  if(src&&src.unit==="time")return it.status==="solved"&&typeof it.score==="number"?mmss(it.score):"";   // seconden, enkel opgelost
+  if(src&&src.unit==="time"){                                  // seconden, enkel opgelost; ChiefCode: "5/8 · 2:14"
+    if(it.status!=="solved"||typeof it.score!=="number")return "";
+    const att=C.attemptsText(it);return (att?att+" · ":"")+mmss(it.score);
+  }
   if(Number.isInteger(it.place)&&it.place>=1&&typeof it.score==="number"){      // plaats aan tafel (lager = beter)
     const pl=t("places")[it.place-1];return t("pts",it.score)+(pl?" · "+pl:"");
   }

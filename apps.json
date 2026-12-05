@@ -97,6 +97,21 @@
       ]
     },
     {
+      "name": "ChiefCode",
+      "section": "puzzles",
+      "short": "code-breaking game",
+      "url": "https://www.chiefke.com/chiefcode/",
+      "play_now": "/chiefcode/?start=1",
+      "tag": "Deduction",
+      "category": "GameApplication",
+      "desc": "Crack the secret code of colored shapes in as few guesses as possible. A new daily code, plus free play at three levels.",
+      "points": [
+        "A new daily code, the same for everyone",
+        "Every guess shows how close you are",
+        "Colors with their own shape, easy to tell apart"
+      ]
+    },
+    {
       "name": "ChiefPairs",
       "section": "cards",
       "short": "card-matching game",

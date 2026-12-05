@@ -124,6 +124,7 @@ CHANGELOGS = (
     ("stars", "ChiefStars", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/stars.json",
      "https://www.chiefke.com/chiefstars/updates/", None),
     ("six", "ChiefSix", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/six.json", "https://www.chiefke.com/chiefsix/updates/", None),
+    ("code", "ChiefCode", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/code.json", "https://www.chiefke.com/chiefcode/updates/", None),
     ("dice", "ChiefDice", "changelog/dice.json", "https://chiefke.com/dice/updates/", "dice"),
     ("bingo", "ChiefBingo", "changelog/bingo.json", "https://chiefke.com/bingo/updates/", "bingo"),
     ("today", "ChiefToday", "changelog/today.json", "https://chiefke.com/today/updates/", "today"),

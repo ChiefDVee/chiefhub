@@ -64,6 +64,14 @@
 # bewaakt de hash (beeld gewijzigd = stale). Doelmodus: target_files stempelt elk HTML-bestand vóór de URL-herschrijving.
 # og_versioner() is ook de stempel van de fees-uitvoer in 21_CHIEFKE/chiefke/sitebuild.py (geen tweede implementatie).
 # Beeld ontbreekt of host onbekend → exit 2.
+# [2026-12-05, hub Today-groepen + beeld] Today-blok = 4 groepkaarten (GROUPS + group per bron in src/today-core.js; build.py
+# leest beide tabellen en faalt bij een bron zonder/met onbekende group, een lege groep, een item zonder omschrijving of een te
+# lange tekst: parse_core). Thumbs = src/thumbs/<sleutel>.svg (handgemaakt, ChiefTiles/ChiefCards-stijl, kleuren enkel
+# var(--chief-*), geen hex/<text>/href/id/externe URL, ≤ THUMB_MAX per stuk): build.py zet de gebruikte thumbs als
+# <symbol id="th-<sleutel>"> in één verborgen sprite tussen <!-- THUMBS:START -->/<!-- THUMBS:END --> (≤ THUMBS_TOTAL_MAX);
+# elk beeld = <svg …><use href="#th-<sleutel>"/></svg> (aria-hidden). Gebruikers: de groepkaarten (hub-JS), het hero-mozaïek
+# (HERO_MOSAIC) en de spelkaarten met het optionele apps[].thumb (onbekende sleutel → exit 2). Spelkaarten tonen voortaan
+# enkel de eerste bullet (points blijven volledig in apps.json voor chief-social/JSON-LD). --check bewaakt sprite + kaarten.
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -97,8 +105,12 @@ SECTION_ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 # [2026-11-21] Eén vaste beschrijving voor <meta name="description">, og:description én twitter:description,
 # max META_MAX tekens (Google/WhatsApp kappen ±155 af). Bewust NIET uit apps.json: groeit niet mee met nieuwe apps.
 # [2026-12-01] tijdloos (geen app-namen/aantallen); was "Small tools, no accounts, no strings: free card games, …"
+# [2026-12-05, P7] "No app" → "No app store": de spellen installeren zich wél als app (PWA), enkel niet via een store.
 META_DESCRIPTION = ("Free card, word, dice and logic games plus daily puzzles in your browser. "
-                    "No app, no account.")
+                    "No app store, no account.")
+# NL-tegenhanger (voorbereiding NL-hub /nl/, P11; nog niet gerenderd)
+META_DESCRIPTION_NL = ("Gratis kaart-, woord-, dobbel- en logicaspellen plus dagpuzzels in je browser. "
+                       "Geen app store, geen account.")
 META_MAX = 155
 NAME_PREFIX = "Chief"  # kaarttitel: NAME_PREFIX + <span class="name-accent">rest</span>
 # [2026-11-26] Changelogs: (id, spelnaam, pad t.o.v. 14_CHIEFHUB, updates-URL, eigen pagina op chiefke.com of None).
@@ -171,13 +183,30 @@ HUB_TEXT = {
     "today_done": "Done",
     "today_soon": "Soon",
     "today_pts": "{n} pts",
-    "today_sum": "{n} of {m} done",
-    "today_streak": "{n}-day streak",
+    "today_sum": "{n} of {m} done",          # [2026-12-05] voortgang per groepkaart (niet meer in de kop)
+    "today_all_done": "Done ✓",              # [2026-12-05] groepkaart: alles van de groep af
+    "today_row_done": "✓ {x}",               # [2026-12-05] opengeklapte rij: afgewerkt (+ score of "Done")
+    "today_streak": "{n}-day streak",        # kop van het blok, enkel bij > 0
     "continue_title": "Continue",
     "continue_label": "Game in progress",
     "also_title": "Also by Chief",
 }
-HERO_MOSAIC = ("01", "★", "6", "A", "♠︎", "⚄︎")   # decoratief (aria-hidden), enkel desktop; tekstglyphs, geen emoji
+# [2026-12-05] NL-tegenhangers van de nieuwe hubteksten (voorbereiding NL-hub /nl/, P11; de hub zelf blijft EN). Sleutels ⊆ HUB_TEXT.
+HUB_TEXT_NL = {
+    "today_sum": "{n} van {m} klaar",
+    "today_all_done": "Klaar ✓",
+    "today_row_done": "✓ {x}",
+}
+# [2026-12-05] hero-mozaïek = zes mini-beelden uit de thumbs-set (was tekstglyphs 01 ★ 6 A ♠ ⚄); decoratief, enkel ≥ 800 px
+HERO_MOSAIC = ("bits", "stars", "code", "words", "solitaire", "dice")
+THUMBS_DIR = os.path.join(HERE, "src", "thumbs")
+THUMB_MAX = 6 * 1024              # bytes per bronbestand
+THUMBS_TOTAL_MAX = 40 * 1024      # bytes voor de volledige inline sprite
+THUMB_VIEWBOX = "0 0 96 64"
+THUMB_KEY_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+THUMB_HEAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s">' % THUMB_VIEWBOX
+GROUP_DESC_MAX = 40
+ITEM_DESC_MAX = 30
 PLAY_SVG = ('<svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">'
             '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>')
 # basis voor de relatieve CHANGELOGS-paden; CHIEF_HUB_CHANGELOG_BASE enkel voor tests (build op een kopie in 05_TMP)
@@ -229,6 +258,10 @@ def load_apps():
         if not isinstance(app["points"], list) or not 1 <= len(app["points"]) <= 3:
             fail("apps.json apps[%d] points must be a list of 1-3 strings" % i)
         check_hub_fields(i, app)
+    thumbs = load_thumbs()
+    for i, app in enumerate(apps):
+        if "thumb" in app and app["thumb"] not in thumbs:
+            fail("apps.json apps[%d] (%s) thumb %r: no src/thumbs/<key>.svg (known: %s)" % (i, app["name"], app["thumb"], ", ".join(sorted(thumbs))))
     if not any(a.get("play_now") for a in apps):
         fail("apps.json: no app with play_now (Play now needs at least one direct-start path)")
     groups = [(sec, [a for a in apps if a["section"] == sec["id"]]) for sec in sections]
@@ -308,10 +341,11 @@ def render_cards(groups, nl, indent):
         ]
         i2 = indent + "    "
         for app in apps:
-            pts = "".join("<li>%s</li>" % e(p) for p in app["points"])
+            pts = "<li>%s</li>" % e(app["points"][0])     # [2026-12-05] max. één bullet zichtbaar (de eerste)
             out += [
                 i2 + "<li>",
                 i2 + '  <a class="card" href="%s" rel="noopener">' % a(app["url"]),
+            ] + ([i2 + "    " + thumb_svg(app["thumb"], "card-thumb")] if app.get("thumb") else []) + [
                 i2 + '    <div class="card-top"><h3>%s</h3><span class="tag">%s</span></div>' % (render_name(app["name"]), e(app["tag"])),
                 i2 + "    <p>%s</p>" % e(app["desc"]),
                 i2 + '    <ul class="points">%s</ul>' % pts,
@@ -440,7 +474,7 @@ def render_front(apps, nl, indent):
     """Hero (Play now + Today's puzzles + mozaïek), Today-blok (tegels door de hub-JS) en Continue-rij (verborgen)."""
     first = play_now_list(apps)[0][1]
     a = html.escape
-    mosaic = "".join("<li>%s</li>" % html.escape(g, quote=False) for g in HERO_MOSAIC)
+    mosaic = "".join("<li>%s</li>" % thumb_svg(k, "mosaic-thumb") for k in HERO_MOSAIC)
     return nl.join([
         indent + '<section class="hero" aria-labelledby="hero-title">',
         indent + '  <div class="hero-text">',
@@ -456,8 +490,8 @@ def render_front(apps, nl, indent):
         indent + "</section>",
         indent + '<section class="block today" id="today" aria-labelledby="today-title">',
         indent + '  <div class="block-head"><h2 class="section-title" id="today-title">%s</h2>'
-                 '<p class="today-sum" id="today-sum" aria-live="polite"></p></div>' % T("today_title"),
-        indent + '  <ul class="today-tiles" id="today-tiles"></ul>',
+                 '<p class="today-streak" id="today-streak" aria-live="polite"></p></div>' % T("today_title"),
+        indent + '  <ul class="today-groups" id="today-groups"></ul>',
         indent + '  <p class="block-more"><a class="more-link" href="https://chiefke.com/today/">%s</a></p>' % T("today_open"),
         indent + "</section>",
         indent + '<section class="block continue" id="continue" aria-labelledby="continue-title" hidden>',
@@ -515,6 +549,145 @@ def read_core():
     if "</script" in core.lower() or "<!--" in core or not core.strip():
         fail("today-core: leeg, of bevat </script of <!-- (zou de markers breken)")
     return core.rstrip("\n")
+
+
+GROUP_LINE_RE = re.compile(r'\{id:"([a-z][a-z0-9-]*)",thumb:"([a-z][a-z0-9-]*)",title:\["([^"]+)","([^"]+)"\],desc:\["([^"]+)","([^"]+)"\]\}')
+ITEM_RE = re.compile(r'\["([a-z0-9]+)","([^"]+)","([^"]+)","([^"]+)","([^"]+)"\]')
+
+
+def parse_core(core=None):
+    """[2026-12-05] GROUPS + SOURCES uit src/today-core.js (vorm: één regel per groep, één blok per bron) → (groups, sources):
+    groups = [{id, thumb, title, desc}] (GROUPS-volgorde), sources = [{id, group, items: [(id, en, nl, desc_en, desc_nl)]}].
+    Fout (bron zonder/met onbekende group, lege groep, item zonder omschrijving, te lange tekst, onbekende thumb) → exit 2."""
+    core = read_core() if core is None else core
+    mg = re.search(r"const GROUPS=\[\n(.*?)\n\];", core, re.S)
+    ms = re.search(r"const SOURCES=\[\n(.*?)\n\];", core, re.S)
+    if not mg or not ms:
+        fail("today-core: GROUPS of SOURCES ontbreekt (vorm: const GROUPS=[ … ]; const SOURCES=[ … ];)")
+    lines = [l.strip().rstrip(",") for l in mg.group(1).split("\n") if l.strip()]
+    groups, thumbs = [], load_thumbs()
+    for l in lines:
+        m = GROUP_LINE_RE.fullmatch(l)
+        if not m:
+            fail("today-core: GROUPS-regel onleesbaar (verwacht {id,thumb,title:[EN,NL],desc:[EN,NL]}): %s" % l[:90])
+        g = {"id": m.group(1), "thumb": m.group(2), "title": [m.group(3), m.group(4)], "desc": [m.group(5), m.group(6)]}
+        if g["id"] in [x["id"] for x in groups]:
+            fail("today-core: GROUPS dubbele id %r" % g["id"])
+        if g["thumb"] not in thumbs:
+            fail("today-core: groep %s: thumb %r ontbreekt in src/thumbs/" % (g["id"], g["thumb"]))
+        for t in g["desc"]:
+            if len(t) > GROUP_DESC_MAX:
+                fail("today-core: groep %s: omschrijving %r is %d tekens (max %d)" % (g["id"], t, len(t), GROUP_DESC_MAX))
+        groups.append(g)
+    if not groups:
+        fail("today-core: GROUPS is leeg")
+    gids = [g["id"] for g in groups]
+    sources = []
+    for chunk in re.split(r"\n(?=  \{id:)", ms.group(1)):
+        sid = re.match(r'\s*\{id:"([a-z0-9]+)"', chunk)
+        if not sid:
+            fail("today-core: SOURCES-blok onleesbaar: %s" % chunk[:90])
+        grp = re.findall(r'\bgroup:"([a-z0-9-]+)"', chunk)
+        if len(grp) != 1:
+            fail("today-core: bron %s heeft geen (of meer dan één) group — elke daily hoort in precies één groep van GROUPS" % sid.group(1))
+        if grp[0] not in gids:
+            fail("today-core: bron %s: onbekende group %r (GROUPS: %s)" % (sid.group(1), grp[0], ", ".join(gids)))
+        mi = re.search(r"items:\[(.*?)\]\],", chunk, re.S)
+        if not mi:
+            fail("today-core: bron %s: items onleesbaar" % sid.group(1))
+        body = mi.group(1) + "]"
+        items = [m.groups() for m in ITEM_RE.finditer(body)]
+        if not items or len(items) != body.count('["'):
+            fail("today-core: bron %s: elk item = [id, naam EN, naam NL, omschrijving EN, omschrijving NL]" % sid.group(1))
+        for it in items:
+            for t in it[3:]:
+                if len(t) > ITEM_DESC_MAX:
+                    fail("today-core: item %s/%s: omschrijving %r is %d tekens (max %d)" % (sid.group(1), it[0], t, len(t), ITEM_DESC_MAX))
+        sources.append({"id": sid.group(1), "group": grp[0], "items": items})
+    empty = [g for g in gids if not any(s["group"] == g for s in sources)]
+    if empty:
+        fail("today-core: groep zonder daily: %s" % ", ".join(empty))
+    return groups, sources
+
+
+# ---------------------------------------------------------------------- thumbs (2026-12-05)
+_THUMBS = None
+
+
+def load_thumbs():
+    """{sleutel: inhoud zonder buitenste <svg>} uit src/thumbs/*.svg; elke regel geschonden → exit 2."""
+    global _THUMBS
+    if _THUMBS is not None:
+        return _THUMBS
+    out = {}
+    if not os.path.isdir(THUMBS_DIR):
+        fail("thumbs: map %s ontbreekt" % os.path.relpath(THUMBS_DIR, HERE))
+    for name in sorted(os.listdir(THUMBS_DIR)):
+        if not name.endswith(".svg"):
+            continue
+        key, path = name[:-4], os.path.join(THUMBS_DIR, name)
+        with open(path, encoding="utf-8", newline="") as f:
+            text = f.read()
+        problems = thumb_problems(key, text)
+        if problems:
+            fail("thumb %s: %s" % (name, "; ".join(problems)))
+        out[key] = text.strip()[len(THUMB_HEAD):-len("</svg>")]
+    _THUMBS = out
+    return out
+
+
+def thumb_problems(key, text):
+    """Regels voor één thumb-bron (ook gebruikt door de tests) → [probleem, …]."""
+    p = []
+    t = text.strip()
+    if not THUMB_KEY_RE.match(key):
+        p.append("sleutel: a-z, 0-9, -")
+    if len(text.encode("utf-8")) > THUMB_MAX:
+        p.append("%d bytes (max %d)" % (len(text.encode("utf-8")), THUMB_MAX))
+    if not (t.startswith(THUMB_HEAD) and t.endswith("</svg>")) or t.count("<svg") != 1:
+        p.append("moet %s…</svg> zijn (één svg)" % THUMB_HEAD)
+    body = t[len(THUMB_HEAD):]
+    if re.search(r"#[0-9a-fA-F]{3,8}\b", t):
+        p.append("hex-kleur (enkel var(--chief-*))")
+    if re.search(r"<(text|tspan|script|style|image|foreignObject|use|a)\b", body, re.I):
+        p.append("verboden element (text/script/style/image/use/a …)")
+    if re.search(r"https?://|href|\bid=|url\(|@import|<!--|\bon[a-z]+=", body, re.I):
+        p.append("externe URL/href/id/url()/commentaar/event-handler")
+    if re.search(r"\b(fill|stroke)\s*=", body):
+        p.append("kleur als attribuut (enkel style=\"fill:var(--chief-…)\")")
+    for c in re.findall(r"(?:fill|stroke)\s*:\s*([^;\"]+)", body):
+        if c.strip() != "none" and not re.fullmatch(r"var\(--chief-[a-z0-9-]+\)", c.strip()):
+            p.append("kleur %r niet via var(--chief-*)" % c.strip())
+            break
+    return p
+
+
+def used_thumbs(apps, groups):
+    """Gebruikte sleutels in vaste volgorde (sorted): groepen, mozaïek, kaarten."""
+    return sorted({g["thumb"] for g in groups} | set(HERO_MOSAIC) | {a["thumb"] for a in apps if a.get("thumb")})
+
+
+def render_thumbs(apps, nl, indent):
+    """Eén verborgen sprite met een <symbol> per gebruikte thumb (enkel deze pagina; ≤ THUMBS_TOTAL_MAX)."""
+    thumbs = load_thumbs()
+    groups, _ = parse_core()
+    keys = used_thumbs(apps, groups)
+    missing = [k for k in keys if k not in thumbs]
+    if missing:
+        fail("thumbs ontbreken: %s" % ", ".join(missing))
+    lines = [indent + '<svg class="thumb-sprite" width="0" height="0" aria-hidden="true" focusable="false">']
+    lines += [indent + '  <symbol id="th-%s" viewBox="%s">%s</symbol>' % (k, THUMB_VIEWBOX, thumbs[k]) for k in keys]
+    lines.append(indent + "</svg>")
+    out = nl.join(lines)
+    if len(out.encode("utf-8")) > THUMBS_TOTAL_MAX:
+        fail("thumbs: inline sprite %d bytes (max %d)" % (len(out.encode("utf-8")), THUMBS_TOTAL_MAX))
+    return out
+
+
+def thumb_svg(key, cls):
+    """Eén beeld uit de sprite (decoratief)."""
+    return ('<svg class="%s" viewBox="%s" aria-hidden="true" focusable="false"><use href="#th-%s"/></svg>'
+            % (cls, THUMB_VIEWBOX, html.escape(key)))
 
 
 def render_core(nl, indent):
@@ -985,7 +1158,9 @@ def build_index(src, groups, logs, origin=None):
     """index.html: alle gegenereerde blokken (kaarten enkel voor niet-compacte secties; JSON-LD = alle apps)."""
     apps = flat(groups)
     nl = "\r\n" if "\r\n" in src else "\n"
-    out = replace_block(src, "HEADER", render_header, nl)
+    parse_core()                                                     # [2026-12-05] groepen geldig, anders exit 2
+    out = replace_block(src, "THUMBS", lambda n, i: render_thumbs(apps, n, i), nl)
+    out = replace_block(out, "HEADER", render_header, nl)
     out = replace_block(out, "FRONT", lambda n, i: render_front(apps, n, i), nl)
     out = replace_block(out, "APPS", lambda n, i: render_cards(grid_groups(groups), n, i), nl)
     out = replace_block(out, "ALSO", lambda n, i: render_also(compact_apps(groups), n, i), nl)

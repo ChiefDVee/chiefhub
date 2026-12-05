@@ -8,19 +8,40 @@
    op chiefke.com), same-origin: de cookie van de app (Path=/) gaat mee, geen externe request; zonder sessie maakt een app
    niets aan. pl = puzzeltaal meesturen (ChiefDaily). place (optioneel, ChiefHearts): plaats aan tafel. Optioneel per bron:
    title [EN, NL] = koptekst zonder "Chief…", unit "time" = score in seconden → m:ss, family null = geen Family-pill.
-   [2026-12-05] Optioneel per item: attempts + max_attempts (ChiefCode) → attemptsText "5/8" vóór de tijd ("5/8 · 2:14"). */
+   [2026-12-05] Optioneel per item: attempts + max_attempts (ChiefCode) → attemptsText "5/8" vóór de tijd ("5/8 · 2:14").
+   [2026-12-05, hub Today-groepen] Verplicht per bron: group = id uit GROUPS (Today-blok van de hub = één kaart per groep,
+   vaste volgorde = GROUPS). Items = [id, naam EN, naam NL, omschrijving EN, omschrijving NL] (omschrijving ≤ 30 tekens,
+   feitelijk, enkel wat een gast kan). GROUPS: id, thumb (= 14_CHIEFHUB/src/thumbs/<thumb>.svg), title [EN, NL],
+   desc [EN, NL] (≤ 40 tekens), geen merk- of puzzelnamen. build.py leest beide tabellen (één regel per groep/bron, deze
+   vorm) en faalt (exit 2, ook bij --check) bij een bron zonder group, een onbekende group, een lege groep, een item
+   zonder omschrijving of een te lange tekst. */
 window.ChiefTodayCore=(function(){
 "use strict";
+const GROUPS=[
+  {id:"words",thumb:"words",title:["Word puzzles","Woordpuzzels"],desc:["Six small word puzzles","Zes kleine woordpuzzels"]},
+  {id:"solitaire",thumb:"solitaire",title:["Solitaire","Solitaire"],desc:["Three daily deals, always solvable","Drie dagelijkse deals, altijd oplosbaar"]},
+  {id:"hearts",thumb:"hearts",title:["Hearts daily","Harten van de dag"],desc:["The same four deals for everyone","Dezelfde vier deals voor iedereen"]},
+  {id:"logic",thumb:"logic",title:["Logic puzzles","Logicapuzzels"],desc:["Three grids and a code to crack","Drie roosters en een code om te kraken"]}
+];
 const SOURCES=[
-  {id:"daily",name:"ChiefDaily",short:"Daily",api:"/chiefdaily/api/today-status",home:"/chiefdaily/",family:"/chiefdaily/family",pl:true,
-   items:[["guess","Guess","Raden"],["ladder","Ladder","Ladder"],["ring","Ring","Ring"],["cipher","Cipher","Geheimschrift"],
-          ["swap","Swap","Wissel"],["chain","Chain","Ketting"]],link:id=>"/chiefdaily/"+id+"/"},
-  {id:"solitaire",name:"ChiefSolitaire",short:"Solitaire",api:"/chiefsolitaire/api/today-status",home:"/chiefsolitaire/",family:"/chiefsolitaire/family",pl:false,
-   items:[["klondike","Klondike","Klondike"],["freecell","FreeCell","FreeCell"],["spider","Spider","Spider"]],link:()=>"/chiefsolitaire/"},
-  {id:"hearts",name:"ChiefHearts",short:"Hearts",api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
-   items:[["daily","Daily","Daily"]],link:()=>"/chiefhearts/"},
-  {id:"puzzle",title:["Logic puzzles","Logicapuzzels"],short:"Puzzles",api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
-   items:[["bits","ChiefBits","ChiefBits"],["stars","ChiefStars","ChiefStars"],["six","ChiefSix","ChiefSix"],["code","ChiefCode","ChiefCode"]],link:id=>"/chief"+id+"/"}
+  {id:"daily",group:"words",name:"ChiefDaily",short:"Daily",api:"/chiefdaily/api/today-status",home:"/chiefdaily/",family:"/chiefdaily/family",pl:true,
+   items:[["guess","Guess","Raden","Guess the word in 6 tries","Raad het woord in 6 beurten"],
+          ["ladder","Ladder","Ladder","Change one letter per step","Eén letter per stap wisselen"],
+          ["ring","Ring","Ring","Make words from 7 letters","Woorden uit 7 letters"],
+          ["cipher","Cipher","Geheimschrift","Crack a coded sentence","Kraak een gecodeerde zin"],
+          ["swap","Swap","Wissel","Swap letters into 4 words","Wissel letters tot 4 woorden"],
+          ["chain","Chain","Ketting","Link compound words","Koppel samengestelde woorden"]],link:id=>"/chiefdaily/"+id+"/"},
+  {id:"solitaire",group:"solitaire",name:"ChiefSolitaire",short:"Solitaire",api:"/chiefsolitaire/api/today-status",home:"/chiefsolitaire/",family:"/chiefsolitaire/family",pl:false,
+   items:[["klondike","Klondike","Klondike","Draw 1, alternate colors","Trek 1, kleuren afwisselen"],
+          ["freecell","FreeCell","FreeCell","Every card open, 4 free cells","Alles open, 4 vrije vakken"],
+          ["spider","Spider","Spider","Build suits from King to Ace","Reeksen van heer tot aas"]],link:()=>"/chiefsolitaire/"},
+  {id:"hearts",group:"hearts",name:"ChiefHearts",short:"Hearts",api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
+   items:[["daily","Daily","Daily","Four deals vs three bots","Vier deals tegen drie bots"]],link:()=>"/chiefhearts/"},
+  {id:"puzzle",group:"logic",title:["Logic puzzles","Logicapuzzels"],short:"Puzzles",api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
+   items:[["bits","ChiefBits","ChiefBits","0s and 1s, balanced lines","0 en 1, elke lijn in balans"],
+          ["stars","ChiefStars","ChiefStars","One star per row and region","Eén ster per rij en gebied"],
+          ["six","ChiefSix","ChiefSix","1 to 6 in every row and box","1 tot 6 in elke rij en blok"],
+          ["code","ChiefCode","ChiefCode","Crack the code of shapes","Kraak de code van vormen"]],link:id=>"/chief"+id+"/"}
 ];
 const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
@@ -78,5 +99,8 @@ function fetchStatus(src,opt){
 /* pogingen van een opgelost item ("5/8"), enkel met gehele attempts/max_attempts (ChiefCode), anders "" */
 function attemptsText(it){return it&&Number.isInteger(it.attempts)&&Number.isInteger(it.max_attempts)&&it.max_attempts>0?it.attempts+"/"+it.max_attempts:""}
 
-return {SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus,attemptsText};
+/* items van een groep in SOURCES-volgorde → [{src, item}] (Today-blok van de hub) */
+function groupItems(gid){const out=[];for(const src of SOURCES)if(src.group===gid)for(const item of src.items)out.push({src,item});return out}
+
+return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus,attemptsText,groupItems};
 })();

@@ -75,6 +75,8 @@
 # [2026-12-05, hub thumbs rest] thumb is verplicht voor elke kaart in een niet-compacte sectie (de spelkaarten): ontbreekt
 # hij, of verwijst hij naar een onbestaand src/thumbs/<sleutel>.svg → exit 2 (ook met --check), zodat een nieuw spel hem
 # nooit vergeet. Een spelkaart zonder beeld bestaat niet meer; compacte secties (pill-rij "Also by Chief") tonen geen thumb.
+# [2026-12-05, eigen beeld Daily + Yatzy] elke spelkaart heeft een eigen thumb: twee spelkaarten met dezelfde thumb →
+# exit 2 (ook --check; thumb_duplicates). Today-groepen en het hero-mozaïek mogen beelden hergebruiken.
 # Sprite-budget THUMBS_TOTAL_MAX 40 → 50 KB.
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
@@ -270,10 +272,24 @@ def load_apps():
                  % (i, app["name"], app["section"], ", ".join(sorted(thumbs))))
         if "thumb" in app and app["thumb"] not in thumbs:
             fail("apps.json apps[%d] (%s) thumb %r: no src/thumbs/<key>.svg (known: %s)" % (i, app["name"], app["thumb"], ", ".join(sorted(thumbs))))
+    dup = thumb_duplicates(apps, compact_ids)
+    if dup:
+        fail("apps.json: game cards share a thumb (each game card needs its own src/thumbs/<key>.svg): %s"
+             % "; ".join("%s → %s" % (k, ", ".join(v)) for k, v in sorted(dup.items())))
     if not any(a.get("play_now") for a in apps):
         fail("apps.json: no app with play_now (Play now needs at least one direct-start path)")
     groups = [(sec, [a for a in apps if a["section"] == sec["id"]]) for sec in sections]
     return [(sec, grp) for sec, grp in groups if grp]
+
+
+def thumb_duplicates(apps, compact_ids):
+    """[2026-12-05] {thumb: [namen]} voor elke thumb die op ≥ 2 spelkaarten (niet-compacte secties) staat. Today-groepen
+    en het hero-mozaïek mogen beelden hergebruiken; deze guard geldt enkel voor de spelkaarten in apps.json."""
+    seen = {}
+    for app in apps:
+        if app["section"] not in compact_ids and app.get("thumb"):
+            seen.setdefault(app["thumb"], []).append(app["name"])
+    return {k: v for k, v in seen.items() if len(v) > 1}
 
 
 def check_hub_fields(i, app):

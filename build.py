@@ -94,6 +94,13 @@
 # og:url/og:title/twitter:title, og:locale) en WHY. Spelkaarten, Play now, Continue, Latest en Open Today op /nl/ krijgen
 # lang=nl (tot fase 2: NL-landings per spel); JSON-LD op /nl/ = NL-omschrijvingen + inLanguage "nl". Manifest blijft één
 # (scope /, start_url /: de redirect regelt de taal). ⌂ en wordmark op /nl/privacy/ en /nl/terms/ → /nl/.
+# [2026-12-07, beeld per Today-rij] elk item in SOURCES (src/today-core.js) heeft verplicht een thumb-sleutel (6e veld):
+# src/thumbs/<sleutel>.svg (hergebruik van een spelkaart-thumb) of src/thumbs/today/<sleutel>.svg (enkel voor rijen). Zonder
+# sleutel of zonder bestand → exit 2 (ook --check). src/thumbs/today/daily-<kind>.svg = byte-identieke kopie van
+# 20_CHIEFLETTERS/chiefletters/web/static/daily/thumbs/<kind>.svg (enige bron, nooit met de hand): een gewone build kopieert
+# ze als de bron lokaal bestaat, --check vergelijkt ze dan (verschil → exit 2); --target leest enkel de kopieën (op PA
+# mag een nieuwere chiefletters de hub-build niet breken). today/index.html heeft een eigen sprite (THUMBS-markers,
+# enkel de item-thumbs). Sprite-budget THUMBS_TOTAL_MAX 50 → 72 KB.
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -271,10 +278,14 @@ HUB_TEXTS = {"en": HUB_TEXT, "nl": HUB_TEXT_NL}
 HERO_MOSAIC = ("bits", "stars", "code", "words", "solitaire", "dice")
 THUMBS_DIR = os.path.join(HERE, "src", "thumbs")
 THUMB_MAX = 6 * 1024              # bytes per bronbestand
-THUMBS_TOTAL_MAX = 50 * 1024      # bytes voor de volledige inline sprite (2026-12-05: 40 → 50 KB, thumb op elke spelkaart)
+ROW_THUMBS_DIR = os.path.join(THUMBS_DIR, "today")       # [2026-12-07] beelden die enkel een Today-rij gebruikt
+DAILY_THUMB_PREFIX = "daily-"                            # daily-<kind>.svg = kopie uit chiefletters (DAILY_THUMBS_REL)
+DAILY_THUMBS_REL = "../20_CHIEFLETTERS/chiefletters/web/static/daily/thumbs"     # relatief aan CHANGELOG_BASE
+THUMBS_TOTAL_MAX = 72 * 1024      # bytes voor de volledige inline sprite (2026-12-07: 50 → 72 KB, beeld per Today-rij)
 THUMB_VIEWBOX = "0 0 96 64"
 THUMB_KEY_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 THUMB_HEAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s">' % THUMB_VIEWBOX
+DAILY_THUMB_HEAD = '<svg viewBox="%s">' % THUMB_VIEWBOX   # chiefletters-vorm: geen xmlns, kleuren als attribuut (CSP daar)
 GROUP_DESC_MAX = 40
 ITEM_DESC_MAX = 30
 PLAY_SVG = ('<svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">'
@@ -739,20 +750,20 @@ def read_core():
 
 
 GROUP_LINE_RE = re.compile(r'\{id:"([a-z][a-z0-9-]*)",thumb:"([a-z][a-z0-9-]*)",title:\["([^"]+)","([^"]+)"\],desc:\["([^"]+)","([^"]+)"\]\}')
-ITEM_RE = re.compile(r'\["([a-z0-9]+)","([^"]+)","([^"]+)","([^"]+)","([^"]+)"\]')
+ITEM_RE = re.compile(r'\["([a-z0-9]+)","([^"]+)","([^"]+)","([^"]+)","([^"]+)","([a-z][a-z0-9-]*)"\]')
 
 
 def parse_core(core=None):
     """[2026-12-05] GROUPS + SOURCES uit src/today-core.js (vorm: één regel per groep, één blok per bron) → (groups, sources):
-    groups = [{id, thumb, title, desc}] (GROUPS-volgorde), sources = [{id, group, items: [(id, en, nl, desc_en, desc_nl)]}].
-    Fout (bron zonder/met onbekende group, lege groep, item zonder omschrijving, te lange tekst, onbekende thumb) → exit 2."""
+    groups = [{id, thumb, title, desc}] (GROUPS-volgorde), sources = [{id, group, items: [(id, en, nl, desc_en, desc_nl, thumb)]}].
+    Fout (bron zonder/met onbekende group, lege groep, item zonder omschrijving of thumb, te lange tekst, onbekende thumb) → exit 2."""
     core = read_core() if core is None else core
     mg = re.search(r"const GROUPS=\[\n(.*?)\n\];", core, re.S)
     ms = re.search(r"const SOURCES=\[\n(.*?)\n\];", core, re.S)
     if not mg or not ms:
         fail("today-core: GROUPS of SOURCES ontbreekt (vorm: const GROUPS=[ … ]; const SOURCES=[ … ];)")
     lines = [l.strip().rstrip(",") for l in mg.group(1).split("\n") if l.strip()]
-    groups, thumbs = [], load_thumbs()
+    groups, thumbs, row_thumbs = [], load_thumbs(), load_row_thumbs()
     for l in lines:
         m = GROUP_LINE_RE.fullmatch(l)
         if not m:
@@ -785,9 +796,11 @@ def parse_core(core=None):
         body = mi.group(1) + "]"
         items = [m.groups() for m in ITEM_RE.finditer(body)]
         if not items or len(items) != body.count('["'):
-            fail("today-core: bron %s: elk item = [id, naam EN, naam NL, omschrijving EN, omschrijving NL]" % sid.group(1))
+            fail("today-core: bron %s: elk item = [id, naam EN, naam NL, omschrijving EN, omschrijving NL, thumb]" % sid.group(1))
         for it in items:
-            for t in it[3:]:
+            if it[5] not in row_thumbs:
+                fail("today-core: item %s/%s: thumb %r ontbreekt in src/thumbs/ en src/thumbs/today/" % (sid.group(1), it[0], it[5]))
+            for t in it[3:5]:
                 if len(t) > ITEM_DESC_MAX:
                     fail("today-core: item %s/%s: omschrijving %r is %d tekens (max %d)" % (sid.group(1), it[0], t, len(t), ITEM_DESC_MAX))
         sources.append({"id": sid.group(1), "group": grp[0], "items": items})
@@ -799,66 +812,135 @@ def parse_core(core=None):
 
 # ---------------------------------------------------------------------- thumbs (2026-12-05)
 _THUMBS = None
+_ROW_THUMBS = None
 
 
-def load_thumbs():
-    """{sleutel: inhoud zonder buitenste <svg>} uit src/thumbs/*.svg; elke regel geschonden → exit 2."""
-    global _THUMBS
-    if _THUMBS is not None:
-        return _THUMBS
+def read_thumbs(folder):
+    """{sleutel: inhoud zonder buitenste <svg>} uit één map; elke regel geschonden → exit 2."""
     out = {}
-    if not os.path.isdir(THUMBS_DIR):
-        fail("thumbs: map %s ontbreekt" % os.path.relpath(THUMBS_DIR, HERE))
-    for name in sorted(os.listdir(THUMBS_DIR)):
+    if not os.path.isdir(folder):
+        fail("thumbs: map %s ontbreekt" % os.path.relpath(folder, HERE))
+    for name in sorted(os.listdir(folder)):
         if not name.endswith(".svg"):
             continue
-        key, path = name[:-4], os.path.join(THUMBS_DIR, name)
+        key, path = name[:-4], os.path.join(folder, name)
         with open(path, encoding="utf-8", newline="") as f:
             text = f.read()
-        problems = thumb_problems(key, text)
+        daily = folder == ROW_THUMBS_DIR and key.startswith(DAILY_THUMB_PREFIX)
+        problems = thumb_problems(key, text, daily)
         if problems:
-            fail("thumb %s: %s" % (name, "; ".join(problems)))
-        out[key] = text.strip()[len(THUMB_HEAD):-len("</svg>")]
-    _THUMBS = out
+            fail("thumb %s: %s" % (os.path.relpath(path, THUMBS_DIR), "; ".join(problems)))
+        out[key] = text.strip()[len(DAILY_THUMB_HEAD if daily else THUMB_HEAD):-len("</svg>")]
     return out
 
 
-def thumb_problems(key, text):
-    """Regels voor één thumb-bron (ook gebruikt door de tests) → [probleem, …]."""
+def load_thumbs():
+    """src/thumbs/*.svg: spelkaarten, Today-groepen, mozaïek (en Today-rijen die een spelkaart-thumb hergebruiken)."""
+    global _THUMBS
+    if _THUMBS is None:
+        _THUMBS = read_thumbs(THUMBS_DIR)
+    return _THUMBS
+
+
+def load_row_thumbs():
+    """[2026-12-07] alles wat een Today-rij mag gebruiken: src/thumbs/ + src/thumbs/today/ (dubbele sleutel → exit 2)."""
+    global _ROW_THUMBS
+    if _ROW_THUMBS is None:
+        main_set, rows = load_thumbs(), read_thumbs(ROW_THUMBS_DIR)
+        both = sorted(set(main_set) & set(rows))
+        if both:
+            fail("thumbs: sleutel zowel in src/thumbs/ als in src/thumbs/today/: %s" % ", ".join(both))
+        _ROW_THUMBS = dict(main_set, **rows)
+    return _ROW_THUMBS
+
+
+def daily_thumbs(check):
+    """[2026-12-07] src/thumbs/today/daily-<kind>.svg = byte-identieke kopie uit chiefletters. Bron niet lokaal → niets (de
+    kopieën zelf worden door parse_core geëist). check → verschil/ontbrekend/wees = exit 2; anders kopiëren (wees = exit 2)."""
+    src_dir = os.path.normpath(os.path.join(CHANGELOG_BASE, DAILY_THUMBS_REL))
+    if not os.path.isdir(src_dir):
+        return
+    hint = "run /usr/bin/python3 build.py (bron = chiefletters, nooit met de hand)"
+    names = sorted(n for n in os.listdir(src_dir) if n.endswith(".svg"))
+    for name in names:
+        rel = DAILY_THUMB_PREFIX + name
+        with open(os.path.join(src_dir, name), "rb") as f:
+            data = f.read()
+        path, old = os.path.join(ROW_THUMBS_DIR, rel), None
+        if os.path.isfile(path):
+            with open(path, "rb") as f:
+                old = f.read()
+        if old == data:
+            continue
+        if check:
+            fail("thumb today/%s %s — %s" % (rel, "ontbreekt" if old is None else "verschilt van chiefletters", hint))
+        write_bytes_atomic(path, data)
+        print("synced src/thumbs/today/%s" % rel)
+    have = [n for n in os.listdir(ROW_THUMBS_DIR) if n.startswith(DAILY_THUMB_PREFIX) and n.endswith(".svg")] \
+        if os.path.isdir(ROW_THUMBS_DIR) else []
+    orphans = sorted(n for n in have if n[len(DAILY_THUMB_PREFIX):] not in names)
+    if orphans:
+        fail("thumb today/%s: geen bron meer in chiefletters" % ", ".join(orphans))
+
+
+def thumb_problems(key, text, daily=False):
+    """Regels voor één thumb-bron (ook gebruikt door de tests) → [probleem, …]. daily = kopie uit chiefletters: zonder
+    xmlns en kleuren als attribuut i.p.v. style (CSP daar); de rest is gelijk."""
     p = []
+    head = DAILY_THUMB_HEAD if daily else THUMB_HEAD
     t = text.strip()
     if not THUMB_KEY_RE.match(key):
         p.append("sleutel: a-z, 0-9, -")
     if len(text.encode("utf-8")) > THUMB_MAX:
         p.append("%d bytes (max %d)" % (len(text.encode("utf-8")), THUMB_MAX))
-    if not (t.startswith(THUMB_HEAD) and t.endswith("</svg>")) or t.count("<svg") != 1:
-        p.append("moet %s…</svg> zijn (één svg)" % THUMB_HEAD)
-    body = t[len(THUMB_HEAD):]
+    if not (t.startswith(head) and t.endswith("</svg>")) or t.count("<svg") != 1:
+        p.append("moet %s…</svg> zijn (één svg)" % head)
+    body = t[len(head):]
     if re.search(r"#[0-9a-fA-F]{3,8}\b", t):
         p.append("hex-kleur (enkel var(--chief-*))")
     if re.search(r"<(text|tspan|script|style|image|foreignObject|use|a)\b", body, re.I):
         p.append("verboden element (text/script/style/image/use/a …)")
     if re.search(r"https?://|href|\bid=|url\(|@import|<!--|\bon[a-z]+=", body, re.I):
         p.append("externe URL/href/id/url()/commentaar/event-handler")
-    if re.search(r"\b(fill|stroke)\s*=", body):
-        p.append("kleur als attribuut (enkel style=\"fill:var(--chief-…)\")")
-    for c in re.findall(r"(?:fill|stroke)\s*:\s*([^;\"]+)", body):
+    if daily:
+        if re.search(r"\bstyle\s*=", body):
+            p.append("style-attribuut (chiefletters-vorm: enkel fill/stroke=\"var(--chief-…)\")")
+        colours = re.findall(r"\b(?:fill|stroke)\s*=\s*[\"']([^\"']*)", body)
+    else:
+        if re.search(r"\b(fill|stroke)\s*=", body):
+            p.append("kleur als attribuut (enkel style=\"fill:var(--chief-…)\")")
+        colours = re.findall(r"(?:fill|stroke)\s*:\s*([^;\"]+)", body)
+    for c in colours:
         if c.strip() != "none" and not re.fullmatch(r"var\(--chief-[a-z0-9-]+\)", c.strip()):
             p.append("kleur %r niet via var(--chief-*)" % c.strip())
             break
     return p
 
 
-def used_thumbs(apps, groups):
-    """Gebruikte sleutels in vaste volgorde (sorted): groepen, mozaïek, kaarten."""
-    return sorted({g["thumb"] for g in groups} | set(HERO_MOSAIC) | {a["thumb"] for a in apps if a.get("thumb")})
+def item_thumbs(sources):
+    """[2026-12-07] thumb-sleutels van alle Today-items."""
+    return {it[5] for s in sources for it in s["items"]}
+
+
+def used_thumbs(apps, groups, sources):
+    """Gebruikte sleutels op de hub in vaste volgorde (sorted): groepen, Today-rijen, mozaïek, kaarten."""
+    return sorted({g["thumb"] for g in groups} | item_thumbs(sources) | set(HERO_MOSAIC) | {a["thumb"] for a in apps if a.get("thumb")})
 
 
 def render_thumbs(apps, nl, indent):
+    """Sprite van de hub (EN + NL)."""
+    groups, sources = parse_core()
+    return render_sprite(used_thumbs(apps, groups, sources), nl, indent)
+
+
+def render_today_thumbs(nl, indent):
+    """[2026-12-07] sprite van ChiefToday: enkel de beelden van de items."""
+    return render_sprite(sorted(item_thumbs(parse_core()[1])), nl, indent)
+
+
+def render_sprite(keys, nl, indent):
     """Eén verborgen sprite met een <symbol> per gebruikte thumb (enkel deze pagina; ≤ THUMBS_TOTAL_MAX)."""
-    thumbs = load_thumbs()
-    groups, _ = parse_core()
-    keys = used_thumbs(apps, groups)
+    thumbs = load_row_thumbs()
     missing = [k for k in keys if k not in thumbs]
     if missing:
         fail("thumbs ontbreken: %s" % ", ".join(missing))
@@ -1557,7 +1639,7 @@ def build_index_nl(src, groups, logs, origin=None, existing=None):
 
 
 def build_own_page(cfg, data):
-    """dice/bingo/today index.html: UPDLINK (+ TODAYCORE voor today). → (pad, oud, nieuw)."""
+    """dice/bingo/today index.html: UPDLINK (+ TODAYCORE en THUMBS voor today). → (pad, oud, nieuw)."""
     page = os.path.join(HERE, cfg[4], "index.html")
     with open(page, encoding="utf-8", newline="") as f:
         psrc = f.read()
@@ -1565,6 +1647,7 @@ def build_own_page(cfg, data):
     new = replace_block(psrc, "UPDLINK", lambda n, i, c=cfg, d=data: render_updlink(c, d, n, i), pnl)
     if page == TODAY_PAGE:
         new = replace_block(new, "TODAYCORE", render_core, pnl)
+        new = replace_block(new, "THUMBS", render_today_thumbs, pnl)   # [2026-12-07] beeld per item
     return page, psrc, new
 
 
@@ -1595,6 +1678,7 @@ def main():
     if a["target"] is not None:
         return main_target(a)
     check = a["check"]
+    daily_thumbs(check)                                             # [2026-12-07] kopie uit chiefletters (--check: vergelijken)
     groups = load_apps()
     apps = flat(groups)
     logs = load_changelogs()

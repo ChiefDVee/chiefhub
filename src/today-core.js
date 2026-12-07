@@ -10,11 +10,14 @@
    title [EN, NL] = koptekst zonder "Chief…", unit "time" = score in seconden → m:ss, family null = geen Family-pill.
    [2026-12-05] Optioneel per item: attempts + max_attempts (ChiefCode) → attemptsText "5/8" vóór de tijd ("5/8 · 2:14").
    [2026-12-05, hub Today-groepen] Verplicht per bron: group = id uit GROUPS (Today-blok van de hub = één kaart per groep,
-   vaste volgorde = GROUPS). Items = [id, naam EN, naam NL, omschrijving EN, omschrijving NL] (omschrijving ≤ 30 tekens,
+   vaste volgorde = GROUPS). Items = [id, naam EN, naam NL, omschrijving EN, omschrijving NL, thumb] (omschrijving ≤ 30 tekens,
    feitelijk, enkel wat een gast kan). GROUPS: id, thumb (= 14_CHIEFHUB/src/thumbs/<thumb>.svg), title [EN, NL],
    desc [EN, NL] (≤ 40 tekens), geen merk- of puzzelnamen. build.py leest beide tabellen (één regel per groep/bron, deze
    vorm) en faalt (exit 2, ook bij --check) bij een bron zonder group, een onbekende group, een lege groep, een item
-   zonder omschrijving of een te lange tekst. */
+   zonder omschrijving of een te lange tekst.
+   [2026-12-07, beeld per rij] Elk item heeft verplicht een 6e veld thumb = sleutel van 14_CHIEFHUB/src/thumbs/<thumb>.svg
+   (hergebruik van een spelkaart) of src/thumbs/today/<thumb>.svg (daily-<kind> = kopie uit chiefletters via build.py, nooit
+   met de hand); zonder sleutel of bestand = exit 2. thumbSvg(sleutel, klasse) = het beeld uit de sprite van de pagina. */
 window.ChiefTodayCore=(function(){
 "use strict";
 const GROUPS=[
@@ -25,23 +28,23 @@ const GROUPS=[
 ];
 const SOURCES=[
   {id:"daily",group:"words",name:"ChiefDaily",short:"Daily",api:"/chiefdaily/api/today-status",home:"/chiefdaily/",family:"/chiefdaily/family",pl:true,
-   items:[["guess","Guess","Raden","Guess the word in 6 tries","Raad het woord in 6 beurten"],
-          ["ladder","Ladder","Ladder","Change one letter per step","Eén letter per stap wisselen"],
-          ["ring","Ring","Ring","Make words from 7 letters","Woorden uit 7 letters"],
-          ["cipher","Cipher","Geheimschrift","Crack a coded sentence","Kraak een gecodeerde zin"],
-          ["swap","Swap","Wissel","Swap letters into 4 words","Wissel letters tot 4 woorden"],
-          ["chain","Chain","Ketting","Link compound words","Koppel samengestelde woorden"]],link:id=>"/chiefdaily/"+id+"/"},
+   items:[["guess","Guess","Raden","Guess the word in 6 tries","Raad het woord in 6 beurten","daily-guess"],
+          ["ladder","Ladder","Ladder","Change one letter per step","Eén letter per stap wisselen","daily-ladder"],
+          ["ring","Ring","Ring","Make words from 7 letters","Woorden uit 7 letters","daily-ring"],
+          ["cipher","Cipher","Geheimschrift","Crack a coded sentence","Kraak een gecodeerde zin","daily-cipher"],
+          ["swap","Swap","Wissel","Swap letters into 4 words","Wissel letters tot 4 woorden","daily-swap"],
+          ["chain","Chain","Ketting","Link compound words","Koppel samengestelde woorden","daily-chain"]],link:id=>"/chiefdaily/"+id+"/"},
   {id:"solitaire",group:"solitaire",name:"ChiefSolitaire",short:"Solitaire",api:"/chiefsolitaire/api/today-status",home:"/chiefsolitaire/",family:"/chiefsolitaire/family",pl:false,
-   items:[["klondike","Klondike","Klondike","Draw 1, alternate colors","Trek 1, kleuren afwisselen"],
-          ["freecell","FreeCell","FreeCell","Every card open, 4 free cells","Alles open, 4 vrije vakken"],
-          ["spider","Spider","Spider","Build suits from King to Ace","Reeksen van heer tot aas"]],link:()=>"/chiefsolitaire/"},
+   items:[["klondike","Klondike","Klondike","Draw 1, alternate colors","Trek 1, kleuren afwisselen","klondike"],
+          ["freecell","FreeCell","FreeCell","Every card open, 4 free cells","Alles open, 4 vrije vakken","freecell"],
+          ["spider","Spider","Spider","Build suits from King to Ace","Reeksen van heer tot aas","spider"]],link:()=>"/chiefsolitaire/"},
   {id:"hearts",group:"hearts",name:"ChiefHearts",short:"Hearts",api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
-   items:[["daily","Daily","Daily","Four deals vs three bots","Vier deals tegen drie bots"]],link:()=>"/chiefhearts/"},
+   items:[["daily","Daily","Daily","Four deals vs three bots","Vier deals tegen drie bots","hearts"]],link:()=>"/chiefhearts/"},
   {id:"puzzle",group:"logic",title:["Logic puzzles","Logicapuzzels"],short:"Puzzles",api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
-   items:[["bits","ChiefBits","ChiefBits","0s and 1s, balanced lines","0 en 1, elke lijn in balans"],
-          ["stars","ChiefStars","ChiefStars","One star per row and region","Eén ster per rij en gebied"],
-          ["six","ChiefSix","ChiefSix","1 to 6 in every row and box","1 tot 6 in elke rij en blok"],
-          ["code","ChiefCode","ChiefCode","Crack the code of shapes","Kraak de code van vormen"]],link:id=>"/chief"+id+"/"}
+   items:[["bits","ChiefBits","ChiefBits","0s and 1s, balanced lines","0 en 1, elke lijn in balans","bits"],
+          ["stars","ChiefStars","ChiefStars","One star per row and region","Eén ster per rij en gebied","stars"],
+          ["six","ChiefSix","ChiefSix","1 to 6 in every row and box","1 tot 6 in elke rij en blok","six"],
+          ["code","ChiefCode","ChiefCode","Crack the code of shapes","Kraak de code van vormen","code"]],link:id=>"/chief"+id+"/"}
 ];
 const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
@@ -102,5 +105,13 @@ function attemptsText(it){return it&&Number.isInteger(it.attempts)&&Number.isInt
 /* items van een groep in SOURCES-volgorde → [{src, item}] (Today-blok van de hub) */
 function groupItems(gid){const out=[];for(const src of SOURCES)if(src.group===gid)for(const item of src.items)out.push({src,item});return out}
 
-return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus,attemptsText,groupItems};
+/* één decoratief beeld uit de inline sprite van de pagina (build.py, <symbol id="th-<key>">); geen request */
+const SVGNS="http://www.w3.org/2000/svg";
+function thumbSvg(key,cls){
+  const svg=document.createElementNS(SVGNS,"svg");svg.setAttribute("class",cls);svg.setAttribute("viewBox","0 0 96 64");
+  svg.setAttribute("aria-hidden","true");svg.setAttribute("focusable","false");
+  const use=document.createElementNS(SVGNS,"use");use.setAttribute("href","#th-"+key);svg.appendChild(use);return svg;
+}
+
+return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus,attemptsText,groupItems,thumbSvg};
 })();

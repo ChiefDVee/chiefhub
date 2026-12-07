@@ -1027,7 +1027,7 @@ def render_updates_page(cfg, data, footer):
 # zijn URL) die chiefke.lang zetten; ⌂ = de hub in de taal van de pagina ("/" of "/nl/", NL-hub 2026-12-05). Inventaris achter de tekst: 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md.
 LEGAL_SRC = os.path.join(HERE, "src", "legal")
 LEGAL_ORIGIN = "https://www.chiefke.com"
-LEGAL_UPDATED = ("2026-12-05", {"en": "Last updated: 5 December 2026", "nl": "Laatst bijgewerkt: 5 december 2026"})
+LEGAL_UPDATED = ("2026-12-07", {"en": "Last updated: 7 December 2026", "nl": "Laatst bijgewerkt: 7 december 2026"})
 LEGAL_DOCS = ("privacy", "terms")
 LEGAL_LANGS = ("en", "nl")
 LEGAL_META = {   # (h1 + og-titel, <title>, meta description ≤ META_MAX, in de taal van de pagina)

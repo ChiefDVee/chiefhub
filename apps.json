@@ -390,14 +390,14 @@
       "tag": "Game",
       "tag_nl": "Spel",
       "category": "GameApplication",
-      "desc": "Five dice, three rolls, one box. Play vs bots.",
-      "desc_nl": "Vijf dobbelstenen, drie worpen, één vakje. Speel tegen bots.",
+      "desc": "Five dice, three rolls, one box. Against bots, pass-and-play or online with friends.",
+      "desc_nl": "Vijf dobbelstenen, drie worpen, één vakje. Tegen bots, om beurten op één toestel of online met vrienden.",
       "points": [
-        "Play right away: 1–5 bots or pass the phone, no signup",
+        "1–5 bots, pass the phone, or online: share a link, no signup",
         "Classic, Triple (×1 ×2 ×3) and Maxi with six dice"
       ],
       "points_nl": [
-        "Meteen spelen: 1–5 bots of geef de telefoon door, zonder registratie"
+        "1–5 bots, de telefoon doorgeven, of online: deel een link, zonder registratie"
       ],
       "continue_key": "chiefyatzy.game",
       "continue_pattern": "^[a-z0-9]{6,32}$"

@@ -128,7 +128,7 @@ noscript p{color:var(--chief-muted)}
 <header class="chief-gamebar" id="hdr">
   <a class="chief-wordmark" href="/today/">Chief<span>Today</span></a>
   <div class="chief-gamebar__actions">
-    <div class="chief-lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="nl" aria-pressed="false">NL</button></div>
+    <div class="chief-lang" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="nl" aria-pressed="false">NL</button></div>
     <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play" aria-haspopup="dialog" aria-controls="help" aria-expanded="false">?</button>
     <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="https://chiefke.com/" aria-label="All games" title="All games">⌂</a>
   </div>
@@ -147,23 +147,23 @@ noscript p{color:var(--chief-muted)}
   <div class="share">
     <button class="cta" id="share" type="button" disabled data-t="share">Share today</button>
     <p class="share-msg" id="share-msg" aria-live="polite"></p>
-    <textarea id="share-text" rows="5" readonly hidden aria-label="Share text"></textarea>
+    <textarea id="share-text" rows="5" readonly hidden aria-label="Share text" data-ta="shareText"></textarea>
   </div>
   <details class="howto-d" id="howto-d"><summary data-t="howto">How to play</summary><div id="howto-d-body"></div></details>
 </main>
 <!-- How to play: the ONE source (EN in the text, NL in data-nl). The ?-sheet and the <details> both clone this list. -->
 <template id="howto-src">
 <ul class="howto">
-  <li data-nl="ChiefToday toont alle dagpuzzels van vandaag: de zes puzzels van ChiefDaily, de drie dagelijkse deals van ChiefSolitaire, de daily van ChiefHearts en de logicapuzzels van ChiefBits, ChiefStars en ChiefSix en de codekraker ChiefCode. Tik op een puzzel om hem te spelen.">ChiefToday shows every daily puzzle of today: the six puzzles of ChiefDaily, the three daily deals of ChiefSolitaire, the ChiefHearts daily and the logic puzzles of ChiefBits, ChiefStars and ChiefSix and the ChiefCode code-breaker. Tap a puzzle to play it.</li>
+  <li data-nl="ChiefToday toont alle dagpuzzels van vandaag: de zes puzzels van ChiefDaily, de drie dagelijkse deals van ChiefSolitaire, Harten van de dag bij ChiefHearts en de logicapuzzels van ChiefBits, ChiefStars en ChiefSix en de codekraker ChiefCode. Tik op een puzzel om hem te spelen.">ChiefToday shows every daily puzzle of today: the six puzzles of ChiefDaily, the three daily deals of ChiefSolitaire, the ChiefHearts daily and the logic puzzles of ChiefBits, ChiefStars and ChiefSix and the ChiefCode code-breaker. Tap a puzzle to play it.</li>
   <li data-nl="Per puzzel zie je of je hem nog niet speelde, bezig bent, hem oploste, er niet in slaagde of opgaf, met je score (bij ChiefHearts je strafpunten en je plaats aan tafel: lager is beter; bij de logicapuzzels je tijd).">For each puzzle you see whether you have not played it yet, are playing it, solved it, failed or gave up, with your score (for ChiefHearts your penalty points and your place at the table: lower is better; for the logic puzzles your time).</li>
-  <li data-nl="Je reeks telt de dagen na elkaar waarop je minstens één daily afwerkte met punten (een opgeloste ChiefDaily-puzzel, een gewonnen ChiefSolitaire-deal, een uitgespeelde ChiefHearts-daily of een opgeloste logicapuzzel). Heb je vandaag nog niets afgewerkt, dan telt de reeks tot gisteren.">Your streak counts the days in a row on which you finished at least one daily with points (a solved ChiefDaily puzzle, a won ChiefSolitaire deal, a finished ChiefHearts daily or a solved logic puzzle). If you have not finished one today yet, the streak counts up to yesterday.</li>
+  <li data-nl="Je reeks telt de dagen na elkaar waarop je minstens één dagpuzzel afwerkte met punten (een opgeloste ChiefDaily-puzzel, een gewonnen ChiefSolitaire-deal, een uitgespeelde ChiefHearts-partij of een opgeloste logicapuzzel). Heb je vandaag nog niets afgewerkt, dan telt de reeks tot gisteren.">Your streak counts the days in a row on which you finished at least one daily with points (a solved ChiefDaily puzzle, a won ChiefSolitaire deal, a finished ChiefHearts daily or a solved logic puzzle). If you have not finished one today yet, the streak counts up to yesterday.</li>
   <li data-nl="Je speelt als wie je in elk spel bent: je familieprofiel of als gast op dit toestel. Familiescores staan op de pagina's van de spellen zelf (Familie).">You play as who you are in each game: your family profile, or as a guest on this device. Family scores live on the game pages themselves (Family).</li>
   <li data-nl="Delen kopieert enkel je statussen en je reeks, nooit een antwoord.">Share today copies only your statuses and your streak, never an answer.</li>
 </ul>
 </template>
 <div id="help" class="chief-sheet" hidden>
   <div class="chief-sheet__box" role="dialog" aria-modal="true" aria-labelledby="help-title">
-    <div class="chief-sheet__head"><h2 id="help-title" data-t="howto">How to play</h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close">✕</button></div>
+    <div class="chief-sheet__head"><h2 id="help-title" data-t="howto">How to play</h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close" data-ta="close">✕</button></div>
     <div id="help-body"></div>
     <!-- UPDLINK:START -->
     <a id="upd-link" class="chief-upd-link" href="/today/updates/"><span data-l="en">What&#39;s new</span><span data-l="nl">Wat is er nieuw</span></a>
@@ -172,10 +172,10 @@ noscript p{color:var(--chief-muted)}
   </div>
 </div>
 <!-- CHIEF-FOOTER:START -->
-<!-- GENERATED by chief_brand_sync_engine.py — bron chief-assets brand/footer/chief-footer.html sha256:947c95965fb5 cfg:e85d34e2 — NIET MET DE HAND BEWERKEN -->
+<!-- GENERATED by chief_brand_sync_engine.py — bron chief-assets brand/footer/chief-footer.html sha256:947c95965fb5 cfg:dc6ac7a7 — NIET MET DE HAND BEWERKEN -->
 <footer class="chief-footer">
   <div class="cf-inner">
-    <p class="cf-line">Your status comes straight from each game. This page only remembers your language on this device.</p>
+    <p class="cf-line"><span id="today-foot">Your status comes straight from each game. This page only remembers your language on this device.</span></p>
     <nav class="cf-links" aria-label="Footer"><a href="https://chiefke.com" rel="noopener">More tools → chiefke.com</a></nav>
     <nav class="cf-links cf-legal" aria-label="Legal and contact"><a href="https://chiefke.com/privacy/">Privacy</a><a href="https://chiefke.com/terms/">Terms</a><a href="mailto:info@chiefke.com">info@chiefke.com</a><a href="https://x.com/ChiefXBelgium" target="_blank" rel="noopener" aria-label="@ChiefXBelgium on X"><span aria-hidden="true">𝕏</span> @ChiefXBelgium</a><a href="https://www.facebook.com/playchiefgames" target="_blank" rel="noopener">Facebook</a></nav>
     <p class="cf-meta"><span class="cf-grp">© 2026 ChiefToday</span><span class="cf-sep" aria-hidden="true"> · </span><span class="cf-grp">Made in Belgium</span></p>
@@ -194,7 +194,7 @@ noscript p{color:var(--chief-muted)}
    streak, best_streak, history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/
    op chiefke.com), same-origin: de cookie van de app (Path=/) gaat mee, geen externe request; zonder sessie maakt een app
    niets aan. pl = puzzeltaal meesturen (ChiefDaily). place (optioneel, ChiefHearts): plaats aan tafel. Optioneel per bron:
-   title [EN, NL] = koptekst zonder "Chief…", unit "time" = score in seconden → m:ss, family null = geen Family-pill.
+   title [EN, NL] = koptekst zonder "Chief…", short [EN, NL] = naam in de deeltekst, unit "time" = score in seconden → m:ss, family null = geen Family-pill.
    [2026-12-05] Optioneel per item: attempts + max_attempts (ChiefCode) → attemptsText "5/8" vóór de tijd ("5/8 · 2:14").
    [2026-12-05, hub Today-groepen] Verplicht per bron: group = id uit GROUPS (Today-blok van de hub = één kaart per groep,
    vaste volgorde = GROUPS). Items = [id, naam EN, naam NL, omschrijving EN, omschrijving NL, thumb] (omschrijving ≤ 30 tekens,
@@ -214,20 +214,20 @@ const GROUPS=[
   {id:"logic",thumb:"logic",title:["Logic puzzles","Logicapuzzels"],desc:["Three grids and a code to crack","Drie roosters en een code om te kraken"]}
 ];
 const SOURCES=[
-  {id:"daily",group:"words",name:"ChiefDaily",short:"Daily",api:"/chiefdaily/api/today-status",home:"/chiefdaily/",family:"/chiefdaily/family",pl:true,
+  {id:"daily",group:"words",name:"ChiefDaily",short:["Daily","Daily"],api:"/chiefdaily/api/today-status",home:"/chiefdaily/",family:"/chiefdaily/family",pl:true,
    items:[["guess","Guess","Raden","Guess the word in 6 tries","Raad het woord in 6 beurten","daily-guess"],
           ["ladder","Ladder","Ladder","Change one letter per step","Eén letter per stap wisselen","daily-ladder"],
           ["ring","Ring","Ring","Make words from 7 letters","Woorden uit 7 letters","daily-ring"],
           ["cipher","Cipher","Geheimschrift","Crack a coded sentence","Kraak een gecodeerde zin","daily-cipher"],
           ["swap","Swap","Wissel","Swap letters into 4 words","Wissel letters tot 4 woorden","daily-swap"],
           ["chain","Chain","Ketting","Link compound words","Koppel samengestelde woorden","daily-chain"]],link:id=>"/chiefdaily/"+id+"/"},
-  {id:"solitaire",group:"solitaire",name:"ChiefSolitaire",short:"Solitaire",api:"/chiefsolitaire/api/today-status",home:"/chiefsolitaire/",family:"/chiefsolitaire/family",pl:false,
+  {id:"solitaire",group:"solitaire",name:"ChiefSolitaire",short:["Solitaire","Solitaire"],api:"/chiefsolitaire/api/today-status",home:"/chiefsolitaire/",family:"/chiefsolitaire/family",pl:false,
    items:[["klondike","Klondike","Klondike","Draw 1, alternate colors","Trek 1, kleuren afwisselen","klondike"],
           ["freecell","FreeCell","FreeCell","Every card open, 4 free cells","Alles open, 4 vrije vakken","freecell"],
           ["spider","Spider","Spider","Build suits from King to Ace","Reeksen van heer tot aas","spider"]],link:()=>"/chiefsolitaire/"},
-  {id:"hearts",group:"hearts",name:"ChiefHearts",short:"Hearts",api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
-   items:[["daily","Daily","Daily","Four deals vs three bots","Vier deals tegen drie bots","hearts"]],link:()=>"/chiefhearts/"},
-  {id:"puzzle",group:"logic",title:["Logic puzzles","Logicapuzzels"],short:"Puzzles",api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
+  {id:"hearts",group:"hearts",name:"ChiefHearts",short:["Hearts","Hearts"],api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
+   items:[["daily","Daily","Harten van de dag","Four deals vs three bots","Vier deals tegen drie bots","hearts"]],link:()=>"/chiefhearts/"},
+  {id:"puzzle",group:"logic",title:["Logic puzzles","Logicapuzzels"],short:["Puzzles","Puzzels"],api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
    items:[["bits","ChiefBits","ChiefBits","0s and 1s, balanced lines","0 en 1, elke lijn in balans","bits"],
           ["stars","ChiefStars","ChiefStars","One star per row and region","Eén ster per rij en gebied","stars"],
           ["six","ChiefSix","ChiefSix","1 to 6 in every row and box","1 tot 6 in elke rij en blok","six"],
@@ -313,14 +313,16 @@ return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,strea
 const C=window.ChiefTodayCore,SOURCES=C.SOURCES,streak=C.streak,bestStreak=C.bestStreak,brussels=C.brussels;
 const SHARE_URL="https://www.chiefke.com/chieftoday/",TIMEOUT=8000,LS_LANG="chiefke.lang";
 const T={
-  en:{title:"Today",lead:"All of today's daily puzzles on one page.",share:"Share today",howto:"How to play",home:"All games",
+  en:{title:"Today",lead:"All of today's daily puzzles on one page.",share:"Share today",howto:"How to play",home:"All games",language:"Language",close:"Close",shareText:"Share text",
+      foot:"Your status comes straight from each game. This page only remembers your language on this device.",
       not_started:"Not played yet",in_progress:"In progress",solved:"Solved",failed:"Failed",given_up:"Gave up",soon:"Coming soon",
       loading:"Loading…",err:"Couldn't load",retry:"Retry",family:"Family",pts:"{n} pts",moves:"{n} moves",
       places:["1st","2nd","3rd","4th"],
       streak1:"day streak",streakN:"day streak",streak0:"Start your streak today",best:"Best: {n}",
       copied:"Copied — paste it anywhere.",manual:"Select the text below and copy it.",nothing:"Nothing to share yet.",
       months:["January","February","March","April","May","June","July","August","September","October","November","December"]},
-  nl:{title:"Vandaag",lead:"Alle dagpuzzels van vandaag op één pagina.",share:"Deel vandaag",howto:"Hoe speel je",home:"Alle spellen",
+  nl:{title:"Vandaag",lead:"Alle dagpuzzels van vandaag op één pagina.",share:"Deel vandaag",howto:"Hoe speel je",home:"Alle spellen",language:"Taal",close:"Sluiten",shareText:"Deeltekst",
+      foot:"Je status komt rechtstreeks uit elk spel. Deze pagina onthoudt enkel je taal op dit toestel.",
       not_started:"Nog niet gespeeld",in_progress:"Bezig",solved:"Opgelost",failed:"Mislukt",given_up:"Opgegeven",soon:"Binnenkort",
       loading:"Laden…",err:"Kon niet laden",retry:"Opnieuw",family:"Familie",pts:"{n} ptn",moves:"{n} zetten",
       places:["1e","2e","3e","4e"],
@@ -438,6 +440,8 @@ function paintChrome(){
   document.documentElement.lang=S.lang;
   document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=t(e.dataset.t)});
   document.querySelectorAll(".chief-lang [data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===S.lang?"true":"false"));
+  document.querySelectorAll("[data-ta]").forEach(e=>e.setAttribute("aria-label",t(e.dataset.ta)));
+  const foot=$("today-foot");if(foot)foot.textContent=t("foot");      // regel in de brand-sync-footer (EN-tekst + id in chief_brand_targets.json)
   const home=$("btn-home");home.setAttribute("aria-label",t("home"));home.title=t("home");
   $("btn-help").setAttribute("aria-label",t("howto"));
   for(const id of ["help-body","howto-d-body"]){
@@ -457,7 +461,7 @@ function shareText(){
     if(!S.data[src.id])continue;
     const map=itemsOf(src);
     const sq=src.items.filter(it=>!(map[it[0]]&&map[it[0]].ready===false)).map(it=>SQ[(map[it[0]]||{}).status]||"⬛").join("");
-    if(sq)lines.push(src.short+"  "+sq);
+    if(sq)lines.push(src.short[S.lang==="nl"?1:0]+"  "+sq);
   }
   lines.push(SHARE_URL);
   return lines.join("\n");

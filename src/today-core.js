@@ -7,7 +7,7 @@
    streak, best_streak, history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/
    op chiefke.com), same-origin: de cookie van de app (Path=/) gaat mee, geen externe request; zonder sessie maakt een app
    niets aan. pl = puzzeltaal meesturen (ChiefDaily). place (optioneel, ChiefHearts): plaats aan tafel. Optioneel per bron:
-   title [EN, NL] = koptekst zonder "Chief…", unit "time" = score in seconden → m:ss, family null = geen Family-pill.
+   title [EN, NL] = koptekst zonder "Chief…", short [EN, NL] = naam in de deeltekst, unit "time" = score in seconden → m:ss, family null = geen Family-pill.
    [2026-12-05] Optioneel per item: attempts + max_attempts (ChiefCode) → attemptsText "5/8" vóór de tijd ("5/8 · 2:14").
    [2026-12-05, hub Today-groepen] Verplicht per bron: group = id uit GROUPS (Today-blok van de hub = één kaart per groep,
    vaste volgorde = GROUPS). Items = [id, naam EN, naam NL, omschrijving EN, omschrijving NL, thumb] (omschrijving ≤ 30 tekens,
@@ -27,20 +27,20 @@ const GROUPS=[
   {id:"logic",thumb:"logic",title:["Logic puzzles","Logicapuzzels"],desc:["Three grids and a code to crack","Drie roosters en een code om te kraken"]}
 ];
 const SOURCES=[
-  {id:"daily",group:"words",name:"ChiefDaily",short:"Daily",api:"/chiefdaily/api/today-status",home:"/chiefdaily/",family:"/chiefdaily/family",pl:true,
+  {id:"daily",group:"words",name:"ChiefDaily",short:["Daily","Daily"],api:"/chiefdaily/api/today-status",home:"/chiefdaily/",family:"/chiefdaily/family",pl:true,
    items:[["guess","Guess","Raden","Guess the word in 6 tries","Raad het woord in 6 beurten","daily-guess"],
           ["ladder","Ladder","Ladder","Change one letter per step","Eén letter per stap wisselen","daily-ladder"],
           ["ring","Ring","Ring","Make words from 7 letters","Woorden uit 7 letters","daily-ring"],
           ["cipher","Cipher","Geheimschrift","Crack a coded sentence","Kraak een gecodeerde zin","daily-cipher"],
           ["swap","Swap","Wissel","Swap letters into 4 words","Wissel letters tot 4 woorden","daily-swap"],
           ["chain","Chain","Ketting","Link compound words","Koppel samengestelde woorden","daily-chain"]],link:id=>"/chiefdaily/"+id+"/"},
-  {id:"solitaire",group:"solitaire",name:"ChiefSolitaire",short:"Solitaire",api:"/chiefsolitaire/api/today-status",home:"/chiefsolitaire/",family:"/chiefsolitaire/family",pl:false,
+  {id:"solitaire",group:"solitaire",name:"ChiefSolitaire",short:["Solitaire","Solitaire"],api:"/chiefsolitaire/api/today-status",home:"/chiefsolitaire/",family:"/chiefsolitaire/family",pl:false,
    items:[["klondike","Klondike","Klondike","Draw 1, alternate colors","Trek 1, kleuren afwisselen","klondike"],
           ["freecell","FreeCell","FreeCell","Every card open, 4 free cells","Alles open, 4 vrije vakken","freecell"],
           ["spider","Spider","Spider","Build suits from King to Ace","Reeksen van heer tot aas","spider"]],link:()=>"/chiefsolitaire/"},
-  {id:"hearts",group:"hearts",name:"ChiefHearts",short:"Hearts",api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
-   items:[["daily","Daily","Daily","Four deals vs three bots","Vier deals tegen drie bots","hearts"]],link:()=>"/chiefhearts/"},
-  {id:"puzzle",group:"logic",title:["Logic puzzles","Logicapuzzels"],short:"Puzzles",api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
+  {id:"hearts",group:"hearts",name:"ChiefHearts",short:["Hearts","Hearts"],api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
+   items:[["daily","Daily","Harten van de dag","Four deals vs three bots","Vier deals tegen drie bots","hearts"]],link:()=>"/chiefhearts/"},
+  {id:"puzzle",group:"logic",title:["Logic puzzles","Logicapuzzels"],short:["Puzzles","Puzzels"],api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
    items:[["bits","ChiefBits","ChiefBits","0s and 1s, balanced lines","0 en 1, elke lijn in balans","bits"],
           ["stars","ChiefStars","ChiefStars","One star per row and region","Eén ster per rij en gebied","stars"],
           ["six","ChiefSix","ChiefSix","1 to 6 in every row and box","1 tot 6 in elke rij en blok","six"],

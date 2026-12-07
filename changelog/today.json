@@ -5,6 +5,12 @@
     {
       "date": "2026-12-07",
       "kind": "improved",
+      "en": "More of ChiefToday is now in Dutch when you pick NL.",
+      "nl": "Meer van ChiefToday staat nu in het Nederlands als je NL kiest."
+    },
+    {
+      "date": "2026-12-07",
+      "kind": "improved",
       "en": "Every daily puzzle now has its own picture.",
       "nl": "Elke dagpuzzel heeft nu een eigen beeld."
     },

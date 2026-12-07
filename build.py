@@ -187,9 +187,12 @@ BILINGUAL = frozenset({"today"})
 LANG_JS = ('window.ChiefHubI18n=(function(){var K="chiefke.lang",cur="en";function ok(v){return v==="en"||v==="nl"}'
            'var u=null;try{var m=/[?&]lang=([^&#]*)/.exec(location.search);u=m?decodeURIComponent(m[1]):null}catch(e){}'
            'if(ok(u)){cur=u;try{localStorage.setItem(K,u)}catch(e){}}else{try{var s=localStorage.getItem(K);if(ok(s))cur=s}catch(e){}}'
-           'document.documentElement.lang=cur;'
+           # [2026-12-07] aria-labels volgen de taal: EN in aria-label, NL in data-aria-nl (bi_aria)
+           'function A(){document.querySelectorAll("[data-aria-nl]").forEach(function(e){if(!e.dataset.ariaEn)'
+           'e.dataset.ariaEn=e.getAttribute("aria-label");e.setAttribute("aria-label",cur==="nl"?e.dataset.ariaNl:e.dataset.ariaEn)})}'
+           'document.documentElement.lang=cur;document.addEventListener("DOMContentLoaded",A);'
            'return{lang:function(){return cur},setLang:function(l){if(!ok(l))return;cur=l;'
-           'try{localStorage.setItem(K,l)}catch(e){}document.documentElement.lang=l;'
+           'try{localStorage.setItem(K,l)}catch(e){}document.documentElement.lang=l;A();'
            'try{if(/[?&]lang=/.test(location.search))history.replaceState(history.state,"",location.pathname+'
            'location.search.replace(/([?&]lang=)[^&#]*/,"$1"+l)+location.hash)}catch(e){}}}})();')
 LATEST_N = 5   # [2026-11-30, hub v2] was 6
@@ -979,6 +982,11 @@ def bi(en, nl_text, bilingual):
     return '<span data-l="en">%s</span><span data-l="nl">%s</span>' % (e(en), e(nl_text))
 
 
+def bi_aria(nl_text, two):
+    """[2026-12-07] NL-tegenhanger van een aria-label op een tweetalige updates-pagina (LANG_JS wisselt); anders niets."""
+    return ' data-aria-nl="%s"' % html.escape(nl_text) if two else ""
+
+
 def render_updlink(cfg, data, nl, indent):
     """Link "What's new" in de ?-sheet van dice/bingo (enkel Engels) / today (EN + NL) + updates.js (bolletje op ?)."""
     gid, name, rel, url, own = cfg
@@ -1056,10 +1064,10 @@ def render_updates_page(cfg, data, footer):
         '<header class="chief-gamebar">',
         '  <a class="chief-wordmark" href="/%s/">Chief<span>%s</span></a>' % (own, e(name[len(NAME_PREFIX):])),
         '  <div class="chief-gamebar__actions">',
-    ] + (['    <div class="chief-lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">'
+    ] + (['    <div class="chief-lang" role="group" aria-label="Language" data-aria-nl="Taal"><button type="button" data-lang="en" aria-pressed="true">'
           'EN</button><button type="button" data-lang="nl" aria-pressed="false">NL</button></div>'] if two else []) + [
-        '    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play" '
-        'aria-haspopup="dialog" aria-controls="help">?</button>',
+        '    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play"%s '
+        'aria-haspopup="dialog" aria-controls="help">?</button>' % bi_aria("Hoe speel je", two),
         '    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="/%s/" aria-label="%s">⌂</a>' % (own, a(name)),
         "  </div>",
         "</header>",
@@ -1087,7 +1095,7 @@ def render_updates_page(cfg, data, footer):
         '<div id="help" class="chief-sheet" hidden>',
         '  <div class="chief-sheet__box" role="dialog" aria-modal="true" aria-labelledby="help-title">',
         '    <div class="chief-sheet__head"><h2 id="help-title">%s</h2><button id="btn-help-close" class="chief-gamebar__btn" '
-        'type="button" aria-label="Close">✕</button></div>' % B("title"),
+        'type="button" aria-label="Close"%s>✕</button></div>' % (B("title"), bi_aria("Sluiten", two)),
         '    <p class="upd-sheet-text">%s</p>' % B("about"),
         '    <a class="chief-upd-link" href="/%s/">%s</a>' % (own, B("back")),
         "  </div>",

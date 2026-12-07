@@ -33,15 +33,15 @@ html{color-scheme:dark}
 body{margin:0;background:var(--chief-bg);color:var(--chief-text);font-family:var(--chief-font-body);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
 .chief-wordmark span{color:var(--chief-accent)}
 </style>
-<script>window.ChiefHubI18n=(function(){var K="chiefke.lang",cur="en";function ok(v){return v==="en"||v==="nl"}var u=null;try{var m=/[?&]lang=([^&#]*)/.exec(location.search);u=m?decodeURIComponent(m[1]):null}catch(e){}if(ok(u)){cur=u;try{localStorage.setItem(K,u)}catch(e){}}else{try{var s=localStorage.getItem(K);if(ok(s))cur=s}catch(e){}}document.documentElement.lang=cur;return{lang:function(){return cur},setLang:function(l){if(!ok(l))return;cur=l;try{localStorage.setItem(K,l)}catch(e){}document.documentElement.lang=l;try{if(/[?&]lang=/.test(location.search))history.replaceState(history.state,"",location.pathname+location.search.replace(/([?&]lang=)[^&#]*/,"$1"+l)+location.hash)}catch(e){}}}})();</script>
+<script>window.ChiefHubI18n=(function(){var K="chiefke.lang",cur="en";function ok(v){return v==="en"||v==="nl"}var u=null;try{var m=/[?&]lang=([^&#]*)/.exec(location.search);u=m?decodeURIComponent(m[1]):null}catch(e){}if(ok(u)){cur=u;try{localStorage.setItem(K,u)}catch(e){}}else{try{var s=localStorage.getItem(K);if(ok(s))cur=s}catch(e){}}function A(){document.querySelectorAll("[data-aria-nl]").forEach(function(e){if(!e.dataset.ariaEn)e.dataset.ariaEn=e.getAttribute("aria-label");e.setAttribute("aria-label",cur==="nl"?e.dataset.ariaNl:e.dataset.ariaEn)})}document.documentElement.lang=cur;document.addEventListener("DOMContentLoaded",A);return{lang:function(){return cur},setLang:function(l){if(!ok(l))return;cur=l;try{localStorage.setItem(K,l)}catch(e){}document.documentElement.lang=l;A();try{if(/[?&]lang=/.test(location.search))history.replaceState(history.state,"",location.pathname+location.search.replace(/([?&]lang=)[^&#]*/,"$1"+l)+location.hash)}catch(e){}}}})();</script>
 <script src="../../assets/updates/updates.js" data-game="today" data-latest="2026-12-07" data-page="updates" data-i18n="ChiefHubI18n" defer></script>
 </head>
 <body>
 <header class="chief-gamebar">
   <a class="chief-wordmark" href="/today/">Chief<span>Today</span></a>
   <div class="chief-gamebar__actions">
-    <div class="chief-lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="nl" aria-pressed="false">NL</button></div>
-    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play" aria-haspopup="dialog" aria-controls="help">?</button>
+    <div class="chief-lang" role="group" aria-label="Language" data-aria-nl="Taal"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="nl" aria-pressed="false">NL</button></div>
+    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play" data-aria-nl="Hoe speel je" aria-haspopup="dialog" aria-controls="help">?</button>
     <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="/today/" aria-label="ChiefToday">⌂</a>
   </div>
 </header>
@@ -52,6 +52,10 @@ body{margin:0;background:var(--chief-bg);color:var(--chief-text);font-family:var
   <section class="upd-month" aria-labelledby="m-2026-12">
     <h2 id="m-2026-12"><span data-l="en">December 2026</span><span data-l="nl">december 2026</span></h2>
     <ol class="upd-list">
+      <li class="upd-entry">
+        <div class="upd-meta"><time class="upd-date" datetime="2026-12-07"><span data-l="en">7 Dec</span><span data-l="nl">7 dec</span></time><span class="upd-kind upd-kind--improved"><span data-l="en">Improved</span><span data-l="nl">Beter</span></span></div>
+        <p class="upd-text"><span data-l="en">More of ChiefToday is now in Dutch when you pick NL.</span><span data-l="nl">Meer van ChiefToday staat nu in het Nederlands als je NL kiest.</span></p>
+      </li>
       <li class="upd-entry">
         <div class="upd-meta"><time class="upd-date" datetime="2026-12-07"><span data-l="en">7 Dec</span><span data-l="nl">7 dec</span></time><span class="upd-kind upd-kind--improved"><span data-l="en">Improved</span><span data-l="nl">Beter</span></span></div>
         <p class="upd-text"><span data-l="en">Every daily puzzle now has its own picture.</span><span data-l="nl">Elke dagpuzzel heeft nu een eigen beeld.</span></p>
@@ -72,7 +76,7 @@ body{margin:0;background:var(--chief-bg);color:var(--chief-text);font-family:var
 
 <div id="help" class="chief-sheet" hidden>
   <div class="chief-sheet__box" role="dialog" aria-modal="true" aria-labelledby="help-title">
-    <div class="chief-sheet__head"><h2 id="help-title"><span data-l="en">What's new in ChiefToday</span><span data-l="nl">Nieuw in ChiefToday</span></h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close">✕</button></div>
+    <div class="chief-sheet__head"><h2 id="help-title"><span data-l="en">What's new in ChiefToday</span><span data-l="nl">Nieuw in ChiefToday</span></h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close" data-aria-nl="Sluiten">✕</button></div>
     <p class="upd-sheet-text"><span data-l="en">Everything players notice in ChiefToday, newest first.</span><span data-l="nl">Alles wat je als speler merkt in ChiefToday, nieuwste eerst.</span></p>
     <a class="chief-upd-link" href="/today/"><span data-l="en">Play ChiefToday</span><span data-l="nl">Speel ChiefToday</span></a>
   </div>

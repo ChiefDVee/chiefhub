@@ -34,7 +34,7 @@ body{margin:0;background:var(--chief-bg);color:var(--chief-text);font-family:var
 .chief-wordmark span{color:var(--chief-accent)}
 </style>
 <script>window.ChiefHubI18n=(function(){var K="chiefke.lang",cur="en";function ok(v){return v==="en"||v==="nl"}var u=null;try{var m=/[?&]lang=([^&#]*)/.exec(location.search);u=m?decodeURIComponent(m[1]):null}catch(e){}if(ok(u)){cur=u;try{localStorage.setItem(K,u)}catch(e){}}else{try{var s=localStorage.getItem(K);if(ok(s))cur=s}catch(e){}}function A(){document.querySelectorAll("[data-aria-nl]").forEach(function(e){if(!e.dataset.ariaEn)e.dataset.ariaEn=e.getAttribute("aria-label");e.setAttribute("aria-label",cur==="nl"?e.dataset.ariaNl:e.dataset.ariaEn)})}document.documentElement.lang=cur;document.addEventListener("DOMContentLoaded",A);return{lang:function(){return cur},setLang:function(l){if(!ok(l))return;cur=l;try{localStorage.setItem(K,l)}catch(e){}document.documentElement.lang=l;A();try{if(/[?&]lang=/.test(location.search))history.replaceState(history.state,"",location.pathname+location.search.replace(/([?&]lang=)[^&#]*/,"$1"+l)+location.hash)}catch(e){}}}})();</script>
-<script src="../../assets/updates/updates.js" data-game="pick" data-latest="2026-12-09" data-page="updates" data-i18n="ChiefHubI18n" defer></script>
+<script src="../../assets/updates/updates.js" data-game="pick" data-latest="2026-12-10" data-page="updates" data-i18n="ChiefHubI18n" defer></script>
 </head>
 <body>
 <header class="chief-gamebar">
@@ -52,6 +52,10 @@ body{margin:0;background:var(--chief-bg);color:var(--chief-text);font-family:var
   <section class="upd-month" aria-labelledby="m-2026-12">
     <h2 id="m-2026-12"><span data-l="en">December 2026</span><span data-l="nl">december 2026</span></h2>
     <ol class="upd-list">
+      <li class="upd-entry">
+        <div class="upd-meta"><time class="upd-date" datetime="2026-12-10"><span data-l="en">10 Dec</span><span data-l="nl">10 dec</span></time><span class="upd-kind upd-kind--improved"><span data-l="en">Improved</span><span data-l="nl">Beter</span></span></div>
+        <p class="upd-text"><span data-l="en">Clear or load your list from a file, edit it on the wheel, readable wheel labels and up to 1,000 picks at once.</span><span data-l="nl">Lijst wissen of laden uit een bestand, bewerken bij het rad, leesbare labels en tot 1000 trekkingen tegelijk.</span></p>
+      </li>
       <li class="upd-entry">
         <div class="upd-meta"><time class="upd-date" datetime="2026-12-09"><span data-l="en">9 Dec</span><span data-l="nl">9 dec</span></time><span class="upd-kind upd-kind--new"><span data-l="en">New</span><span data-l="nl">Nieuw</span></span></div>
         <p class="upd-text"><span data-l="en">ChiefPick launched.</span><span data-l="nl">ChiefPick gelanceerd.</span></p>

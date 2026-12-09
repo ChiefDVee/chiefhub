@@ -3,6 +3,12 @@
   "launched": "2026-12-09",
   "entries": [
     {
+      "date": "2026-12-10",
+      "kind": "improved",
+      "en": "Clear or load your list from a file, edit it on the wheel, readable wheel labels and up to 1,000 picks at once.",
+      "nl": "Lijst wissen of laden uit een bestand, bewerken bij het rad, leesbare labels en tot 1000 trekkingen tegelijk."
+    },
+    {
       "date": "2026-12-09",
       "kind": "new",
       "en": "ChiefPick launched.",

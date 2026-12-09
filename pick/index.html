@@ -101,6 +101,15 @@ details.more>div{padding:0 var(--chief-space-4) var(--chief-space-4)}
 .nums li{min-width:2.6em;padding:var(--chief-space-1) var(--chief-space-3);border:1px solid var(--chief-border-strong);border-radius:var(--chief-radius-pill);
   font-weight:var(--chief-fw-bold);font-variant-numeric:tabular-nums}
 .nums.txt li{min-width:0;text-align:left}
+/* [2026-12-10, K5] meer dan 12 uitkomsten: compact raster zonder animatie (scrollvak, Copy in de uitvoerbalk); --gw = kolombreedte uit JS */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--gw,4em)),1fr));gap:var(--chief-space-1) var(--chief-space-2);width:100%;
+  max-height:22rem;overflow-y:auto;margin:0;padding:var(--chief-space-1);list-style:none;font-size:var(--chief-fs-sm);font-variant-numeric:tabular-nums;text-align:left}
+.grid li{min-width:0;padding:var(--chief-space-1) var(--chief-space-2);border-bottom:1px solid var(--chief-border);overflow-wrap:anywhere}
+.grid.txt{grid-template-columns:repeat(auto-fill,minmax(min(100%,10em),1fr))}
+.rcnt{margin:0;color:var(--chief-muted);font-size:var(--chief-fs-sm);font-variant-numeric:tabular-nums}
+/* [2026-12-10, K1–K3] lijsteditor: één blok, verhuist tussen List en Wheel ("Edit list") */
+.stack{display:flex;flex-direction:column;gap:var(--chief-space-3)}
+.imp{display:flex;flex-direction:column;gap:var(--chief-space-2);padding:var(--chief-space-3);border:1px solid var(--chief-border-strong);border-radius:var(--chief-radius-sm)}
 .teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:var(--chief-space-3);width:100%;text-align:left}
 .teams section{padding:var(--chief-space-3);border:1px solid var(--chief-border-strong);border-radius:var(--chief-radius-sm)}
 .teams h3{margin:0 0 var(--chief-space-1);font-size:var(--chief-fs-sm);color:var(--chief-accent)}
@@ -151,6 +160,7 @@ details.more>div{padding:0 var(--chief-space-4) var(--chief-space-4)}
 .wheel .w3{fill:var(--chief-border-strong)}
 .wheel .wsl{stroke:var(--chief-bg);stroke-width:.6}
 .wheel text{font-family:var(--chief-font-body);font-weight:var(--chief-fw-bold);dominant-baseline:central;text-anchor:end}
+.wheel text.fl{text-anchor:start} /* [2026-12-10, K4] label 180° gedraaid op de linkerhelft: leest van de rand naar binnen */
 .wheel .t0{fill:var(--chief-accent-ink)}
 .wheel .t1,.wheel .t3{fill:var(--chief-text)}
 .wheel .t2{fill:var(--chief-bg)}
@@ -273,11 +283,31 @@ noscript p{color:var(--chief-muted)}
 
   <!-- List -->
   <section class="panel" id="p-list" role="tabpanel" aria-labelledby="tab-list" hidden>
-    <label class="fld"><span data-t="items">Items</span><textarea id="l-text" rows="7" autocomplete="off" spellcheck="false" placeholder="One item per line" data-tp="itemsPh"></textarea></label>
-    <div class="row">
-      <p class="cnt" id="l-cnt"></p>
-      <button class="tg" id="l-dupk" type="button" aria-pressed="false" data-t="keepDup">Keep duplicates</button>
-    </div>
+    <div id="l-slot-list"><div class="stack" id="l-ed">
+      <label class="fld"><span data-t="items">Items</span><textarea id="l-text" rows="7" autocomplete="off" spellcheck="false" placeholder="One name per line" data-tp="itemsPh"></textarea></label>
+      <p class="note" id="l-hint" data-t="listHint">Pasting one column from Excel or Sheets works. Up to 10,000 items.</p>
+      <div class="row">
+        <p class="cnt" id="l-cnt"></p>
+        <button class="tg" id="l-dupk" type="button" aria-pressed="false" data-t="keepDup">Keep duplicates</button>
+      </div>
+      <div class="row">
+        <button class="ghost" id="l-load" type="button" data-t="loadFile">Load file</button>
+        <input id="l-file" type="file" accept=".txt,.csv,text/plain,text/csv" hidden>
+        <button class="ghost" id="l-clearCancel" type="button" data-t="cancel" hidden>Cancel</button>
+        <button class="chief-btn--danger-small" id="l-clear" type="button" data-t="clearList">Clear list</button>
+      </div>
+      <div class="imp" id="l-imp" hidden>
+        <p class="note" id="l-imp-txt"></p>
+        <div class="row">
+          <button class="ghost" id="l-imp-rep" type="button" data-t="impReplace">Replace list</button>
+          <button class="ghost" id="l-imp-add" type="button" data-t="impAdd">Add to list</button>
+          <button class="ghost" id="l-imp-x" type="button" data-t="cancel">Cancel</button>
+        </div>
+      </div>
+      <p class="note" id="l-fok" role="status" hidden></p>
+      <p class="err" id="l-ferr" role="alert" hidden></p>
+      <p class="err" id="l-save" role="alert" hidden></p>
+    </div></div>
     <p class="err" id="l-err" role="alert" hidden></p>
     <div class="row">
       <button class="go" id="l-one" type="button" data-t="pickOne">Pick one</button>
@@ -325,6 +355,7 @@ noscript p{color:var(--chief-muted)}
       <div class="seg" role="group" aria-label="Slots" data-ta="wheelSrc"><button type="button" id="w-sl" aria-pressed="true" data-t="fromList">From list</button><button type="button" id="w-sr" aria-pressed="false" data-t="fromRange">Range</button></div>
       <button class="tg" id="w-rm" type="button" aria-pressed="false" data-t="removeAfter">Remove after pick</button>
     </div>
+    <details class="more" id="w-edit"><summary data-t="editList">Edit list</summary><div id="l-slot-wheel"></div></details>
     <div class="fields" id="w-range" hidden>
       <label class="fld"><span data-t="min">Min</span><input id="w-min" type="number" step="1" value="1"></label>
       <label class="fld"><span data-t="max">Max</span><input id="w-max" type="number" step="1" value="12"></label>
@@ -365,13 +396,14 @@ noscript p{color:var(--chief-muted)}
 <!-- How to play: the ONE source (EN in the text, NL in data-nl). The ?-sheet and the <details> both clone this list. -->
 <template id="howto-src">
 <ul class="howto">
-  <li data-nl="Getal kiest één of meer gehele getallen tussen Min en Max. Met Dubbels toestaan kan een getal meer dan eens voorkomen; Sorteren zet de uitkomst op volgorde.">Number picks one or more whole numbers between Min and Max. Allow repeats lets a number come up more than once; Sort puts the result in order.</li>
+  <li data-nl="Getal kiest één of meer gehele getallen tussen Min en Max, tot 1000 tegelijk. Met Dubbels toestaan kan een getal meer dan eens voorkomen; Sorteren zet de uitkomst op volgorde.">Number picks one or more whole numbers between Min and Max, up to 1,000 at once. Allow repeats lets a number come up more than once; Sort puts the result in order.</li>
   <li data-nl="Meer opties: Uitsluiten slaat getallen en reeksen over (13, 20-25), Stap houdt elk n-de getal vanaf Min (2 = om de twee). Negatieve getallen kunnen ook.">More options: Exclude skips numbers and ranges (13, 20-25), Step keeps every n-th number from Min (2 = every other number). Negative numbers work too.</li>
-  <li data-nl="Trekking is een tombola: elk getal komt er één keer uit. Je trekking blijft bewaard op dit toestel, dus herladen kost niets. Ongedaan maken neemt het laatste getal terug; Nieuwe trekking begint opnieuw.">Draw is a raffle: every number comes out once. Your draw is saved on this device, so a reload loses nothing. Undo last takes back the last number; New draw starts over.</li>
-  <li data-nl="Lijst kiest uit je eigen items, één per regel: één item, meerdere zonder herhaling, een nieuwe volgorde of eerlijke teams (de teams verschillen hoogstens één).">List picks from your own items, one per line: one item, several without repeats, a new order or fair teams (team sizes differ by at most one).</li>
-  <li data-nl="Formulier vult rijen zoals op een loterijformulier, elke rij gesorteerd, met de bonusgetallen apart. Elke combinatie is even waarschijnlijk.">Ticket fills rows like a lottery form, each row sorted, with the bonus numbers apart. Every combination is equally likely.</li>
-  <li data-nl="Rad draait je lijst of een reeks van hoogstens 50 vakken. De uitkomst ligt vast voor het rad begint te draaien; Verwijderen na keuze haalt het gekozen vak eraf.">Wheel spins your list or a range of up to 50 slots. The result is fixed before the wheel starts turning; Remove after pick takes the chosen slot off.</li>
-  <li data-nl="Kopiëren en Delen geven de uitkomst als tekst. Een gedeelde link bevat enkel je instellingen, nooit de uitkomst of je lijst. Volledig scherm toont het laatste getal groot.">Copy and Share give the result as text. A shared link only carries your settings, never the result or your list. Full screen shows the last number big.</li>
+  <li data-nl="Trekking is een tombola: elk getal komt er één keer uit, één of tot 1000 tegelijk. Je trekking blijft bewaard op dit toestel; Ongedaan maken neemt het laatste getal terug, Nieuwe trekking begint opnieuw.">Draw is a raffle: every number comes out once, one at a time or up to 1,000 at once. Your draw is saved on this device; Undo last takes back the last number, New draw starts over.</li>
+  <li data-nl="Lijst kiest uit je eigen namen (tot 10.000): één naam, meerdere zonder herhaling (tot 1000), een nieuwe volgorde of eerlijke teams (de teams verschillen hoogstens één). Typ of plak één naam per regel (één kolom uit Excel of Sheets werkt), of tik op Bestand laden voor een .txt- of .csv-bestand: enkel de eerste kolom telt en het bestand verlaat je toestel nooit.">List picks from your own names (up to 10,000): one, several without repeats (up to 1,000), a new order or fair teams (team sizes differ by at most one). Type or paste one name per line (one column from Excel or Sheets works), or tap Load file for a .txt or .csv file: only the first column counts and the file never leaves your device.</li>
+  <li data-nl="Tip — een winnaar kiezen uit reacties: plak de gebruikersnamen in Lijst, laat Dubbels houden uit en kies 1.">Tip — pick a winner from comments: paste the usernames in List, keep duplicates off, pick 1.</li>
+  <li data-nl="Formulier vult rijen lottocijfers in een vast formaat, elke rij gesorteerd, met de bonusgetallen apart. Elke combinatie is even waarschijnlijk.">Ticket fills rows of lottery numbers in a fixed form, each row sorted, with the bonus numbers apart. Every combination is equally likely.</li>
+  <li data-nl="Rad draait je lijst (Lijst bewerken opent ze meteen bij het rad) of een reeks, hoogstens 50 vakken. De uitkomst ligt vast voor het rad begint te draaien; Verwijderen na keuze haalt het gekozen vak eraf.">Wheel spins your list (Edit list opens it right at the wheel) or a range, up to 50 slots. The result is fixed before the wheel starts turning; Remove after pick takes the chosen slot off.</li>
+  <li data-nl="Kopiëren en Delen geven de uitkomst als tekst; meer dan 12 uitkomsten staan in een compacte lijst. Een gedeelde link bevat enkel je instellingen, nooit de uitkomst of je lijst. Volledig scherm toont het laatste getal groot.">Copy and Share give the result as text; more than 12 results show as a compact list. A shared link only carries your settings, never the result or your list. Full screen shows the last number big.</li>
   <li data-nl="De getallen komen uit de cryptografische toevalsgenerator van je browser. Er wordt niets verstuurd.">Numbers come from your browser's cryptographic random generator. Nothing is sent anywhere.</li>
 </ul>
 </template>
@@ -382,7 +414,7 @@ noscript p{color:var(--chief-muted)}
     <div class="sheet-opts"><button class="tg" id="anim-tg" type="button" aria-pressed="true" data-t="anim">Animations</button></div>
     <!-- UPDLINK:START -->
     <a id="upd-link" class="chief-upd-link" href="/pick/updates/"><span data-l="en">What&#39;s new</span><span data-l="nl">Wat is er nieuw</span></a>
-    <script src="../assets/updates/updates.js" data-game="pick" data-latest="2026-12-09" defer></script>
+    <script src="../assets/updates/updates.js" data-game="pick" data-latest="2026-12-10" defer></script>
     <!-- UPDLINK:END -->
   </div>
 </div>
@@ -500,10 +532,33 @@ function drawFrom(c,drawnKs){
   if(free<1)throw E("e_none");
   return value(c,skip(below(free),blocked));
 }
+/* [2026-12-10, K5] n trekkingen tegelijk (tot 1000): één keer de geblokkeerde intervallen samenvoegen, daarna n verschillende vrije
+   indexen in willekeurige volgorde (Fisher-Yates over de vrije indexen bij ≤ SMALL, anders Set-rejection) = zelfde verdeling als n keer
+   drawFrom na elkaar. Nooit een array van het hele bereik. */
+function drawMany(c,drawnKs,n){
+  if(!(Number.isInteger(n)&&n>=1))throw E("e_n");
+  var blocked=merge(c.ex.concat(drawnKs.map(function(k){return [k,k]})));
+  var free=c.count;blocked.forEach(function(r){free-=r[1]-r[0]+1});
+  if(free<1)throw E("e_none");
+  if(n>free)n=free;
+  var js=[],i;
+  if(free<=SMALL){var a=new Array(free);for(i=0;i<free;i++)a[i]=i;
+    for(i=0;i<n;i++){var j=i+below(free-i),t=a[i];a[i]=a[j];a[j]=t;js.push(a[i])}}
+  else{var seen=new Set();while(js.length<n){var r=below(free);if(!seen.has(r)){seen.add(r);js.push(r)}}}
+  return js.map(function(j){return value(c,skip(j,blocked))});
+}
+/* [2026-12-10, K5] n verschillende elementen uit een array (gedeeltelijke Fisher-Yates: n trekkingen, niet de hele lijst schudden) */
+function sampleArr(arr,n){
+  if(!(Number.isInteger(n)&&n>=1))throw E("e_n");
+  if(n>arr.length)throw E("e_few",arr.length);
+  var a=arr.slice(),out=[];
+  for(var i=0;i<n;i++){var j=i+below(a.length-i),t=a[i];a[i]=a[j];a[j]=t;out.push(a[i])}
+  return out;
+}
 /* teams: eerlijk verdeeld (verschil ≤ 1) na een Fisher-Yates-shuffle */
 function teams(items,k){var a=shuffle(items),t=[];for(var i=0;i<k;i++)t.push([]);a.forEach(function(x,i){t[i%k].push(x)});return t}
 return {below:below,randInt:randInt,parseEx:parseEx,cands:cands,sampleUnique:sampleUnique,sampleWithRepeats:sampleWithRepeats,
-        shuffle:shuffle,pick:pick,drawFrom:drawFrom,teams:teams,at:at,MAXS:MAXS};
+        shuffle:shuffle,pick:pick,drawFrom:drawFrom,drawMany:drawMany,sampleArr:sampleArr,teams:teams,at:at,MAXS:MAXS};
 })();
 </script>
 <script>
@@ -515,7 +570,10 @@ const LS_LANG="chiefke.lang",K_DRAW="chiefpick.draw",K_LIST="chiefpick.list",K_P
       K_HIST="chiefpick.history",K_COPY="chiefpick.copy";
 const SHARE_BASE="https://chiefke.com/pick/";
 const MODES=["number","draw","list","ticket","wheel"];
-const NMAX=1000,LMAX=1000,DRAWMAX=10000,DRAWN_STEP=100,HMAX=50,WMAX=50,ROWMAX=20,PMAX=10,ROLL_MS=1200,ROLL_CAP=1500,SPIN_MS=3600,SPIN_CAP=4000;
+/* [2026-12-10, K5] Number 1000, lijst 10 000 (pick N 1000), Draw N 1000, rad 50; > BIGMAX uitkomsten = compact raster zonder animatie;
+   getrokken-lijst van Draw compact vanaf DL_COMPACT; bestand ≤ FILE_MAX; bewaarde lijsttekst ≤ LIST_CHARS */
+const BIGMAX=12,LPICK=1000,DL_COMPACT=100,FILE_MAX=2*1024*1024,LIST_CHARS=1000000;
+const NMAX=1000,LMAX=10000,DRAWMAX=10000,DRAWN_STEP=1000,HMAX=50,WMAX=50,ROWMAX=20,PMAX=10,ROLL_MS=1200,ROLL_CAP=1500,SPIN_MS=3600,SPIN_CAP=4000;
 const PRESETS=[{id:"6-45",n:6,m:45},{id:"5-50-2-12",n:5,m:50,k:2,l:12},{id:"6-49",n:6,m:49},{id:"5-50",n:5,m:50}];
 const T={
   en:{h1:"Random number generator",lead:"Pick numbers, run a raffle draw, choose from a list, split teams or spin a wheel.",
@@ -524,12 +582,18 @@ const T={
       pick:"Pick",tapPick:"Tap Pick",draw:"Draw",drawN:"Draw {n}",drawCount:"{a} of {b} drawn · {c} left",drawAll:"All {b} drawn",
       undo:"Undo last",undoArm:"Tap again — undo {n}",newDraw:"New draw",newArm:"Tap again — new draw",cancel:"Cancel",
       locked:"Start a new draw to change the range.",order:"Order",sorted:"Sorted",orderLbl:"Order",drawnTitle:"Drawn",noneDrawn:"Nothing drawn yet",
-      items:"Items",itemsPh:"One item per line",nItems:"{n} items",nItem1:"1 item",keepDup:"Keep duplicates",pickOne:"Pick one",pickN:"Pick {n}",
+      items:"Items",itemsPh:"One name per line",nItems:"{n} items",nItem1:"1 item",keepDup:"Keep duplicates",pickOne:"Pick one",pickN:"Pick {n}",
+      listHint:"Pasting one column from Excel or Sheets works. Up to 10,000 items.",loadFile:"Load file",clearList:"Clear list",clearListArm:"Tap again — clear list",
+      impAsk:"{x} in {f}.",impReplace:"Replace list",impAdd:"Add to list",impDone:"Loaded: {x}.",impCut:"Only the first {n} were loaded.",
+      e_fileBig:"This file is too big (max 2 MB). Nothing was loaded.",e_fileBin:"This isn't a text file. Use a .txt or .csv file.",
+      e_fileEmpty:"No items found in this file.",e_fileRead:"Couldn't read this file.",
+      e_save:"Couldn't save the list on this device. It keeps working until you close this page.",
+      editList:"Edit list",listFirst:"Add names to your list first",nRes:"{n} results",
       shuffle:"Shuffle",teams:"Teams",teamCount:"Teams",teamSize:"Team size",teamCountL:"Number of teams",teamSizeL:"Players per team",makeTeams:"Make teams",team:"Team {n}",
       listIdle:"Add items, then pick",presets:"Form",own:"Own preset",main:"Numbers",of:"of",bonus:"Bonus",highest:"Highest number",highestB:"Highest bonus number",
       savePreset:"Save preset",removePreset:"Remove preset {p}",rows:"Rows",makeRows:"Fill",ticketIdle:"Choose a form, then Fill",ticketNote:"Every combination is equally likely.",
       wheelSrc:"Slots",fromList:"From list",fromRange:"Range",removeAfter:"Remove after pick",spin:"Spin",resetWheel:"Reset wheel",wheelIdle:"Tap Spin",
-      wheelEmpty:"Add at least 2 items in List, or choose a range.",wheelMax:"Too many slots for the wheel (max {n}). Use Number instead.",useNumber:"Use Number",
+      wheelEmpty:"Add at least 2 names to your list, or choose a range.",wheelMax:"Too many slots for the wheel (max {n}). Use Number instead.",useNumber:"Use Number",
       copy:"Copy",copied:"Copied ✓",copyFail:"Couldn't copy",share:"Share",full:"Full screen",closeFull:"Close full screen",fmt:"as",fmtLbl:"Copy as",fmtLines:"Lines",
       history:"History",histEmpty:"No results yet",clear:"Clear",clearArm:"Tap again — clear history",
       howto:"How to play",home:"All games",language:"Language",close:"Close",anim:"Animations",toDice:"Roll ChiefDice",
@@ -546,12 +610,18 @@ const T={
       pick:"Kies",tapPick:"Tik op Kies",draw:"Trek",drawN:"Trek {n}",drawCount:"{a} van {b} getrokken · nog {c}",drawAll:"Alle {b} getrokken",
       undo:"Ongedaan maken",undoArm:"Tik nog eens — {n} terugnemen",newDraw:"Nieuwe trekking",newArm:"Tik nog eens — nieuwe trekking",cancel:"Annuleren",
       locked:"Begin een nieuwe trekking om het bereik te wijzigen.",order:"Volgorde",sorted:"Gesorteerd",orderLbl:"Volgorde",drawnTitle:"Getrokken",noneDrawn:"Nog niets getrokken",
-      items:"Items",itemsPh:"Eén item per regel",nItems:"{n} items",nItem1:"1 item",keepDup:"Dubbels houden",pickOne:"Kies één",pickN:"Kies {n}",
+      items:"Items",itemsPh:"Eén naam per regel",nItems:"{n} items",nItem1:"1 item",keepDup:"Dubbels houden",pickOne:"Kies één",pickN:"Kies {n}",
+      listHint:"Plakken van één kolom uit Excel of Sheets werkt. Tot 10.000 items.",loadFile:"Bestand laden",clearList:"Lijst wissen",clearListArm:"Tik nog eens — lijst wissen",
+      impAsk:"{x} in {f}.",impReplace:"Lijst vervangen",impAdd:"Toevoegen aan lijst",impDone:"Geladen: {x}.",impCut:"Enkel de eerste {n} zijn geladen.",
+      e_fileBig:"Dit bestand is te groot (max. 2 MB). Er is niets geladen.",e_fileBin:"Dit is geen tekstbestand. Gebruik een .txt- of .csv-bestand.",
+      e_fileEmpty:"Geen items gevonden in dit bestand.",e_fileRead:"Dit bestand kon niet gelezen worden.",
+      e_save:"De lijst kon niet bewaard worden op dit toestel. Ze blijft werken tot je deze pagina sluit.",
+      editList:"Lijst bewerken",listFirst:"Zet eerst namen in je lijst",nRes:"{n} uitkomsten",
       shuffle:"Schudden",teams:"Teams",teamCount:"Teams",teamSize:"Teamgrootte",teamCountL:"Aantal teams",teamSizeL:"Spelers per team",makeTeams:"Maak teams",team:"Team {n}",
       listIdle:"Voeg items toe en kies",presets:"Formulier",own:"Eigen formulier",main:"Getallen",of:"uit",bonus:"Bonus",highest:"Hoogste getal",highestB:"Hoogste bonusgetal",
       savePreset:"Formulier bewaren",removePreset:"Formulier {p} verwijderen",rows:"Rijen",makeRows:"Vul in",ticketIdle:"Kies een formulier en tik op Vul in",ticketNote:"Elke combinatie is even waarschijnlijk.",
       wheelSrc:"Vakken",fromList:"Uit lijst",fromRange:"Bereik",removeAfter:"Verwijderen na keuze",spin:"Draai",resetWheel:"Rad herstellen",wheelIdle:"Tik op Draai",
-      wheelEmpty:"Voeg minstens 2 items toe in Lijst, of kies een bereik.",wheelMax:"Te veel vakken voor het rad (max {n}). Gebruik Getal.",useNumber:"Gebruik Getal",
+      wheelEmpty:"Zet minstens 2 namen in je lijst, of kies een bereik.",wheelMax:"Te veel vakken voor het rad (max {n}). Gebruik Getal.",useNumber:"Gebruik Getal",
       copy:"Kopiëren",copied:"Gekopieerd ✓",copyFail:"Kopiëren lukte niet",share:"Delen",full:"Volledig scherm",closeFull:"Volledig scherm sluiten",fmt:"als",fmtLbl:"Kopiëren als",fmtLines:"Regels",
       history:"Historiek",histEmpty:"Nog geen uitkomsten",clear:"Wissen",clearArm:"Tik nog eens — historiek wissen",
       howto:"Hoe werkt het",home:"Alle spellen",language:"Taal",close:"Sluiten",anim:"Animaties",toDice:"Gooi met ChiefDice",
@@ -571,7 +641,16 @@ const t=(k,n,x)=>{let s=(T[S.lang][k]!==undefined?T[S.lang][k]:T.en[k]);if(n!==u
 const fmtN=v=>String(v).replace("-","−");
 const animOn=()=>S.anim&&!RM.matches;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};   // false = niet bewaard (quota, privémodus)
+const fmtBig=v=>{try{return Number(v).toLocaleString(S.lang==="nl"?"nl-BE":"en-US")}catch(e){return String(v)}};
+/* [2026-12-10, K5] > BIGMAX uitkomsten: compact raster (tekst, geen animatie) + aantal erboven; kolombreedte volgt de langste waarde */
+function compactList(vals,isText){
+  const box=document.createDocumentFragment(),ol=el("ol","grid"+(isText?" txt":""));
+  box.appendChild(el("p","rcnt",t("nRes",fmtBig(vals.length))));
+  let mx=1;vals.forEach(v=>{const s=isText?String(v):fmtN(v);if(s.length>mx)mx=s.length;ol.appendChild(el("li","",s))});
+  if(!isText)ol.style.setProperty("--gw",(mx*.62+1.6).toFixed(2)+"em");
+  box.appendChild(ol);return box;
+}
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const lsJSON=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
@@ -613,6 +692,7 @@ function setMode(m){
   if(!MODES.includes(m))return;
   S.mode=m;
   MODES.forEach(x=>{$("p-"+x).hidden=x!==m;$("tab-"+x).setAttribute("aria-selected",x===m?"true":"false")});
+  placeListEditor();                                                   // [2026-12-10, K3]
   if(m==="wheel")loadWheel(false);
   paintOut();
 }
@@ -731,6 +811,8 @@ function showNumber(vals,fresh){
       st.style.transform="translateY(-"+((len-1)*1.2)+"em)";
     })));
     rollT=setTimeout(()=>{rl.replaceChildren();rl.textContent=txt;S.rolling=false;$("n-go").disabled=false;say(txt)},ROLL_CAP);   // harde bovengrens
+  }else if(vals.length>BIGMAX){
+    out.appendChild(compactList(vals,false));say(t("nRes",vals.length));
   }else{
     const ol=el("ol","nums"+(fresh&&animOn()?" fade":""));vals.forEach(v=>ol.appendChild(el("li","",fmtN(v))));out.appendChild(ol);say(vals.join(", "));
   }
@@ -770,11 +852,12 @@ function doDraw(n){
   if(left<1){showErr("d-err",t("e_none"));return false}
   if(d.drawn.length>=DRAWMAX){showErr("d-err",t("e_drawMax",DRAWMAX));return false}
   showErr("d-err","");
-  const take=Math.min(nn,left,DRAWMAX-d.drawn.length),got=[];
-  for(let i=0;i<take;i++){const v=R.drawFrom(c,d.drawn.map(x=>x-d.min));d.drawn.push(v);got.push(v)}
+  const take=Math.min(nn,left,DRAWMAX-d.drawn.length),ks=d.drawn.map(x=>x-d.min);
+  const got=take===1?[R.drawFrom(c,ks)]:R.drawMany(c,ks,take);       // [2026-12-10, K5] tot 1000 tegelijk: één merge, geen O(n²)
+  got.forEach(v=>d.drawn.push(v));
   S.draw=d;saveDraw();
   addHist("draw",got.join(", "));
-  renderDraw(true);paintFocus();
+  renderDraw(got.length<=BIGMAX);paintFocus();
   return true;
 }
 function renderDraw(fresh){
@@ -790,7 +873,11 @@ function renderDraw(fresh){
     void last.offsetWidth;last.appendChild(b);last.setAttribute("aria-label",String(v));say(String(v))}
   $("d-out").hidden=!has;
   const ol=$("d-list");ol.replaceChildren();
-  if(has){const vals=S.drawSorted?d.drawn.slice().sort((a,b)=>a-b):d.drawn;vals.forEach(v=>ol.appendChild(ballLi(v)))}
+  const compact=has&&d.drawn.length>DL_COMPACT;                       // [2026-12-10, K5] veel getallen: compact raster i.p.v. ballen
+  ol.className=compact?"grid":"balls";ol.style.removeProperty("--gw");
+  if(has){const vals=S.drawSorted?d.drawn.slice().sort((a,b)=>a-b):d.drawn;
+    if(compact){let mx=1;vals.forEach(v=>{const s=fmtN(v);if(s.length>mx)mx=s.length;ol.appendChild(el("li","",s))});ol.style.setProperty("--gw",(mx*.62+1.6).toFixed(2)+"em")}
+    else vals.forEach(v=>ol.appendChild(ballLi(v)))}
   $("d-none").hidden=has;
   $("d-ord").setAttribute("aria-pressed",S.drawSorted?"false":"true");$("d-srt").setAttribute("aria-pressed",S.drawSorted?"true":"false");
   $("d-go").disabled=left===0;$("d-gon").disabled=left===0;
@@ -816,22 +903,25 @@ function listItems(){
   if(S.list.keep)return lines;
   const seen=new Set(),out=[];lines.forEach(s=>{const k=s.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(s)}});return out;
 }
-function paintListCount(){const n=listItems().length;$("l-cnt").textContent=n===1?t("nItem1"):t("nItems",n);
-  const pn=intOf($("l-n").value);$("l-pn").textContent=t("pickN",Number.isNaN(pn)?"N":pn)}
-function listGuard(min){const it=listItems();if(it.length>LMAX){showErr("l-err",t("e_listMax",LMAX));return null}if(it.length<min){showErr("l-err",t("e_list",min));return null}showErr("l-err","");return it}
+const itemsText=n=>n===1?t("nItem1"):t("nItems",fmtBig(n));
+function paintListCount(){const n=listItems().length;$("l-cnt").textContent=itemsText(n);
+  const pn=intOf($("l-n").value);$("l-pn").textContent=t("pickN",Number.isNaN(pn)?"N":pn);
+  $("l-clear").disabled=!$("l-text").value.trim()&&!armed.lc}
+function listGuard(min){const it=listItems();if(it.length>LMAX){showErr("l-err",t("e_listMax",fmtBig(LMAX)));return null}if(it.length<min){showErr("l-err",t("e_list",min));return null}showErr("l-err","");return it}
 function showList(items,teams){
   const out=$("l-out");out.classList.remove("idle");out.replaceChildren();
   if(teams){const g=el("div","teams"+(animOn()?" fade":""));teams.forEach((tm,i)=>{const s=el("section");s.appendChild(el("h3","",t("team",i+1)));const ol=el("ol");tm.forEach(x=>ol.appendChild(el("li","",x)));s.appendChild(ol);g.appendChild(s)});out.appendChild(g)}
   else if(items.length===1){out.appendChild(el("div","big"+(animOn()?" fade":""),items[0]))}
+  else if(items.length>BIGMAX){out.appendChild(compactList(items,true))}                     // [2026-12-10, K5] geen animatie
   else{const ol=el("ol","nums txt"+(animOn()?" fade":""));items.forEach(x=>ol.appendChild(el("li","",x)));out.appendChild(ol)}
-  say(teams?teams.map((tm,i)=>t("team",i+1)+": "+tm.join(", ")).join(" · "):items.join(", "));
+  say(teams?teams.map((tm,i)=>t("team",i+1)+": "+tm.join(", ")).join(" · "):items.length>BIGMAX?t("nRes",items.length):items.join(", "));
   paintOut();
 }
 function listResult(items,teams,hist){S.cur.list={items:teams?teams.map((tm,i)=>t("team",i+1)+": "+tm.join(", ")):items};addHist("list",hist);showList(items,teams)}
 $("l-one").onclick=()=>{const it=listGuard(1);if(!it)return;const v=R.pick(it);listResult([v],null,v)};
-$("l-pn").onclick=()=>{const it=listGuard(1);if(!it)return;const n=intOf($("l-n").value);
-  if(Number.isNaN(n)||n<1||n>it.length){showErr("l-err",t("e_n",it.length));return}
-  const v=R.shuffle(it).slice(0,n);listResult(v,null,v.join(", "))};
+$("l-pn").onclick=()=>{const it=listGuard(1);if(!it)return;const n=intOf($("l-n").value),mx=Math.min(it.length,LPICK);
+  if(Number.isNaN(n)||n<1||n>mx){showErr("l-err",t("e_n",fmtBig(mx)));return}
+  const v=R.sampleArr(it,n);listResult(v,null,v.join(", "))};
 $("l-shuf").onclick=()=>{const it=listGuard(2);if(!it)return;const v=R.shuffle(it);listResult(v,null,v.join(", "))};
 $("l-teams").onclick=()=>{const it=listGuard(2);if(!it)return;const v=intOf($("l-tv").value);let k;
   if(S.teamsBy==="count"){if(Number.isNaN(v)||v<2||v>it.length){showErr("l-err",t("e_teams",it.length));return}k=v}
@@ -841,12 +931,76 @@ function setTeamsBy(by){S.teamsBy=by;$("l-tk").setAttribute("aria-pressed",by===
   $("l-tv").setAttribute("aria-label",t(by==="count"?"teamCountL":"teamSizeL"))}
 $("l-tk").onclick=()=>setTeamsBy("count");$("l-ts").onclick=()=>setTeamsBy("size");
 let listT=0;
-$("l-text").addEventListener("input",()=>{showErr("l-err","");paintListCount();clearTimeout(listT);listT=setTimeout(saveList,300)});
+/* elke wijziging van de lijst (typen, wissen, import): teller, rad (als het zichtbaar is) en bewaren */
+function listChanged(now){showErr("l-err","");paintListCount();if(S.mode==="wheel")loadWheel(false);clearTimeout(listT);if(now)saveList();else listT=setTimeout(saveList,300)}
+$("l-text").addEventListener("input",()=>{fileMsg("");listChanged(false)});
 $("l-n").addEventListener("input",paintListCount);
-$("l-dupk").onclick=()=>{S.list.keep=!S.list.keep;$("l-dupk").setAttribute("aria-pressed",S.list.keep?"true":"false");paintListCount();saveList()};
-function saveList(){lsSet(K_LIST,JSON.stringify({text:$("l-text").value.slice(0,100000),keep:S.list.keep}))}
-function loadList(){const l=lsJSON(K_LIST);if(l&&typeof l.text==="string"){$("l-text").value=l.text.slice(0,100000);S.list.keep=l.keep===true}
+$("l-dupk").onclick=()=>{S.list.keep=!S.list.keep;$("l-dupk").setAttribute("aria-pressed",S.list.keep?"true":"false");listChanged(true)};
+/* [2026-12-10, K5] tot 10 000 namen; lukt het bewaren niet (quota), dan een inline melding en de lijst werkt verder voor deze sessie */
+function saveList(){
+  const txt=$("l-text").value;
+  const ok=txt.length<=LIST_CHARS&&lsSet(K_LIST,JSON.stringify({text:txt,keep:S.list.keep}));
+  showErr("l-save",ok?"":t("e_save"));
+}
+function loadList(){const l=lsJSON(K_LIST);if(l&&typeof l.text==="string"){$("l-text").value=l.text.slice(0,LIST_CHARS);S.list.keep=l.keep===true}
   $("l-dupk").setAttribute("aria-pressed",S.list.keep?"true":"false");paintListCount()}
+
+/* [2026-12-10, K1] lijst wissen: kleine knop, dubbele tik inline; wist chiefpick.list en zet het rad terug (zoals Reset wheel) */
+const listClearArm=arm("lc","l-clear","l-clearCancel","clearList",()=>t("clearListArm"),()=>{
+  $("l-text").value="";clearTimeout(listT);lsDel(K_LIST);showErr("l-save","");fileMsg("");hideImp();
+  S.wheel.spinning=false;clearTimeout(S.wheel.t);S.wheel.key="";S.wheel.rot=0;S.wheel.win=-1;S.wheel.last=null;
+  showErr("l-err","");paintListCount();loadWheel(true);
+},()=>$("l-text").value.trim()!=="");
+
+/* [2026-12-10, K2] lijst laden uit een .txt/.csv: FileReader op het toestel (niets verstuurd), ≤ 2 MB, enkel tekst; één item per regel,
+   bij , ; of tab telt enkel de eerste kolom; aanhalingstekens, witruimte en BOM weg; \r\n en \r = regeleinde. Geen kopregel-magie. */
+let impPending=null;
+function fileMsg(okTxt,errTxt){const p=$("l-fok");p.textContent=okTxt||"";p.hidden=!okTxt;showErr("l-ferr",errTxt||"")}
+function hideImp(){impPending=null;$("l-imp").hidden=true;$("l-imp-txt").textContent=""}
+function decodeText(b){
+  try{
+    if(b.length>=2&&b[0]===0xFF&&b[1]===0xFE)return new TextDecoder("utf-16le").decode(b);
+    if(b.length>=2&&b[0]===0xFE&&b[1]===0xFF)return new TextDecoder("utf-16be").decode(b);
+    let ctl=0;
+    for(let i=0;i<b.length;i++){const c=b[i];if(c===0)return null;if(c<32&&c!==9&&c!==10&&c!==12&&c!==13)ctl++}
+    if(ctl>8+b.length/200)return null;                                  // stuurtekens = binair
+    try{return new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(e){return new TextDecoder("windows-1252").decode(b)}
+  }catch(e){return null}
+}
+function firstCol(line){
+  const s=line.replace(/^[\s﻿]+/,"");
+  if(s[0]==='"'){let out="";for(let i=1;i<s.length;i++){const c=s[i];if(c==='"'){if(s[i+1]==='"'){out+='"';i++}else return out}else out+=c}return out}
+  const m=/[,;\t]/.exec(s);return m?s.slice(0,m.index):s;
+}
+function cleanItem(s){s=s.replace(/[﻿]/g,"").trim();
+  if(s.length>=2&&((s[0]==='"'&&s[s.length-1]==='"')||(s[0]==="“"&&s[s.length-1]==="”")))s=s.slice(1,-1).replace(/""/g,'"').trim();return s}
+function parseListText(txt){return String(txt).split(/\r\n|\r|\n/).map(l=>cleanItem(firstCol(l))).filter(Boolean)}
+function readListFile(f){
+  hideImp();fileMsg("");
+  if(f.size>FILE_MAX){fileMsg("",t("e_fileBig"));return}
+  const fr=new FileReader();
+  fr.onerror=()=>fileMsg("",t("e_fileRead"));
+  fr.onload=()=>{
+    const txt=decodeText(new Uint8Array(fr.result));if(txt===null){fileMsg("",t("e_fileBin"));return}
+    const items=parseListText(txt);if(!items.length){fileMsg("",t("e_fileEmpty"));return}
+    impPending=items;$("l-imp-txt").textContent=t("impAsk",undefined,{x:itemsText(items.length),f:f.name||"file"});$("l-imp").hidden=false;
+  };
+  fr.readAsArrayBuffer(f);
+}
+function applyImport(mode){
+  const items=impPending;hideImp();if(!items)return;
+  const cur=mode==="add"?listItems():[],seen=new Set(S.list.keep?[]:cur.map(s=>s.toLowerCase())),room=Math.max(0,LMAX-cur.length),add=[];let more=false;
+  for(const s of items){if(!S.list.keep){const k=s.toLowerCase();if(seen.has(k))continue;seen.add(k)}if(add.length>=room){more=true;break}add.push(s)}
+  const base=mode==="add"?$("l-text").value.replace(/\s+$/,""):"";
+  $("l-text").value=base&&add.length?base+"\n"+add.join("\n"):base||add.join("\n");
+  fileMsg(more?t("impCut",fmtBig(LMAX)):t("impDone",undefined,{x:itemsText(add.length)}));
+  listChanged(true);
+}
+$("l-load").onclick=()=>{$("l-file").value="";$("l-file").click()};
+$("l-file").addEventListener("change",()=>{const f=$("l-file").files&&$("l-file").files[0];if(f)readListFile(f)});
+$("l-imp-rep").onclick=()=>applyImport("replace");$("l-imp-add").onclick=()=>applyImport("add");$("l-imp-x").onclick=hideImp;
+/* [2026-12-10, K3] één lijsteditor: staat in List, en bij Wheel "From list" in de ingeklapte sectie Edit list */
+function placeListEditor(){const ed=$("l-ed"),slot=S.mode==="wheel"?$("l-slot-wheel"):$("l-slot-list");if(ed.parentNode!==slot)slot.appendChild(ed)}
 
 /* ---------------------------------------------------------------- Ticket: presets "N-M[-K-L]" (ook de vorm van ?preset=) */
 function parsePreset(s){
@@ -902,7 +1056,7 @@ function renderTicket(fresh){
 
 /* ---------------------------------------------------------------- Wheel: uitkomst eerst (R.below), hoek eruit berekend */
 function wheelSource(){
-  if(S.wheel.src==="list"){const it=listItems();if(it.length<2)throw Object.assign(new RangeError(),{code:"wheelEmpty"});return it}
+  if(S.wheel.src==="list"){const it=listItems();if(it.length<2)throw Object.assign(new RangeError(),{code:it.length?"wheelEmpty":"listFirst"});return it}
   const min=intOf($("w-min").value),max=intOf($("w-max").value);
   if(Number.isNaN(min)||Number.isNaN(max))throw Object.assign(new RangeError(),{code:"e_int"});
   if(min>max)throw Object.assign(new RangeError(),{code:"e_order"});
@@ -914,7 +1068,8 @@ function loadWheel(force){
   if(S.wheel.spinning)return;
   let it;$("w-alt").hidden=true;
   try{it=wheelSource()}catch(e){
-    S.wheel.items=[];drawWheel();showErr("w-err",e.code==="wheelMax"?t("wheelMax",WMAX):e.code==="wheelEmpty"?t("wheelEmpty"):errText(e));
+    S.wheel.items=[];drawWheel();showErr("w-err",e.code==="wheelMax"?t("wheelMax",WMAX):e.code==="wheelEmpty"||e.code==="listFirst"?t(e.code):errText(e));
+    if(S.wheel.src==="list"&&S.mode==="wheel")$("w-edit").open=true;  // [2026-12-10, K3] lege lijst: melding + lijst open, Spin uit
     $("w-alt").hidden=e.code!=="wheelMax";$("w-go").disabled=true;return}
   if(it.length>WMAX){S.wheel.items=[];drawWheel();showErr("w-err",t("wheelMax",WMAX));$("w-alt").hidden=false;$("w-go").disabled=true;return}
   showErr("w-err","");
@@ -935,11 +1090,15 @@ function drawWheel(){
     else{const a0=pt(i*seg,r),a1=pt((i+1)*seg,r);p=document.createElementNS(SVGNS,"path");
       p.setAttribute("d","M0,0 L"+a0[0]+","+a0[1]+" A"+r+","+r+" 0 "+(seg>180?1:0)+" 1 "+a1[0]+","+a1[1]+" Z")}
     p.setAttribute("class","w"+cls+" wsl"+(i===S.wheel.win?" win":""));g.appendChild(p);
-    const tx=document.createElementNS(SVGNS,"text"),mid=(i+.5)*seg;
-    tx.setAttribute("class",tier+" t"+cls);tx.setAttribute("x",String(r-7));tx.setAttribute("y","0");
-    tx.setAttribute("transform","rotate("+(mid-90).toFixed(3)+")");tx.textContent=ellip(label,maxc);g.appendChild(tx);
+    /* [2026-12-10, K4] effectieve hoek = radrotatie + vakhoek; tussen 90° en 270° stond het label ondersteboven → 180° extra
+       (spiegelpunt aan de andere kant van het middelpunt, anker start): leest dan van de rand naar binnen. drawWheel loopt
+       in rust en na elke draai (finishSpin), dus na het uitlopen opnieuw berekend. */
+    const tx=document.createElementNS(SVGNS,"text"),mid=(i+.5)*seg,flip=labelFlip(S.wheel.rot,mid);
+    tx.setAttribute("class",tier+" t"+cls+(flip?" fl":""));tx.setAttribute("x",String(flip?-(r-7):r-7));tx.setAttribute("y","0");
+    tx.setAttribute("transform","rotate("+(mid-90+(flip?180:0)).toFixed(3)+")");tx.textContent=ellip(label,maxc);g.appendChild(tx);
   });
 }
+function labelFlip(rot,mid){const a=(((rot+mid-90)%360)+360)%360;return a>90&&a<270}
 /* hoek → vak onder de wijzer (bovenaan): wijzer zit in het wielkader op hoek (−rot) mod 360 */
 function wheelIndexAt(rot,n){const a=((-rot%360)+360)%360;return Math.min(n-1,Math.floor(a/(360/n)))}
 function spinTarget(rot,i,n,off){const seg=360/n,theta=i*seg+off*seg;const base=((-theta-rot)%360+360)%360;return rot+360*5+base}
@@ -971,7 +1130,7 @@ $("w-go").onclick=()=>spin();
 $("w-reset").onclick=()=>{S.wheel.spinning=false;clearTimeout(S.wheel.t);loadWheel(true)};
 $("w-rm").onclick=()=>{S.wheel.remove=!S.wheel.remove;$("w-rm").setAttribute("aria-pressed",S.wheel.remove?"true":"false")};
 function setWheelSrc(src){S.wheel.src=src;$("w-sl").setAttribute("aria-pressed",src==="list"?"true":"false");$("w-sr").setAttribute("aria-pressed",src==="range"?"true":"false");
-  $("w-range").hidden=src!=="range";loadWheel(true)}
+  $("w-range").hidden=src!=="range";$("w-edit").hidden=src!=="list";loadWheel(true)}
 $("w-sl").onclick=()=>setWheelSrc("list");$("w-sr").onclick=()=>setWheelSrc("range");
 ["w-min","w-max"].forEach(id=>$(id).addEventListener("input",()=>loadWheel(true)));
 $("w-usenum").onclick=()=>{$("n-min").value=$("w-min").value;$("n-max").value=$("w-max").value;setMode("number")};
@@ -1047,7 +1206,7 @@ function applyUrl(){
     if(step!==null&&step>=1){$("n-step").value=step;if(step>1)$("n-more").open=true}
   }else if(S.mode==="draw"){
     if(!(S.draw&&S.draw.drawn.length)){if(okRange){$("d-min").value=min;$("d-max").value=max}if(exOk)$("d-ex").value=ex}
-  }else if(S.mode==="list"){if(n!==null&&n>=1&&n<=LMAX)$("l-n").value=n}
+  }else if(S.mode==="list"){if(n!==null&&n>=1&&n<=LPICK)$("l-n").value=n}
   else if(S.mode==="ticket"){const p=parsePreset(preset);if(p){if(!allPresets().some(x=>x.id===p.id)&&S.presets.length<PMAX){S.presets.push(p);savePresets()}S.preset=p.id}}
   else if(S.mode==="wheel"){if(okRange&&max-min+1<=WMAX){$("w-min").value=min;$("w-max").value=max;S.wheel.src="range"}}
 }
@@ -1057,7 +1216,7 @@ function renderAll(){
   if(S.cur.number)showNumber(S.cur.number.vals,false);
   renderDraw(false);paintListCount();renderPresets();if(S.cur.ticket)renderTicket(false);
   if(S.cur.list){/* lijstresultaat blijft staan; teamnamen volgen de taal bij de volgende actie */}
-  renderHist();histArm.repaint();undoArm.repaint();resetArm.repaint();
+  renderHist();histArm.repaint();undoArm.repaint();resetArm.repaint();listClearArm.repaint();
   if(S.mode==="wheel")loadWheel(false);
   setTeamsBy(S.teamsBy);paintOut();paintFocus();
 }
@@ -1065,14 +1224,15 @@ function renderAll(){
 /* test/console-hook (headless-check) */
 window.ChiefPick={rng:R,setMode,pick:pickNumber,draw:doDraw,spin,wheelIndexAt,spinTarget,state:()=>JSON.parse(JSON.stringify({mode:S.mode,cur:S.cur,draw:S.draw,
   wheel:{items:S.wheel.items,rot:S.wheel.rot,last:S.wheel.last,src:S.wheel.src},lang:S.lang,anim:S.anim,preset:S.preset,presets:S.presets.map(p=>p.id)})),
-  listItems,ticketRows:(id,rows)=>ticketRows(allPresets().find(p=>p.id===id)||parsePreset(id),rows),parsePreset,settingsUrl,lang:()=>S.lang,isRolling:()=>S.rolling};
+  listItems,labelAngles:()=>Array.from(document.querySelectorAll("#w-rot text")).map(x=>{const m=/rotate\(([-\d.]+)\)/.exec(x.getAttribute("transform"));
+    return ((((S.wheel.rot+(m?+m[1]:0))%360)+360)%360)}),listCount:()=>listItems().length,ticketRows:(id,rows)=>ticketRows(allPresets().find(p=>p.id===id)||parsePreset(id),rows),parsePreset,settingsUrl,lang:()=>S.lang,isRolling:()=>S.rolling};
 
 initLang();
 S.anim=lsGet(K_ANIM)!=="off";$("anim-tg").setAttribute("aria-pressed",S.anim?"true":"false");
 const cf=lsGet(K_COPY);if(cf==="comma"||cf==="lines"||cf==="spaces")S.copyFmt=cf;
 S.draw=loadDraw();if(S.draw&&!S.draw.drawn.length){$("d-min").value=S.draw.min;$("d-max").value=S.draw.max;$("d-ex").value=S.draw.ex;S.draw=null}
 loadPresets();loadList();applyUrl();
-$("w-range").hidden=S.wheel.src!=="range";$("w-sl").setAttribute("aria-pressed",S.wheel.src==="list"?"true":"false");$("w-sr").setAttribute("aria-pressed",S.wheel.src==="range"?"true":"false");
+$("w-range").hidden=S.wheel.src!=="range";$("w-edit").hidden=S.wheel.src!=="list";$("w-sl").setAttribute("aria-pressed",S.wheel.src==="list"?"true":"false");$("w-sr").setAttribute("aria-pressed",S.wheel.src==="range"?"true":"false");
 paintChrome();setMode(S.mode);renderAll();
 })();
 </script>

@@ -101,6 +101,9 @@
 # ze als de bron lokaal bestaat, --check vergelijkt ze dan (verschil → exit 2); --target leest enkel de kopieën (op PA
 # mag een nieuwere chiefletters de hub-build niet breken). today/index.html heeft een eigen sprite (THUMBS-markers,
 # enkel de item-thumbs). Sprite-budget THUMBS_TOTAL_MAX 50 → 72 KB.
+# [2026-12-09, ChiefPick] pick/ = statische hub-site zoals dice/today (eigen pagina in CHANGELOGS, tweetalig via BILINGUAL).
+# apps.json kent een optioneel knoplabel per kaart: cta + cta_nl (samen, ≤ CTA_MAX tekens; één zonder de ander → exit 2,
+# ook --check); met cta toont de kaart dat label i.p.v. de host-regel (zonder cta: host, zoals vroeger).
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -177,12 +180,13 @@ CHANGELOGS = (
     ("dice", "ChiefDice", "changelog/dice.json", "https://chiefke.com/dice/updates/", "dice"),
     ("bingo", "ChiefBingo", "changelog/bingo.json", "https://chiefke.com/bingo/updates/", "bingo"),
     ("today", "ChiefToday", "changelog/today.json", "https://chiefke.com/today/updates/", "today"),
+    ("pick", "ChiefPick", "changelog/pick.json", "https://chiefke.com/pick/updates/", "pick"),    # [2026-12-09] tool, EN|NL
 )
 # [2026-11-28] ChiefToday is tweetalig (EN|NL, gedeelde chiefke.lang): zijn updates-pagina en de UPDLINK in de ?-sheet krijgen
 # beide talen in de server-HTML ([data-l="en"|"nl"], updates.css kiest via <html lang>) + EN|NL-toggle; dice/bingo blijven
 # Engels-only (CLAUDE.md: Uitzondering ChiefDice en ChiefBingo). Taalregel = die van de sites: geldige ?lang= > localStorage
 # chiefke.lang > en; title/description/canonical/og blijven Engels.
-BILINGUAL = frozenset({"today"})
+BILINGUAL = frozenset({"today", "pick"})   # [2026-12-09] ChiefPick: EN|NL zoals ChiefToday
 # window.ChiefHubI18n = {lang(), setLang()} voor updates.js (data-i18n) op de tweetalige updates-pagina's
 LANG_JS = ('window.ChiefHubI18n=(function(){var K="chiefke.lang",cur="en";function ok(v){return v==="en"||v==="nl"}'
            'var u=null;try{var m=/[?&]lang=([^&#]*)/.exec(location.search);u=m?decodeURIComponent(m[1]):null}catch(e){}'
@@ -201,6 +205,7 @@ TODAY_CORE = os.path.join(HERE, "src", "today-core.js")     # enige bron van de 
 TODAY_PAGE = os.path.join(HERE, "today", "index.html")
 HUB_TODAY_TIMEOUT_MS = 2500     # Today-blok op de hub: harde bovengrens per bron (ChiefToday zelf: 8 s)
 CONTINUE_MAX = 3
+CTA_MAX = 24     # [2026-12-09, ChiefPick] apps[].cta/cta_nl: eigen knoplabel op de kaart i.p.v. de host-regel
 # [2026-11-30, play now random] enige toegelaten query = "?start=1" (directe start op de spellanding), aan het einde
 PLAY_NOW_RE = re.compile(r"^/chief[a-z0-9-]+/[A-Za-z0-9/_.=&-]*(\?start=1)?$")
 CONTINUE_KEY_RE = re.compile(r"^chief[a-z0-9]+\.[a-z0-9_]+$")
@@ -386,6 +391,12 @@ def check_hub_fields(i, app):
         p = app["play_now"]
         if not isinstance(p, str) or not PLAY_NOW_RE.match(p) or "//" in p or "target" in p.lower():
             fail("%s play_now %r: path on chiefke.com starting with /chief…/, no host, no target, only query ?start=1" % (where, p))
+    # [2026-12-09, ChiefPick] optioneel knoplabel op de kaart: cta + cta_nl samen (vervangt de host-regel; zonder = host)
+    if ("cta" in app) != ("cta_nl" in app):
+        fail("%s cta and cta_nl go together (NL-hub /nl/: no English fallback)" % where)
+    for k in ("cta", "cta_nl"):
+        if k in app and (not isinstance(app[k], str) or not app[k].strip() or len(app[k]) > CTA_MAX):
+            fail("%s %s: non-empty text, max %d characters" % (where, k, CTA_MAX))
     has_key, has_pat = "continue_key" in app, "continue_pattern" in app
     if has_key != has_pat:
         fail("%s continue_key and continue_pattern go together" % where)
@@ -484,7 +495,7 @@ def render_cards(groups, nl, indent, lang="en"):
                 i2 + '    <div class="card-top"><h3>%s</h3><span class="tag">%s</span></div>' % (render_name(app["name"]), e(tr(app, "tag", lang))),
                 i2 + "    <p>%s</p>" % e(tr(app, "desc", lang)),
                 i2 + '    <ul class="points">%s</ul>' % pts,
-                i2 + '    <span class="host">%s</span>' % e(host(app["url"])),
+                i2 + '    <span class="host">%s</span>' % e(tr(app, "cta", lang) if app.get("cta") else host(app["url"])),
                 i2 + "  </a>",
                 i2 + "</li>",
             ]
@@ -1647,7 +1658,7 @@ def build_index_nl(src, groups, logs, origin=None, existing=None):
 
 
 def build_own_page(cfg, data):
-    """dice/bingo/today index.html: UPDLINK (+ TODAYCORE en THUMBS voor today). → (pad, oud, nieuw)."""
+    """dice/bingo/today/pick index.html: UPDLINK (+ TODAYCORE en THUMBS voor today). → (pad, oud, nieuw)."""
     page = os.path.join(HERE, cfg[4], "index.html")
     with open(page, encoding="utf-8", newline="") as f:
         psrc = f.read()

@@ -445,6 +445,31 @@
       ]
     },
     {
+      "name": "ChiefPick",
+      "section": "dice",
+      "short": "random number generator",
+      "short_nl": "willekeurige getallen",
+      "thumb": "pick",
+      "url": "https://chiefke.com/pick/",
+      "tag": "Tool",
+      "tag_nl": "Tool",
+      "category": "UtilitiesApplication",
+      "desc": "Random numbers, a raffle draw, a name picker, fair teams, lottery numbers and a wheel.",
+      "desc_nl": "Willekeurige getallen, een tombola, een namenkiezer, eerlijke teams, loterijgetallen en een rad.",
+      "points": [
+        "Pick numbers, draw a raffle or spin a wheel",
+        "Name picker and fair teams from your own list",
+        "Crypto-random, nothing leaves your device"
+      ],
+      "points_nl": [
+        "Kies getallen, hou een tombola of draai aan het rad",
+        "Namenkiezer en eerlijke teams uit je eigen lijst",
+        "Cryptografisch toeval, er verlaat niets je toestel"
+      ],
+      "cta": "Pick now",
+      "cta_nl": "Kies nu"
+    },
+    {
       "name": "ChiefDCA",
       "section": "bitcoin",
       "short": "Bitcoin DCA backtester",

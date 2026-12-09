@@ -34,7 +34,7 @@
    Fonts = system font via the tokens, sizes only via var(--chief-fs-*) — exceptions, each by name in the guard (test_chiefhub_chrome.py):
    the HOLD badge (calc(var(--s) …), game piece that scales with the die) and the full-screen total (calc(var(--fs-s) …), the
    full-screen die size; full-screen projection view, CLAUDE.md: Uitzondering lettergrootte projectie).
-   Controls tap ≥ --chief-tap (44 px); dice are game pieces (exempt). Header: [Play ChiefYatzy] [?] [⌂], English only, no language
+   Controls tap ≥ --chief-tap (44 px); dice are game pieces (exempt). Header: [Play ChiefYatzy] [Open ChiefPick] [?] [⌂], English only, no language
    toggle (CLAUDE.md: Uitzondering ChiefDice en ChiefBingo (enkel Engels)). */
 :root{
   --bg:var(--chief-bg); --paper:var(--chief-surface); --ink:var(--chief-text); --muted:var(--chief-muted); --line:var(--chief-border);
@@ -153,6 +153,7 @@ button:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
   <a class="chief-wordmark" href="/dice/">Chief<span>Dice</span></a>
   <div class="chief-gamebar__actions">
     <a class="chief-gamebar__pill" href="https://www.chiefyatzy.com" rel="noopener" aria-label="Play ChiefYatzy"><span class="chief-gamebar__label">Play ChiefYatzy</span><span class="chief-gamebar__icon" aria-hidden="true">🎲→</span></a>
+    <a class="chief-gamebar__pill" id="to-pick" href="/pick/" aria-label="Open ChiefPick"><span class="chief-gamebar__label">Open ChiefPick</span><span class="chief-gamebar__icon" aria-hidden="true">🔢→</span></a>
     <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play" aria-haspopup="dialog" aria-controls="help" aria-expanded="false">?</button>
     <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="https://chiefke.com/" aria-label="All games" title="All games">⌂</a>
   </div>
@@ -207,7 +208,7 @@ button:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
     <div id="help-body"></div>
     <!-- UPDLINK:START -->
     <a id="upd-link" class="chief-upd-link" href="/dice/updates/">What&#39;s new</a>
-    <script src="../assets/updates/updates.js" data-game="dice" data-latest="2026-11-25" defer></script>
+    <script src="../assets/updates/updates.js" data-game="dice" data-latest="2026-12-09" defer></script>
     <!-- UPDLINK:END -->
   </div>
 </div>

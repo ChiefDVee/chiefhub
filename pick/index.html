@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="../assets/icons/pick/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/pick/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/icons/pick/icon-192.png">
+<link rel="apple-touch-icon" href="../assets/icons/pick/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Random Number Generator — ChiefPick</title>
+<meta name="description" content="Free random number generator and picker: numbers, a raffle draw, a name picker, a team generator, lottery numbers and a spinning wheel. No signup.">
+<link rel="canonical" href="https://chiefke.com/pick/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chiefke.com/pick/">
+<meta property="og:title" content="Random Number Generator — ChiefPick">
+<meta property="og:description" content="Free random number generator and picker: numbers, a raffle draw, a name picker, a team generator, lottery numbers and a spinning wheel. No signup.">
+<meta property="og:site_name" content="chiefke">
+<meta property="og:image" content="https://chiefke.com/assets/og/pick.png?v=e5aa82c256">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Random Number Generator — ChiefPick">
+<meta name="twitter:description" content="Free random number generator and picker: numbers, a raffle draw, a name picker, a team generator, lottery numbers and a spinning wheel. No signup.">
+<meta name="twitter:image" content="https://chiefke.com/assets/og/pick.png?v=e5aa82c256">
+<meta name="twitter:site" content="@ChiefXBelgium">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"ChiefPick","url":"https://chiefke.com/pick/","description":"Free random number generator and picker: numbers, a raffle draw, a name picker, a team generator, lottery numbers and a spinning wheel. No signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","isAccessibleForFree":true,"inLanguage":["en","nl"],"image":"https://chiefke.com/assets/og/pick.png?v=e5aa82c256","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"Chiefke","url":"https://chiefke.com/"}}
+</script>
+<link rel="stylesheet" href="../assets/brand/chief-tokens.css">
+<link rel="stylesheet" href="../assets/brand/chief-gamebar.css">
+<link rel="stylesheet" href="../assets/brand/chief-footer.css">
+<link rel="stylesheet" href="../assets/updates/updates.css">
+<style>
+/* ChiefPick (2026-12-09): random number generator / picker. Self-contained (inline CSS + JS, zoals dice/ en today/), geen server,
+   geen libraries. Toeval enkel via crypto.getRandomValues (RNG-kern window.ChiefPickRNG, rejection sampling, nooit modulo zonder
+   rejection). Game chrome = gedeelde chief-gamebar.css: [pill ChiefDice] [EN|NL] [?] [⌂], ⌂ = hub (NL → /nl/). Kleuren/radius/fonts
+   enkel var(--chief-*), lettergroottes enkel var(--chief-fs-*) — uitzonderingen, elk bij naam in de guard (test_chiefhub_pick.py):
+   ballen + rad (SVG-viewBox-eenheden, spelstuk dat met het stuk schaalt) en de full-screen projectie (.focus .fbig, .focus .fl b:
+   CLAUDE.md "Uitzondering lettergrootte projectie"). Bedieningsknoppen ≥ var(--chief-tap) (44 px). Geen sticky element. */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--chief-bg);color:var(--chief-text);font-family:var(--chief-font-body);font-size:var(--chief-fs-body);
+  line-height:var(--chief-lh-body);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+[hidden]{display:none!important}
+html.fopen,html.fopen body{overflow:hidden}
+html.fopen .chief-footer{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{flex:1;width:100%;max-width:760px;margin:0 auto;
+  padding:var(--chief-space-4) max(16px,env(safe-area-inset-right,0px)) var(--chief-space-7) max(16px,env(safe-area-inset-left,0px))}
+.ttl{margin:0;font-size:var(--chief-fs-lg);font-weight:var(--chief-fw-heavy);line-height:var(--chief-lh-tight)}
+.lead{margin:var(--chief-space-1) 0 var(--chief-space-4);color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--chief-accent);outline-offset:2px}
+/* modusschakelaar: segmented control, 5 knoppen ≥ 44 px; smal = horizontaal scrollbaar */
+.modes{display:flex;gap:var(--chief-space-1);padding:var(--chief-space-1);margin:0 0 var(--chief-space-4);background:var(--chief-surface);
+  border:1px solid var(--chief-border);border-radius:var(--chief-radius-pill);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.modes::-webkit-scrollbar{display:none}
+.modes button{flex:1 0 auto;min-height:var(--chief-tap);padding:0 var(--chief-space-3);border:0;border-radius:var(--chief-radius-pill);
+  background:transparent;color:var(--chief-muted);font:var(--chief-fw-bold) var(--chief-fs-sm) var(--chief-font-body);cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.modes button[aria-selected="true"]{background:var(--chief-accent);color:var(--chief-accent-ink)}
+.panel{display:flex;flex-direction:column;gap:var(--chief-space-3)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:var(--chief-space-2) var(--chief-space-3)}
+.fld{display:flex;flex-direction:column;gap:var(--chief-space-1);min-width:0;font-size:var(--chief-fs-sm);color:var(--chief-muted)}
+.fld.wide{grid-column:1/-1}
+input,textarea{width:100%;min-height:var(--chief-tap);padding:0 var(--chief-space-3);background:var(--chief-surface);color:var(--chief-text);
+  border:1px solid var(--chief-border);border-radius:var(--chief-radius-sm);font:var(--chief-fs-md) var(--chief-font-body);font-variant-numeric:tabular-nums}
+input:disabled{opacity:.55}
+textarea{padding:var(--chief-space-2) var(--chief-space-3);resize:vertical;line-height:var(--chief-lh-body)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--chief-space-2)}
+.tg,.ghost{min-height:var(--chief-tap);padding:0 var(--chief-space-4);border:1px solid var(--chief-border);border-radius:var(--chief-radius-pill);
+  background:var(--chief-bg);color:var(--chief-text);font:var(--chief-fw-bold) var(--chief-fs-sm) var(--chief-font-body);cursor:pointer;touch-action:manipulation}
+.tg[aria-pressed="true"]{border-color:var(--chief-accent);color:var(--chief-accent)}
+.tg[aria-pressed="true"]::before{content:"✓ "}
+.ghost:disabled,.tg:disabled{opacity:.4;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--chief-border);border-radius:var(--chief-radius-pill);overflow:hidden}
+.seg button{min-height:var(--chief-tap);min-width:var(--chief-tap);padding:0 var(--chief-space-3);border:0;background:transparent;color:var(--chief-muted);
+  font:var(--chief-fw-bold) var(--chief-fs-sm) var(--chief-font-body);cursor:pointer;touch-action:manipulation}
+.seg button[aria-pressed="true"]{background:var(--chief-accent);color:var(--chief-accent-ink)}
+.go{min-height:var(--chief-tap-big);padding:0 var(--chief-space-6);border:0;border-radius:var(--chief-radius-pill);background:var(--chief-accent);
+  color:var(--chief-accent-ink);font:var(--chief-fw-heavy) var(--chief-fs-xl) var(--chief-font-display);cursor:pointer;touch-action:manipulation}
+.go:active{transform:translateY(1px)}
+.go:disabled{opacity:.45;cursor:default}
+.go.wide{width:100%}
+details.more{border:1px solid var(--chief-border);border-radius:var(--chief-radius);background:var(--chief-surface)}
+details.more summary{min-height:var(--chief-tap);display:flex;align-items:center;padding:0 var(--chief-space-4);cursor:pointer;font-weight:var(--chief-fw-bold);font-size:var(--chief-fs-sm)}
+details.more>div{padding:0 var(--chief-space-4) var(--chief-space-4)}
+.err{margin:0;padding:var(--chief-space-2) var(--chief-space-3);border:1px solid var(--chief-err);background:var(--chief-err-dim);border-radius:var(--chief-radius-sm);font-size:var(--chief-fs-sm)}
+.note{margin:0;color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+/* resultaat: groot getal (roller) of lijst */
+.out{min-height:5.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--chief-space-2);padding:var(--chief-space-4);
+  background:var(--chief-surface);border:1px solid var(--chief-border);border-radius:var(--chief-radius);text-align:center;overflow-wrap:anywhere}
+.out.idle{color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+.roller{display:inline-flex;align-items:center;font:var(--chief-fw-heavy) var(--chief-fs-title)/1 var(--chief-font-display);color:var(--chief-accent);font-variant-numeric:tabular-nums}
+.roller .col{display:inline-block;height:1.2em;overflow:hidden;line-height:1.2em}
+.roller .strip{display:block;will-change:transform}
+.roller .strip span{display:block;height:1.2em;line-height:1.2em}
+.roller .sgn{display:inline-block;line-height:1.2em}
+.nums{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--chief-space-2);margin:0;padding:0;list-style:none}
+.nums li{min-width:2.6em;padding:var(--chief-space-1) var(--chief-space-3);border:1px solid var(--chief-border-strong);border-radius:var(--chief-radius-pill);
+  font-weight:var(--chief-fw-bold);font-variant-numeric:tabular-nums}
+.nums.txt li{min-width:0;text-align:left}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:var(--chief-space-3);width:100%;text-align:left}
+.teams section{padding:var(--chief-space-3);border:1px solid var(--chief-border-strong);border-radius:var(--chief-radius-sm)}
+.teams h3{margin:0 0 var(--chief-space-1);font-size:var(--chief-fs-sm);color:var(--chief-accent)}
+.teams ol{margin:0;padding-left:1.2em}
+.big{font:var(--chief-fw-heavy) var(--chief-fs-title)/var(--chief-lh-tight) var(--chief-font-display);color:var(--chief-accent)}
+.fade{animation:fade .35s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* ballen: balstijl van ChiefBingo (vlak --chief-bg, rand, accentring, dim binnenring), tekst in SVG-viewBox-eenheden (spelstuk) */
+.balls{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--chief-space-2);margin:0;padding:0;list-style:none}
+.balls li{width:46px;height:46px}
+.bsv{display:block;width:100%;height:100%;overflow:visible}
+.bsv text{font-family:var(--chief-font-display);font-weight:var(--chief-fw-heavy);text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums;fill:var(--chief-text)}
+.bsv .b-face{fill:var(--chief-bg);stroke:var(--chief-border-strong)}
+.bsv .b-ring{fill:none;stroke:var(--chief-accent)}
+.bsv .b-dim{fill:none;stroke:var(--chief-accent-dim)}
+.bsv.bonus .b-ring{stroke:var(--chief-chart-2)}
+.bsv.bonus .b-dim{stroke:var(--chief-chart-2-dim)}
+.bsv .bn2{font-size:46px}
+.bsv .bn3{font-size:36px}
+.bsv .bn4{font-size:28px}
+.bsv .bn6{font-size:20px}
+.bsv .bn9{font-size:13px}
+.lastball{width:120px;height:120px;margin:0 auto}
+.pop{animation:pop .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.dhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--chief-space-2)}
+.dhead h2,.hist h2{margin:0;font-size:var(--chief-fs-md);font-weight:var(--chief-fw-heavy)}
+.cnt{margin:0;font-weight:var(--chief-fw-bold);font-variant-numeric:tabular-nums}
+/* formulier (ticket) */
+.presets{display:flex;flex-wrap:wrap;gap:var(--chief-space-2)}
+.presets .tg{font-variant-numeric:tabular-nums}
+.own{display:flex;align-items:center;gap:var(--chief-space-1)}
+.own .x{min-width:var(--chief-tap);padding:0}
+.ofg{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--chief-space-2)}
+.ofg .fld{width:5.5rem}
+.ofg .of{min-height:var(--chief-tap);display:flex;align-items:center;color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+.tix{display:flex;flex-direction:column;gap:var(--chief-space-2);margin:0;padding:0;list-style:none;width:100%}
+.tix li{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--chief-space-1)}
+.tix .bl{width:40px;height:40px}
+.tix .sep{width:2px;align-self:stretch;margin:0 var(--chief-space-2);background:var(--chief-border-strong);border-radius:2px}
+/* rad: SVG, kleuren enkel tokens, labels = SVG <text> (textContent), tekst in viewBox-eenheden (spelstuk) */
+.wheelbox{position:relative;width:min(100%,420px);margin:0 auto;aspect-ratio:1}
+.wheel{display:block;width:100%;height:100%}
+.wheel .rot{transition:none}
+.wheel .w0{fill:var(--chief-accent)}
+.wheel .w1{fill:var(--chief-surface-2)}
+.wheel .w2{fill:var(--chief-chart-2)}
+.wheel .w3{fill:var(--chief-border-strong)}
+.wheel .wsl{stroke:var(--chief-bg);stroke-width:.6}
+.wheel text{font-family:var(--chief-font-body);font-weight:var(--chief-fw-bold);dominant-baseline:central;text-anchor:end}
+.wheel .t0{fill:var(--chief-accent-ink)}
+.wheel .t1,.wheel .t3{fill:var(--chief-text)}
+.wheel .t2{fill:var(--chief-bg)}
+.wheel .wl-l{font-size:9px}
+.wheel .wl-m{font-size:7px}
+.wheel .wl-s{font-size:5px}
+.wheel .hub{fill:var(--chief-bg);stroke:var(--chief-accent);stroke-width:2}
+.wheel .rim{fill:none;stroke:var(--chief-border-strong);stroke-width:1.5}
+.wheel .ptr{fill:var(--chief-text);stroke:var(--chief-bg);stroke-width:1.2}
+.wheel .win{stroke:var(--chief-text);stroke-width:1.6}
+/* uitvoerbalk: Copy (formaat), Share, Full screen */
+.outbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--chief-space-2)}
+.outbar .lbl{color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+/* historiek */
+.hist{margin-top:var(--chief-space-6)}
+.hhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--chief-space-2);margin:0 0 var(--chief-space-2)}
+.hlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--chief-space-1)}
+.hlist li{display:flex;gap:var(--chief-space-3);padding:var(--chief-space-2) var(--chief-space-3);background:var(--chief-surface);border:1px solid var(--chief-border);
+  border-radius:var(--chief-radius-sm);font-size:var(--chief-fs-sm);font-variant-numeric:tabular-nums;min-width:0}
+.hlist .hm{flex:none;color:var(--chief-accent);font-weight:var(--chief-fw-bold);min-width:4.5em}
+.hlist .hv{min-width:0;overflow-wrap:anywhere}
+.hlist:empty::before{content:attr(data-empty);color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+.howto{margin:0;padding-left:1.2em}
+.howto li+li{margin-top:var(--chief-space-2)}
+details.howto-d{margin:var(--chief-space-6) 0 0;border:1px solid var(--chief-border);border-radius:var(--chief-radius);background:var(--chief-surface)}
+details.howto-d summary{min-height:var(--chief-tap);display:flex;align-items:center;padding:0 var(--chief-space-4);cursor:pointer;font-weight:var(--chief-fw-bold)}
+details.howto-d>div{padding:0 var(--chief-space-4) var(--chief-space-4)}
+.sheet-opts{margin:var(--chief-space-4) 0 0}
+noscript p{color:var(--chief-muted)}
+/* full-screen projectie (zoals de caller view van ChiefBingo): enorm laatste getal + de laatste 5; tik (niet op een knop) = opnieuw */
+.focus{position:fixed;inset:0;z-index:50;background:var(--chief-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;
+  height:100vh;height:100dvh;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  padding:calc(64px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.focus .fx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:var(--chief-tap);height:var(--chief-tap);
+  border-radius:var(--chief-radius-pill);border:1px solid var(--chief-border);background:var(--chief-surface);color:var(--chief-text);font:var(--chief-fw-heavy) var(--chief-fs-lg) var(--chief-font-body);cursor:pointer}
+.focus .fbig{max-width:100%;font-weight:var(--chief-fw-heavy);line-height:1;color:var(--chief-accent);font-variant-numeric:tabular-nums;font-family:var(--chief-font-display);
+  font-size:min(42vmin,calc(150vw / var(--len,3)));white-space:nowrap} /* projectie: schaalt met het scherm */
+.focus .fbig.idle{color:var(--chief-muted);font-size:var(--chief-fs-title)}
+.focus .fl{display:flex;flex-wrap:wrap;justify-content:center;gap:2vmin;margin:0;padding:0;list-style:none}
+.focus .fl b{display:inline-block;padding:.2em .6em;border:2px solid var(--chief-border-strong);border-radius:var(--chief-radius-pill);color:var(--chief-text);
+  font-size:min(7vmin,calc(40vw / var(--len,3)));font-variant-numeric:tabular-nums} /* projectie: schaalt met het scherm */
+.focus .go{min-width:min(70vw,420px)}
+.focus .fcnt{margin:0;color:var(--chief-muted);font-size:var(--chief-fs-md);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.fade,.pop{animation:none}.wheel .rot{transition:none!important}}
+@media (min-width:640px){.go.wide{width:auto;min-width:260px;align-self:center}}
+@media (orientation:landscape) and (max-height:500px){.focus{gap:2vh;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-right:calc(68px + env(safe-area-inset-right,0px))}}
+</style>
+</head>
+<body>
+<header class="chief-gamebar" id="hdr">
+  <a class="chief-wordmark" href="/pick/">Chief<span>Pick</span></a>
+  <div class="chief-gamebar__actions">
+    <a class="chief-gamebar__pill" id="to-dice" href="/dice/" aria-label="Roll ChiefDice" data-ta="toDice"><span class="chief-gamebar__label" data-t="toDice">Roll ChiefDice</span><span class="chief-gamebar__icon" aria-hidden="true">🎲→</span></a>
+    <div class="chief-lang" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="nl" aria-pressed="false">NL</button></div>
+    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play" aria-haspopup="dialog" aria-controls="help" aria-expanded="false">?</button>
+    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="https://chiefke.com/" aria-label="All games" title="All games">⌂</a>
+  </div>
+</header>
+<main class="app" id="app">
+  <h1 class="ttl" data-t="h1">Random number generator</h1>
+  <p class="lead" data-t="lead">Pick numbers, run a raffle draw, choose from a list, split teams or spin a wheel.</p>
+  <noscript><p>ChiefPick needs JavaScript: the numbers are made in your browser.</p></noscript>
+  <div class="modes" id="modes" role="tablist" aria-label="Mode" data-ta="modes">
+    <button type="button" role="tab" id="tab-number" data-mode="number" aria-selected="true" aria-controls="p-number" data-t="m_number">Number</button>
+    <button type="button" role="tab" id="tab-draw" data-mode="draw" aria-selected="false" aria-controls="p-draw" data-t="m_draw">Draw</button>
+    <button type="button" role="tab" id="tab-list" data-mode="list" aria-selected="false" aria-controls="p-list" data-t="m_list">List</button>
+    <button type="button" role="tab" id="tab-ticket" data-mode="ticket" aria-selected="false" aria-controls="p-ticket" data-t="m_ticket">Ticket</button>
+    <button type="button" role="tab" id="tab-wheel" data-mode="wheel" aria-selected="false" aria-controls="p-wheel" data-t="m_wheel">Wheel</button>
+  </div>
+
+  <!-- Number -->
+  <section class="panel" id="p-number" role="tabpanel" aria-labelledby="tab-number">
+    <div class="fields">
+      <label class="fld"><span data-t="min">Min</span><input id="n-min" type="number" step="1" value="1"></label>
+      <label class="fld"><span data-t="max">Max</span><input id="n-max" type="number" step="1" value="100"></label>
+      <label class="fld"><span data-t="count">How many</span><input id="n-n" type="number" step="1" min="1" value="1"></label>
+    </div>
+    <div class="row">
+      <button class="tg" id="n-dup" type="button" aria-pressed="false" data-t="dup">Allow repeats</button>
+      <button class="tg" id="n-sort" type="button" aria-pressed="false" data-t="sort">Sort</button>
+    </div>
+    <details class="more" id="n-more"><summary data-t="more">More options</summary><div class="fields">
+      <label class="fld wide"><span data-t="exclude">Exclude</span><input id="n-ex" type="text" autocomplete="off" placeholder="13, 20-25" data-tp="exHint"></label>
+      <label class="fld"><span data-t="step">Step</span><input id="n-step" type="number" step="1" min="1" value="1"></label>
+    </div></details>
+    <p class="err" id="n-err" role="alert" hidden></p>
+    <button class="go wide" id="n-go" type="button" data-t="pick">Pick</button>
+    <div class="out idle" id="n-out" aria-live="polite"><span data-t="tapPick">Tap Pick</span></div>
+  </section>
+
+  <!-- Draw (tombola) -->
+  <section class="panel" id="p-draw" role="tabpanel" aria-labelledby="tab-draw" hidden>
+    <div class="fields">
+      <label class="fld"><span data-t="min">Min</span><input id="d-min" type="number" step="1" value="1"></label>
+      <label class="fld"><span data-t="max">Max</span><input id="d-max" type="number" step="1" value="100"></label>
+      <label class="fld wide"><span data-t="exclude">Exclude</span><input id="d-ex" type="text" autocomplete="off" placeholder="13, 20-25" data-tp="exHint"></label>
+    </div>
+    <p class="note" id="d-locked" data-t="locked" hidden>Start a new draw to change the range.</p>
+    <p class="err" id="d-err" role="alert" hidden></p>
+    <div class="row">
+      <button class="go" id="d-go" type="button" data-t="draw">Draw</button>
+      <label class="fld" style="width:5.5rem"><span data-t="count">How many</span><input id="d-n" type="number" step="1" min="1" value="3"></label>
+      <button class="ghost" id="d-gon" type="button">Draw 3</button>
+    </div>
+    <p class="cnt" id="d-cnt" aria-live="polite"></p>
+    <div class="out" id="d-out"><div class="lastball" id="d-last"></div></div>
+    <div class="dhead">
+      <h2 data-t="drawnTitle">Drawn</h2>
+      <div class="seg" role="group" aria-label="Order" data-ta="orderLbl"><button type="button" id="d-ord" aria-pressed="true" data-t="order">Order</button><button type="button" id="d-srt" aria-pressed="false" data-t="sorted">Sorted</button></div>
+    </div>
+    <ol class="balls" id="d-list" aria-label="Drawn" data-ta="drawnTitle"></ol>
+    <p class="note" id="d-none" data-t="noneDrawn">Nothing drawn yet</p>
+    <div class="row">
+      <button class="ghost" id="d-undoCancel" type="button" data-t="cancel" hidden>Cancel</button>
+      <button class="ghost" id="d-undo" type="button" data-t="undo">Undo last</button>
+      <button class="ghost" id="d-resetCancel" type="button" data-t="cancel" hidden>Cancel</button>
+      <button class="chief-btn--danger-small" id="d-reset" type="button" data-t="newDraw">New draw</button>
+    </div>
+  </section>
+
+  <!-- List -->
+  <section class="panel" id="p-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+    <label class="fld"><span data-t="items">Items</span><textarea id="l-text" rows="7" autocomplete="off" spellcheck="false" placeholder="One item per line" data-tp="itemsPh"></textarea></label>
+    <div class="row">
+      <p class="cnt" id="l-cnt"></p>
+      <button class="tg" id="l-dupk" type="button" aria-pressed="false" data-t="keepDup">Keep duplicates</button>
+    </div>
+    <p class="err" id="l-err" role="alert" hidden></p>
+    <div class="row">
+      <button class="go" id="l-one" type="button" data-t="pickOne">Pick one</button>
+      <button class="ghost" id="l-shuf" type="button" data-t="shuffle">Shuffle</button>
+    </div>
+    <div class="row">
+      <label class="fld" style="width:5.5rem"><span data-t="count">How many</span><input id="l-n" type="number" step="1" min="1" value="2"></label>
+      <button class="ghost" id="l-pn" type="button">Pick 2</button>
+    </div>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Teams" data-ta="teams"><button type="button" id="l-tk" aria-pressed="true" data-t="teamCount">Teams</button><button type="button" id="l-ts" aria-pressed="false" data-t="teamSize">Team size</button></div>
+      <input id="l-tv" type="number" step="1" min="1" value="2" style="width:5rem" aria-label="Number of teams" data-ta="teamCount">
+      <button class="ghost" id="l-teams" type="button" data-t="makeTeams">Make teams</button>
+    </div>
+    <div class="out idle" id="l-out" aria-live="polite"><span data-t="listIdle">Add items, then pick</span></div>
+  </section>
+
+  <!-- Ticket -->
+  <section class="panel" id="p-ticket" role="tabpanel" aria-labelledby="tab-ticket" hidden>
+    <div class="presets" id="t-presets" role="group" aria-label="Form" data-ta="presets"></div>
+    <details class="more" id="t-ownd"><summary data-t="own">Own preset</summary><div>
+      <div class="ofg">
+        <label class="fld"><span data-t="main">Numbers</span><input id="t-n" type="number" step="1" min="1" value="6"></label>
+        <span class="of" data-t="of">of</span>
+        <label class="fld"><span>&nbsp;</span><input id="t-m" type="number" step="1" min="1" value="42" aria-label="Highest number" data-ta="highest"></label>
+        <span class="of">+</span>
+        <label class="fld"><span data-t="bonus">Bonus</span><input id="t-k" type="number" step="1" min="0" value="0"></label>
+        <span class="of" data-t="of">of</span>
+        <label class="fld"><span>&nbsp;</span><input id="t-l" type="number" step="1" min="0" value="0" aria-label="Highest bonus number" data-ta="highestB"></label>
+      </div>
+      <div class="row" style="margin-top:var(--chief-space-3)"><button class="ghost" id="t-save" type="button" data-t="savePreset">Save preset</button></div>
+    </div></details>
+    <div class="row">
+      <label class="fld" style="width:5.5rem"><span data-t="rows">Rows</span><input id="t-rows" type="number" step="1" min="1" max="20" value="1"></label>
+      <button class="go" id="t-go" type="button" data-t="makeRows">Fill</button>
+    </div>
+    <p class="err" id="t-err" role="alert" hidden></p>
+    <div class="out idle" id="t-out" aria-live="polite"><span data-t="ticketIdle">Choose a form, then Fill</span></div>
+    <p class="note" data-t="ticketNote">Every combination is equally likely.</p>
+  </section>
+
+  <!-- Wheel -->
+  <section class="panel" id="p-wheel" role="tabpanel" aria-labelledby="tab-wheel" hidden>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Slots" data-ta="wheelSrc"><button type="button" id="w-sl" aria-pressed="true" data-t="fromList">From list</button><button type="button" id="w-sr" aria-pressed="false" data-t="fromRange">Range</button></div>
+      <button class="tg" id="w-rm" type="button" aria-pressed="false" data-t="removeAfter">Remove after pick</button>
+    </div>
+    <div class="fields" id="w-range" hidden>
+      <label class="fld"><span data-t="min">Min</span><input id="w-min" type="number" step="1" value="1"></label>
+      <label class="fld"><span data-t="max">Max</span><input id="w-max" type="number" step="1" value="12"></label>
+    </div>
+    <p class="err" id="w-err" role="alert" hidden></p>
+    <div class="row" id="w-alt" hidden><button class="ghost" id="w-usenum" type="button" data-t="useNumber">Use Number</button></div>
+    <div class="wheelbox" id="w-box">
+      <svg class="wheel" id="wheel" viewBox="-105 -105 210 210" role="img" aria-label="Wheel" data-ta="m_wheel">
+        <g class="rot" id="w-rot"></g>
+        <circle class="rim" cx="0" cy="0" r="97"/>
+        <circle class="hub" cx="0" cy="0" r="9"/>
+        <path class="ptr" d="M0,-90 L-8,-104 L8,-104 Z"/>
+      </svg>
+    </div>
+    <button class="go wide" id="w-go" type="button" data-t="spin">Spin</button>
+    <div class="row"><button class="ghost" id="w-reset" type="button" data-t="resetWheel">Reset wheel</button></div>
+    <div class="out idle" id="w-out" aria-live="polite"><span data-t="wheelIdle">Tap Spin</span></div>
+  </section>
+
+  <div class="outbar" id="outbar" hidden>
+    <button class="ghost" id="copy" type="button" data-t="copy">Copy</button>
+    <span class="lbl" data-t="fmt">as</span>
+    <div class="seg" role="group" aria-label="Copy as" data-ta="fmtLbl"><button type="button" data-fmt="comma" aria-pressed="true">1, 2</button><button type="button" data-fmt="lines" aria-pressed="false" data-t="fmtLines">Lines</button><button type="button" data-fmt="spaces" aria-pressed="false">1 2</button></div>
+    <button class="ghost" id="share" type="button" data-t="share">Share</button>
+    <button class="ghost" id="full" type="button" data-t="full">Full screen</button>
+  </div>
+
+  <section class="hist" aria-labelledby="h-title">
+    <div class="hhead">
+      <h2 id="h-title" data-t="history">History</h2>
+      <div class="row"><button class="ghost" id="h-clearCancel" type="button" data-t="cancel" hidden>Cancel</button><button class="chief-btn--danger-small" id="h-clear" type="button" data-t="clear">Clear</button></div>
+    </div>
+    <ol class="hlist" id="h-list" data-empty="No results yet"></ol>
+  </section>
+  <details class="howto-d" id="howto-d"><summary data-t="howto">How to play</summary><div id="howto-d-body"></div></details>
+  <p class="sr" id="say" aria-live="polite"></p>
+</main>
+<!-- How to play: the ONE source (EN in the text, NL in data-nl). The ?-sheet and the <details> both clone this list. -->
+<template id="howto-src">
+<ul class="howto">
+  <li data-nl="Getal kiest één of meer gehele getallen tussen Min en Max. Met Dubbels toestaan kan een getal meer dan eens voorkomen; Sorteren zet de uitkomst op volgorde.">Number picks one or more whole numbers between Min and Max. Allow repeats lets a number come up more than once; Sort puts the result in order.</li>
+  <li data-nl="Meer opties: Uitsluiten slaat getallen en reeksen over (13, 20-25), Stap houdt elk n-de getal vanaf Min (2 = om de twee). Negatieve getallen kunnen ook.">More options: Exclude skips numbers and ranges (13, 20-25), Step keeps every n-th number from Min (2 = every other number). Negative numbers work too.</li>
+  <li data-nl="Trekking is een tombola: elk getal komt er één keer uit. Je trekking blijft bewaard op dit toestel, dus herladen kost niets. Ongedaan maken neemt het laatste getal terug; Nieuwe trekking begint opnieuw.">Draw is a raffle: every number comes out once. Your draw is saved on this device, so a reload loses nothing. Undo last takes back the last number; New draw starts over.</li>
+  <li data-nl="Lijst kiest uit je eigen items, één per regel: één item, meerdere zonder herhaling, een nieuwe volgorde of eerlijke teams (de teams verschillen hoogstens één).">List picks from your own items, one per line: one item, several without repeats, a new order or fair teams (team sizes differ by at most one).</li>
+  <li data-nl="Formulier vult rijen zoals op een loterijformulier, elke rij gesorteerd, met de bonusgetallen apart. Elke combinatie is even waarschijnlijk.">Ticket fills rows like a lottery form, each row sorted, with the bonus numbers apart. Every combination is equally likely.</li>
+  <li data-nl="Rad draait je lijst of een reeks van hoogstens 50 vakken. De uitkomst ligt vast voor het rad begint te draaien; Verwijderen na keuze haalt het gekozen vak eraf.">Wheel spins your list or a range of up to 50 slots. The result is fixed before the wheel starts turning; Remove after pick takes the chosen slot off.</li>
+  <li data-nl="Kopiëren en Delen geven de uitkomst als tekst. Een gedeelde link bevat enkel je instellingen, nooit de uitkomst of je lijst. Volledig scherm toont het laatste getal groot.">Copy and Share give the result as text. A shared link only carries your settings, never the result or your list. Full screen shows the last number big.</li>
+  <li data-nl="De getallen komen uit de cryptografische toevalsgenerator van je browser. Er wordt niets verstuurd.">Numbers come from your browser's cryptographic random generator. Nothing is sent anywhere.</li>
+</ul>
+</template>
+<div id="help" class="chief-sheet" hidden>
+  <div class="chief-sheet__box" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="chief-sheet__head"><h2 id="help-title" data-t="howto">How to play</h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close" data-ta="close">✕</button></div>
+    <div id="help-body"></div>
+    <div class="sheet-opts"><button class="tg" id="anim-tg" type="button" aria-pressed="true" data-t="anim">Animations</button></div>
+    <!-- UPDLINK:START -->
+    <a id="upd-link" class="chief-upd-link" href="/pick/updates/"><span data-l="en">What&#39;s new</span><span data-l="nl">Wat is er nieuw</span></a>
+    <script src="../assets/updates/updates.js" data-game="pick" data-latest="2026-12-09" defer></script>
+    <!-- UPDLINK:END -->
+  </div>
+</div>
+<!-- CHIEF-FOOTER:START -->
+<!-- GENERATED by chief_brand_sync_engine.py — bron chief-assets brand/footer/chief-footer.html sha256:947c95965fb5 cfg:bb4961e4 — NIET MET DE HAND BEWERKEN -->
+<footer class="chief-footer">
+  <div class="cf-inner">
+    <p class="cf-line"><span id="pick-foot">Numbers come from your browser&#x27;s cryptographic random generator. Your lists, draw and history stay on this device.</span></p>
+    <nav class="cf-links" aria-label="Footer"><a href="https://chiefke.com" rel="noopener">More tools → chiefke.com</a></nav>
+    <nav class="cf-links cf-legal" aria-label="Legal and contact"><a href="https://chiefke.com/privacy/">Privacy</a><a href="https://chiefke.com/terms/">Terms</a><a href="mailto:info@chiefke.com">info@chiefke.com</a><a href="https://x.com/ChiefXBelgium" target="_blank" rel="noopener" aria-label="@ChiefXBelgium on X"><span aria-hidden="true">𝕏</span> @ChiefXBelgium</a><a href="https://www.facebook.com/playchiefgames" target="_blank" rel="noopener">Facebook</a></nav>
+    <p class="cf-meta"><span class="cf-grp">© 2026 ChiefPick</span><span class="cf-sep" aria-hidden="true"> · </span><span class="cf-grp">Made in Belgium</span></p>
+  </div>
+</footer>
+<!-- CHIEF-FOOTER:END -->
+
+<div class="focus" id="focus" hidden role="dialog" aria-label="Full screen" data-ta="full">
+  <button class="fx" id="f-close" type="button" aria-label="Close full screen" data-ta="closeFull">✕</button>
+  <div class="fbig idle" id="f-big" aria-live="polite"></div>
+  <p class="fcnt" id="f-cnt"></p>
+  <ol class="fl" id="f-last"></ol>
+  <button class="go" id="f-go" type="button">Pick</button>
+</div>
+
+<script>
+/* ChiefPickRNG — de RNG-kern (apart testbaar, geen DOM). Enkel crypto.getRandomValues; nooit een niet-cryptografische bron, nooit modulo zonder
+   rejection. Bereik begrensd tot ±Number.MAX_SAFE_INTEGER en een spanwijdte ≤ 2^53. Fouten = RangeError met een code in .code. */
+window.ChiefPickRNG=(function(){
+"use strict";
+var MAXS=Number.MAX_SAFE_INTEGER,TWO32=4294967296,TWO53=9007199254740992,buf=new Uint32Array(2);
+function E(code,n){var e=new RangeError(code);e.code=code;if(n!==undefined)e.n=n;return e}
+function u32(){crypto.getRandomValues(buf);return buf[0]}
+/* uniform geheel getal in [0, n), 1 ≤ n ≤ 2^53: één woord (n ≤ 2^32) of twee woorden (21 + 32 bits = 53 bits), telkens met
+   rejection boven het grootste veelvoud van n (lim = 2^k − (2^k mod n), exact in doubles) */
+function below(n){
+  if(!(Number.isInteger(n)&&n>=1&&n<=TWO53))throw E("e_span");
+  if(n===1)return 0;
+  var x,lim;
+  if(n<=TWO32){lim=TWO32-(TWO32%n);do{x=u32()}while(x>=lim);return x%n}
+  lim=TWO53-(TWO53%n);
+  do{crypto.getRandomValues(buf);x=(buf[0]&0x1fffff)*TWO32+buf[1]}while(x>=lim);
+  return x%n;
+}
+function checkInt(v){if(!Number.isInteger(v))throw E("e_int");if(v<-MAXS||v>MAXS)throw E("e_big")}
+function randInt(min,max){checkInt(min);checkInt(max);if(min>max)throw E("e_order");if(max-min>TWO53-1)throw E("e_span");return min+below(max-min+1)}
+/* uitsluiten: "13, 20-25, -5--3" → [[a,b], …] (waarden); rommel → e_ex */
+function parseEx(s){
+  s=String(s||"").replace(/[‒-―−]/g,"-");
+  if(s.length>2000)throw E("e_ex");
+  var out=[],rx=/(-?\d+)(?:\s*(?:\.\.|-)\s*(-?\d+))?/g,m,rest=s.replace(rx,function(t){return " "});
+  if(/[^\s,;]/.test(rest))throw E("e_ex");
+  while((m=rx.exec(s))){
+    var a=Number(m[1]),b=m[2]!==undefined?Number(m[2]):a;
+    if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b))throw E("e_ex");
+    if(a>b){var t=a;a=b;b=t}
+    out.push([a,b]);if(out.length>1000)throw E("e_ex");
+  }
+  return out;
+}
+function merge(iv){
+  iv=iv.slice().sort(function(x,y){return x[0]-y[0]});var out=[];
+  for(var i=0;i<iv.length;i++){var c=iv[i],l=out[out.length-1];if(l&&c[0]<=l[1]+1){if(c[1]>l[1])l[1]=c[1]}else out.push([c[0],c[1]])}
+  return out;
+}
+/* kandidaten min, min+step, … ≤ max, min de uitgesloten waarden. Indexruimte k = 0 … count−1; uitsluitingen als k-intervallen. */
+function cands(min,max,opt){
+  opt=opt||{};var step=opt.step===undefined?1:opt.step;
+  checkInt(min);checkInt(max);if(min>max)throw E("e_order");
+  if(!(Number.isInteger(step)&&step>=1&&step<=TWO53))throw E("e_step");
+  if(max-min>TWO53-1)throw E("e_span");
+  var count=Math.floor((max-min)/step)+1,ex=[],src=typeof opt.exclude==="string"?parseEx(opt.exclude):(opt.exclude||[]);
+  src.forEach(function(r){
+    var a=Math.max(r[0],min),b=Math.min(r[1],max);if(a>b)return;
+    var s=Math.ceil((a-min)/step),e=Math.floor((b-min)/step);if(s<=e)ex.push([s,e]);
+  });
+  ex=merge(ex);var n=count;ex.forEach(function(r){n-=r[1]-r[0]+1});
+  return {min:min,max:max,step:step,count:count,ex:ex,size:n};
+}
+/* j-de vrije index (0 ≤ j < aantal vrij) → k, langs gesorteerde disjuncte geblokkeerde k-intervallen */
+function skip(j,iv){var k=j;for(var i=0;i<iv.length;i++){if(iv[i][0]<=k)k+=iv[i][1]-iv[i][0]+1;else break}return k}
+function value(c,k){return c.min+k*c.step}
+function at(c,j){return value(c,skip(j,c.ex))}
+var SMALL=100000;
+/* zonder teruglegging: klein aantal kandidaten → Fisher-Yates op de kandidaten (enkel de eerste n plaatsen);
+   groot aantal met kleine n → rejection met een Set (nooit een array van het hele bereik) */
+function sampleUnique(min,max,n,opt){
+  var c=cands(min,max,opt);
+  if(!(Number.isInteger(n)&&n>=1))throw E("e_n");
+  if(n>c.size)throw E("e_few",c.size);
+  var out=[],i;
+  if(c.size<=SMALL){
+    var a=new Array(c.size);for(i=0;i<c.size;i++)a[i]=i;
+    for(i=0;i<n;i++){var j=i+below(c.size-i),t=a[i];a[i]=a[j];a[j]=t;out.push(at(c,a[i]))}
+    sampleUnique.last="fy";
+  }else{
+    if(n>c.size/2)throw E("e_few",Math.floor(c.size/2));        // onbereikbaar met de UI-grens (n ≤ 1000), vangnet
+    var seen=new Set();
+    while(out.length<n){var r=below(c.size);if(!seen.has(r)){seen.add(r);out.push(at(c,r))}}
+    sampleUnique.last="set";
+  }
+  return out;
+}
+function sampleWithRepeats(min,max,n,opt){
+  var c=cands(min,max,opt);
+  if(!(Number.isInteger(n)&&n>=1))throw E("e_n");
+  if(c.size<1)throw E("e_none");
+  var out=[];for(var i=0;i<n;i++)out.push(at(c,below(c.size)));return out;
+}
+function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=below(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pick(arr){if(!arr.length)throw E("e_none");return arr[below(arr.length)]}
+/* tombola: één trekking uit de pot = kandidaten min uitsluitingen min de al getrokken waarden (drawn = waarden, stap 1).
+   Exact uniform: index j over het resterende aantal, gemapt langs alle geblokkeerde intervallen. */
+function drawFrom(c,drawnKs){
+  var blocked=merge(c.ex.concat(drawnKs.map(function(k){return [k,k]})));
+  var free=c.count;blocked.forEach(function(r){free-=r[1]-r[0]+1});
+  if(free<1)throw E("e_none");
+  return value(c,skip(below(free),blocked));
+}
+/* teams: eerlijk verdeeld (verschil ≤ 1) na een Fisher-Yates-shuffle */
+function teams(items,k){var a=shuffle(items),t=[];for(var i=0;i<k;i++)t.push([]);a.forEach(function(x,i){t[i%k].push(x)});return t}
+return {below:below,randInt:randInt,parseEx:parseEx,cands:cands,sampleUnique:sampleUnique,sampleWithRepeats:sampleWithRepeats,
+        shuffle:shuffle,pick:pick,drawFrom:drawFrom,teams:teams,at:at,MAXS:MAXS};
+})();
+</script>
+<script>
+(()=>{
+"use strict";
+const R=window.ChiefPickRNG;
+const $=id=>document.getElementById(id);
+const LS_LANG="chiefke.lang",K_DRAW="chiefpick.draw",K_LIST="chiefpick.list",K_PRESETS="chiefpick.presets",K_ANIM="chiefpick.anim",
+      K_HIST="chiefpick.history",K_COPY="chiefpick.copy";
+const SHARE_BASE="https://chiefke.com/pick/";
+const MODES=["number","draw","list","ticket","wheel"];
+const NMAX=1000,LMAX=1000,DRAWMAX=10000,DRAWN_STEP=100,HMAX=50,WMAX=50,ROWMAX=20,PMAX=10,ROLL_MS=1200,ROLL_CAP=1500,SPIN_MS=3600,SPIN_CAP=4000;
+const PRESETS=[{id:"6-45",n:6,m:45},{id:"5-50-2-12",n:5,m:50,k:2,l:12},{id:"6-49",n:6,m:49},{id:"5-50",n:5,m:50}];
+const T={
+  en:{h1:"Random number generator",lead:"Pick numbers, run a raffle draw, choose from a list, split teams or spin a wheel.",
+      modes:"Mode",m_number:"Number",m_draw:"Draw",m_list:"List",m_ticket:"Ticket",m_wheel:"Wheel",
+      min:"Min",max:"Max",count:"How many",dup:"Allow repeats",sort:"Sort",more:"More options",exclude:"Exclude",exHint:"13, 20-25",step:"Step",
+      pick:"Pick",tapPick:"Tap Pick",draw:"Draw",drawN:"Draw {n}",drawCount:"{a} of {b} drawn · {c} left",drawAll:"All {b} drawn",
+      undo:"Undo last",undoArm:"Tap again — undo {n}",newDraw:"New draw",newArm:"Tap again — new draw",cancel:"Cancel",
+      locked:"Start a new draw to change the range.",order:"Order",sorted:"Sorted",orderLbl:"Order",drawnTitle:"Drawn",noneDrawn:"Nothing drawn yet",
+      items:"Items",itemsPh:"One item per line",nItems:"{n} items",nItem1:"1 item",keepDup:"Keep duplicates",pickOne:"Pick one",pickN:"Pick {n}",
+      shuffle:"Shuffle",teams:"Teams",teamCount:"Teams",teamSize:"Team size",teamCountL:"Number of teams",teamSizeL:"Players per team",makeTeams:"Make teams",team:"Team {n}",
+      listIdle:"Add items, then pick",presets:"Form",own:"Own preset",main:"Numbers",of:"of",bonus:"Bonus",highest:"Highest number",highestB:"Highest bonus number",
+      savePreset:"Save preset",removePreset:"Remove preset {p}",rows:"Rows",makeRows:"Fill",ticketIdle:"Choose a form, then Fill",ticketNote:"Every combination is equally likely.",
+      wheelSrc:"Slots",fromList:"From list",fromRange:"Range",removeAfter:"Remove after pick",spin:"Spin",resetWheel:"Reset wheel",wheelIdle:"Tap Spin",
+      wheelEmpty:"Add at least 2 items in List, or choose a range.",wheelMax:"Too many slots for the wheel (max {n}). Use Number instead.",useNumber:"Use Number",
+      copy:"Copy",copied:"Copied ✓",copyFail:"Couldn't copy",share:"Share",full:"Full screen",closeFull:"Close full screen",fmt:"as",fmtLbl:"Copy as",fmtLines:"Lines",
+      history:"History",histEmpty:"No results yet",clear:"Clear",clearArm:"Tap again — clear history",
+      howto:"How to play",home:"All games",language:"Language",close:"Close",anim:"Animations",toDice:"Roll ChiefDice",
+      foot:"Numbers come from your browser's cryptographic random generator. Your lists, draw and history stay on this device.",
+      e_int:"Enter whole numbers.",e_order:"Min must not be greater than max.",e_big:"Keep numbers between −9007199254740991 and 9007199254740991.",
+      e_span:"This range is too large.",e_ex:"Couldn't read the exclude list. Use numbers and ranges like 13, 20-25.",e_step:"Step must be a whole number of 1 or more.",
+      e_n:"How many must be between 1 and {n}.",e_few:"Only {n} numbers are available. Allow repeats or pick fewer.",e_none:"No numbers left in this range.",
+      e_list:"Add at least {n} items.",e_listMax:"Up to {n} items, one per line.",e_teams:"Choose between 2 and {n} teams.",e_size:"Team size must be between 1 and {n}.",
+      e_rows:"Rows must be between 1 and {n}.",e_preset:"Check the form: N of M with 1 ≤ N ≤ 20 and N ≤ M ≤ 99, bonus K of L with K ≤ L ≤ 99 (K up to 5).",
+      e_drawMax:"This draw holds at most {n} numbers. Start a new draw.",e_presets:"Up to {n} own presets."},
+  nl:{h1:"Willekeurige getallen",lead:"Kies getallen, hou een tombola, kies uit een lijst, maak teams of draai aan het rad.",
+      modes:"Modus",m_number:"Getal",m_draw:"Trekking",m_list:"Lijst",m_ticket:"Formulier",m_wheel:"Rad",
+      min:"Min",max:"Max",count:"Hoeveel",dup:"Dubbels toestaan",sort:"Sorteren",more:"Meer opties",exclude:"Uitsluiten",exHint:"13, 20-25",step:"Stap",
+      pick:"Kies",tapPick:"Tik op Kies",draw:"Trek",drawN:"Trek {n}",drawCount:"{a} van {b} getrokken · nog {c}",drawAll:"Alle {b} getrokken",
+      undo:"Ongedaan maken",undoArm:"Tik nog eens — {n} terugnemen",newDraw:"Nieuwe trekking",newArm:"Tik nog eens — nieuwe trekking",cancel:"Annuleren",
+      locked:"Begin een nieuwe trekking om het bereik te wijzigen.",order:"Volgorde",sorted:"Gesorteerd",orderLbl:"Volgorde",drawnTitle:"Getrokken",noneDrawn:"Nog niets getrokken",
+      items:"Items",itemsPh:"Eén item per regel",nItems:"{n} items",nItem1:"1 item",keepDup:"Dubbels houden",pickOne:"Kies één",pickN:"Kies {n}",
+      shuffle:"Schudden",teams:"Teams",teamCount:"Teams",teamSize:"Teamgrootte",teamCountL:"Aantal teams",teamSizeL:"Spelers per team",makeTeams:"Maak teams",team:"Team {n}",
+      listIdle:"Voeg items toe en kies",presets:"Formulier",own:"Eigen formulier",main:"Getallen",of:"uit",bonus:"Bonus",highest:"Hoogste getal",highestB:"Hoogste bonusgetal",
+      savePreset:"Formulier bewaren",removePreset:"Formulier {p} verwijderen",rows:"Rijen",makeRows:"Vul in",ticketIdle:"Kies een formulier en tik op Vul in",ticketNote:"Elke combinatie is even waarschijnlijk.",
+      wheelSrc:"Vakken",fromList:"Uit lijst",fromRange:"Bereik",removeAfter:"Verwijderen na keuze",spin:"Draai",resetWheel:"Rad herstellen",wheelIdle:"Tik op Draai",
+      wheelEmpty:"Voeg minstens 2 items toe in Lijst, of kies een bereik.",wheelMax:"Te veel vakken voor het rad (max {n}). Gebruik Getal.",useNumber:"Gebruik Getal",
+      copy:"Kopiëren",copied:"Gekopieerd ✓",copyFail:"Kopiëren lukte niet",share:"Delen",full:"Volledig scherm",closeFull:"Volledig scherm sluiten",fmt:"als",fmtLbl:"Kopiëren als",fmtLines:"Regels",
+      history:"Historiek",histEmpty:"Nog geen uitkomsten",clear:"Wissen",clearArm:"Tik nog eens — historiek wissen",
+      howto:"Hoe werkt het",home:"Alle spellen",language:"Taal",close:"Sluiten",anim:"Animaties",toDice:"Gooi met ChiefDice",
+      foot:"De getallen komen uit de cryptografische toevalsgenerator van je browser. Je lijsten, trekking en historiek blijven op dit toestel.",
+      e_int:"Geef gehele getallen in.",e_order:"Min mag niet groter zijn dan max.",e_big:"Blijf tussen −9007199254740991 en 9007199254740991.",
+      e_span:"Dit bereik is te groot.",e_ex:"De uitsluitlijst is niet leesbaar. Gebruik getallen en reeksen zoals 13, 20-25.",e_step:"Stap moet een geheel getal van 1 of meer zijn.",
+      e_n:"Hoeveel moet tussen 1 en {n} liggen.",e_few:"Er zijn maar {n} getallen beschikbaar. Sta dubbels toe of kies er minder.",e_none:"Geen getallen meer over in dit bereik.",
+      e_list:"Voeg minstens {n} items toe.",e_listMax:"Hoogstens {n} items, één per regel.",e_teams:"Kies tussen 2 en {n} teams.",e_size:"Teamgrootte moet tussen 1 en {n} liggen.",
+      e_rows:"Rijen moet tussen 1 en {n} liggen.",e_preset:"Kijk het formulier na: N uit M met 1 ≤ N ≤ 20 en N ≤ M ≤ 99, bonus K uit L met K ≤ L ≤ 99 (K tot 5).",
+      e_drawMax:"Deze trekking bevat hoogstens {n} getallen. Begin een nieuwe trekking.",e_presets:"Hoogstens {n} eigen formulieren."}
+};
+const S={lang:"en",mode:"number",dup:false,sort:false,anim:true,copyFmt:"comma",cur:{},nHist:[],draw:null,drawSorted:false,
+         list:{text:"",keep:false},teamsBy:"count",presets:[],preset:"6-45",wheel:{src:"list",items:[],rot:0,remove:false,spinning:false},rolling:false};
+const RM=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
+const t=(k,n,x)=>{let s=(T[S.lang][k]!==undefined?T[S.lang][k]:T.en[k]);if(n!==undefined)s=String(s).split("{n}").join(n);
+  if(x)for(const key in x)s=String(s).split("{"+key+"}").join(x[key]);return s};
+const fmtN=v=>String(v).replace("-","−");
+const animOn=()=>S.anim&&!RM.matches;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const lsJSON=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+const intOf=s=>{s=String(s).trim();if(!/^-?\d+$/.test(s))return NaN;const v=Number(s);return Number.isSafeInteger(v)?v:NaN};
+function errText(e){if(e&&e.code)return t(e.code,e.n!==undefined?e.n:undefined);return t("e_int")}
+function showErr(id,msg){const p=$(id);if(!msg){p.hidden=true;p.textContent="";return}p.textContent=msg;p.hidden=false}
+function say(txt){$("say").textContent=txt}
+
+/* ---------------------------------------------------------------- taal: geldige ?lang= > localStorage chiefke.lang > en */
+const okLang=v=>v==="en"||v==="nl";
+function urlLang(){try{const m=/[?&]lang=([^&#]*)/.exec(location.search);const v=m?decodeURIComponent(m[1]):null;return okLang(v)?v:null}catch(e){return null}}
+function initLang(){const u=urlLang();if(u){S.lang=u;lsSet(LS_LANG,u);return}const s=lsGet(LS_LANG);if(okLang(s))S.lang=s}
+function setLang(l){
+  if(!okLang(l)||l===S.lang)return;
+  S.lang=l;lsSet(LS_LANG,l);
+  try{if(/[?&]lang=/.test(location.search))history.replaceState(history.state,"",location.pathname+location.search.replace(/([?&]lang=)[^&#]*/,"$1"+l)+location.hash)}catch(e){}
+  paintChrome();renderAll();
+}
+function paintChrome(){
+  document.documentElement.lang=S.lang;
+  document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=t(e.dataset.t)});
+  document.querySelectorAll("[data-ta]").forEach(e=>e.setAttribute("aria-label",t(e.dataset.ta)));
+  document.querySelectorAll("[data-tp]").forEach(e=>e.setAttribute("placeholder",t(e.dataset.tp)));
+  document.querySelectorAll(".chief-lang [data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===S.lang?"true":"false"));
+  const home=$("btn-home");home.setAttribute("aria-label",t("home"));home.title=t("home");
+  $("btn-help").setAttribute("aria-label",t("howto"));
+  $("h-list").dataset.empty=t("histEmpty");
+  const foot=$("pick-foot");if(foot)foot.textContent=t("foot");          // regel in de brand-sync-footer (EN-tekst + id in chief_brand_targets.json)
+  for(const id of ["help-body","howto-d-body"]){
+    const frag=$("howto-src").content.cloneNode(true);
+    if(S.lang==="nl")frag.querySelectorAll("li[data-nl]").forEach(li=>{li.textContent=li.dataset.nl});
+    $(id).replaceChildren(frag);
+  }
+  $("l-tv").setAttribute("aria-label",t(S.teamsBy==="count"?"teamCountL":"teamSizeL"));
+}
+
+/* ---------------------------------------------------------------- modus */
+function setMode(m){
+  if(!MODES.includes(m))return;
+  S.mode=m;
+  MODES.forEach(x=>{$("p-"+x).hidden=x!==m;$("tab-"+x).setAttribute("aria-selected",x===m?"true":"false")});
+  if(m==="wheel")loadWheel(false);
+  paintOut();
+}
+$("modes").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(b)setMode(b.dataset.mode)});
+
+/* ---------------------------------------------------------------- historiek (laatste 50 over alle modi) */
+function loadHist(){const h=lsJSON(K_HIST);return Array.isArray(h)?h.filter(x=>x&&MODES.includes(x.m)&&typeof x.v==="string").slice(0,HMAX).map(x=>({m:x.m,v:x.v.slice(0,400)})):[]}
+function addHist(m,v){const h=loadHist();h.unshift({m,v:String(v).slice(0,400)});lsSet(K_HIST,JSON.stringify(h.slice(0,HMAX)));renderHist()}
+function renderHist(){
+  const h=loadHist(),ol=$("h-list");ol.replaceChildren();
+  h.forEach(x=>{const li=el("li");li.appendChild(el("span","hm",t("m_"+x.m)));li.appendChild(el("span","hv",x.v));ol.appendChild(li)});
+  $("h-clear").disabled=!h.length&&!armed.h;
+}
+
+/* ---------------------------------------------------------------- inline bevestiging (dubbele tik, ARM_MS) */
+const ARM_MS=5000;const armed={};
+function arm(key,btn,cancel,label,labelArmed,action,ok){
+  const b=$(btn),c=cancel?$(cancel):null;
+  const paint=on=>{b.textContent=on?labelArmed():t(label);b.classList.toggle("chief-btn--confirming",on);if(c)c.hidden=!on};
+  const disarm=()=>{if(!armed[key])return;clearTimeout(armed[key]);armed[key]=0;paint(false)};
+  b.addEventListener("click",()=>{
+    if(armed[key]){disarm();action();return}
+    if(ok&&!ok())return;
+    armed[key]=setTimeout(disarm,ARM_MS);paint(true);
+  });
+  if(c)c.addEventListener("click",disarm);
+  return {disarm,repaint:()=>paint(!!armed[key])};
+}
+
+/* ---------------------------------------------------------------- uitvoer: copy / share / full screen */
+function curOut(){return S.cur[S.mode]||null}
+function fmtItems(items){return items.join(S.copyFmt==="lines"?"\n":S.copyFmt==="spaces"?" ":", ")}
+function paintOut(){
+  const c=curOut();$("outbar").hidden=!c;
+  $("full").hidden=!(S.mode==="number"||S.mode==="draw");
+  document.querySelectorAll("[data-fmt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fmt===S.copyFmt?"true":"false"));
+}
+function flash(btn,key){const b=$(btn);b.textContent=t(key);clearTimeout(b._ft);b._ft=setTimeout(()=>{b.textContent=t(b.dataset.t)},1600)}
+function copyText(txt,btn){
+  const fallback=()=>{const ta=el("textarea");ta.value=txt;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+    let ok=false;try{ta.select();ok=document.execCommand("copy")}catch(e){}ta.remove();flash(btn,ok?"copied":"copyFail")};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>flash(btn,"copied"),fallback);return}}catch(e){}
+  fallback();
+}
+$("copy").onclick=()=>{const c=curOut();if(c)copyText(fmtItems(c.items),"copy")};
+document.querySelector(".outbar .seg").addEventListener("click",e=>{const b=e.target.closest("[data-fmt]");if(!b)return;S.copyFmt=b.dataset.fmt;lsSet(K_COPY,S.copyFmt);paintOut()});
+/* deellink = enkel de instellingen van de huidige modus (nooit een resultaat, nooit een lijst) */
+function settingsUrl(){
+  const p=new URLSearchParams();p.set("mode",S.mode);
+  const add=(k,v)=>{if(v!==""&&v!==undefined&&v!==null)p.set(k,String(v))};
+  if(S.mode==="number"){add("min",$("n-min").value.trim());add("max",$("n-max").value.trim());add("n",$("n-n").value.trim());
+    add("dup",S.dup?1:0);add("sort",S.sort?1:0);const ex=$("n-ex").value.trim();if(ex)add("ex",ex);const st=$("n-step").value.trim();if(st&&st!=="1")add("step",st)}
+  else if(S.mode==="draw"){add("min",$("d-min").value.trim());add("max",$("d-max").value.trim());const ex=$("d-ex").value.trim();if(ex)add("ex",ex)}
+  else if(S.mode==="list"){add("n",$("l-n").value.trim())}
+  else if(S.mode==="ticket"){add("preset",S.preset)}
+  else if(S.mode==="wheel"&&S.wheel.src==="range"){add("min",$("w-min").value.trim());add("max",$("w-max").value.trim())}
+  if(S.lang==="nl")p.set("lang","nl");
+  return SHARE_BASE+"?"+p.toString();
+}
+$("share").onclick=()=>{
+  const c=curOut();if(!c)return;const txt=fmtItems(c.items),url=settingsUrl();
+  if(navigator.share){navigator.share({title:"ChiefPick",text:txt,url}).catch(()=>{});return}
+  copyText(txt+"\n"+url,"share");
+};
+
+/* ---------------------------------------------------------------- ballen (balstijl ChiefBingo, tekst in viewBox-eenheden) */
+const SVGNS="http://www.w3.org/2000/svg";
+function ball(v,bonus){
+  const s=document.createElementNS(SVGNS,"svg");s.setAttribute("viewBox","0 0 100 100");s.setAttribute("class","bsv"+(bonus?" bonus":""));
+  s.setAttribute("aria-hidden","true");s.setAttribute("focusable","false");
+  const c=(cls,r,w)=>{const e=document.createElementNS(SVGNS,"circle");e.setAttribute("class",cls);e.setAttribute("cx","50");e.setAttribute("cy","50");e.setAttribute("r",r);e.setAttribute("stroke-width",w);s.appendChild(e)};
+  c("b-face",48,1.5);c("b-ring",44,5);c("b-dim",37.5,2.5);
+  const txt=fmtN(v),len=txt.length,tx=document.createElementNS(SVGNS,"text");
+  tx.setAttribute("class",len<=2?"bn2":len===3?"bn3":len===4?"bn4":len<=6?"bn6":"bn9");tx.setAttribute("x","50");tx.setAttribute("y","51");tx.textContent=txt;s.appendChild(tx);
+  return s;
+}
+function ballLi(v,cls,bonus){const li=el("li",cls);li.appendChild(ball(v,bonus));li.setAttribute("aria-label",String(v));return li}
+
+/* ---------------------------------------------------------------- Number + roller (resultaat ligt vast vóór de animatie) */
+let rollT=0;
+function readNumber(){
+  const min=intOf($("n-min").value),max=intOf($("n-max").value),n=intOf($("n-n").value),st=$("n-step").value.trim()===""?1:intOf($("n-step").value);
+  if(Number.isNaN(min)||Number.isNaN(max)){const e=new RangeError();e.code=(/^-?\d+$/.test($("n-min").value.trim())&&/^-?\d+$/.test($("n-max").value.trim()))?"e_big":"e_int";throw e}
+  if(Number.isNaN(n)||n<1||n>NMAX){const e=new RangeError();e.code="e_n";e.n=NMAX;throw e}
+  if(Number.isNaN(st)||st<1){const e=new RangeError();e.code="e_step";throw e}
+  return {min,max,n,step:st,exclude:$("n-ex").value};
+}
+function pickNumber(){
+  if(S.rolling)return false;
+  let o,vals;
+  try{o=readNumber();vals=S.dup?R.sampleWithRepeats(o.min,o.max,o.n,{step:o.step,exclude:o.exclude}):R.sampleUnique(o.min,o.max,o.n,{step:o.step,exclude:o.exclude})}
+  catch(e){showErr("n-err",errText(e));return false}
+  showErr("n-err","");
+  if(S.sort)vals=vals.slice().sort((a,b)=>a-b);
+  S.cur.number={items:vals.map(String),vals};
+  S.nHist.unshift(vals.length===1?vals[0]:vals.join(", "));S.nHist.length=Math.min(S.nHist.length,6);
+  addHist("number",vals.join(", "));
+  showNumber(vals,true);paintOut();paintFocus();
+  return true;
+}
+function showNumber(vals,fresh){
+  const out=$("n-out");clearTimeout(rollT);S.rolling=false;$("n-go").disabled=false;out.classList.remove("idle");out.replaceChildren();
+  if(vals.length===1){
+    const txt=fmtN(vals[0]),rl=el("div","roller");out.appendChild(rl);
+    if(!fresh||!animOn()){rl.textContent=txt;say(txt);return}
+    S.rolling=true;$("n-go").disabled=true;
+    const strips=[];[...txt].forEach((ch,i)=>{
+      if(!/\d/.test(ch)){rl.appendChild(el("span","sgn",ch));return}
+      const col=el("span","col"),st=el("span","strip"),d=+ch,len=10+i*3+d+1,seed=R.below(10);
+      for(let k=0;k<len;k++)st.appendChild(el("span","",String(k===len-1?d:(seed+k)%10)));
+      col.appendChild(st);rl.appendChild(col);strips.push([st,len,i]);
+    });
+    const n=strips.length||1;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>strips.forEach(([st,len,i])=>{
+      st.style.transition="transform "+Math.round(ROLL_MS*(.55+.45*(i+1)/n))+"ms cubic-bezier(.2,.75,.25,1)";
+      st.style.transform="translateY(-"+((len-1)*1.2)+"em)";
+    })));
+    rollT=setTimeout(()=>{rl.replaceChildren();rl.textContent=txt;S.rolling=false;$("n-go").disabled=false;say(txt)},ROLL_CAP);   // harde bovengrens
+  }else{
+    const ol=el("ol","nums"+(fresh&&animOn()?" fade":""));vals.forEach(v=>ol.appendChild(el("li","",fmtN(v))));out.appendChild(ol);say(vals.join(", "));
+  }
+}
+$("n-go").onclick=pickNumber;
+for(const [id,k] of [["n-dup","dup"],["n-sort","sort"]])$(id).onclick=()=>{S[k]=!S[k];$(id).setAttribute("aria-pressed",S[k]?"true":"false")};
+
+/* ---------------------------------------------------------------- Draw (tombola): state in chiefpick.draw = {min,max,ex,drawn[]}
+   De pot = kandidaten min uitsluitingen min drawn (compact: nooit een lijst van de pot zelf). */
+function drawCands(d){return R.cands(d.min,d.max,{exclude:d.ex})}
+function loadDraw(){
+  const d=lsJSON(K_DRAW);
+  if(!d||typeof d!=="object")return null;
+  try{
+    if(!Number.isSafeInteger(d.min)||!Number.isSafeInteger(d.max)||typeof d.ex!=="string"||!Array.isArray(d.drawn))return null;
+    const c=drawCands(d),seen=new Set(),ex=c.ex;
+    const drawn=d.drawn.filter(v=>{if(!Number.isSafeInteger(v)||v<d.min||v>d.max||seen.has(v))return false;const k=v-d.min;
+      if(ex.some(r=>k>=r[0]&&k<=r[1]))return false;seen.add(v);return true}).slice(0,DRAWMAX);
+    return {min:d.min,max:d.max,ex:d.ex,drawn};
+  }catch(e){return null}
+}
+function saveDraw(){if(S.draw)lsSet(K_DRAW,JSON.stringify(S.draw));else lsDel(K_DRAW)}
+function drawFromFields(){
+  const min=intOf($("d-min").value),max=intOf($("d-max").value),ex=$("d-ex").value.trim();
+  if(Number.isNaN(min)||Number.isNaN(max)){const e=new RangeError();e.code="e_int";throw e}
+  const d={min,max,ex,drawn:[]};drawCands(d);return d;
+}
+function drawLeft(d){return drawCands(d).size-d.drawn.length}
+function doDraw(n){
+  if(armed.undo)undoArm.disarm();
+  let d=S.draw;
+  try{if(!d||!d.drawn.length)d=drawFromFields()}catch(e){showErr("d-err",errText(e));return false}
+  const nn=n===undefined?1:n;
+  if(!Number.isInteger(nn)||nn<1||nn>DRAWN_STEP){showErr("d-err",t("e_n",DRAWN_STEP));return false}
+  let c;try{c=drawCands(d)}catch(e){showErr("d-err",errText(e));return false}
+  const left=c.size-d.drawn.length;
+  if(left<1){showErr("d-err",t("e_none"));return false}
+  if(d.drawn.length>=DRAWMAX){showErr("d-err",t("e_drawMax",DRAWMAX));return false}
+  showErr("d-err","");
+  const take=Math.min(nn,left,DRAWMAX-d.drawn.length),got=[];
+  for(let i=0;i<take;i++){const v=R.drawFrom(c,d.drawn.map(x=>x-d.min));d.drawn.push(v);got.push(v)}
+  S.draw=d;saveDraw();
+  addHist("draw",got.join(", "));
+  renderDraw(true);paintFocus();
+  return true;
+}
+function renderDraw(fresh){
+  const d=S.draw,has=!!(d&&d.drawn.length);
+  ["d-min","d-max","d-ex"].forEach(id=>{$(id).disabled=has});
+  $("d-locked").hidden=!has;
+  if(has){$("d-min").value=d.min;$("d-max").value=d.max;$("d-ex").value=d.ex}
+  let total=null,left=null;
+  try{const dd=has?d:drawFromFields();total=drawCands(dd).size;left=total-(has?d.drawn.length:0)}catch(e){}
+  $("d-cnt").textContent=total===null?"":left===0?t("drawAll",undefined,{b:total}):t("drawCount",undefined,{a:has?d.drawn.length:0,b:total,c:left});
+  const last=$("d-last");last.replaceChildren();
+  if(has){const v=d.drawn[d.drawn.length-1],b=ball(v);if(fresh&&animOn())last.classList.add("pop");else last.classList.remove("pop");
+    void last.offsetWidth;last.appendChild(b);last.setAttribute("aria-label",String(v));say(String(v))}
+  $("d-out").hidden=!has;
+  const ol=$("d-list");ol.replaceChildren();
+  if(has){const vals=S.drawSorted?d.drawn.slice().sort((a,b)=>a-b):d.drawn;vals.forEach(v=>ol.appendChild(ballLi(v)))}
+  $("d-none").hidden=has;
+  $("d-ord").setAttribute("aria-pressed",S.drawSorted?"false":"true");$("d-srt").setAttribute("aria-pressed",S.drawSorted?"true":"false");
+  $("d-go").disabled=left===0;$("d-gon").disabled=left===0;
+  $("d-undo").disabled=!has&&!armed.undo;$("d-reset").disabled=!has&&!armed.reset;
+  S.cur.draw=has?{items:d.drawn.map(String),vals:d.drawn}:null;
+  const gn=intOf($("d-n").value);$("d-gon").textContent=t("drawN",Number.isNaN(gn)?"N":gn);
+  paintOut();
+}
+$("d-go").onclick=()=>doDraw(1);
+$("d-gon").onclick=()=>{const n=intOf($("d-n").value);doDraw(Number.isNaN(n)?-1:n)};
+$("d-n").addEventListener("input",()=>{const gn=intOf($("d-n").value);$("d-gon").textContent=t("drawN",Number.isNaN(gn)?"N":gn)});
+["d-min","d-max","d-ex"].forEach(id=>$(id).addEventListener("input",()=>{showErr("d-err","");renderDraw(false)}));
+$("d-ord").onclick=()=>{S.drawSorted=false;renderDraw(false)};
+$("d-srt").onclick=()=>{S.drawSorted=true;renderDraw(false)};
+const undoArm=arm("undo","d-undo","d-undoCancel","undo",()=>t("undoArm",fmtN(S.draw.drawn[S.draw.drawn.length-1])),()=>{
+  if(!S.draw||!S.draw.drawn.length)return;S.draw.drawn.pop();if(!S.draw.drawn.length)S.draw.drawn=[];saveDraw();renderDraw(false);paintFocus();
+},()=>!!(S.draw&&S.draw.drawn.length));
+const resetArm=arm("reset","d-reset","d-resetCancel","newDraw",()=>t("newArm"),()=>{S.draw=null;saveDraw();renderDraw(false);paintFocus()},()=>!!(S.draw&&S.draw.drawn.length));
+
+/* ---------------------------------------------------------------- List: pick one / pick N / shuffle / teams */
+function listItems(){
+  const lines=$("l-text").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(S.list.keep)return lines;
+  const seen=new Set(),out=[];lines.forEach(s=>{const k=s.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(s)}});return out;
+}
+function paintListCount(){const n=listItems().length;$("l-cnt").textContent=n===1?t("nItem1"):t("nItems",n);
+  const pn=intOf($("l-n").value);$("l-pn").textContent=t("pickN",Number.isNaN(pn)?"N":pn)}
+function listGuard(min){const it=listItems();if(it.length>LMAX){showErr("l-err",t("e_listMax",LMAX));return null}if(it.length<min){showErr("l-err",t("e_list",min));return null}showErr("l-err","");return it}
+function showList(items,teams){
+  const out=$("l-out");out.classList.remove("idle");out.replaceChildren();
+  if(teams){const g=el("div","teams"+(animOn()?" fade":""));teams.forEach((tm,i)=>{const s=el("section");s.appendChild(el("h3","",t("team",i+1)));const ol=el("ol");tm.forEach(x=>ol.appendChild(el("li","",x)));s.appendChild(ol);g.appendChild(s)});out.appendChild(g)}
+  else if(items.length===1){out.appendChild(el("div","big"+(animOn()?" fade":""),items[0]))}
+  else{const ol=el("ol","nums txt"+(animOn()?" fade":""));items.forEach(x=>ol.appendChild(el("li","",x)));out.appendChild(ol)}
+  say(teams?teams.map((tm,i)=>t("team",i+1)+": "+tm.join(", ")).join(" · "):items.join(", "));
+  paintOut();
+}
+function listResult(items,teams,hist){S.cur.list={items:teams?teams.map((tm,i)=>t("team",i+1)+": "+tm.join(", ")):items};addHist("list",hist);showList(items,teams)}
+$("l-one").onclick=()=>{const it=listGuard(1);if(!it)return;const v=R.pick(it);listResult([v],null,v)};
+$("l-pn").onclick=()=>{const it=listGuard(1);if(!it)return;const n=intOf($("l-n").value);
+  if(Number.isNaN(n)||n<1||n>it.length){showErr("l-err",t("e_n",it.length));return}
+  const v=R.shuffle(it).slice(0,n);listResult(v,null,v.join(", "))};
+$("l-shuf").onclick=()=>{const it=listGuard(2);if(!it)return;const v=R.shuffle(it);listResult(v,null,v.join(", "))};
+$("l-teams").onclick=()=>{const it=listGuard(2);if(!it)return;const v=intOf($("l-tv").value);let k;
+  if(S.teamsBy==="count"){if(Number.isNaN(v)||v<2||v>it.length){showErr("l-err",t("e_teams",it.length));return}k=v}
+  else{if(Number.isNaN(v)||v<1||v>=it.length){showErr("l-err",t("e_size",it.length-1));return}k=Math.ceil(it.length/v)}
+  const tm=R.teams(it,k);listResult(null,tm,tm.map((x,i)=>t("team",i+1)+": "+x.join(", ")).join(" | "))};
+function setTeamsBy(by){S.teamsBy=by;$("l-tk").setAttribute("aria-pressed",by==="count"?"true":"false");$("l-ts").setAttribute("aria-pressed",by==="size"?"true":"false");
+  $("l-tv").setAttribute("aria-label",t(by==="count"?"teamCountL":"teamSizeL"))}
+$("l-tk").onclick=()=>setTeamsBy("count");$("l-ts").onclick=()=>setTeamsBy("size");
+let listT=0;
+$("l-text").addEventListener("input",()=>{showErr("l-err","");paintListCount();clearTimeout(listT);listT=setTimeout(saveList,300)});
+$("l-n").addEventListener("input",paintListCount);
+$("l-dupk").onclick=()=>{S.list.keep=!S.list.keep;$("l-dupk").setAttribute("aria-pressed",S.list.keep?"true":"false");paintListCount();saveList()};
+function saveList(){lsSet(K_LIST,JSON.stringify({text:$("l-text").value.slice(0,100000),keep:S.list.keep}))}
+function loadList(){const l=lsJSON(K_LIST);if(l&&typeof l.text==="string"){$("l-text").value=l.text.slice(0,100000);S.list.keep=l.keep===true}
+  $("l-dupk").setAttribute("aria-pressed",S.list.keep?"true":"false");paintListCount()}
+
+/* ---------------------------------------------------------------- Ticket: presets "N-M[-K-L]" (ook de vorm van ?preset=) */
+function parsePreset(s){
+  const m=/^(\d{1,2})-(\d{1,2})(?:-(\d{1,2})-(\d{1,2}))?$/.exec(String(s||""));if(!m)return null;
+  const p={n:+m[1],m:+m[2],k:m[3]?+m[3]:0,l:m[4]?+m[4]:0};return validPreset(p)?presetObj(p):null;
+}
+function validPreset(p){return Number.isInteger(p.n)&&Number.isInteger(p.m)&&Number.isInteger(p.k)&&Number.isInteger(p.l)&&p.n>=1&&p.n<=20&&p.m>=p.n&&p.m<=99
+  &&p.k>=0&&p.k<=5&&(p.k===0?p.l===0||p.l>=0:p.l>=p.k&&p.l<=99)}
+function presetObj(p){const k=p.k||0,l=k?p.l:0;return {id:p.n+"-"+p.m+(k?"-"+k+"-"+l:""),n:p.n,m:p.m,k,l}}
+function presetLabel(p){return p.k?p.n+" + "+p.k+" "+t("of")+" "+p.m+" / "+p.l:p.n+" "+t("of")+" "+p.m}
+function allPresets(){return PRESETS.map(presetObj).concat(S.presets)}
+function loadPresets(){const a=lsJSON(K_PRESETS);S.presets=Array.isArray(a)?a.map(x=>typeof x==="string"?parsePreset(x):null).filter(Boolean).slice(0,PMAX):[]}
+function savePresets(){lsSet(K_PRESETS,JSON.stringify(S.presets.map(p=>p.id)))}
+function renderPresets(){
+  const box=$("t-presets");box.replaceChildren();
+  if(!allPresets().some(p=>p.id===S.preset))S.preset=PRESETS[0].id;
+  allPresets().forEach(p=>{
+    const own=!PRESETS.some(q=>presetObj(q).id===p.id);
+    const b=el("button","tg",presetLabel(p));b.type="button";b.dataset.preset=p.id;b.setAttribute("aria-pressed",p.id===S.preset?"true":"false");
+    if(!own){box.appendChild(b);return}
+    const w=el("span","own");w.appendChild(b);
+    const x=el("button","ghost x","✕");x.type="button";x.dataset.rm=p.id;x.setAttribute("aria-label",t("removePreset",undefined,{p:presetLabel(p)}));w.appendChild(x);box.appendChild(w);
+  });
+}
+$("t-presets").addEventListener("click",e=>{
+  const rm=e.target.closest("[data-rm]");if(rm){S.presets=S.presets.filter(p=>p.id!==rm.dataset.rm);savePresets();renderPresets();return}
+  const b=e.target.closest("[data-preset]");if(b){S.preset=b.dataset.preset;renderPresets()}
+});
+$("t-save").onclick=()=>{
+  const p={n:intOf($("t-n").value),m:intOf($("t-m").value),k:intOf($("t-k").value||"0"),l:intOf($("t-l").value||"0")};
+  if(!validPreset(p)||(p.k>0&&!(p.l>=p.k))){showErr("t-err",t("e_preset"));return}
+  const o=presetObj(p);
+  if(!allPresets().some(q=>q.id===o.id)){if(S.presets.length>=PMAX){showErr("t-err",t("e_presets",PMAX));return}S.presets.push(o);savePresets()}
+  showErr("t-err","");S.preset=o.id;renderPresets();
+};
+function ticketRows(p,rows){const out=[];for(let i=0;i<rows;i++){const main=R.sampleUnique(1,p.m,p.n).sort((a,b)=>a-b),bonus=p.k?R.sampleUnique(1,p.l,p.k).sort((a,b)=>a-b):[];out.push({main,bonus})}return out}
+function rowText(r){return r.main.join(" ")+(r.bonus.length?" + "+r.bonus.join(" "):"")}
+$("t-go").onclick=()=>{
+  const rows=intOf($("t-rows").value);if(Number.isNaN(rows)||rows<1||rows>ROWMAX){showErr("t-err",t("e_rows",ROWMAX));return}
+  const p=allPresets().find(q=>q.id===S.preset);if(!p){showErr("t-err",t("e_preset"));return}
+  showErr("t-err","");
+  const res=ticketRows(p,rows);S.cur.ticket={items:res.map(rowText),rows:res,preset:p.id};
+  addHist("ticket",res.map(rowText).join(" | "));
+  renderTicket(true);
+};
+function renderTicket(fresh){
+  const c=S.cur.ticket,out=$("t-out");if(!c)return;out.classList.remove("idle");out.replaceChildren();
+  const ol=el("ol","tix"+(fresh&&animOn()?" fade":""));
+  c.rows.forEach(r=>{const li=el("li");li.setAttribute("aria-label",rowText(r));r.main.forEach(v=>{const s=el("span","bl");s.appendChild(ball(v));li.appendChild(s)});
+    if(r.bonus.length){li.appendChild(el("span","sep"));r.bonus.forEach(v=>{const s=el("span","bl");s.appendChild(ball(v,true));li.appendChild(s)})}ol.appendChild(li)});
+  out.appendChild(ol);say(c.items.join(" · "));paintOut();
+}
+
+/* ---------------------------------------------------------------- Wheel: uitkomst eerst (R.below), hoek eruit berekend */
+function wheelSource(){
+  if(S.wheel.src==="list"){const it=listItems();if(it.length<2)throw Object.assign(new RangeError(),{code:"wheelEmpty"});return it}
+  const min=intOf($("w-min").value),max=intOf($("w-max").value);
+  if(Number.isNaN(min)||Number.isNaN(max))throw Object.assign(new RangeError(),{code:"e_int"});
+  if(min>max)throw Object.assign(new RangeError(),{code:"e_order"});
+  if(max-min+1>WMAX)throw Object.assign(new RangeError(),{code:"wheelMax",n:WMAX});
+  const out=[];for(let v=min;v<=max;v++)out.push(String(v));
+  if(out.length<2)throw Object.assign(new RangeError(),{code:"wheelEmpty"});return out;
+}
+function loadWheel(force){
+  if(S.wheel.spinning)return;
+  let it;$("w-alt").hidden=true;
+  try{it=wheelSource()}catch(e){
+    S.wheel.items=[];drawWheel();showErr("w-err",e.code==="wheelMax"?t("wheelMax",WMAX):e.code==="wheelEmpty"?t("wheelEmpty"):errText(e));
+    $("w-alt").hidden=e.code!=="wheelMax";$("w-go").disabled=true;return}
+  if(it.length>WMAX){S.wheel.items=[];drawWheel();showErr("w-err",t("wheelMax",WMAX));$("w-alt").hidden=false;$("w-go").disabled=true;return}
+  showErr("w-err","");
+  if(force||!S.wheel.loaded||S.wheel.key!==it.join("\n")){S.wheel.items=it.slice();S.wheel.key=it.join("\n");S.wheel.loaded=true;S.wheel.rot=0;S.wheel.win=-1}
+  drawWheel();$("w-go").disabled=S.wheel.items.length<1;
+}
+const pt=(a,r)=>{const x=a*Math.PI/180;return [(r*Math.sin(x)).toFixed(3),(-r*Math.cos(x)).toFixed(3)]};
+function ellip(s,max){const a=[...s];return a.length<=max?s:a.slice(0,Math.max(1,max-1)).join("")+"…"}
+function drawWheel(){
+  const g=$("w-rot"),it=S.wheel.items,n=it.length,r=96;g.replaceChildren();
+  g.style.transition="none";g.style.transform="rotate("+S.wheel.rot+"deg)";
+  if(!n)return;
+  const seg=360/n,tier=n<=8?"wl-l":n<=20?"wl-m":"wl-s",fs=n<=8?9:n<=20?7:5,maxc=Math.max(2,Math.floor((r-16)/(fs*.6)));
+  it.forEach((label,i)=>{
+    let cls=i%4;if(i===n-1&&n%4===1&&n>1)cls=2;
+    let p;
+    if(n===1){p=document.createElementNS(SVGNS,"circle");p.setAttribute("cx","0");p.setAttribute("cy","0");p.setAttribute("r",r)}
+    else{const a0=pt(i*seg,r),a1=pt((i+1)*seg,r);p=document.createElementNS(SVGNS,"path");
+      p.setAttribute("d","M0,0 L"+a0[0]+","+a0[1]+" A"+r+","+r+" 0 "+(seg>180?1:0)+" 1 "+a1[0]+","+a1[1]+" Z")}
+    p.setAttribute("class","w"+cls+" wsl"+(i===S.wheel.win?" win":""));g.appendChild(p);
+    const tx=document.createElementNS(SVGNS,"text"),mid=(i+.5)*seg;
+    tx.setAttribute("class",tier+" t"+cls);tx.setAttribute("x",String(r-7));tx.setAttribute("y","0");
+    tx.setAttribute("transform","rotate("+(mid-90).toFixed(3)+")");tx.textContent=ellip(label,maxc);g.appendChild(tx);
+  });
+}
+/* hoek → vak onder de wijzer (bovenaan): wijzer zit in het wielkader op hoek (−rot) mod 360 */
+function wheelIndexAt(rot,n){const a=((-rot%360)+360)%360;return Math.min(n-1,Math.floor(a/(360/n)))}
+function spinTarget(rot,i,n,off){const seg=360/n,theta=i*seg+off*seg;const base=((-theta-rot)%360+360)%360;return rot+360*5+base}
+function spin(opt){
+  if(S.wheel.spinning)return false;
+  loadWheel(false);const it=S.wheel.items,n=it.length;if(n<1)return false;
+  const i=R.below(n),off=.12+.76*R.below(1000)/1000;                  // uitkomst + plek in het vak liggen vast vóór het draaien
+  const target=spinTarget(S.wheel.rot,i,n,off);
+  S.wheel.win=-1;drawWheel();
+  const g=$("w-rot"),instant=!!(opt&&opt.instant)||!animOn();
+  const id=S.wheel.id=(S.wheel.id||0)+1;                              // een oude transitionend/time-out van een vorige draai telt niet
+  const done=()=>{if(!S.wheel.spinning||S.wheel.id!==id)return;S.wheel.spinning=false;clearTimeout(S.wheel.t);finishSpin(i,target)};
+  S.wheel.spinning=true;$("w-go").disabled=true;
+  if(instant){S.wheel.rot=target;g.style.transform="rotate("+target+"deg)";done();return i}
+  void g.getBoundingClientRect();
+  g.style.transition="transform "+SPIN_MS+"ms cubic-bezier(.12,.62,.16,1)";g.style.transform="rotate("+target+"deg)";
+  g.addEventListener("transitionend",done,{once:true});S.wheel.t=setTimeout(done,SPIN_CAP);      // harde bovengrens 4 s
+  return i;
+}
+function finishSpin(i,target){
+  const it=S.wheel.items,label=it[i];
+  S.wheel.rot=target%360;S.wheel.win=i;S.wheel.last={i,label,landed:wheelIndexAt(target,it.length)};
+  S.cur.wheel={items:[label]};addHist("wheel",label);
+  const out=$("w-out");out.classList.remove("idle");out.replaceChildren(el("div","big"+(animOn()?" fade":""),label));say(label);
+  if(S.wheel.remove&&it.length>1){it.splice(i,1);S.wheel.rot=0;S.wheel.win=-1}
+  drawWheel();$("w-go").disabled=S.wheel.items.length<1;paintOut();
+}
+$("w-go").onclick=()=>spin();
+$("w-reset").onclick=()=>{S.wheel.spinning=false;clearTimeout(S.wheel.t);loadWheel(true)};
+$("w-rm").onclick=()=>{S.wheel.remove=!S.wheel.remove;$("w-rm").setAttribute("aria-pressed",S.wheel.remove?"true":"false")};
+function setWheelSrc(src){S.wheel.src=src;$("w-sl").setAttribute("aria-pressed",src==="list"?"true":"false");$("w-sr").setAttribute("aria-pressed",src==="range"?"true":"false");
+  $("w-range").hidden=src!=="range";loadWheel(true)}
+$("w-sl").onclick=()=>setWheelSrc("list");$("w-sr").onclick=()=>setWheelSrc("range");
+["w-min","w-max"].forEach(id=>$(id).addEventListener("input",()=>loadWheel(true)));
+$("w-usenum").onclick=()=>{$("n-min").value=$("w-min").value;$("n-max").value=$("w-max").value;setMode("number")};
+
+/* ---------------------------------------------------------------- full-screen projectie (Number + Draw) */
+let wake=null,wantWake=false;
+async function lock(){wantWake=true;try{if(!wake&&navigator.wakeLock){const w=await navigator.wakeLock.request("screen");if(!wantWake){w.release().catch(()=>{});return}wake=w;w.addEventListener("release",()=>{if(wake===w)wake=null})}}catch(e){}}
+function unlock(){wantWake=false;if(wake){const w=wake;wake=null;w.release().catch(()=>{})}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&wantWake)lock()});
+function paintFocus(){
+  if($("focus").hidden)return;
+  const big=$("f-big"),last=$("f-last");let main=null,prev=[];
+  if(S.mode==="draw"){const d=S.draw;if(d&&d.drawn.length){main=d.drawn[d.drawn.length-1];prev=d.drawn.slice(-6,-1).reverse()}
+    $("f-cnt").textContent=$("d-cnt").textContent;$("f-go").textContent=t("draw");$("f-go").disabled=$("d-go").disabled}
+  else{if(S.nHist.length){main=S.nHist[0];prev=S.nHist.slice(1,6)}$("f-cnt").textContent="";$("f-go").textContent=t("pick");$("f-go").disabled=false}
+  const txt=main===null?t(S.mode==="draw"?"noneDrawn":"tapPick"):fmtN(main);
+  big.textContent=txt;big.classList.toggle("idle",main===null);big.style.setProperty("--len",Math.max(2,[...txt].length));
+  last.replaceChildren();let mx=2;prev.forEach(v=>{const b=el("b","",fmtN(v));mx=Math.max(mx,String(v).length);const li=el("li");li.appendChild(b);last.appendChild(li)});
+  last.style.setProperty("--len",Math.min(12,mx));
+}
+function openFocus(){$("focus").hidden=false;document.documentElement.classList.add("fopen");paintFocus();lock();
+  const d=document.documentElement;try{const r=d.requestFullscreen?d.requestFullscreen():d.webkitRequestFullscreen&&d.webkitRequestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function closeFocus(){if($("focus").hidden)return;$("focus").hidden=true;document.documentElement.classList.remove("fopen");unlock();
+  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch(e){}}
+const fsGone=()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement&&!$("focus").hidden)closeFocus()};
+document.addEventListener("fullscreenchange",fsGone);document.addEventListener("webkitfullscreenchange",fsGone);
+function focusGo(){if(S.mode==="draw")doDraw(1);else{pickNumber();finishRollNow()}paintFocus()}
+function finishRollNow(){if(S.rolling&&S.cur.number&&S.cur.number.vals.length===1){clearTimeout(rollT);showNumber(S.cur.number.vals,false);$("n-go").disabled=false}}
+$("full").onclick=openFocus;$("f-close").onclick=closeFocus;
+$("focus").addEventListener("click",e=>{if(e.target.closest("button"))return;focusGo()});
+$("f-go").onclick=focusGo;
+
+/* ---------------------------------------------------------------- ?-sheet (onder de kop via --chief-gamebar-h, zoals dice/today) */
+const help=$("help"),helpBtn=$("btn-help");
+function placeHelp(){document.body.style.setProperty("--chief-gamebar-h",Math.max(0,Math.ceil($("hdr").getBoundingClientRect().bottom))+"px")}
+function openHelp(){placeHelp();help.hidden=false;helpBtn.setAttribute("aria-expanded","true");try{$("btn-help-close").focus({preventScroll:true})}catch(e){}}
+function closeHelp(){if(help.hidden)return;help.hidden=true;helpBtn.setAttribute("aria-expanded","false");try{helpBtn.focus({preventScroll:true})}catch(e){}}
+helpBtn.onclick=()=>help.hidden?openHelp():closeHelp();
+$("btn-help-close").onclick=closeHelp;
+help.addEventListener("click",e=>{if(e.target===help)closeHelp()});
+$("btn-home").addEventListener("click",e=>{if(!help.hidden){e.preventDefault();closeHelp()}});
+window.addEventListener("resize",()=>{if(!help.hidden)placeHelp()});
+if(window.ResizeObserver)try{new ResizeObserver(placeHelp).observe($("hdr"))}catch(e){}
+$("anim-tg").onclick=()=>{S.anim=!S.anim;lsSet(K_ANIM,S.anim?"on":"off");$("anim-tg").setAttribute("aria-pressed",S.anim?"true":"false")};
+document.querySelector(".chief-lang").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(b)setLang(b.dataset.lang)});
+document.addEventListener("keydown",e=>{
+  if(!help.hidden){if(e.key==="Escape"){e.preventDefault();closeHelp()}return}
+  if(e.key==="Escape"&&!$("focus").hidden){e.preventDefault();closeFocus();return}
+  if(e.key!==" "&&e.key!=="Enter")return;
+  const tg=e.target;if(tg&&tg.closest&&tg.closest("button,a,input,select,textarea,summary"))return;
+  if(e.repeat)return;
+  if(!$("focus").hidden){e.preventDefault();focusGo();return}
+  if(S.mode==="number"){e.preventDefault();pickNumber()}else if(S.mode==="draw"){e.preventDefault();doDraw(1)}
+});
+
+/* historiek wissen: dubbele tik */
+const histArm=arm("h","h-clear","h-clearCancel","clear",()=>t("clearArm"),()=>{lsDel(K_HIST);renderHist()},()=>loadHist().length>0);
+
+/* ---------------------------------------------------------------- deellink lezen: ongeldige parameters stil negeren */
+function applyUrl(){
+  let q;try{q=new URLSearchParams(location.search)}catch(e){return}
+  const mode=q.get("mode");if(MODES.includes(mode))S.mode=mode;
+  const num=k=>{const v=q.get(k);if(v===null)return null;const n=intOf(v);return Number.isNaN(n)?null:n};
+  const min=num("min"),max=num("max"),okRange=min!==null&&max!==null&&min<=max&&max-min<=9007199254740991;
+  const n=num("n"),step=num("step"),ex=q.get("ex"),dup=q.get("dup"),sort=q.get("sort"),preset=q.get("preset");
+  let exOk=false;if(ex!==null&&ex.length<=200){try{R.parseEx(ex);exOk=true}catch(e){}}
+  if(S.mode==="number"){
+    if(okRange){$("n-min").value=min;$("n-max").value=max}
+    if(n!==null&&n>=1&&n<=NMAX)$("n-n").value=n;
+    if(dup==="1"||dup==="0")S.dup=dup==="1";
+    if(sort==="1"||sort==="0")S.sort=sort==="1";
+    if(exOk){$("n-ex").value=ex;$("n-more").open=true}
+    if(step!==null&&step>=1){$("n-step").value=step;if(step>1)$("n-more").open=true}
+  }else if(S.mode==="draw"){
+    if(!(S.draw&&S.draw.drawn.length)){if(okRange){$("d-min").value=min;$("d-max").value=max}if(exOk)$("d-ex").value=ex}
+  }else if(S.mode==="list"){if(n!==null&&n>=1&&n<=LMAX)$("l-n").value=n}
+  else if(S.mode==="ticket"){const p=parsePreset(preset);if(p){if(!allPresets().some(x=>x.id===p.id)&&S.presets.length<PMAX){S.presets.push(p);savePresets()}S.preset=p.id}}
+  else if(S.mode==="wheel"){if(okRange&&max-min+1<=WMAX){$("w-min").value=min;$("w-max").value=max;S.wheel.src="range"}}
+}
+
+function renderAll(){
+  $("n-dup").setAttribute("aria-pressed",S.dup?"true":"false");$("n-sort").setAttribute("aria-pressed",S.sort?"true":"false");
+  if(S.cur.number)showNumber(S.cur.number.vals,false);
+  renderDraw(false);paintListCount();renderPresets();if(S.cur.ticket)renderTicket(false);
+  if(S.cur.list){/* lijstresultaat blijft staan; teamnamen volgen de taal bij de volgende actie */}
+  renderHist();histArm.repaint();undoArm.repaint();resetArm.repaint();
+  if(S.mode==="wheel")loadWheel(false);
+  setTeamsBy(S.teamsBy);paintOut();paintFocus();
+}
+
+/* test/console-hook (headless-check) */
+window.ChiefPick={rng:R,setMode,pick:pickNumber,draw:doDraw,spin,wheelIndexAt,spinTarget,state:()=>JSON.parse(JSON.stringify({mode:S.mode,cur:S.cur,draw:S.draw,
+  wheel:{items:S.wheel.items,rot:S.wheel.rot,last:S.wheel.last,src:S.wheel.src},lang:S.lang,anim:S.anim,preset:S.preset,presets:S.presets.map(p=>p.id)})),
+  listItems,ticketRows:(id,rows)=>ticketRows(allPresets().find(p=>p.id===id)||parsePreset(id),rows),parsePreset,settingsUrl,lang:()=>S.lang,isRolling:()=>S.rolling};
+
+initLang();
+S.anim=lsGet(K_ANIM)!=="off";$("anim-tg").setAttribute("aria-pressed",S.anim?"true":"false");
+const cf=lsGet(K_COPY);if(cf==="comma"||cf==="lines"||cf==="spaces")S.copyFmt=cf;
+S.draw=loadDraw();if(S.draw&&!S.draw.drawn.length){$("d-min").value=S.draw.min;$("d-max").value=S.draw.max;$("d-ex").value=S.draw.ex;S.draw=null}
+loadPresets();loadList();applyUrl();
+$("w-range").hidden=S.wheel.src!=="range";$("w-sl").setAttribute("aria-pressed",S.wheel.src==="list"?"true":"false");$("w-sr").setAttribute("aria-pressed",S.wheel.src==="range"?"true":"false");
+paintChrome();setMode(S.mode);renderAll();
+})();
+</script>
+</body>
+</html>

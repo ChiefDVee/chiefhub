@@ -67,6 +67,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 input,textarea{width:100%;min-height:var(--chief-tap);padding:0 var(--chief-space-3);background:var(--chief-surface);color:var(--chief-text);
   border:1px solid var(--chief-border);border-radius:var(--chief-radius-sm);font:var(--chief-fs-md) var(--chief-font-body);font-variant-numeric:tabular-nums}
 input:disabled{opacity:.55}
+/* [2026-12-10, K7] Draw: bereik vergrendeld tijdens een trekking = readonly (vangt de tik, bewapent "Start a new draw"), oogt vergrendeld, niet kapot */
+.fields.locked input{color:var(--chief-muted);border-style:dashed;cursor:pointer}
+.fields.locked .fld>span::after{content:" 🔒"}
+/* [2026-12-10, K7] kleine destructieve knoppen van de pagina: rand + tekstkleur zoals de andere actieknoppen; enkel uitgeschakeld oogt uitgeschakeld */
+.app .chief-btn--danger-small{color:var(--chief-text)}
+.app .chief-btn--danger-small:disabled{opacity:.4;cursor:default}
 textarea{padding:var(--chief-space-2) var(--chief-space-3);resize:vertical;line-height:var(--chief-lh-body)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--chief-space-2)}
 .tg,.ghost{min-height:var(--chief-tap);padding:0 var(--chief-space-4);border:1px solid var(--chief-border);border-radius:var(--chief-radius-pill);
@@ -253,12 +259,12 @@ noscript p{color:var(--chief-muted)}
 
   <!-- Draw (tombola) -->
   <section class="panel" id="p-draw" role="tabpanel" aria-labelledby="tab-draw" hidden>
-    <div class="fields">
+    <div class="fields" id="d-fields">
       <label class="fld"><span data-t="min">Min</span><input id="d-min" type="number" step="1" value="1"></label>
       <label class="fld"><span data-t="max">Max</span><input id="d-max" type="number" step="1" value="100"></label>
       <label class="fld wide"><span data-t="exclude">Exclude</span><input id="d-ex" type="text" autocomplete="off" placeholder="13, 20-25" data-tp="exHint"></label>
     </div>
-    <p class="note" id="d-locked" data-t="locked" hidden>Start a new draw to change the range.</p>
+    <div class="row" id="d-locked" hidden><button class="chief-btn--danger-small" id="d-new" type="button" data-t="startNew">Start a new draw</button></div>
     <p class="err" id="d-err" role="alert" hidden></p>
     <div class="row">
       <button class="go" id="d-go" type="button" data-t="draw">Draw</button>
@@ -386,7 +392,7 @@ noscript p{color:var(--chief-muted)}
   <section class="hist" aria-labelledby="h-title">
     <div class="hhead">
       <h2 id="h-title" data-t="history">History</h2>
-      <div class="row"><button class="ghost" id="h-clearCancel" type="button" data-t="cancel" hidden>Cancel</button><button class="chief-btn--danger-small" id="h-clear" type="button" data-t="clear">Clear</button></div>
+      <div class="row"><button class="ghost" id="h-clearCancel" type="button" data-t="cancel" hidden>Cancel</button><button class="chief-btn--danger-small" id="h-clear" type="button" data-t="clear">Clear history</button></div>
     </div>
     <ol class="hlist" id="h-list" data-empty="No results yet"></ol>
   </section>
@@ -398,7 +404,7 @@ noscript p{color:var(--chief-muted)}
 <ul class="howto">
   <li data-nl="Getal kiest één of meer gehele getallen tussen Min en Max, tot 1000 tegelijk. Met Dubbels toestaan kan een getal meer dan eens voorkomen; Sorteren zet de uitkomst op volgorde.">Number picks one or more whole numbers between Min and Max, up to 1,000 at once. Allow repeats lets a number come up more than once; Sort puts the result in order.</li>
   <li data-nl="Meer opties: Uitsluiten slaat getallen en reeksen over (13, 20-25), Stap houdt elk n-de getal vanaf Min (2 = om de twee). Negatieve getallen kunnen ook.">More options: Exclude skips numbers and ranges (13, 20-25), Step keeps every n-th number from Min (2 = every other number). Negative numbers work too.</li>
-  <li data-nl="Trekking is een tombola: elk getal komt er één keer uit, één of tot 1000 tegelijk. Je trekking blijft bewaard op dit toestel; Ongedaan maken neemt het laatste getal terug, Nieuwe trekking begint opnieuw.">Draw is a raffle: every number comes out once, one at a time or up to 1,000 at once. Your draw is saved on this device; Undo last takes back the last number, New draw starts over.</li>
+  <li data-nl="Trekking is een tombola: elk getal komt er één keer uit, één of tot 1000 tegelijk. Je trekking blijft bewaard op dit toestel en het bereik ligt vast zolang ze loopt; Ongedaan maken neemt het laatste getal terug, Nieuwe trekking starten (net onder het bereik) begint opnieuw.">Draw is a raffle: every number comes out once, one at a time or up to 1,000 at once. Your draw is saved on this device and the range is locked while it runs; Undo last takes back the last number, Start a new draw (right under the range) starts over.</li>
   <li data-nl="Lijst kiest uit je eigen namen (tot 10.000): één naam, meerdere zonder herhaling (tot 1000), een nieuwe volgorde of eerlijke teams (de teams verschillen hoogstens één). Typ of plak één naam per regel (één kolom uit Excel of Sheets werkt), of tik op Bestand laden voor een .txt- of .csv-bestand: enkel de eerste kolom telt en het bestand verlaat je toestel nooit.">List picks from your own names (up to 10,000): one, several without repeats (up to 1,000), a new order or fair teams (team sizes differ by at most one). Type or paste one name per line (one column from Excel or Sheets works), or tap Load file for a .txt or .csv file: only the first column counts and the file never leaves your device.</li>
   <li data-nl="Tip — een winnaar kiezen uit reacties: plak de gebruikersnamen in Lijst, laat Dubbels houden uit en kies 1.">Tip — pick a winner from comments: paste the usernames in List, keep duplicates off, pick 1.</li>
   <li data-nl="Formulier vult rijen lottocijfers in een vast formaat, elke rij gesorteerd, met de bonusgetallen apart. Elke combinatie is even waarschijnlijk.">Ticket fills rows of lottery numbers in a fixed form, each row sorted, with the bonus numbers apart. Every combination is equally likely.</li>
@@ -581,7 +587,7 @@ const T={
       min:"Min",max:"Max",count:"How many",dup:"Allow repeats",sort:"Sort",more:"More options",exclude:"Exclude",exHint:"13, 20-25",step:"Step",
       pick:"Pick",tapPick:"Tap Pick",draw:"Draw",drawN:"Draw {n}",drawCount:"{a} of {b} drawn · {c} left",drawAll:"All {b} drawn",
       undo:"Undo last",undoArm:"Tap again — undo {n}",newDraw:"New draw",newArm:"Tap again — new draw",cancel:"Cancel",
-      locked:"Start a new draw to change the range.",order:"Order",sorted:"Sorted",orderLbl:"Order",drawnTitle:"Drawn",noneDrawn:"Nothing drawn yet",
+      startNew:"Start a new draw",startNewArm:"Tap again to start a new draw",order:"Order",sorted:"Sorted",orderLbl:"Order",drawnTitle:"Drawn",noneDrawn:"Nothing drawn yet",
       items:"Items",itemsPh:"One name per line",nItems:"{n} items",nItem1:"1 item",keepDup:"Keep duplicates",pickOne:"Pick one",pickN:"Pick {n}",
       listHint:"Pasting one column from Excel or Sheets works. Up to 10,000 items.",loadFile:"Load file",clearList:"Clear list",clearListArm:"Tap again — clear list",
       impAsk:"{x} in {f}.",impReplace:"Replace list",impAdd:"Add to list",impDone:"Loaded: {x}.",impCut:"Only the first {n} were loaded.",
@@ -595,7 +601,7 @@ const T={
       wheelSrc:"Slots",fromList:"From list",fromRange:"Range",removeAfter:"Remove after pick",spin:"Spin",resetWheel:"Reset wheel",wheelIdle:"Tap Spin",
       wheelEmpty:"Add at least 2 names to your list, or choose a range.",wheelMax:"Too many slots for the wheel (max {n}). Use Number instead.",useNumber:"Use Number",
       copy:"Copy",copied:"Copied ✓",copyFail:"Couldn't copy",share:"Share",full:"Full screen",closeFull:"Close full screen",fmt:"as",fmtLbl:"Copy as",fmtLines:"Lines",
-      history:"History",histEmpty:"No results yet",clear:"Clear",clearArm:"Tap again — clear history",
+      history:"History",histEmpty:"No results yet",clear:"Clear history",clearArm:"Tap again — clear history",
       howto:"How to play",home:"All games",language:"Language",close:"Close",anim:"Animations",toDice:"Roll ChiefDice",
       foot:"Numbers come from your browser's cryptographic random generator. Your lists, draw and history stay on this device.",
       e_int:"Enter whole numbers.",e_order:"Min must not be greater than max.",e_big:"Keep numbers between −9007199254740991 and 9007199254740991.",
@@ -609,7 +615,7 @@ const T={
       min:"Min",max:"Max",count:"Hoeveel",dup:"Dubbels toestaan",sort:"Sorteren",more:"Meer opties",exclude:"Uitsluiten",exHint:"13, 20-25",step:"Stap",
       pick:"Kies",tapPick:"Tik op Kies",draw:"Trek",drawN:"Trek {n}",drawCount:"{a} van {b} getrokken · nog {c}",drawAll:"Alle {b} getrokken",
       undo:"Ongedaan maken",undoArm:"Tik nog eens — {n} terugnemen",newDraw:"Nieuwe trekking",newArm:"Tik nog eens — nieuwe trekking",cancel:"Annuleren",
-      locked:"Begin een nieuwe trekking om het bereik te wijzigen.",order:"Volgorde",sorted:"Gesorteerd",orderLbl:"Volgorde",drawnTitle:"Getrokken",noneDrawn:"Nog niets getrokken",
+      startNew:"Nieuwe trekking starten",startNewArm:"Tik nog eens om een nieuwe trekking te starten",order:"Volgorde",sorted:"Gesorteerd",orderLbl:"Volgorde",drawnTitle:"Getrokken",noneDrawn:"Nog niets getrokken",
       items:"Items",itemsPh:"Eén naam per regel",nItems:"{n} items",nItem1:"1 item",keepDup:"Dubbels houden",pickOne:"Kies één",pickN:"Kies {n}",
       listHint:"Plakken van één kolom uit Excel of Sheets werkt. Tot 10.000 items.",loadFile:"Bestand laden",clearList:"Lijst wissen",clearListArm:"Tik nog eens — lijst wissen",
       impAsk:"{x} in {f}.",impReplace:"Lijst vervangen",impAdd:"Toevoegen aan lijst",impDone:"Geladen: {x}.",impCut:"Enkel de eerste {n} zijn geladen.",
@@ -623,7 +629,7 @@ const T={
       wheelSrc:"Vakken",fromList:"Uit lijst",fromRange:"Bereik",removeAfter:"Verwijderen na keuze",spin:"Draai",resetWheel:"Rad herstellen",wheelIdle:"Tik op Draai",
       wheelEmpty:"Zet minstens 2 namen in je lijst, of kies een bereik.",wheelMax:"Te veel vakken voor het rad (max {n}). Gebruik Getal.",useNumber:"Gebruik Getal",
       copy:"Kopiëren",copied:"Gekopieerd ✓",copyFail:"Kopiëren lukte niet",share:"Delen",full:"Volledig scherm",closeFull:"Volledig scherm sluiten",fmt:"als",fmtLbl:"Kopiëren als",fmtLines:"Regels",
-      history:"Historiek",histEmpty:"Nog geen uitkomsten",clear:"Wissen",clearArm:"Tik nog eens — historiek wissen",
+      history:"Historiek",histEmpty:"Nog geen uitkomsten",clear:"Historiek wissen",clearArm:"Tik nog eens — historiek wissen",
       howto:"Hoe werkt het",home:"Alle spellen",language:"Taal",close:"Sluiten",anim:"Animaties",toDice:"Gooi met ChiefDice",
       foot:"De getallen komen uit de cryptografische toevalsgenerator van je browser. Je lijsten, trekking en historiek blijven op dit toestel.",
       e_int:"Geef gehele getallen in.",e_order:"Min mag niet groter zijn dan max.",e_big:"Blijf tussen −9007199254740991 en 9007199254740991.",
@@ -709,17 +715,17 @@ function renderHist(){
 
 /* ---------------------------------------------------------------- inline bevestiging (dubbele tik, ARM_MS) */
 const ARM_MS=5000;const armed={};
-function arm(key,btn,cancel,label,labelArmed,action,ok){
+function arm(key,btn,cancel,label,labelArmed,action,ok,ms){
   const b=$(btn),c=cancel?$(cancel):null;
   const paint=on=>{b.textContent=on?labelArmed():t(label);b.classList.toggle("chief-btn--confirming",on);if(c)c.hidden=!on};
   const disarm=()=>{if(!armed[key])return;clearTimeout(armed[key]);armed[key]=0;paint(false)};
+  const armNow=()=>{if(armed[key]||(ok&&!ok()))return;armed[key]=setTimeout(disarm,ms||ARM_MS);paint(true)};   // [K7] ook vanuit een ander element
   b.addEventListener("click",()=>{
     if(armed[key]){disarm();action();return}
-    if(ok&&!ok())return;
-    armed[key]=setTimeout(disarm,ARM_MS);paint(true);
+    armNow();
   });
   if(c)c.addEventListener("click",disarm);
-  return {disarm,repaint:()=>paint(!!armed[key])};
+  return {disarm,armNow,repaint:()=>paint(!!armed[key])};
 }
 
 /* ---------------------------------------------------------------- uitvoer: copy / share / full screen */
@@ -862,7 +868,8 @@ function doDraw(n){
 }
 function renderDraw(fresh){
   const d=S.draw,has=!!(d&&d.drawn.length);
-  ["d-min","d-max","d-ex"].forEach(id=>{$(id).disabled=has});
+  ["d-min","d-max","d-ex"].forEach(id=>{$(id).readOnly=has});        // [K7] readonly i.p.v. disabled: de tik op het veld bewapent "Start a new draw"
+  $("d-fields").classList.toggle("locked",has);
   $("d-locked").hidden=!has;
   if(has){$("d-min").value=d.min;$("d-max").value=d.max;$("d-ex").value=d.ex}
   let total=null,left=null;
@@ -895,7 +902,16 @@ $("d-srt").onclick=()=>{S.drawSorted=true;renderDraw(false)};
 const undoArm=arm("undo","d-undo","d-undoCancel","undo",()=>t("undoArm",fmtN(S.draw.drawn[S.draw.drawn.length-1])),()=>{
   if(!S.draw||!S.draw.drawn.length)return;S.draw.drawn.pop();if(!S.draw.drawn.length)S.draw.drawn=[];saveDraw();renderDraw(false);paintFocus();
 },()=>!!(S.draw&&S.draw.drawn.length));
-const resetArm=arm("reset","d-reset","d-resetCancel","newDraw",()=>t("newArm"),()=>{S.draw=null;saveDraw();renderDraw(false);paintFocus()},()=>!!(S.draw&&S.draw.drawn.length));
+const resetArm=arm("reset","d-reset","d-resetCancel","newDraw",()=>t("newArm"),()=>{newArm.disarm();S.draw=null;saveDraw();renderDraw(false);paintFocus()},()=>!!(S.draw&&S.draw.drawn.length));
+/* [2026-12-10, K7] "Start a new draw" staat onder het vergrendelde bereik: zelfde reset als New draw (dubbele tik, inline), daarna Min in focus.
+   Een tik op een vergrendeld veld bewapent hem meteen; de bewapening vervalt na NEW_ARM_MS of bij een tik ergens anders. */
+const NEW_ARM_MS=4000,D_FIELDS=["d-min","d-max","d-ex"];
+const newArm=arm("dnew","d-new",null,"startNew",()=>t("startNewArm"),()=>{
+  resetArm.disarm();S.draw=null;saveDraw();renderDraw(false);paintFocus();try{$("d-min").focus({preventScroll:true})}catch(e){}
+},()=>!!(S.draw&&S.draw.drawn.length),NEW_ARM_MS);
+D_FIELDS.forEach(id=>$(id).addEventListener("click",()=>{if($(id).readOnly)newArm.armNow()}));
+document.addEventListener("click",e=>{if(!armed.dnew)return;const tg=e.target;
+  if(tg&&tg.closest&&(tg.closest("#d-new")||(D_FIELDS.includes(tg.id)&&tg.readOnly)))return;newArm.disarm()});
 
 /* ---------------------------------------------------------------- List: pick one / pick N / shuffle / teams */
 function listItems(){
@@ -1216,7 +1232,7 @@ function renderAll(){
   if(S.cur.number)showNumber(S.cur.number.vals,false);
   renderDraw(false);paintListCount();renderPresets();if(S.cur.ticket)renderTicket(false);
   if(S.cur.list){/* lijstresultaat blijft staan; teamnamen volgen de taal bij de volgende actie */}
-  renderHist();histArm.repaint();undoArm.repaint();resetArm.repaint();listClearArm.repaint();
+  renderHist();histArm.repaint();undoArm.repaint();resetArm.repaint();newArm.repaint();listClearArm.repaint();
   if(S.mode==="wheel")loadWheel(false);
   setTeamsBy(S.teamsBy);paintOut();paintFocus();
 }

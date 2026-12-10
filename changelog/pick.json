@@ -5,6 +5,12 @@
     {
       "date": "2026-12-10",
       "kind": "improved",
+      "en": "Starting a new draw is now right under the range fields, and the history button says what it clears.",
+      "nl": "Een nieuwe trekking starten staat nu net onder het bereik, en de historiekknop zegt wat hij wist."
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "improved",
       "en": "Clear or load your list from a file, edit it on the wheel, readable wheel labels and up to 1,000 picks at once.",
       "nl": "Lijst wissen of laden uit een bestand, bewerken bij het rad, leesbare labels en tot 1000 trekkingen tegelijk."
     },

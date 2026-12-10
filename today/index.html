@@ -27,12 +27,8 @@
 <link rel="stylesheet" href="../assets/brand/chief-gamebar.css">
 <link rel="stylesheet" href="../assets/brand/chief-footer.css">
 <link rel="stylesheet" href="../assets/updates/updates.css">
+<!-- PAGECSS:START -->
 <style>
-/* ChiefToday (2026-11-28): alle dailies van vandaag op één pagina. Self-contained (inline CSS + JS, zoals dice/), geen eigen
-   server: de status komt same-origin van de apps zelf (SOURCES hieronder, GET <app>/api/today-status). Game chrome =
-   de gedeelde chief-gamebar.css: [EN|NL] [?] [⌂], ⌂ = hub. Kleuren/radius/fonts enkel var(--chief-*), lettergroottes enkel
-   var(--chief-fs-*), bedieningsknoppen ≥ var(--chief-tap) (44 px). Status = vorm én kleur (kleurenblindvriendelijk):
-   opgelost = gevulde accentrand + ✓, bezig = accentrand + ◐, mislukt/opgegeven = gedimd + ✕/–, niet gespeeld = ○. */
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 html{color-scheme:dark}
@@ -64,8 +60,6 @@ body{margin:0;background:var(--chief-bg);color:var(--chief-text);font-family:var
   font:var(--chief-fw-bold) var(--chief-fs-sm) var(--chief-font-body);cursor:pointer}
 .pill:hover,.pill:focus-visible{border-color:var(--chief-accent)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--chief-accent);outline-offset:2px}
-/* [2026-12-07] beeld per puzzel: kaart = rij zoals in het Today-blok van de hub — beeld 48×32 links (sprite bovenaan de body,
-   build.py), naam + status, score rechts; gsm 1 kolom, breder 2-3 kolommen */
 .thumb-sprite{position:absolute;width:0;height:0;overflow:hidden}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:var(--chief-space-2) var(--chief-space-3);margin:0;padding:0;list-style:none}
 .card{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:var(--chief-space-1) var(--chief-space-3);
@@ -105,6 +99,7 @@ details.howto-d>div{padding:0 var(--chief-space-4) var(--chief-space-4)}
 noscript p{color:var(--chief-muted)}
 @media (max-width:380px){.card{padding:var(--chief-space-3)}}
 </style>
+<!-- PAGECSS:END -->
 </head>
 <body>
 <!-- THUMBS:START -->
@@ -185,26 +180,6 @@ noscript p{color:var(--chief-muted)}
 
 <!-- TODAYCORE:START -->
 <script>
-/* ChiefToday-kern (hub v2 fase 1, 2026-11-30) = de ENIGE plek met de dailies. build.py inlinet dit bestand byte-identiek
-   tussen de TODAYCORE-markers in today/index.html (ChiefToday) én index.html (Today-blok van de
-   hub); --check bewaakt beide kopieën. Nooit in de HTML bewerken, enkel hier + build.py draaien.
-   Een nieuwe daily = één regel in SOURCES hieronder + het today-status-contract in die app + één pad in TODAY_APIS
-   (CROSS_FETCH) in 00_SCRIPTS/engines/chiefke_dispatch_check.py.
-   Contract: GET <api> → {date, items: [{id, status: not_started|in_progress|solved|failed|given_up, score, ready?, place?}],
-   streak, best_streak, history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/
-   op chiefke.com), same-origin: de cookie van de app (Path=/) gaat mee, geen externe request; zonder sessie maakt een app
-   niets aan. pl = puzzeltaal meesturen (ChiefDaily). place (optioneel, ChiefHearts): plaats aan tafel. Optioneel per bron:
-   title [EN, NL] = koptekst zonder "Chief…", short [EN, NL] = naam in de deeltekst, unit "time" = score in seconden → m:ss, family null = geen Family-pill.
-   [2026-12-05] Optioneel per item: attempts + max_attempts (ChiefCode) → attemptsText "5/8" vóór de tijd ("5/8 · 2:14").
-   [2026-12-05, hub Today-groepen] Verplicht per bron: group = id uit GROUPS (Today-blok van de hub = één kaart per groep,
-   vaste volgorde = GROUPS). Items = [id, naam EN, naam NL, omschrijving EN, omschrijving NL, thumb] (omschrijving ≤ 30 tekens,
-   feitelijk, enkel wat een gast kan). GROUPS: id, thumb (= 14_CHIEFHUB/src/thumbs/<thumb>.svg), title [EN, NL],
-   desc [EN, NL] (≤ 40 tekens), geen merk- of puzzelnamen. build.py leest beide tabellen (één regel per groep/bron, deze
-   vorm) en faalt (exit 2, ook bij --check) bij een bron zonder group, een onbekende group, een lege groep, een item
-   zonder omschrijving of een te lange tekst.
-   [2026-12-07, beeld per rij] Elk item heeft verplicht een 6e veld thumb = sleutel van 14_CHIEFHUB/src/thumbs/<thumb>.svg
-   (hergebruik van een spelkaart) of src/thumbs/today/<thumb>.svg (daily-<kind> = kopie uit chiefletters via build.py, nooit
-   met de hand); zonder sleutel of bestand = exit 2. thumbSvg(sleutel, klasse) = het beeld uit de sprite van de pagina. */
 window.ChiefTodayCore=(function(){
 "use strict";
 const GROUPS=[
@@ -235,22 +210,16 @@ const SOURCES=[
 ];
 const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
-/* puzzeltaal ChiefDaily: chiefdaily.pl (localStorage) > de UI-taal — dezelfde regel als ChiefDaily zelf */
 function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
-/* link naar één puzzel (ChiefDaily met ?pl=<puzzeltaal>) */
 function itemLink(src,id,pl){return src.link(id)+(src.pl?"?pl="+pl:"")}
 
-/* ---- datums: ISO YYYY-MM-DD, rekenen op 12:00 UTC (geen DST-gedoe) */
 function brussels(){
   try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Brussels",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
   catch(e){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 }
 const prev=iso=>new Date(Date.parse(iso+"T12:00:00Z")-864e5).toISOString().slice(0,10);
-/* dag van de server (eerste bron met een geldige datum), anders Brussel */
 function dayOf(datas){for(const d of datas){if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d.date))return d.date}return brussels()}
 
-/* ---- streak over de apps heen: een dag telt als minstens één bron hem done heeft. Vandaag nog niets → tot gisteren.
-   Begrensde historiek (DAYS): loopt de reeks tot het begin van het venster, dan minstens de langste reeks van één bron. */
 function streak(datas,day){
   const done=new Set();let start=null,own=0;
   for(const d of datas){
@@ -266,8 +235,6 @@ function streak(datas,day){
 }
 function bestStreak(datas){let b=0;for(const d of datas)if(d&&Number.isInteger(d.best_streak))b=Math.max(b,d.best_streak);return b}
 
-/* ---- één bron ophalen, enkel lezen. Harde bovengrens = timeout (ms): AbortController + Promise.race (ook zonder
-   AbortController of bij een hangende body). → data (contract) of null (fout, time-out, geen JSON). Nooit een retry hier. */
 function fetchStatus(src,opt){
   opt=opt||{};
   const ms=opt.timeout||8000;
@@ -280,19 +247,16 @@ function fetchStatus(src,opt){
       const r=await fetch(src.api+q,{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"},signal:ctl?ctl.signal:undefined});
       const ct=r.headers.get("Content-Type")||"";
       if(r.ok&&ct.indexOf("json")>=0){const j=await r.json();if(j&&Array.isArray(j.items))return j}
-    }catch(e){/* netwerk, abort, ongeldige JSON */}
+    }catch(e){}
     return null;
   })();
   return Promise.race([go,cap]).then(d=>{clearTimeout(timer);return d});
 }
 
-/* pogingen van een opgelost item ("5/8"), enkel met gehele attempts/max_attempts (ChiefCode), anders "" */
 function attemptsText(it){return it&&Number.isInteger(it.attempts)&&Number.isInteger(it.max_attempts)&&it.max_attempts>0?it.attempts+"/"+it.max_attempts:""}
 
-/* items van een groep in SOURCES-volgorde → [{src, item}] (Today-blok van de hub) */
 function groupItems(gid){const out=[];for(const src of SOURCES)if(src.group===gid)for(const item of src.items)out.push({src,item});return out}
 
-/* één decoratief beeld uit de inline sprite van de pagina (build.py, <symbol id="th-<key>">); geen request */
 const SVGNS="http://www.w3.org/2000/svg";
 function thumbSvg(key,cls){
   const svg=document.createElementNS(SVGNS,"svg");svg.setAttribute("class",cls);svg.setAttribute("viewBox","0 0 96 64");
@@ -304,12 +268,10 @@ return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,strea
 })();
 </script>
 <!-- TODAYCORE:END -->
+<!-- PAGEJS:START -->
 <script>
 (()=>{
 "use strict";
-/* Bronnen, streak, datums en ophalen komen uit window.ChiefTodayCore (src/today-core.js, door build.py hierboven
-   ingeplakt; dezelfde kern voedt het Today-blok op de hub). Een nieuwe daily = één regel in SOURCES van die kern +
-   het today-status-contract in die app + TODAY_APIS in chiefke_dispatch_check.py. Deze pagina: weergave, taal, share. */
 const C=window.ChiefTodayCore,SOURCES=C.SOURCES,streak=C.streak,bestStreak=C.bestStreak,brussels=C.brussels;
 const SHARE_URL="https://www.chiefke.com/chieftoday/",TIMEOUT=8000,LS_LANG="chiefke.lang";
 const T={
@@ -335,7 +297,6 @@ const SQ={solved:"🟧",in_progress:"🔲"};          // share: al de rest (niet
 const $=id=>document.getElementById(id);
 const S={lang:"en",data:{},err:{},busy:{},seq:0};
 
-/* ---- taal: geldige ?lang= > localStorage chiefke.lang > en (gedeelde key over alle producten) */
 const okLang=v=>v==="en"||v==="nl";
 function urlLang(){try{const m=/[?&]lang=([^&#]*)/.exec(location.search);const v=m?decodeURIComponent(m[1]):null;return okLang(v)?v:null}catch(e){return null}}
 function initLang(){
@@ -351,15 +312,12 @@ function setLang(l){
   paintChrome();render();
   if(pl()!==oldPl)load("daily");       // puzzeltaal volgt de UI-taal zolang chiefdaily.pl niet gekozen is
 }
-/* puzzeltaal ChiefDaily: chiefdaily.pl (localStorage) > de UI-taal (C.puzzleLang, dezelfde regel als ChiefDaily zelf) */
 function pl(){return C.puzzleLang(S.lang)}
 const t=(k,n)=>{const s=(T[S.lang][k]!==undefined?T[S.lang][k]:T.en[k]);return n===undefined?s:String(s).replace("{n}",n)};
 
-/* ---- datum van de server (eerste bron met een geldige datum), anders Brussel (C.dayOf) */
 function today(){return C.dayOf(SOURCES.map(s=>S.data[s.id]))}
 function fmtDay(iso){const p=iso.split("-").map(Number);return p[2]+" "+t("months")[p[1]-1]+" "+p[0]}
 
-/* ---- ophalen: per bron via C.fetchStatus, time-out 8 s, geen eindeloze retry (enkel Retry, visibilitychange, pageshow) */
 async function load(id){
   const src=SOURCES.find(s=>s.id===id);if(!src)return;
   const seq=++S.seq;S.busy[id]=seq;S.err[id]=false;render();
@@ -371,7 +329,6 @@ async function load(id){
 }
 function loadAll(){SOURCES.forEach(s=>load(s.id))}
 
-/* ---- tekenen (DOM-API's + textContent, nooit innerHTML met data) */
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function itemsOf(src){const d=S.data[src.id];const map={};if(d)for(const it of d.items)if(it&&typeof it.id==="string")map[it.id]=it;return map}
 function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
@@ -452,7 +409,6 @@ function paintChrome(){
   $("share-msg").textContent="";$("share-text").hidden=true;
 }
 
-/* ---- delen: enkel statussen + streak, nooit een antwoord of score per puzzel */
 function shareText(){
   const day=today(),lines=[];
   const datas=SOURCES.map(s=>S.data[s.id]).filter(Boolean);
@@ -474,7 +430,6 @@ function share(){
   shareFallback(txt);
 }
 
-/* ---- ?-sheet (onder de kop via --chief-gamebar-h, zoals dice/bingo): ✕, Escape, tik ernaast; ⌂ met open sheet = enkel sluiten */
 const help=$("help"),helpBtn=$("btn-help");
 function placeHelp(){document.body.style.setProperty("--chief-gamebar-h",Math.max(0,Math.ceil($("hdr").getBoundingClientRect().bottom))+"px")}
 function openHelp(){placeHelp();help.hidden=false;helpBtn.setAttribute("aria-expanded","true");try{$("btn-help-close").focus({preventScroll:true})}catch(e){}}
@@ -490,15 +445,14 @@ if(window.ResizeObserver)try{new ResizeObserver(placeHelp).observe($("hdr"))}cat
 document.querySelector(".chief-lang").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(b)setLang(b.dataset.lang)});
 $("sources").addEventListener("click",e=>{const b=e.target.closest("[data-retry]");if(b)load(b.dataset.retry)});
 $("share").onclick=share;
-/* resync: terug naar het tabblad of uit de bfcache = verse status (de puzzel kan intussen gespeeld zijn) */
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadAll()});
 window.addEventListener("pageshow",e=>{if(e.persisted)loadAll()});
 
-/* test/console-hook (headless-check) */
 window.ChiefToday={SOURCES,shareText,streak,load,loadAll,state:()=>JSON.parse(JSON.stringify(S)),lang:()=>S.lang,pl};
 
 initLang();paintChrome();render();loadAll();
 })();
 </script>
+<!-- PAGEJS:END -->
 </body>
 </html>

@@ -463,10 +463,8 @@
 <!-- JSONLD:END -->
 <link rel="stylesheet" href="../assets/brand/chief-tokens.css">
 <link rel="stylesheet" href="../assets/brand/chief-footer.css">
+<!-- HUBCSS:START -->
 <style>
-  /* Hub v2 fase 1 (2026-11-30): voordeur (kop, hero met Play now, Today-blok, Continue) boven de spelsecties; Also by Chief
-     onderaan. Huisstijl: kleuren/radius/fonts enkel var(--chief-*) (assets/brand/chief-tokens.css via chief-brand-sync),
-     lettergroottes enkel var(--chief-fs-*), gewichten var(--chief-fw-*), bedieningsknoppen ≥ var(--chief-tap), geen hex. */
   *, *::before, *::after { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
   body {
@@ -481,7 +479,6 @@
     padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .name-accent { color: var(--chief-accent); }
 
-  /* kop: wordmark + ankers */
   .top { border-bottom: 1px solid var(--chief-border); }
   .top-in { display: flex; align-items: center; justify-content: space-between; gap: var(--chief-space-3); min-height: 56px; }
   .wordmark { display: inline-flex; align-items: center; min-height: var(--chief-tap); text-decoration: none; color: var(--chief-text);
@@ -492,7 +489,6 @@
     border-radius: var(--chief-radius-pill); color: var(--chief-muted); text-decoration: none;
     font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
   .top-nav a:hover, .top-nav a:focus-visible { color: var(--chief-text); background: var(--chief-surface); }
-  /* EN|NL (NL-hub 2026-12-05): twee links, elke taal zijn eigen URL (/ en /nl/); stijl zoals .chief-lang (legal.css) */
   .top-in { flex-wrap: wrap; }
   .top-right { display: flex; align-items: center; gap: var(--chief-space-2); min-width: 0; }
   .hub-lang { display: inline-flex; flex: none; border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill); overflow: hidden; }
@@ -504,7 +500,6 @@
   .hub-lang a:focus-visible { outline: 2px solid var(--chief-text); outline-offset: -3px; }
   @media (max-width: 420px) { .top-nav { gap: 0; } .top-nav a { padding: 0 var(--chief-space-2); } }
 
-  /* hero */
   .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--chief-space-6); align-items: center;
     padding: var(--chief-space-7) 0 var(--chief-space-2); }
   .hero h1 { margin: 0; font-size: var(--chief-fs-title); font-weight: var(--chief-fw-heavy); line-height: var(--chief-lh-tight); letter-spacing: -0.02em; }
@@ -529,14 +524,11 @@
     .mosaic-thumb { display: block; width: 64px; height: 43px; }
   }
 
-  /* blokken: Today, Continue, Latest, Also */
   .block { margin-top: var(--chief-space-7); }
   .block-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--chief-space-1) var(--chief-space-4);
     margin: 0 0 var(--chief-space-3); }
   .block-head .section-title { margin: 0; }
   .section-title { margin: 0 0 var(--chief-space-3); font-size: var(--chief-fs-lg); font-weight: var(--chief-fw-bold); letter-spacing: -0.01em; color: var(--chief-text); }
-  /* Today-blok (2026-12-05): 4 groepkaarten (beeld + titel + wat het is + voortgang); meerdere items = inline openklappen
-     (echte <button>, aria-expanded, max. één open), één item = link. Beelden = sprite uit src/thumbs/ (build.py). */
   .today-streak { margin: 0; color: var(--chief-accent); font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); font-variant-numeric: tabular-nums; }
   .today-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--chief-space-2); align-items: start; list-style: none; margin: 0; padding: 0; }
   @media (min-width: 640px) { .today-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--chief-space-3); } }
@@ -564,7 +556,6 @@
     color: var(--chief-text); text-decoration: none; }
   a.tg-row:hover .tg-row-name { color: var(--chief-accent); }
   .tg-row--soon { color: var(--chief-muted); }
-  /* [2026-12-07] beeld per rij (48×32, vaste box), sprite zoals de groepkaart */
   .tg-row-thumb { display: block; width: 48px; height: 32px; border-radius: var(--chief-radius-sm); background: var(--chief-bg); }
   .tg-row--soon .tg-row-thumb { opacity: .5; }
   .tg-row-text { display: flex; flex-direction: column; min-width: 0; }
@@ -589,7 +580,6 @@
   .pill-sep, .pill-short { color: var(--chief-muted); font-weight: normal; white-space: pre; }
   .continue .pill-link { border-color: var(--chief-accent); }
 
-  /* spelsecties (kaartgrid uit apps.json) */
   main { flex: 1; padding-bottom: var(--chief-space-7); }
   .games { margin-top: var(--chief-space-7); scroll-margin-top: var(--chief-space-4); }
   .apps-section + .apps-section { margin-top: var(--chief-space-7); }
@@ -613,7 +603,6 @@
   .host { margin-top: auto; font-size: var(--chief-fs-sm); color: var(--chief-muted); font-family: var(--chief-font-mono); word-break: break-all; }
   .host::after { content: " →"; color: var(--chief-accent); }
 
-  /* Latest updates (build.py uit de changelogs van elk spel) */
   .latest { margin-top: var(--chief-space-7); }
   .latest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--chief-space-2); }
   .latest-item { display: grid; gap: var(--chief-space-1); padding: var(--chief-space-3) var(--chief-space-4); min-height: var(--chief-tap);
@@ -631,6 +620,7 @@
 
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
 </style>
+<!-- HUBCSS:END -->
 </head>
 <body>
 <!-- THUMBS:START -->
@@ -925,7 +915,7 @@
     <h2 id="why-title">Waarom deze spellen bestaan</h2>
     <p>Iedereen die ik ken, ikzelf incluis, werd gek van de advertenties. Pop-ups, banners, "bekijk deze video om verder te gaan", "maak eerst een account aan". Gewoon om wat dobbelstenen te gooien of een spelletje kaart te spelen.</p>
     <p>Dus maakte ik ze zelf. Sommige begonnen als spelletjes voor mijn dochter, andere als tools die ik zelf nodig had. Ik zette ze online, want vroeg of laat krijgt iedereen er genoeg van, dus gebruik ze gerust ook.</p>
-    <p>Geen advertenties. Geen registratie. Geen trackers. Er worden geen persoonsgegevens verzameld, er valt hier toch niets te rapen. Gratis, en dat blijft zo. Dat is het hele verdienmodel.</p>
+    <p>Geen advertenties. Geen registratie. Geen trackers. Enkel de gegevens die nodig zijn om alles te laten werken — er valt hier toch niets te rapen. Gratis, en dat blijft zo. Dat is het hele verdienmodel.</p>
   </section>
   <!-- WHY:END -->
 </main>
@@ -945,26 +935,6 @@
 <!-- HUBDATA:END -->
 <!-- TODAYCORE:START -->
 <script>
-/* ChiefToday-kern (hub v2 fase 1, 2026-11-30) = de ENIGE plek met de dailies. build.py inlinet dit bestand byte-identiek
-   tussen de TODAYCORE-markers in today/index.html (ChiefToday) én index.html (Today-blok van de
-   hub); --check bewaakt beide kopieën. Nooit in de HTML bewerken, enkel hier + build.py draaien.
-   Een nieuwe daily = één regel in SOURCES hieronder + het today-status-contract in die app + één pad in TODAY_APIS
-   (CROSS_FETCH) in 00_SCRIPTS/engines/chiefke_dispatch_check.py.
-   Contract: GET <api> → {date, items: [{id, status: not_started|in_progress|solved|failed|given_up, score, ready?, place?}],
-   streak, best_streak, history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/
-   op chiefke.com), same-origin: de cookie van de app (Path=/) gaat mee, geen externe request; zonder sessie maakt een app
-   niets aan. pl = puzzeltaal meesturen (ChiefDaily). place (optioneel, ChiefHearts): plaats aan tafel. Optioneel per bron:
-   title [EN, NL] = koptekst zonder "Chief…", short [EN, NL] = naam in de deeltekst, unit "time" = score in seconden → m:ss, family null = geen Family-pill.
-   [2026-12-05] Optioneel per item: attempts + max_attempts (ChiefCode) → attemptsText "5/8" vóór de tijd ("5/8 · 2:14").
-   [2026-12-05, hub Today-groepen] Verplicht per bron: group = id uit GROUPS (Today-blok van de hub = één kaart per groep,
-   vaste volgorde = GROUPS). Items = [id, naam EN, naam NL, omschrijving EN, omschrijving NL, thumb] (omschrijving ≤ 30 tekens,
-   feitelijk, enkel wat een gast kan). GROUPS: id, thumb (= 14_CHIEFHUB/src/thumbs/<thumb>.svg), title [EN, NL],
-   desc [EN, NL] (≤ 40 tekens), geen merk- of puzzelnamen. build.py leest beide tabellen (één regel per groep/bron, deze
-   vorm) en faalt (exit 2, ook bij --check) bij een bron zonder group, een onbekende group, een lege groep, een item
-   zonder omschrijving of een te lange tekst.
-   [2026-12-07, beeld per rij] Elk item heeft verplicht een 6e veld thumb = sleutel van 14_CHIEFHUB/src/thumbs/<thumb>.svg
-   (hergebruik van een spelkaart) of src/thumbs/today/<thumb>.svg (daily-<kind> = kopie uit chiefletters via build.py, nooit
-   met de hand); zonder sleutel of bestand = exit 2. thumbSvg(sleutel, klasse) = het beeld uit de sprite van de pagina. */
 window.ChiefTodayCore=(function(){
 "use strict";
 const GROUPS=[
@@ -995,22 +965,16 @@ const SOURCES=[
 ];
 const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
-/* puzzeltaal ChiefDaily: chiefdaily.pl (localStorage) > de UI-taal — dezelfde regel als ChiefDaily zelf */
 function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
-/* link naar één puzzel (ChiefDaily met ?pl=<puzzeltaal>) */
 function itemLink(src,id,pl){return src.link(id)+(src.pl?"?pl="+pl:"")}
 
-/* ---- datums: ISO YYYY-MM-DD, rekenen op 12:00 UTC (geen DST-gedoe) */
 function brussels(){
   try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Brussels",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
   catch(e){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 }
 const prev=iso=>new Date(Date.parse(iso+"T12:00:00Z")-864e5).toISOString().slice(0,10);
-/* dag van de server (eerste bron met een geldige datum), anders Brussel */
 function dayOf(datas){for(const d of datas){if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d.date))return d.date}return brussels()}
 
-/* ---- streak over de apps heen: een dag telt als minstens één bron hem done heeft. Vandaag nog niets → tot gisteren.
-   Begrensde historiek (DAYS): loopt de reeks tot het begin van het venster, dan minstens de langste reeks van één bron. */
 function streak(datas,day){
   const done=new Set();let start=null,own=0;
   for(const d of datas){
@@ -1026,8 +990,6 @@ function streak(datas,day){
 }
 function bestStreak(datas){let b=0;for(const d of datas)if(d&&Number.isInteger(d.best_streak))b=Math.max(b,d.best_streak);return b}
 
-/* ---- één bron ophalen, enkel lezen. Harde bovengrens = timeout (ms): AbortController + Promise.race (ook zonder
-   AbortController of bij een hangende body). → data (contract) of null (fout, time-out, geen JSON). Nooit een retry hier. */
 function fetchStatus(src,opt){
   opt=opt||{};
   const ms=opt.timeout||8000;
@@ -1040,19 +1002,16 @@ function fetchStatus(src,opt){
       const r=await fetch(src.api+q,{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"},signal:ctl?ctl.signal:undefined});
       const ct=r.headers.get("Content-Type")||"";
       if(r.ok&&ct.indexOf("json")>=0){const j=await r.json();if(j&&Array.isArray(j.items))return j}
-    }catch(e){/* netwerk, abort, ongeldige JSON */}
+    }catch(e){}
     return null;
   })();
   return Promise.race([go,cap]).then(d=>{clearTimeout(timer);return d});
 }
 
-/* pogingen van een opgelost item ("5/8"), enkel met gehele attempts/max_attempts (ChiefCode), anders "" */
 function attemptsText(it){return it&&Number.isInteger(it.attempts)&&Number.isInteger(it.max_attempts)&&it.max_attempts>0?it.attempts+"/"+it.max_attempts:""}
 
-/* items van een groep in SOURCES-volgorde → [{src, item}] (Today-blok van de hub) */
 function groupItems(gid){const out=[];for(const src of SOURCES)if(src.group===gid)for(const item of src.items)out.push({src,item});return out}
 
-/* één decoratief beeld uit de inline sprite van de pagina (build.py, <symbol id="th-<key>">); geen request */
 const SVGNS="http://www.w3.org/2000/svg";
 function thumbSvg(key,cls){
   const svg=document.createElementNS(SVGNS,"svg");svg.setAttribute("class",cls);svg.setAttribute("viewBox","0 0 96 64");
@@ -1064,11 +1023,8 @@ return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,strea
 })();
 </script>
 <!-- TODAYCORE:END -->
+<!-- HUBJS:START -->
 <script>
-/* Hub v2 fase 1 (2026-11-30): Play now (willekeurig uit apps.json play_now), Today-blok (window.ChiefTodayCore = dezelfde
-   bron als ChiefToday, src/today-core.js), Continue (whitelist uit apps.json: key + regex, de waarde wordt nooit getoond).
-   Data + teksten = #hub-data (build.py). Enkel DOM-API's + textContent, localStorage altijd in try/catch, geen spinner:
-   een bron die faalt of de time-out haalt, laat zijn groepkaart zonder voortgang en zijn rijen op "Play" staan. */
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
@@ -1086,10 +1042,6 @@ function nameNode(name){
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
-/* ---- Play now: willekeurig (crypto.getRandomValues) uit de apps met play_now; zonder JS = de eerste (href van build.py).
-   Nooit twee keer na elkaar hetzelfde spel (2026-11-30): de laatste keuze staat in chiefhub.playnow_last (try/catch; zonder
-   storage enkel in het geheugen van deze pagina) en valt uit de trekking. Na een tik meteen een nieuwe keuze (na de
-   navigatie: setTimeout, zodat de tik zelf naar het getoonde doel gaat), ook bij terugkeren via bfcache (pageshow). */
 const LAST="chiefhub.playnow_last";
 let lastMem=null,pick=null;
 function rnd(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return 0}}
@@ -1104,7 +1056,6 @@ setPick();
 $("play-now").addEventListener("click",()=>{if(pick){lastMem=pick.name;lsSet(LAST,pick.name)}setTimeout(setPick,0)});
 window.addEventListener("pageshow",e=>{if(e.persisted)setPick()});
 
-/* ---- Continue: enkel whitelisted keys, max continue_max, zonder lopend spel = rij weg */
 function running(){
   const out=[];
   for(const c of D.continue){
@@ -1127,15 +1078,7 @@ function paintContinue(){
   $("continue").hidden=!list.length;
 }
 
-/* ---- Today (2026-12-05): één kaart per groep (C.GROUPS, vaste volgorde; items via C.groupItems = SOURCES-volgorde).
-   Kaart = beeld (sprite #th-<thumb>) + titel + omschrijving + "N of M done"/"Done ✓" (enkel als alle bronnen van de groep
-   binnen zijn). Meerdere items = <button aria-expanded> die inline rijen openklapt (max. één groep open); één item = link.
-   DOM één keer opgebouwd (buildToday), statussen in place bijgewerkt (paintToday): open/focus blijven staan bij nieuwe data.
-   Status per bron parallel, time-out D.timeout per bron; faalt een bron → kaart zonder voortgang, rijen op "Play". */
 const S={data:{},seq:0,t0:0,ms:null,open:null};
-/* [2026-12-05, NL-hub] taal = die van de pagina (/ = en, /nl/ = nl; <html lang> van build.py), niet localStorage: LANGBOOT
-   heeft de bezoeker al naar de juiste URL gestuurd. LI = index in de [EN, NL]-paren van today-core; links naar een spel op
-   /nl/ krijgen lang=nl (zoals de kaarten van build.py). */
 const uiLang=document.documentElement.lang==="nl"?"nl":"en",LI=uiLang==="nl"?1:0;
 const L=u=>LI?u.replace(/^([^#]*?)(#.*)?$/,(m,b,h)=>b+(b.indexOf("?")<0?"?":"&")+"lang=nl"+(h||"")):u;
 function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
@@ -1220,13 +1163,12 @@ function loadToday(){
   }
 }
 
-/* terug uit de bfcache = verse status en Continue (er kan intussen gespeeld zijn) */
 window.addEventListener("pageshow",e=>{if(e.persisted){paintContinue();loadToday()}});
-/* test/console-hook (headless-check) */
 window.ChiefHub={state:()=>({ms:S.ms,loaded:Object.keys(S.data),open:S.open,playNow:pick,continue:running().map(c=>c.name)}),loadToday,paintContinue};
 
 buildToday();paintToday();paintContinue();loadToday();
 })();
 </script>
+<!-- HUBJS:END -->
 </body>
 </html>

@@ -104,6 +104,11 @@
 # [2026-12-09, ChiefPick] pick/ = statische hub-site zoals dice/today (eigen pagina in CHANGELOGS, tweetalig via BILINGUAL).
 # apps.json kent een optioneel knoplabel per kaart: cta + cta_nl (samen, ≤ CTA_MAX tekens; één zonder de ander → exit 2,
 # ook --check); met cta toont de kaart dat label i.p.v. de host-regel (zonder cta: host, zoals vroeger).
+# [2026-12-10, geen dev-commentaar] De inline CSS/JS van de gegenereerde pagina's komt uit src/ en wordt in de UITVOER
+# ontdaan van commentaar (strip_js/strip_css; bronbestanden blijven ongemoeid): TODAYCORE (src/today-core.js), HUBCSS +
+# HUBJS (src/hub.css, src/hub.js → index.html + nl/index.html), PAGECSS + PAGEJS (src/today-page.css/.js → today/).
+# Gestript: /* … */ buiten strings/regex/template literals (/*! … */ blijft) en // enkel als volledige regel (nooit // midden
+# in een regel). De today-core-check vergelijkt met de gestripte bron (zelfde functie). Guard: tests/test_hub_no_dev_comments.py.
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -203,6 +208,11 @@ LATEST_N = 5   # [2026-11-30, hub v2] was 6
 # ---------------------------------------------------------------------- hub v2 fase 1 (2026-11-30)
 TODAY_CORE = os.path.join(HERE, "src", "today-core.js")     # enige bron van de dailies (SOURCES, streak, ophalen)
 TODAY_PAGE = os.path.join(HERE, "today", "index.html")
+# [2026-12-10] inline CSS/JS van de gegenereerde pagina's: bron in src/, uitvoer zonder commentaar (strip_js/strip_css)
+INLINE_SOURCES = {"HUBCSS": ("style", os.path.join(HERE, "src", "hub.css")),
+                  "HUBJS": ("script", os.path.join(HERE, "src", "hub.js")),
+                  "PAGECSS": ("style", os.path.join(HERE, "src", "today-page.css")),
+                  "PAGEJS": ("script", os.path.join(HERE, "src", "today-page.js"))}
 HUB_TODAY_TIMEOUT_MS = 2500     # Today-blok op de hub: harde bovengrens per bron (ChiefToday zelf: 8 s)
 CONTINUE_MAX = 3
 CTA_MAX = 24     # [2026-12-09, ChiefPick] apps[].cta/cta_nl: eigen knoplabel op de kaart i.p.v. de host-regel
@@ -243,8 +253,8 @@ HUB_TEXT = {
               "\"create an account first\". Just to roll some dice or play a game of cards.",
     "why_p2": "So I built my own. Some started as games for my daughter, some as tools I needed myself. I put them online because "
               "sooner or later everybody runs into ad rage, so you might as well use them too.",
-    "why_p3": "No ads. No signup. No trackers. No personal data collected — there's nothing here worth harvesting anyway. Free, "
-              "and they stay free. That's the whole business model.",
+    "why_p3": "No ads. No signup. No trackers. Only the data needed to make things work — there's nothing here worth harvesting "
+              "anyway. Free, and they stay free. That's the whole business model.",
 }
 # [2026-12-05, NL-hub /nl/] NL-tegenhangers = de enige NL-bron voor de UI-teksten van de voordeur; zelfde sleutels als HUB_TEXT
 # (anders exit 2). Kaart- en sectieteksten: apps.json (*_nl, title_nl). Marketing-guard + familiecode-regel gelden ook hier.
@@ -278,8 +288,8 @@ HUB_TEXT_NL = {
               "te gaan\", \"maak eerst een account aan\". Gewoon om wat dobbelstenen te gooien of een spelletje kaart te spelen.",
     "why_p2": "Dus maakte ik ze zelf. Sommige begonnen als spelletjes voor mijn dochter, andere als tools die ik zelf nodig had. "
               "Ik zette ze online, want vroeg of laat krijgt iedereen er genoeg van, dus gebruik ze gerust ook.",
-    "why_p3": "Geen advertenties. Geen registratie. Geen trackers. Er worden geen persoonsgegevens verzameld, er valt hier toch "
-              "niets te rapen. Gratis, en dat blijft zo. Dat is het hele verdienmodel.",
+    "why_p3": "Geen advertenties. Geen registratie. Geen trackers. Enkel de gegevens die nodig zijn om alles te laten werken — "
+              "er valt hier toch niets te rapen. Gratis, en dat blijft zo. Dat is het hele verdienmodel.",
 }
 HUB_TEXTS = {"en": HUB_TEXT, "nl": HUB_TEXT_NL}
 # [2026-12-05] hero-mozaïek = zes mini-beelden uit de thumbs-set (was tekstglyphs 01 ★ 6 A ♠ ⚄); decoratief, enkel ≥ 800 px
@@ -973,10 +983,213 @@ def thumb_svg(key, cls):
             % (cls, THUMB_VIEWBOX, html.escape(key)))
 
 
+# ---------------------------------------------------------------------- commentaar uit de uitvoer (2026-12-10)
+JS_REGEX_BEFORE = set("(,=:[!&|?{};+-*%<>~^")
+JS_REGEX_KEYWORDS = {"return", "typeof", "case", "do", "else", "in", "of", "new", "delete", "void", "throw", "instanceof",
+                     "yield", "await"}
+IDENT_CHAR_RE = re.compile(r"[A-Za-z0-9_$]")
+
+
+def _line_start(out):
+    """Index in out (lijst van stukken, samengevoegd) van het begin van de huidige regel + of die tot nu toe leeg is."""
+    text = "".join(out)
+    i = text.rfind("\n") + 1
+    return text, i, not text[i:].strip()
+
+
+def _drop_comment(out, src, j, inline_join):
+    """Commentaar src[..j) weggelaten. Stond het alleen op zijn regel (enkel witruimte ervoor en erna), dan verdwijnt de
+    hele regel (inclusief regeleinde); anders blijft de rest van de regel staan (spatie als twee woorden zouden plakken)."""
+    text, ls, blank_before = _line_start(out)
+    k = j
+    while k < len(src) and src[k] in " \t":
+        k += 1
+    if blank_before and (k >= len(src) or src[k] == "\n"):
+        return [text[:ls]], min(k + 1, len(src))
+    if not inline_join:
+        return [text], j
+    prev = text[-1:] if text else ""
+    nxt = src[j:j + 1]
+    if prev and nxt and IDENT_CHAR_RE.match(prev) and IDENT_CHAR_RE.match(nxt):
+        return [text, " "], j
+    if k < len(src) and src[k] == "\n":
+        return [text.rstrip(" \t")], k
+    return [text], j
+
+
+def strip_js(src):
+    """/* … */ (behalve /*! … */) en volledige-regel-// uit JS; strings, template literals (met ${…}) en regex-literals
+    blijven onaangeroerd, // midden in een regel ook. Enkel voor de UITVOER, nooit op een bronbestand."""
+    out, i, n = [], 0, len(src)
+    prev_sig = ""            # laatste betekenisvolle teken/woord (regex of deling?)
+    tpl = []                 # stapel open ${ in template literals: diepte van { binnen de expressie
+    while i < n:
+        c = src[i]
+        two = src[i:i + 2]
+        if two == "/*" and src[i:i + 3] != "/*!":
+            j = src.find("*/", i + 2)
+            if j < 0:
+                fail("strip_js: niet-afgesloten /* … */")
+            out, i = _drop_comment(out, src, j + 2, True)
+            continue
+        if two == "//":
+            j = src.find("\n", i)
+            j = n if j < 0 else j
+            text, ls, blank_before = _line_start(out)
+            if blank_before:
+                out, i = [text[:ls]], min(j + 1, n)
+            else:
+                out.append(src[i:j])
+                i = j
+            continue
+        if two == "/*":                                   # /*! … */ = licentie: verbatim
+            j = src.find("*/", i + 2)
+            if j < 0:
+                fail("strip_js: niet-afgesloten /*! … */")
+            out.append(src[i:j + 2])
+            i = j + 2
+            continue
+        if c in "'\"":
+            j = i + 1
+            while j < n and src[j] != c:
+                if src[j] == "\\":
+                    j += 1
+                elif src[j] == "\n":
+                    fail("strip_js: string zonder einde op dezelfde regel")
+                j += 1
+            out.append(src[i:j + 1])
+            i, prev_sig = j + 1, c
+            continue
+        if c == "`" or (c == "}" and tpl and tpl[-1] == 0):
+            if c == "}":
+                tpl.pop()
+            j = i + 1
+            while j < n:
+                if src[j] == "\\":
+                    j += 2
+                    continue
+                if src[j] == "`":
+                    break
+                if src[j:j + 2] == "${":
+                    break
+                j += 1
+            if j >= n:
+                fail("strip_js: template literal zonder einde")
+            if src[j] == "`":
+                out.append(src[i:j + 1])
+                i, prev_sig = j + 1, "`"
+            else:
+                out.append(src[i:j + 2])
+                tpl.append(0)
+                i, prev_sig = j + 2, "{"
+            continue
+        if c == "/":
+            word = prev_sig
+            if prev_sig == "" or prev_sig in JS_REGEX_BEFORE or word in JS_REGEX_KEYWORDS:
+                j, cls = i + 1, False
+                while j < n:
+                    if src[j] == "\\":
+                        j += 2
+                        continue
+                    if src[j] == "\n":
+                        fail("strip_js: regex-literal zonder einde op dezelfde regel")
+                    if src[j] == "[":
+                        cls = True
+                    elif src[j] == "]":
+                        cls = False
+                    elif src[j] == "/" and not cls:
+                        break
+                    j += 1
+                j += 1
+                while j < n and IDENT_CHAR_RE.match(src[j]):
+                    j += 1                                # vlaggen
+                out.append(src[i:j])
+                i, prev_sig = j, "/re"
+                continue
+            out.append(c)
+            i, prev_sig = i + 1, c
+            continue
+        if IDENT_CHAR_RE.match(c):
+            j = i
+            while j < n and IDENT_CHAR_RE.match(src[j]):
+                j += 1
+            out.append(src[i:j])
+            i, prev_sig = j, src[i:j]
+            continue
+        if tpl:
+            if c == "{":
+                tpl[-1] += 1
+            elif c == "}":
+                tpl[-1] -= 1
+        out.append(c)
+        if not c.isspace():
+            prev_sig = c
+        i += 1
+    if tpl:
+        fail("strip_js: ${ zonder einde in een template literal")
+    return "".join(out)
+
+
+def strip_css(src):
+    """/* … */ (behalve /*! … */) uit CSS; tekst tussen quotes (content:"…", url("…")) blijft."""
+    out, i, n = [], 0, len(src)
+    while i < n:
+        c = src[i]
+        if src[i:i + 2] == "/*":
+            j = src.find("*/", i + 2)
+            if j < 0:
+                fail("strip_css: niet-afgesloten /* … */")
+            if src[i:i + 3] == "/*!":
+                out.append(src[i:j + 2])
+                i = j + 2
+            else:
+                out, i = _drop_comment(out, src, j + 2, True)
+            continue
+        if c in "'\"":
+            j = i + 1
+            while j < n and src[j] != c and src[j] != "\n":
+                j += 2 if src[j] == "\\" else 1
+            out.append(src[i:j + 1])
+            i = j + 1
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def stripped_core():
+    """src/today-core.js zoals hij in de pagina's staat: zonder commentaar (de byte-identiek-check vergelijkt hiermee)."""
+    return strip_js(read_core()).rstrip("\n")
+
+
 def render_core(nl, indent):
-    """src/today-core.js byte-identiek (regeleinden van de pagina) in een <script> zonder attributen."""
-    core = read_core().replace("\r\n", "\n").replace("\n", nl)
+    """src/today-core.js zonder commentaar (strip_js; regeleinden van de pagina) in een <script> zonder attributen."""
+    core = stripped_core().replace("\r\n", "\n").replace("\n", nl)
     return indent + "<script>" + nl + core + nl + indent + "</script>"
+
+
+def read_inline(name):
+    """Bron van een HUBCSS/HUBJS/PAGECSS/PAGEJS-blok (src/), luid falen als hij ontbreekt of de pagina zou breken."""
+    tag, path = INLINE_SOURCES[name]
+    try:
+        with open(path, encoding="utf-8", newline="") as f:
+            text = f.read()
+    except OSError as e:
+        fail("%s: %s" % (name, e))
+    if ("</%s" % tag) in text.lower() or "<!--" in text or not text.strip():
+        fail("%s: %s is leeg, of bevat </%s of <!-- (zou de markers breken)" % (name, os.path.relpath(path, HERE), tag))
+    return text
+
+
+def render_inline(name):
+    """Renderer voor replace_block: <style>/<script> met de bron uit src/ zonder commentaar."""
+    tag, _path = INLINE_SOURCES[name]
+    strip = strip_css if tag == "style" else strip_js
+
+    def render(nl, indent):
+        body = strip(read_inline(name)).rstrip("\n").replace("\r\n", "\n").replace("\n", nl)
+        return indent + "<%s>" % tag + nl + body + nl + indent + "</%s>" % tag
+    return render
 
 
 def core_block(text):
@@ -1620,6 +1833,8 @@ def build_index(src, groups, logs, origin=None, lang="en"):
     out = replace_block(out, "LATEST", lambda n, i: render_latest(logs, n, i, lang), nl)
     out = replace_block(out, "HUBDATA", lambda n, i: render_hubdata(apps, origin, n, i, lang), nl)
     out = replace_block(out, "TODAYCORE", render_core, nl)
+    out = replace_block(out, "HUBCSS", render_inline("HUBCSS"), nl)                # [2026-12-10] src/hub.css, zonder commentaar
+    out = replace_block(out, "HUBJS", render_inline("HUBJS"), nl)                  # [2026-12-10] src/hub.js, zonder commentaar
     return out
 
 
@@ -1666,6 +1881,8 @@ def build_own_page(cfg, data):
     new = replace_block(psrc, "UPDLINK", lambda n, i, c=cfg, d=data: render_updlink(c, d, n, i), pnl)
     if page == TODAY_PAGE:
         new = replace_block(new, "TODAYCORE", render_core, pnl)
+        new = replace_block(new, "PAGECSS", render_inline("PAGECSS"), pnl)     # [2026-12-10] src/today-page.css
+        new = replace_block(new, "PAGEJS", render_inline("PAGEJS"), pnl)       # [2026-12-10] src/today-page.js
         new = replace_block(new, "THUMBS", render_today_thumbs, pnl)   # [2026-12-07] beeld per item
     return page, psrc, new
 

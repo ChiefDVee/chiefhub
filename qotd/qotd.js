@@ -17,7 +17,7 @@
   var SIG_TEXT = "CHIEF'S QOTD", SIG_SIZE = 22, SIG_TRACKING = 0.35;
   var URL_TEXT = "chiefke.com/qotd", URL_SIZE = 17, URL_TRACKING = 0.2, URL_GAP = 36;
   var FAMILY = '"QOTD Bodoni", "Didot", "Bodoni 72", Georgia, serif';
-  var BASE = "https://chiefke.com/qotd/";
+  var BASE = "https://www.chiefke.com/chiefqotd/";
   var FAV_KEY = "chief_qotd_favs", DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
   var all = [], view = [], current = -1, layoutCache = {}, blobCache = {}, blobOrder = [];

@@ -40,8 +40,10 @@
 # Gegenereerde blokken komen uit dezelfde generatie als de Pages-build (kaarten met de nieuwe URL's, zodat ook de
 # getoonde host klopt). Schrijven per bestand atomisch; bestanden die niet meer in de uitvoer horen worden gemeld,
 # nooit gewist. Zonder --target: exact het gedrag van vroeger (Pages-uitvoer byte-identiek, guard in de chiefke-tests).
+# [2026-12-10, ronde E] GitHub Pages is uit: "Pages-modus/-uitvoer/-build" in dit bestand = de bronmodus zonder --target
+# (de bestanden in deze repo, bron voor de doelbuild); enkel de doelbuild (--target chiefke) gaat live op www.chiefke.com.
 # [2026-11-27, ronde B] Links BINNEN de site zijn in de doelmodus pad-relatief vanaf de root (href/src/action in HTML:
-# https://www.chiefke.com/chiefdaily/ → /chiefdaily/), zodat ze op elke host werken (testhost, lokaal, www). Enkel
+# https://www.chiefke.com/chiefdaily/ → /chiefdaily/), zodat ze op elke host werken (lokaal, www). Enkel
 # canonical en <link rel=alternate>, og:*, twitter:*, JSON-LD, sitemaps en de QOTD-deellink (permalink) blijven
 # absoluut https://www.chiefke.com/… (guard: 21_CHIEFKE/tests/test_sitebuild.py scant alle HTML van de doelbuild).
 # [2026-11-27, ronde C] Productstatus uit de mountmap (products.<n>.status): enkel "live"-producten worden naar
@@ -131,7 +133,7 @@ APPS_JSON = os.path.join(HERE, "apps.json")
 INDEX = os.path.join(HERE, "index.html")
 INDEX_NL = os.path.join(HERE, "nl", "index.html")      # [2026-12-05] NL-hub /nl/, gegenereerd uit index.html
 HUB_LANGS = ("en", "nl")
-HUB_SRC_ORIGIN = "https://chiefke.com"                 # zoals de rest van index.html; de doelbuild maakt er www van
+HUB_SRC_ORIGIN = "https://www.chiefke.com"             # [ronde E] canonical/og/JSON-LD-basis = www (geen Pages meer)
 HUB_PATH = {"en": "/", "nl": "/nl/"}
 HUB_LOCALE = {"en": "en_US", "nl": "nl_BE"}
 PAGE_TITLE = {"en": "Chiefke — free games & daily puzzles", "nl": "Chiefke — gratis spellen & dagpuzzels"}
@@ -161,31 +163,31 @@ NAME_PREFIX = "Chief"  # kaarttitel: NAME_PREFIX + <span class="name-accent">res
 # [2026-11-26] Changelogs: (id, spelnaam, pad t.o.v. 14_CHIEFHUB, updates-URL, eigen pagina op chiefke.com of None).
 # Eén config voor alle paden; tie-break bij gelijke datum in "Latest updates" = spelnaam (niet deze volgorde).
 CHANGELOGS = (
-    ("jinx", "ChiefJINX", "../16_CHIEFJINX/chiefjinx/web/changelog/jinx.json", "https://www.chiefjinx.com/updates/", None),
-    ("yatzy", "ChiefYatzy", "../17_CHIEFYATZY/chiefyatzy/web/changelog/yatzy.json", "https://www.chiefyatzy.com/updates/", None),
-    ("pairs", "ChiefPairs", "../18_CHIEFSHUFFLE/chiefshuffle/web/changelog/pairs.json", "https://www.chiefshuffle.com/pairs/updates/", None),
-    ("rami", "ChiefRami", "../18_CHIEFSHUFFLE/chiefshuffle/web/changelog/rami.json", "https://www.chiefshuffle.com/rami/updates/", None),
+    ("jinx", "ChiefJINX", "../16_CHIEFJINX/chiefjinx/web/changelog/jinx.json", "https://www.chiefke.com/chiefjinx/updates/", None),
+    ("yatzy", "ChiefYatzy", "../17_CHIEFYATZY/chiefyatzy/web/changelog/yatzy.json", "https://www.chiefke.com/chiefyatzy/updates/", None),
+    ("pairs", "ChiefPairs", "../18_CHIEFSHUFFLE/chiefshuffle/web/changelog/pairs.json", "https://www.chiefke.com/chiefpairs/updates/", None),
+    ("rami", "ChiefRami", "../18_CHIEFSHUFFLE/chiefshuffle/web/changelog/rami.json", "https://www.chiefke.com/chieframi/updates/", None),
     ("mahjong", "ChiefMahjong", "../18_CHIEFSHUFFLE/chiefshuffle/web/changelog/mahjong.json",
-     "https://www.chiefshuffle.com/mahjong/updates/", None),
+     "https://www.chiefke.com/chiefmahjong/updates/", None),
     ("solitaire", "ChiefSolitaire", "../18_CHIEFSHUFFLE/chiefshuffle/web/changelog/solitaire.json",
-     "https://www.chiefshuffle.com/solitaire/updates/", None),
+     "https://www.chiefke.com/chiefsolitaire/updates/", None),
     ("hearts", "ChiefHearts", "../18_CHIEFSHUFFLE/chiefshuffle/web/changelog/hearts.json",
-     "https://www.chiefshuffle.com/hearts/updates/", None),
+     "https://www.chiefke.com/chiefhearts/updates/", None),
     ("kingen", "ChiefKingen", "../18_CHIEFSHUFFLE/chiefshuffle/web/changelog/kingen.json",
-     "https://www.chiefshuffle.com/kingen/updates/", None),
-    ("words", "ChiefWords", "../20_CHIEFLETTERS/chiefletters/web/changelog/words.json", "https://www.chiefletters.com/words/updates/", None),
-    ("daily", "ChiefDaily", "../20_CHIEFLETTERS/chiefletters/web/changelog/daily.json", "https://www.chiefletters.com/daily/updates/", None),
-    ("count", "ChiefCount", "../09_CHIEFCOUNT/changelog/count.json", "https://www.chiefcount.com/updates/", None),
+     "https://www.chiefke.com/chiefkingen/updates/", None),
+    ("words", "ChiefWords", "../20_CHIEFLETTERS/chiefletters/web/changelog/words.json", "https://www.chiefke.com/chiefwords/updates/", None),
+    ("daily", "ChiefDaily", "../20_CHIEFLETTERS/chiefletters/web/changelog/daily.json", "https://www.chiefke.com/chiefdaily/updates/", None),
+    ("count", "ChiefCount", "../09_CHIEFCOUNT/changelog/count.json", "https://www.chiefke.com/chiefcount/updates/", None),
     # [2026-11-30] chiefpuzzle ronde 2: geen oud domein → meteen de chiefke-URL (doelbuild maakt hem pad-relatief)
     ("bits", "ChiefBits", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/bits.json", "https://www.chiefke.com/chiefbits/updates/", None),
     ("stars", "ChiefStars", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/stars.json",
      "https://www.chiefke.com/chiefstars/updates/", None),
     ("six", "ChiefSix", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/six.json", "https://www.chiefke.com/chiefsix/updates/", None),
     ("code", "ChiefCode", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/code.json", "https://www.chiefke.com/chiefcode/updates/", None),
-    ("dice", "ChiefDice", "changelog/dice.json", "https://chiefke.com/dice/updates/", "dice"),
-    ("bingo", "ChiefBingo", "changelog/bingo.json", "https://chiefke.com/bingo/updates/", "bingo"),
-    ("today", "ChiefToday", "changelog/today.json", "https://chiefke.com/today/updates/", "today"),
-    ("pick", "ChiefPick", "changelog/pick.json", "https://chiefke.com/pick/updates/", "pick"),    # [2026-12-09] tool, EN|NL
+    ("dice", "ChiefDice", "changelog/dice.json", "https://www.chiefke.com/chiefdice/updates/", "dice"),
+    ("bingo", "ChiefBingo", "changelog/bingo.json", "https://www.chiefke.com/chiefbingo/updates/", "bingo"),
+    ("today", "ChiefToday", "changelog/today.json", "https://www.chiefke.com/chieftoday/updates/", "today"),
+    ("pick", "ChiefPick", "changelog/pick.json", "https://www.chiefke.com/chiefpick/updates/", "pick"),    # [2026-12-09] tool, EN|NL
 )
 # [2026-11-28] ChiefToday is tweetalig (EN|NL, gedeelde chiefke.lang): zijn updates-pagina en de UPDLINK in de ?-sheet krijgen
 # beide talen in de server-HTML ([data-l="en"|"nl"], updates.css kiest via <html lang>) + EN|NL-toggle; dice/bingo blijven
@@ -524,7 +526,7 @@ def render_jsonld(apps, nl, indent, lang="en"):
         "@context": "https://schema.org",
         "@type": "Organization",
         "name": ORG_NAME,
-        "url": "https://chiefke.com/",
+        "url": "https://www.chiefke.com/",
         "sameAs": SAME_AS,
     }
     data = {
@@ -711,7 +713,7 @@ def render_front(apps, nl, indent, lang="en"):
                  '<p class="today-streak" id="today-streak" aria-live="polite"></p></div>' % T("today_title", lang),
         indent + '  <ul class="today-groups" id="today-groups"></ul>',
         indent + '  <p class="block-more"><a class="more-link" href="%s">%s</a></p>'
-        % (a(lang_url("https://chiefke.com/today/", lang)), T("today_open", lang)),
+        % (a(lang_url("https://www.chiefke.com/chieftoday/", lang)), T("today_open", lang)),
         indent + "</section>",
         indent + '<section class="block continue" id="continue" aria-labelledby="continue-title" hidden>',
         indent + '  <h2 class="section-title" id="continue-title">%s</h2>' % T("continue_title", lang),
@@ -1262,14 +1264,14 @@ def render_updates_page(cfg, data, footer):
         '<meta property="og:title" content="%s">' % a(title),
         '<meta property="og:description" content="%s">' % a(desc),
         '<meta property="og:site_name" content="chiefke">',
-        '<meta property="og:image" content="https://chiefke.com/assets/og/%s.png">' % own,
+        '<meta property="og:image" content="https://www.chiefke.com/assets/og/%s.png">' % own,
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
         '<meta name="twitter:card" content="summary_large_image">',
         '<meta name="twitter:site" content="@ChiefXBelgium">',
         '<meta name="twitter:title" content="%s">' % a(title),
         '<meta name="twitter:description" content="%s">' % a(desc),
-        '<meta name="twitter:image" content="https://chiefke.com/assets/og/%s.png">' % own,
+        '<meta name="twitter:image" content="https://www.chiefke.com/assets/og/%s.png">' % own,
         '<link rel="stylesheet" href="../../assets/brand/chief-tokens.css">',
         '<link rel="stylesheet" href="../../assets/brand/chief-gamebar.css">',
         '<link rel="stylesheet" href="../../assets/brand/chief-footer.css">',
@@ -1422,14 +1424,14 @@ def render_legal_page(doc, lang, footer):
         '<meta property="og:description" content="%s">' % a(desc),
         '<meta property="og:site_name" content="chiefke">',
         '<meta property="og:locale" content="%s">' % LEGAL_LOCALE[lang],
-        '<meta property="og:image" content="https://chiefke.com/assets/og/chiefke.png">',
+        '<meta property="og:image" content="https://www.chiefke.com/assets/og/chiefke.png">',
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
         '<meta name="twitter:card" content="summary_large_image">',
         '<meta name="twitter:site" content="@ChiefXBelgium">',
         '<meta name="twitter:title" content="%s">' % a(h1),
         '<meta name="twitter:description" content="%s">' % a(desc),
-        '<meta name="twitter:image" content="https://chiefke.com/assets/og/chiefke.png">',
+        '<meta name="twitter:image" content="https://www.chiefke.com/assets/og/chiefke.png">',
         '<link rel="stylesheet" href="%sassets/brand/chief-tokens.css">' % up,
         '<link rel="stylesheet" href="%sassets/brand/chief-gamebar.css">' % up,
         '<link rel="stylesheet" href="%sassets/brand/chief-footer.css">' % up,
@@ -1563,16 +1565,18 @@ class OgImageError(ValueError):
     """og-beeld ontbreekt of hoort niet bij deze site."""
 
 
-def og_versioner(root, hosts):
+def og_versioner(root, hosts, prefix=""):
     """→ stamp(text): ?v=<inhoudshash> op elke og:image(:secure_url), twitter:image en JSON-LD "image"-URL. De URL
-    (https://<host in hosts>/<pad>) wijst naar <root>/<pad>; hash één keer per bestand. Idempotent (oude ?v= vervangen)."""
+    (https://<host in hosts>/<prefix><pad>) wijst naar <root>/<pad>; hash één keer per bestand. Idempotent (oude ?v=
+    vervangen). [ronde E] prefix = pad van de site op de host zonder / vooraan (fees: "chieffees/")."""
     root = os.path.abspath(root)
     cache = {}
 
     def version(url):
         host, _, path = url[len("https://"):].partition("/")
-        if host not in hosts:
-            raise OgImageError("og-beeld op een vreemde host (verwacht %s): %s" % ("|".join(hosts), url))
+        if host not in hosts or not path.startswith(prefix):
+            raise OgImageError("og-beeld op een vreemde host (verwacht %s/%s): %s" % ("|".join(hosts), prefix, url))
+        path = path[len(prefix):]
         f = os.path.normpath(os.path.join(root, *path.split("/")))
         if not f.startswith(root + os.sep) or not os.path.isfile(f):
             raise OgImageError("og-beeld ontbreekt: %s → %s" % (url, f))
@@ -1615,6 +1619,85 @@ def og_pages():
     return out
 
 
+# ---------------------------------------------------------------------- cache-busting eigen statics (ronde E, P5)
+# [2026-12-10, ronde E] Elke eigen static krijgt in de DOELUITVOER ?v=<eerste 10 hex van de sha256 van het uitvoerbestand>
+# (zelfde schema als asset_url()/chief_assets.file_version van de Flask-sites en de og-stempel): in HTML elke
+# <script src> en <link rel=stylesheet|modulepreload|preload href> naar een .js/.css, in CSS elke url(...) naar een eigen
+# bestand (fonts, beelden). Eerst de CSS (hun inhoud verandert door de font-stempels), dan de HTML (hash van de gestempelde
+# CSS). Externe URL's, data: en onbekende bestanden blijven ongemoeid (de live-check van chief-deploy faalt dan op de
+# HTML). De dispatcher serveert HTML met no-cache en een static met ?v= met max-age 1 jaar (immutable). Ook de stempel
+# van de fees-uitvoer (21_CHIEFKE/chiefke/sitebuild.py): geen tweede implementatie.
+ASSET_HASH_LEN = 10
+ASSET_TAG_RX = re.compile(r"<(script|link)\b[^>]*>", re.I)
+ASSET_REL_RX = re.compile(r"""\brel\s*=\s*["']([^"']*)["']""", re.I)
+ASSET_ATTR_RX = r"""(\b%s\s*=\s*)(["'])([^"']+)\2"""
+CSS_URL_RX = re.compile(r"""url\(\s*(["']?)([^"')\s]+)\1\s*\)""")
+
+
+def asset_stamper(files, prefix="/", origin="https://www.chiefke.com"):
+    """files = {pad in de uitvoer (relatief, /): bytes}, geserveerd onder prefix (hub "/", fees "/chieffees/").
+    → nieuwe dict met ?v=<hash> op elke eigen .js/.css-verwijzing in HTML en elke eigen url() in CSS. Idempotent."""
+    out = dict(files)
+    origin = origin.rstrip("/")
+
+    def resolve(base_rel, ref):
+        """→ pad van het doelbestand in files, of None (extern, data:, onbekend)."""
+        u = ref.split("#", 1)[0].split("?", 1)[0]
+        if not u or u.startswith(("data:", "mailto:", "javascript:")):
+            return None
+        if u.startswith(origin + "/"):
+            u = u[len(origin):]
+        elif re.match(r"(?:https?:)?//", u, re.I):
+            return None
+        if u.startswith("/"):
+            if not u.startswith(prefix):
+                return None
+            rel = u[len(prefix):]
+        else:
+            rel = os.path.normpath(os.path.join(os.path.dirname(base_rel), u)).replace(os.sep, "/")
+        return rel if rel in out else None
+
+    def with_v(ref, rel):
+        """ref met ?v=<hash> (een bestaande v= vervangen, andere parameters en #anker blijven)."""
+        rest, hsh, frag = ref.partition("#")
+        main, _q, query = rest.partition("?")
+        params = [x for x in query.split("&") if x and not x.startswith("v=")]
+        params.append("v=" + hashlib.sha256(out[rel]).hexdigest()[:ASSET_HASH_LEN])
+        return main + "?" + "&".join(params) + hsh + frag
+
+    for rel in sorted(k for k in out if k.endswith(".css")):
+        text = out[rel].decode("utf-8")
+
+        def css_sub(m, rel=rel):
+            target = resolve(rel, m.group(2))
+            if target is None or target.endswith(".css"):
+                return m.group(0)
+            return "url(%s%s%s)" % (m.group(1), with_v(m.group(2), target), m.group(1))
+        out[rel] = CSS_URL_RX.sub(css_sub, text).encode("utf-8")
+    for rel in sorted(k for k in out if k.endswith(".html")):
+        text = out[rel].decode("utf-8")
+
+        def tag_sub(m, rel=rel):
+            tag, kind = m.group(0), m.group(1).lower()
+            if kind == "link":
+                r = ASSET_REL_RX.search(tag)
+                if not r or not ({"stylesheet", "modulepreload", "preload"} & set(r.group(1).lower().split())):
+                    return tag
+                attr = "href"
+            else:
+                attr = "src"
+
+            def attr_sub(a):
+                ref = a.group(3)
+                target = resolve(rel, ref)
+                if target is None or not target.endswith((".js", ".css")):
+                    return a.group(0)
+                return a.group(1) + a.group(2) + with_v(ref, target) + a.group(2)
+            return re.sub(ASSET_ATTR_RX % attr, attr_sub, tag, count=1, flags=re.I)
+        out[rel] = ASSET_TAG_RX.sub(tag_sub, text).encode("utf-8")
+    return out
+
+
 # ---------------------------------------------------------------------- doelmodus (chiefke-app, 2026-11-27)
 TARGETS = ("chiefke",)
 DEFAULT_URLMAP = os.path.join(HERE, "..", "21_CHIEFKE", "chiefke", "mounts.json")
@@ -1637,7 +1720,8 @@ def load_urlmap(path):
                 fail("urlmap %s: product %s zonder geldige status (legacy|live)" % (path, p.get("path")))
         # [2026-11-30] een product zonder oud domein (chiefpuzzle: "old" null) heeft niets te herschrijven
         pairs = [(p["old"], origin + p["path"]) for p in cfg["products"] if p["status"] == "live" and p.get("old")]
-        pairs += [(s["old"], origin + s["path"]) for s in cfg["sites"]]
+        # [2026-12-10, ronde E / P8] "old" is optioneel voor een statische site (ChiefPick, ChiefToday: nooit een oude URL)
+        pairs += [(s["old"], origin + s["path"]) for s in cfg["sites"] if s.get("old")]
         dirs = {s["dir"]: s["path"].strip("/") for s in cfg["sites"] if s.get("dir") and s.get("site") == "hub"}
     except (OSError, ValueError, KeyError, TypeError) as e:
         fail("urlmap %s: %s" % (path, e))
@@ -1744,7 +1828,7 @@ def target_files(generated, rewrite, dirs, relativize=None):
     if os.path.isfile(sm):
         with open(sm, encoding="utf-8", newline="") as f:
             out["sitemap-hub.xml"] = rewrite(f.read()).encode("utf-8")
-    return out
+    return asset_stamper(out, "/")                                  # [ronde E] ?v= op eigen statics (P5)
 
 
 def write_bytes_atomic(path, data):

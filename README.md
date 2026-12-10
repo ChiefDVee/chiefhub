@@ -14,4 +14,4 @@ The app cards are plain HTML so crawlers and AI fetchers (which don't run JS) re
 One line in `SOURCES` in `src/today-core.js` + the today-status endpoint in that app + one path in `TODAY_APIS` (dispatch check in the toolbox), then `build.py`.
 
 ## Deploy
-Built and served by the chiefke app on www.chiefke.com (`build.py --target chiefke`). GitHub Pages from `main` / root (custom domain via `CNAME`) stays on until it is retired.
+Built and served by the chiefke app on www.chiefke.com (`build.py --target chiefke`, deployed with `chief-deploy.command hub`). GitHub Pages is off (retired 2026-12-10); there is no `CNAME`.

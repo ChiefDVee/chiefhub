@@ -13,9 +13,12 @@
     story: { key: "story", w: 1080, h: 1920, x0: 140, x1: 900, cy: 875,           maxH: 860, sig: 1420, label: "Story 1080×1920" }
   };
   var SIZE_MIN = 40, SIZE_MAX = 130, LINE_SPACING = 1.3, BALANCE_MIN = 0.4, SOLO_MIN_LETTERS = 10;
-  var BORDER_INSET = 48, BORDER_W = 2, BORDER = "#3a3a3a", TEXT = "#edeae4", SIG = "#8a8680";
+  // Colours: house style variant A "Editorial" (= the engine), only via the --chief-* tokens (../assets/brand/chief-tokens.css,
+  // chief-brand-sync). SVG uses var(--chief-*) in style attributes; the canvas export reads the values with getComputedStyle.
+  var BORDER_INSET = 48, BORDER_W = 2;
   var SIG_TEXT = "CHIEF'S QOTD", SIG_SIZE = 22, SIG_TRACKING = 0.35;
-  var URL_TEXT = "chiefke.com/qotd", URL_SIZE = 17, URL_TRACKING = 0.2, URL_GAP = 36;
+  var RULE_W = 48, RULE_H = 2, RULE_GAP = 14;   // accent line above the signature (engine: SIG_RULE_W/H/GAP)
+  var URL_TEXT = "chiefke.com/chiefqotd", URL_SIZE = 17, URL_TRACKING = 0.2, URL_GAP = 36;
   var FAMILY = '"QOTD Bodoni", "Didot", "Bodoni 72", Georgia, serif';
   var BASE = "https://www.chiefke.com/chiefqotd/";
   var FAV_KEY = "chief_qotd_favs", DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -149,17 +152,28 @@
     return out;
   }
 
+  // ---- house-style colours (tokens) ----
+  function token(name) { return getComputedStyle(document.documentElement).getPropertyValue("--chief-" + name).trim(); }
+  // accent line: centred, its bottom RULE_GAP px above the cap height of the signature (like accent_rule_box() in the engine)
+  function ruleBox(f) {
+    setFont(mctx, SIG_SIZE, 400);
+    var cap = mctx.measureText(SIG_TEXT).actualBoundingBoxAscent || SIG_SIZE * 0.7;
+    var b = f.sig - cap - RULE_GAP;
+    return { x: Math.round((f.w - RULE_W) / 2), y: b - RULE_H, w: RULE_W, h: RULE_H };
+  }
+
   // ---- SVG card (screen, Post format) ----
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function cardSVG(raw) {
-    var f = FMT.post, W = f.w, H = f.h, L = layout(raw, f), track = SIG_SIZE * SIG_TRACKING;
+    var f = FMT.post, W = f.w, H = f.h, L = layout(raw, f), track = SIG_SIZE * SIG_TRACKING, rb = ruleBox(f);
     var tspans = L.lines.map(function (l) { return '<tspan x="' + l.x.toFixed(1) + '" y="' + l.y.toFixed(1) + '">' + esc(l.text) + "</tspan>"; }).join("");
     return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(quoted(raw)) + '">' +
       '<rect x="' + (BORDER_INSET + BORDER_W / 2) + '" y="' + (BORDER_INSET + BORDER_W / 2) + '" width="' + (W - 2 * BORDER_INSET - BORDER_W) +
-      '" height="' + (H - 2 * BORDER_INSET - BORDER_W) + '" fill="none" stroke="' + BORDER + '" stroke-width="' + BORDER_W + '"/>' +
-      '<text font-family=\'' + FAMILY + '\' font-weight="700" font-size="' + L.size + '" fill="' + TEXT + '">' + tspans + "</text>" +
+      '" height="' + (H - 2 * BORDER_INSET - BORDER_W) + '" fill="none" style="stroke:var(--chief-border)" stroke-width="' + BORDER_W + '"/>' +
+      '<text font-family=\'' + FAMILY + '\' font-weight="700" font-size="' + L.size + '" style="fill:var(--chief-text)">' + tspans + "</text>" +
+      '<rect x="' + rb.x + '" y="' + rb.y.toFixed(1) + '" width="' + rb.w + '" height="' + rb.h + '" style="fill:var(--chief-accent)"/>' +
       '<text x="' + (W / 2 + track / 2) + '" y="' + f.sig + '" text-anchor="middle" font-family=\'' + FAMILY +
-      '\' font-weight="400" font-size="' + SIG_SIZE + '" letter-spacing="' + track + '" fill="' + SIG + '">' + esc(SIG_TEXT) + "</text></svg>";
+      '\' font-weight="400" font-size="' + SIG_SIZE + '" letter-spacing="' + track + '" style="fill:var(--chief-accent)">' + esc(SIG_TEXT) + "</text></svg>";
   }
 
   // ---- PNG render (canvas, Post or Story) ----
@@ -179,8 +193,8 @@
   }
   function drawPNG(e, f) {
     var W = f.w, H = f.h, c = document.createElement("canvas"); c.width = W; c.height = H;
-    var ctx = c.getContext("2d");
-    ctx.fillStyle = "#0f0f0f"; ctx.fillRect(0, 0, W, H);
+    var ctx = c.getContext("2d"), rb = ruleBox(f);
+    ctx.fillStyle = token("bg"); ctx.fillRect(0, 0, W, H);
     var g = ctx.createRadialGradient(W / 2, -H * 0.05, 0, W / 2, -H * 0.05, H * 0.75);
     g.addColorStop(0, "rgba(255,255,255,0.04)"); g.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -189,13 +203,15 @@
     v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.6)");
     ctx.fillStyle = v; ctx.fillRect(-W, -W, 2 * W, 2 * W); ctx.restore();
     grain(ctx, W, H);
-    ctx.strokeStyle = BORDER; ctx.lineWidth = BORDER_W;
+    ctx.strokeStyle = token("border"); ctx.lineWidth = BORDER_W;
     ctx.strokeRect(BORDER_INSET + BORDER_W / 2, BORDER_INSET + BORDER_W / 2, W - 2 * BORDER_INSET - BORDER_W, H - 2 * BORDER_INSET - BORDER_W);
     var L = layout(e.quote, f);
-    setFont(ctx, L.size); ctx.fillStyle = TEXT; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    setFont(ctx, L.size); ctx.fillStyle = token("text"); ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
     L.lines.forEach(function (l) { ctx.fillText(l.text, l.x, l.y); });
-    ctx.fillStyle = SIG;
+    ctx.fillStyle = token("accent");
+    ctx.fillRect(rb.x, rb.y, rb.w, rb.h);
     tracked(ctx, SIG_TEXT, SIG_SIZE, 400, SIG_TRACKING, f.sig, W);
+    ctx.fillStyle = token("muted");
     tracked(ctx, URL_TEXT, URL_SIZE, 400, URL_TRACKING, f.sig + URL_GAP, W);
     return c;
   }

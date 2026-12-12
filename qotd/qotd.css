@@ -1,4 +1,4 @@
-/* CHIEF'S QOTD archive — chiefke.com/qotd. No build step, no trackers.
+/* CHIEF'S QOTD archive — www.chiefke.com/chiefqotd/ (house style variant A, colours only via --chief-* tokens). No build step, no trackers.
    Quote font: Bodoni Moda (SIL OFL 1.1) as "QOTD Bodoni", self-hosted in ../assets/fonts/fonts.css (loaded in index.html).
    Didot (the font of the real images) is an Apple system font and may not be embedded on the web. */
 
@@ -12,12 +12,8 @@
   --muted: var(--chief-muted);
   --accent: var(--chief-accent);
   --radius: var(--chief-radius);
-  /* QOTD-merk, bewust niet in chief-tokens — moet 1:1 met 13_QOTD-engine blijven */
-  /* QOTD template (13_QOTD engine) */
-  --q-base: #0a0a0a;   /* + grain-laag (gemiddeld ±5) ≈ de #0f van het echte beeld */
-  --q-border: #3a3a3a;
-  --q-text: #edeae4;
-  --q-sig: #8a8680;
+  /* QOTD-kaart = variant A "Editorial" van de 13_QOTD-engine (2026-12-12): enkel --chief-*-kleuren, geen eigen hex.
+     Enkel het quotefont blijft QOTD-eigen (Didot zit in de beelden, op het web de self-hosted Bodoni Moda). */
   --q-font: "QOTD Bodoni", "Didot", "Bodoni 72", Georgia, serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -47,10 +43,10 @@ svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-widt
 .home-btn:hover { color: var(--text); }
 .home-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 h1 {
-  margin: 22px 0 0; font-family: var(--q-font); font-weight: 700; color: var(--q-text);
+  margin: 22px 0 0; font-family: var(--q-font); font-weight: 700; color: var(--chief-text);
   font-size: clamp(2rem, 7vw, 3.4rem); line-height: 1.05; letter-spacing: .01em;
 }
-h1 span { display: block; font-weight: 400; color: var(--q-sig); font-size: .42em; letter-spacing: .35em; text-transform: uppercase; margin-top: 10px; }
+h1 span { display: block; font-weight: 400; color: var(--chief-accent); font-size: .42em; letter-spacing: .35em; text-transform: uppercase; margin-top: 10px; }
 .tagline { margin: 16px 0 0; color: var(--muted); font-size: 1.05rem; max-width: 40rem; }
 
 /* buttons */
@@ -142,21 +138,21 @@ main { padding-top: 26px; padding-bottom: 48px; }
 .grid li { min-width: 0; }
 .item { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; font: inherit; }
 .item time { display: block; margin-top: 7px; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.item:hover .qcard { box-shadow: 0 0 0 1px #555, 0 10px 26px rgba(0,0,0,.6); }
+.item:hover .qcard { box-shadow: 0 0 0 1px var(--chief-border-strong), 0 10px 26px rgba(0,0,0,.6); }
 
 /* the QOTD card: CSS background (grain + vignette + light from above) + SVG text in a 1080x1350 viewBox */
 .qcard {
   position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; overflow: hidden;
-  background-color: var(--q-base);
+  background-color: var(--chief-bg);
   background-image:
     radial-gradient(ellipse 75% 55% at 50% 0%, rgba(255,255,255,.035), transparent 70%),
     radial-gradient(ellipse 80% 80% at 50% 50%, transparent 35%, rgba(0,0,0,.6) 100%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  box-shadow: 0 0 0 1px #1e1e1e;
+  box-shadow: 0 0 0 1px var(--chief-surface-2);
   transition: box-shadow .15s ease;
 }
 .qcard svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; }
-.qcard .ph { position: absolute; inset: 4.44%; border: 1px solid var(--q-border); }
+.qcard .ph { position: absolute; inset: 4.44%; border: 1px solid var(--chief-border); }
 
 /* lightbox */
 dialog#lb {

@@ -612,6 +612,14 @@
   .latest-kind { text-transform: uppercase; letter-spacing: .06em; font-size: var(--chief-fs-xs); }
   .latest-text { font-size: var(--chief-fs-body); line-height: var(--chief-lh-body); }
 
+  .follow-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--chief-space-2); list-style: none; margin: 0; padding: 0; }
+  @media (min-width: 640px) { .follow-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--chief-space-3); } }
+  .follow-item { display: flex; flex-direction: column; gap: 2px; height: 100%; min-height: var(--chief-tap); padding: var(--chief-space-3) var(--chief-space-4);
+    color: var(--chief-text); text-decoration: none; background: var(--chief-surface); border: 1px solid var(--chief-border); border-radius: var(--chief-radius); }
+  .follow-item:hover, .follow-item:focus-visible { border-color: var(--chief-accent); }
+  .follow-name { font-weight: var(--chief-fw-bold); }
+  .follow-text { font-size: var(--chief-fs-sm); color: var(--chief-muted); }
+
   .why { margin-top: var(--chief-space-7); padding: var(--chief-space-5); border: 1px dashed var(--chief-border); border-radius: var(--chief-radius); color: var(--chief-muted); }
   .why h2 { margin: 0 0 var(--chief-space-2); font-size: var(--chief-fs-md); color: var(--chief-text); }
   .why p { margin: 0; max-width: 46em; }
@@ -895,9 +903,20 @@
       <li><a class="latest-item" href="https://www.chiefke.com/chiefcode/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Code</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-11">11 December 2026</time></span><span class="latest-text">Easier first game: a short tip above the board, and the clock now starts at your first tap.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefstars/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Stars</span></span><span class="latest-kind">Fixed</span><time datetime="2026-12-11">11 December 2026</time></span><span class="latest-text">Tapping through ★ to clear a ✕ no longer counts as a mistake — a mistake only counts once you leave a cell with a wrong star.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefpick/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Pick</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-10">10 December 2026</time></span><span class="latest-text">Starting a new draw is now right under the range fields, and the history button says what it clears.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefdice/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Dice</span></span><span class="latest-kind">New</span><time datetime="2026-12-09">9 December 2026</time></span><span class="latest-text">An Open ChiefPick button in the header, for random numbers, raffle draws, teams and a wheel.</span></a></li>
     </ol>
   </section>
   <!-- LATEST:END -->
+  <!-- FOLLOW:START -->
+  <section class="block follow" id="follow" aria-labelledby="follow-title">
+    <h2 class="section-title" id="follow-title">Follow Chiefke</h2>
+    <ul class="follow-list">
+      <li><a class="follow-item" href="https://www.facebook.com/playchiefgames" target="_blank" rel="noopener"><span class="follow-name">Facebook</span><span class="follow-text">Daily puzzles to solve and news about the games. In Dutch.</span></a></li>
+      <li><a class="follow-item" href="https://www.youtube.com/@playchiefgames" target="_blank" rel="noopener"><span class="follow-name">YouTube</span><span class="follow-text">A how-to video for almost every game, plus short puzzle videos.</span></a></li>
+      <li><a class="follow-item" href="https://www.tiktok.com/@playchiefgames" target="_blank" rel="noopener"><span class="follow-name">TikTok</span><span class="follow-text">The daily puzzles in short videos and pictures.</span></a></li>
+    </ul>
+  </section>
+  <!-- FOLLOW:END -->
   <!-- ALSO:START -->
   <section class="block also" id="also" aria-labelledby="also-title">
     <h2 class="section-title" id="also-title">Also by Chief</h2>
@@ -906,6 +925,7 @@
       <li><a class="pill-link" href="https://www.chiefke.com/chieffees/">Chief<span class="name-accent">Fees</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">live Bitcoin fees</span></a></li>
       <li><a class="pill-link" href="https://www.chiefke.com/chiefqotd/">Chief<span class="name-accent">QOTD</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">daily dark quotes</span></a></li>
       <li><a class="pill-link" href="https://www.chiefke.com/chiefmix/">Chief<span class="name-accent">Mix</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">text/file encryption</span></a></li>
+      <li><a class="pill-link" href="https://www.youtube.com/@invisiblesystemai" target="_blank" rel="noopener">The Invisible System<span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">AI explained, weekly (in Dutch)</span></a></li>
     </ul>
   </section>
   <!-- ALSO:END -->
@@ -920,10 +940,11 @@
 </main>
 
 <!-- CHIEF-FOOTER:START -->
-<!-- GENERATED by chief_brand_sync_engine.py — bron chief-assets brand/footer/chief-footer.html sha256:947c95965fb5 cfg:0451abee — NIET MET DE HAND BEWERKEN -->
+<!-- GENERATED by chief_brand_sync_engine.py — bron chief-assets brand/footer/chief-footer.html sha256:66781e2ac74a cfg:0451abee — NIET MET DE HAND BEWERKEN -->
 <footer class="chief-footer">
   <div class="cf-inner">
-    <nav class="cf-links cf-legal" aria-label="Legal and contact"><a href="https://chiefke.com/privacy/">Privacy</a><a href="https://chiefke.com/terms/">Terms</a><a href="mailto:info@chiefke.com">info@chiefke.com</a><a href="https://x.com/ChiefXBelgium" target="_blank" rel="noopener" aria-label="@ChiefXBelgium on X"><span aria-hidden="true">𝕏</span> @ChiefXBelgium</a><a href="https://www.facebook.com/playchiefgames" target="_blank" rel="noopener">Facebook</a></nav>
+    <nav class="cf-links cf-social" aria-label="Follow Chiefke"><a href="https://www.facebook.com/playchiefgames" target="_blank" rel="noopener">Facebook</a><a href="https://www.youtube.com/@playchiefgames" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@playchiefgames" target="_blank" rel="noopener">TikTok</a><a href="https://x.com/ChiefXBelgium" target="_blank" rel="noopener" aria-label="@ChiefXBelgium on X"><span aria-hidden="true">𝕏</span> @ChiefXBelgium</a></nav>
+    <nav class="cf-links cf-legal" aria-label="Legal and contact"><a href="https://chiefke.com/privacy/">Privacy</a><a href="https://chiefke.com/terms/">Terms</a><a href="mailto:info@chiefke.com">info@chiefke.com</a><a href="https://m.me/playchiefgames" target="_blank" rel="noopener">Messenger</a></nav>
     <p class="cf-meta"><span class="cf-grp">© 2026 chiefke.com</span><span class="cf-sep" aria-hidden="true"> · </span><span class="cf-grp">Made in Belgium</span></p>
   </div>
 </footer>

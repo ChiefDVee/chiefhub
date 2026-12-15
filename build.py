@@ -57,7 +57,7 @@
 # NL-hub /nl/). apps.json-uitbreidingen (optioneel): sections[].compact (true → niet als kaartgrid maar als pill in ALSO;
 # blijft in JSON-LD), apps[].play_now ("/chief…"-pad dat een gast meteen in een spel zet, enige toegelaten query = ?start=1
 # [2026-11-30]; ongeldig → exit 2, geen enkele → exit 2), apps[].continue_key + continue_pattern (localStorage-key van een lopend spel op dezelfde origin + regex op de
-# waarde; de waarde wordt nooit getoond). Latest updates: LATEST_N = 5, onder de spelsecties.
+# waarde; de waarde wordt nooit getoond). Latest updates: LATEST_N = 6 (2026-12-15), onder de spelsecties.
 # [2026-12-01 og-cachebust] Elke og:image, og:image:secure_url, twitter:image en JSON-LD "image" in elke HTML van de hub
 # krijgt ?v=<eerste 10 hex van de sha256 van het beeld> (zelfde schema als chief_assets.file_version / asset_url() van de
 # Flask-sites): crawlers (Facebook, X, LinkedIn, Slack) cachen een beeld per URL, een vervangen beeld onder dezelfde
@@ -111,6 +111,11 @@
 # HUBJS (src/hub.css, src/hub.js → index.html + nl/index.html), PAGECSS + PAGEJS (src/today-page.css/.js → today/).
 # Gestript: /* … */ buiten strings/regex/template literals (/*! … */ blijft) en // enkel als volledige regel (nooit // midden
 # in een regel). De today-core-check vergelijkt met de gestripte bron (zelfde functie). Guard: tests/test_hub_no_dev_comments.py.
+# [2026-12-15, volglinks] FOLLOW-blok tussen Latest updates en Also by Chief: drie kaartjes naar de Chiefke-kanalen (Facebook,
+# YouTube, TikTok; URL's in FOLLOW, teksten in HUB_TEXT/HUB_TEXT_NL follow_*). Enkel gewone <a href>, geen embeds, widgets,
+# logo's of parameters in de URL ("No tracking" moet waar blijven). ALSO_EXTERNAL = externe pills achteraan in "Also by Chief"
+# (nu enkel THE INVISIBLE SYSTEM): bewust NIET in apps.json (dat voedt chief-social, hub-post en JSON-LD). Ontbrekend
+# (NL-)veld, geen https:// of een query in een van beide tabellen → exit 2, ook met --check (check_links).
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -206,7 +211,7 @@ LANG_JS = ('window.ChiefHubI18n=(function(){var K="chiefke.lang",cur="en";functi
            'try{localStorage.setItem(K,l)}catch(e){}document.documentElement.lang=l;A();'
            'try{if(/[?&]lang=/.test(location.search))history.replaceState(history.state,"",location.pathname+'
            'location.search.replace(/([?&]lang=)[^&#]*/,"$1"+l)+location.hash)}catch(e){}}}})();')
-LATEST_N = 5   # [2026-11-30, hub v2] was 6
+LATEST_N = 6   # [2026-12-15, P21] 5 → 6 (hub v2, 2026-11-30: 5)
 # ---------------------------------------------------------------------- hub v2 fase 1 (2026-11-30)
 TODAY_CORE = os.path.join(HERE, "src", "today-core.js")     # enige bron van de dailies (SOURCES, streak, ophalen)
 TODAY_PAGE = os.path.join(HERE, "today", "index.html")
@@ -249,6 +254,10 @@ HUB_TEXT = {
     "continue_label": "Game in progress",
     "also_title": "Also by Chief",
     "latest_title": "Latest updates",        # [2026-12-05, NL-hub] was vast in render_latest
+    "follow_title": "Follow Chiefke",        # [2026-12-15] blok FOLLOW
+    "follow_facebook": "Daily puzzles to solve and news about the games. In Dutch.",
+    "follow_youtube": "A how-to video for almost every game, plus short puzzle videos.",
+    "follow_tiktok": "The daily puzzles in short videos and pictures.",
     "lang_label": "Language",
     "why_title": "Why these exist",          # [2026-12-05, NL-hub] was statische tekst in index.html
     "why_p1": "Everyone I know — me included — was going mad from the ads. Pop-ups, banners, \"watch this video to continue\", "
@@ -284,6 +293,10 @@ HUB_TEXT_NL = {
     "continue_label": "Spel bezig",
     "also_title": "Ook van Chief",
     "latest_title": "Laatste updates",
+    "follow_title": "Volg Chiefke",
+    "follow_facebook": "Elke dag puzzels om mee te doen en nieuws over de spellen.",
+    "follow_youtube": "Een uitlegvideo voor bijna elk spel, plus korte puzzelvideo's.",
+    "follow_tiktok": "De dagpuzzels in korte video's en beelden.",
     "lang_label": "Taal",
     "why_title": "Waarom deze spellen bestaan",
     "why_p1": "Iedereen die ik ken, ikzelf incluis, werd gek van de advertenties. Pop-ups, banners, \"bekijk deze video om verder "
@@ -294,6 +307,18 @@ HUB_TEXT_NL = {
               "er valt hier toch niets te rapen. Gratis, en dat blijft zo. Dat is het hele verdienmodel.",
 }
 HUB_TEXTS = {"en": HUB_TEXT, "nl": HUB_TEXT_NL}
+# [2026-12-15] Chiefke-kanalen in het blok FOLLOW: (naam, URL, HUB_TEXT-sleutel). Zelfde URL's als de volgrij in de footer (brand-sync).
+FOLLOW = (
+    ("Facebook", "https://www.facebook.com/playchiefgames", "follow_facebook"),
+    ("YouTube", "https://www.youtube.com/@playchiefgames", "follow_youtube"),
+    ("TikTok", "https://www.tiktok.com/@playchiefgames", "follow_tiktok"),
+)
+# [2026-12-15] externe pills achteraan in de rij "Also by Chief", nooit in apps.json; alle velden verplicht (geen EN-fallback)
+ALSO_EXTERNAL = (
+    {"name": "The Invisible System", "url": "https://www.youtube.com/@invisiblesystemai",
+     "short": "AI explained, weekly (in Dutch)", "short_nl": "AI-duiding, elke maandag nieuw"},
+)
+PLAIN_HTTPS_RE = re.compile(r"^https://[a-z0-9.-]+/[^?#\s]*$")     # gewone link: https, geen query of anker
 # [2026-12-05] hero-mozaïek = zes mini-beelden uit de thumbs-set (was tekstglyphs 01 ★ 6 A ♠ ⚄); decoratief, enkel ≥ 800 px
 HERO_MOSAIC = ("bits", "stars", "code", "words", "solitaire", "dice")
 THUMBS_DIR = os.path.join(HERE, "src", "thumbs")
@@ -457,6 +482,21 @@ def check_texts():
             fail("meta description %s is %d chars (max %d)" % (lang, len(META_DESC[lang]), META_MAX))
 
 
+def check_links():
+    """[2026-12-15] FOLLOW + ALSO_EXTERNAL: elk veld ingevuld (EN én NL), URL = gewone https-link zonder query → anders exit 2."""
+    for name, url, key in FOLLOW:
+        if not PLAIN_HTTPS_RE.match(url):
+            fail("FOLLOW %s: url must be a plain https:// link without query: %r" % (name, url))
+        if key not in HUB_TEXT:
+            fail("FOLLOW %s: unknown HUB_TEXT key %r" % (name, key))
+    for i, row in enumerate(ALSO_EXTERNAL):
+        missing = [k for k in ("name", "url", "short", "short_nl") if not isinstance(row.get(k), str) or not row[k].strip()]
+        if missing:
+            fail("ALSO_EXTERNAL[%d] missing: %s (NL-hub /nl/: no English fallback)" % (i, ", ".join(missing)))
+        if not PLAIN_HTTPS_RE.match(row["url"]):
+            fail("ALSO_EXTERNAL[%d] (%s): url must be a plain https:// link without query: %r" % (i, row["name"], row["url"]))
+
+
 def render_meta(nl, indent, lang="en"):
     if len(META_DESC[lang]) > META_MAX:
         fail("META_DESCRIPTION (%s) is %d chars (max %d)" % (lang, len(META_DESC[lang]), META_MAX))
@@ -516,7 +556,7 @@ def render_cards(groups, nl, indent, lang="en"):
 
 
 # [2026-12-01] Officiële profielen van chiefke.com voor zoekmachines: enkel als sameAs in een Organization-blok (JSON-LD,
-# tweede script na de ItemList), nooit als zichtbare link of footer (footer = brand-sync). Een link is geen extern request.
+# tweede script na de ItemList); de zichtbare links staan apart in FOLLOW en in de footer (brand-sync). Een link is geen extern request.
 ORG_NAME = "Chiefke"
 SAME_AS = ["https://x.com/ChiefXBelgium", "https://www.facebook.com/playchiefgames"]
 
@@ -722,9 +762,22 @@ def render_front(apps, nl, indent, lang="en"):
     ])
 
 
+def render_follow(nl, indent, lang="en"):
+    """[2026-12-15] Blok "Follow Chiefke": één kaartje per kanaal, de hele kaart is de link (extern, gewoon <a href>)."""
+    out = [indent + '<section class="block follow" id="follow" aria-labelledby="follow-title">',
+           indent + '  <h2 class="section-title" id="follow-title">%s</h2>' % T("follow_title", lang),
+           indent + '  <ul class="follow-list">']
+    for name, url, key in FOLLOW:
+        out.append(indent + '    <li><a class="follow-item" href="%s" target="_blank" rel="noopener"><span class="follow-name">%s</span>'
+                            '<span class="follow-text">%s</span></a></li>' % (html.escape(url), html.escape(name, quote=False), T(key, lang)))
+    out += [indent + "  </ul>", indent + "</section>"]
+    return nl.join(out)
+
+
 def render_also(apps, nl, indent, lang="en"):
-    """Compacte rij "Also by Chief": pill-link per app (naam + short), geen kaart; leeg = niets."""
-    if not apps:
+    """Compacte rij "Also by Chief": pill-link per app (naam + short), geen kaart; leeg = niets. Achteraan de externe
+    pills uit ALSO_EXTERNAL (2026-12-15)."""
+    if not apps and not ALSO_EXTERNAL:
         return indent + "<!-- geen compacte secties -->"
     e = lambda s: html.escape(s, quote=False)
     out = [indent + '<section class="block also" id="also" aria-labelledby="also-title">',
@@ -734,6 +787,9 @@ def render_also(apps, nl, indent, lang="en"):
         out.append(indent + '    <li><a class="pill-link" href="%s">%s<span class="pill-sep" aria-hidden="true"> · </span>'
                             '<span class="pill-short">%s</span></a></li>' % (html.escape(app["url"]), render_name(app["name"]),
                                                                               e(tr(app, "short", lang))))
+    for row in ALSO_EXTERNAL:
+        out.append(indent + '    <li><a class="pill-link" href="%s" target="_blank" rel="noopener">%s<span class="pill-sep" aria-hidden="true"> · </span>'
+                            '<span class="pill-short">%s</span></a></li>' % (html.escape(row["url"]), e(row["name"]), e(tr(row, "short", lang))))
     out += [indent + "  </ul>", indent + "</section>"]
     return nl.join(out)
 
@@ -1343,7 +1399,7 @@ def render_updates_page(cfg, data, footer):
 # zijn URL) die chiefke.lang zetten; ⌂ = de hub in de taal van de pagina ("/" of "/nl/", NL-hub 2026-12-05). Inventaris achter de tekst: 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md.
 LEGAL_SRC = os.path.join(HERE, "src", "legal")
 LEGAL_ORIGIN = "https://www.chiefke.com"
-LEGAL_UPDATED = ("2026-12-11", {"en": "Last updated: 11 December 2026", "nl": "Laatst bijgewerkt: 11 december 2026"})
+LEGAL_UPDATED = ("2026-12-15", {"en": "Last updated: 15 December 2026", "nl": "Laatst bijgewerkt: 15 december 2026"})
 LEGAL_DOCS = ("privacy", "terms")
 LEGAL_LANGS = ("en", "nl")
 LEGAL_META = {   # (h1 + og-titel, <title>, meta description ≤ META_MAX, in de taal van de pagina)
@@ -1903,6 +1959,7 @@ def build_index(src, groups, logs, origin=None, lang="en"):
     apps = flat(groups)
     nl = "\r\n" if "\r\n" in src else "\n"
     check_texts()                                                    # [2026-12-05] NL-teksten compleet, anders exit 2
+    check_links()                                                    # [2026-12-15] FOLLOW + ALSO_EXTERNAL geldig, anders exit 2
     parse_core()                                                     # [2026-12-05] groepen geldig, anders exit 2
     out = replace_block(src, "LANGBOOT", lambda n, i: render_langboot(n, i, lang), nl)
     out = replace_block(out, "HEAD", lambda n, i: render_head(n, i, lang), nl)
@@ -1910,6 +1967,7 @@ def build_index(src, groups, logs, origin=None, lang="en"):
     out = replace_block(out, "HEADER", lambda n, i: render_header(n, i, lang), nl)
     out = replace_block(out, "FRONT", lambda n, i: render_front(apps, n, i, lang), nl)
     out = replace_block(out, "APPS", lambda n, i: render_cards(grid_groups(groups), n, i, lang), nl)
+    out = replace_block(out, "FOLLOW", lambda n, i: render_follow(n, i, lang), nl)
     out = replace_block(out, "ALSO", lambda n, i: render_also(compact_apps(groups), n, i, lang), nl)
     out = replace_block(out, "WHY", lambda n, i: render_why(n, i, lang), nl)
     out = replace_block(out, "JSONLD", lambda n, i: render_jsonld(apps, n, i, lang), nl)

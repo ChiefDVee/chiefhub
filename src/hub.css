@@ -158,6 +158,15 @@
   .latest-kind { text-transform: uppercase; letter-spacing: .06em; font-size: var(--chief-fs-xs); }
   .latest-text { font-size: var(--chief-fs-body); line-height: var(--chief-lh-body); }
 
+  /* Follow Chiefke (2026-12-15): drie kaartjes, hele kaart = gewone externe link; gsm onder elkaar, vanaf 640 px naast elkaar */
+  .follow-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--chief-space-2); list-style: none; margin: 0; padding: 0; }
+  @media (min-width: 640px) { .follow-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--chief-space-3); } }
+  .follow-item { display: flex; flex-direction: column; gap: 2px; height: 100%; min-height: var(--chief-tap); padding: var(--chief-space-3) var(--chief-space-4);
+    color: var(--chief-text); text-decoration: none; background: var(--chief-surface); border: 1px solid var(--chief-border); border-radius: var(--chief-radius); }
+  .follow-item:hover, .follow-item:focus-visible { border-color: var(--chief-accent); }
+  .follow-name { font-weight: var(--chief-fw-bold); }
+  .follow-text { font-size: var(--chief-fs-sm); color: var(--chief-muted); }
+
   .why { margin-top: var(--chief-space-7); padding: var(--chief-space-5); border: 1px dashed var(--chief-border); border-radius: var(--chief-radius); color: var(--chief-muted); }
   .why h2 { margin: 0 0 var(--chief-space-2); font-size: var(--chief-fs-md); color: var(--chief-text); }
   .why p { margin: 0; max-width: 46em; }

@@ -1372,7 +1372,7 @@ $("prAskYes").onclick=()=>prAddRun(true);
 $("prAskNo").onclick=()=>{$("prAsk").hidden=true};
 /* How to play (Games UI ronde 3): ?-sheet below the header. Content = clone of #howto-src (one source) + patterns, points,
    tie rule and bonus balls from CB (= 15_BINGO/config.json via sync-web, same as the scoreboard and the print legend).
-   Closes with ✕, Escape, a tap beside it and ⌂ (⌂ then leaves for chiefke.com; the game stays saved); focus back on ?. */
+   Closes with ✕, Escape, a tap beside it and ⌂ (first tap only closes the sheet, the next one leaves for the hub; the game stays saved); focus back on ?. */
 function renderHowto(){
   const frag=$("howto-src").content.cloneNode(true);
   frag.querySelector('[data-cb="patterns"]').replaceChildren(...CB.patterns.map(p=>el("li",{"data-key":p.key,text:`${p.label}: ${fmtPts(p.points)} pt`})));
@@ -1387,7 +1387,7 @@ function closeHelp(){if($("help").hidden)return;$("help").hidden=true;$("btn-hel
 $("btn-help").onclick=()=>$("help").hidden?openHelp():closeHelp();
 $("btn-help-close").onclick=closeHelp;
 $("help").addEventListener("click",e=>{if(e.target===$("help"))closeHelp()});
-$("btn-home").addEventListener("click",()=>{if(!$("help").hidden){$("help").hidden=true;$("btn-help").setAttribute("aria-expanded","false")}});
+$("btn-home").addEventListener("click",e=>{if(!$("help").hidden){e.preventDefault();closeHelp()}});
 window.addEventListener("resize",()=>{if(!$("help").hidden)placeHelp()});
 window.addEventListener("scroll",()=>{if(!$("help").hidden)placeHelp()},{passive:true});
 if(window.ResizeObserver)try{new ResizeObserver(placeHelp).observe($("hdr"))}catch(e){}

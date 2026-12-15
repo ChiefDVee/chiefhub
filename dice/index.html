@@ -456,7 +456,7 @@ $("clear").onclick=()=>{
 };
 $("clearCancel").onclick=disarmClear;
 /* How to play (Games UI ronde 3): ?-sheet below the header; content = clone of #howto-src (one source, also the hint line).
-   Closes with ✕, Escape, a tap beside it and ⌂ (⌂ then leaves for chiefke.com); focus back on ?. */
+   Closes with ✕, Escape, a tap beside it and ⌂ (first tap only closes the sheet, the next one leaves for the hub); focus back on ?. */
 const help=$("help"),helpBtn=$("btn-help");
 $("help-body").replaceChildren($("howto-src").content.cloneNode(true));
 $("hint").textContent=[...$("howto-src").content.querySelectorAll("[data-hint]")].map(li=>li.dataset.hint).join(" · ");
@@ -467,7 +467,7 @@ function closeHelp(){if(help.hidden)return;help.hidden=true;helpBtn.setAttribute
 helpBtn.onclick=()=>help.hidden?openHelp():closeHelp();
 $("btn-help-close").onclick=closeHelp;
 help.addEventListener("click",e=>{if(e.target===help)closeHelp()});
-$("btn-home").addEventListener("click",()=>{if(!help.hidden){help.hidden=true;helpBtn.setAttribute("aria-expanded","false")}});
+$("btn-home").addEventListener("click",e=>{if(!help.hidden){e.preventDefault();closeHelp()}});
 window.addEventListener("resize",()=>{if(!help.hidden)placeHelp()});
 if(window.ResizeObserver)try{new ResizeObserver(placeHelp).observe($("hdr"))}catch(e){}
 document.addEventListener("keydown",e=>{

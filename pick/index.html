@@ -32,6 +32,8 @@
 <link rel="stylesheet" href="../assets/brand/chief-gamebar.css">
 <link rel="stylesheet" href="../assets/brand/chief-footer.css">
 <link rel="stylesheet" href="../assets/updates/updates.css">
+<link rel="stylesheet" href="../assets/howto/howto.css">
+<script src="../assets/howto/howto.js" defer></script>
 <style>
 /* ChiefPick (2026-12-09): random number generator / picker. Self-contained (inline CSS + JS, zoals dice/ en today/), geen server,
    geen libraries. Toeval enkel via crypto.getRandomValues (RNG-kern window.ChiefPickRNG, rejection sampling, nooit modulo zonder
@@ -191,7 +193,8 @@ details.more>div{padding:0 var(--chief-space-4) var(--chief-space-4)}
 .hlist:empty::before{content:attr(data-empty);color:var(--chief-muted);font-size:var(--chief-fs-sm)}
 .howto{margin:0;padding-left:1.2em}
 .howto li+li{margin-top:var(--chief-space-2)}
-details.howto-d{margin:var(--chief-space-6) 0 0;border:1px solid var(--chief-border);border-radius:var(--chief-radius);background:var(--chief-surface)}
+.howto-row{margin:var(--chief-space-6) 0 0;text-align:center}
+details.howto-d{margin:var(--chief-space-4) 0 0;border:1px solid var(--chief-border);border-radius:var(--chief-radius);background:var(--chief-surface)}
 details.howto-d summary{min-height:var(--chief-tap);display:flex;align-items:center;padding:0 var(--chief-space-4);cursor:pointer;font-weight:var(--chief-fw-bold)}
 details.howto-d>div{padding:0 var(--chief-space-4) var(--chief-space-4)}
 .sheet-opts{margin:var(--chief-space-4) 0 0}
@@ -396,6 +399,7 @@ noscript p{color:var(--chief-muted)}
     </div>
     <ol class="hlist" id="h-list" data-empty="No results yet"></ol>
   </section>
+  <p class="howto-row"><button class="chief-howto__btn" type="button" data-howto-open data-howto-help="btn-help"><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label">How it works</span></button></p>
   <details class="howto-d" id="howto-d"><summary data-t="howto">How to play</summary><div id="howto-d-body"></div></details>
   <p class="sr" id="say" aria-live="polite"></p>
 </main>
@@ -416,11 +420,12 @@ noscript p{color:var(--chief-muted)}
 <div id="help" class="chief-sheet" hidden>
   <div class="chief-sheet__box" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <div class="chief-sheet__head"><h2 id="help-title" data-t="howto">How to play</h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close" data-ta="close">✕</button></div>
+    <div class="chief-howto" data-howto data-mp4="howto/chiefpick.mp4" data-poster="howto/chiefpick.jpg" data-vtt-en="howto/chiefpick.en.vtt" data-vtt-nl="howto/chiefpick.nl.vtt" data-video-lang="nl"><button class="chief-howto__btn" type="button" data-howto-play><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label">How it works</span></button></div>
     <div id="help-body"></div>
     <div class="sheet-opts"><button class="tg" id="anim-tg" type="button" aria-pressed="true" data-t="anim">Animations</button></div>
     <!-- UPDLINK:START -->
     <a id="upd-link" class="chief-upd-link" href="/pick/updates/"><span data-l="en">What&#39;s new</span><span data-l="nl">Wat is er nieuw</span></a>
-    <script src="../assets/updates/updates.js" data-game="pick" data-latest="2026-12-10" defer></script>
+    <script src="../assets/updates/updates.js" data-game="pick" data-latest="2026-12-15" defer></script>
     <!-- UPDLINK:END -->
   </div>
 </div>

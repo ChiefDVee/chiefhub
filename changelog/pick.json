@@ -3,6 +3,12 @@
   "launched": "2026-12-09",
   "entries": [
     {
+      "date": "2026-12-15",
+      "kind": "new",
+      "en": "New video: random numbers, raffle draws, fair teams and the wheel in ChiefPick.",
+      "nl": "Nieuwe video: willekeurige getallen, tombola's, eerlijke teams en het rad in ChiefPick."
+    },
+    {
       "date": "2026-12-10",
       "kind": "improved",
       "en": "Starting a new draw is now right under the range fields, and the history button says what it clears.",

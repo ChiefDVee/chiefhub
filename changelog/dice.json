@@ -3,6 +3,12 @@
   "launched": "2026-11-07",
   "entries": [
     {
+      "date": "2026-12-15",
+      "kind": "new",
+      "en": "New video: how to hold dice and use the full screen in ChiefDice.",
+      "nl": "Nieuwe video: zo hou je dobbelstenen vast en gebruik je het volledige scherm in ChiefDice."
+    },
+    {
       "date": "2026-12-09",
       "kind": "new",
       "en": "An Open ChiefPick button in the header, for random numbers, raffle draws, teams and a wheel.",

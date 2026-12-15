@@ -1,0 +1,20 @@
+/* howto.css — how-to-video in de app (2026-12-15). Bron: 00_SCRIPTS/assets/howto/ in de toolbox; byte-identieke kopie per repo,
+   enkel via chief-social.command howto-sync. Enkel var(--chief-*); de speler is van bij de tik 16:9 (geen layoutsprong). */
+.chief-howto { margin: 0 0 var(--chief-space-4); text-align: left; }
+.chief-howto__btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--chief-space-2);
+  min-height: var(--chief-tap); min-width: var(--chief-tap); padding: 0 var(--chief-space-4); box-sizing: border-box;
+  border: 1px solid var(--chief-border-strong); border-radius: var(--chief-radius-pill); background: transparent;
+  color: var(--chief-text); font-family: var(--chief-font-body); font-size: var(--chief-fs-btn);
+  font-weight: var(--chief-fw-bold); line-height: var(--chief-lh-tight); text-transform: none; cursor: pointer;
+}
+.chief-howto__btn:hover, .chief-howto__btn:focus-visible { border-color: var(--chief-accent); }
+.chief-howto__btn[hidden], .chief-howto__note[hidden] { display: none; }
+.chief-howto__icon { color: var(--chief-accent); }
+.chief-howto__video {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; box-sizing: border-box;
+  border-radius: var(--chief-radius-sm); background: var(--chief-bg); object-fit: contain;
+}
+.chief-howto__note, .chief-howto__msg { margin: var(--chief-space-2) 0 0; font-size: var(--chief-fs-sm); color: var(--chief-muted); }
+.chief-howto__msg { margin: 0 0 var(--chief-space-2); color: var(--chief-err); }
+@media print { .chief-howto, .chief-howto__btn { display: none; } }

@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../assets/brand/chief-gamebar.css">
 <link rel="stylesheet" href="../assets/brand/chief-footer.css">
 <link rel="stylesheet" href="../assets/updates/updates.css">
+<link rel="stylesheet" href="../assets/howto/howto.css">
+<script src="../assets/howto/howto.js" defer></script>
 <!-- PAGECSS:START -->
 <style>
 :root{color-scheme:dark}
@@ -93,6 +95,7 @@ a.card:hover,a.card:focus-visible{border-color:var(--chief-accent)}
   border:1px solid var(--chief-border);border-radius:var(--chief-radius-sm);font:var(--chief-fs-sm)/var(--chief-lh-body) var(--chief-font-mono);resize:none}
 .howto{margin:0;padding-left:1.2em}
 .howto li+li{margin-top:var(--chief-space-2)}
+.howto-row{margin:0 0 var(--chief-space-4);text-align:center}
 details.howto-d{margin:0 0 var(--chief-space-5);border:1px solid var(--chief-border);border-radius:var(--chief-radius);background:var(--chief-surface)}
 details.howto-d summary{min-height:var(--chief-tap);display:flex;align-items:center;padding:0 var(--chief-space-4);cursor:pointer;font-weight:var(--chief-fw-bold)}
 details.howto-d>div{padding:0 var(--chief-space-4) var(--chief-space-4)}
@@ -144,6 +147,7 @@ noscript p{color:var(--chief-muted)}
     <p class="share-msg" id="share-msg" aria-live="polite"></p>
     <textarea id="share-text" rows="5" readonly hidden aria-label="Share text" data-ta="shareText"></textarea>
   </div>
+  <p class="howto-row"><button class="chief-howto__btn" type="button" data-howto-open data-howto-help="btn-help"><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label">How it works</span></button></p>
   <details class="howto-d" id="howto-d"><summary data-t="howto">How to play</summary><div id="howto-d-body"></div></details>
 </main>
 <!-- How to play: the ONE source (EN in the text, NL in data-nl). The ?-sheet and the <details> both clone this list. -->
@@ -159,10 +163,11 @@ noscript p{color:var(--chief-muted)}
 <div id="help" class="chief-sheet" hidden>
   <div class="chief-sheet__box" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <div class="chief-sheet__head"><h2 id="help-title" data-t="howto">How to play</h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close" data-ta="close">✕</button></div>
+    <div class="chief-howto" data-howto data-mp4="howto/chieftoday.mp4" data-poster="howto/chieftoday.jpg" data-vtt-en="howto/chieftoday.en.vtt" data-vtt-nl="howto/chieftoday.nl.vtt" data-video-lang="nl"><button class="chief-howto__btn" type="button" data-howto-play><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label">How it works</span></button></div>
     <div id="help-body"></div>
     <!-- UPDLINK:START -->
     <a id="upd-link" class="chief-upd-link" href="/today/updates/"><span data-l="en">What&#39;s new</span><span data-l="nl">Wat is er nieuw</span></a>
-    <script src="../assets/updates/updates.js" data-game="today" data-latest="2026-12-07" defer></script>
+    <script src="../assets/updates/updates.js" data-game="today" data-latest="2026-12-15" defer></script>
     <!-- UPDLINK:END -->
   </div>
 </div>

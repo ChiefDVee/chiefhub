@@ -3,6 +3,12 @@
   "launched": "2026-11-28",
   "entries": [
     {
+      "date": "2026-12-15",
+      "kind": "new",
+      "en": "New video: how ChiefToday shows every daily puzzle, your status and your streak.",
+      "nl": "Nieuwe video: zo toont ChiefToday elke dagpuzzel, je status en je reeks."
+    },
+    {
       "date": "2026-12-07",
       "kind": "improved",
       "en": "More of ChiefToday is now in Dutch when you pick NL.",

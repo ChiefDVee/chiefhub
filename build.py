@@ -1687,12 +1687,14 @@ ASSET_HASH_LEN = 10
 ASSET_TAG_RX = re.compile(r"<(script|link)\b[^>]*>", re.I)
 ASSET_REL_RX = re.compile(r"""\brel\s*=\s*["']([^"']*)["']""", re.I)
 ASSET_ATTR_RX = r"""(\b%s\s*=\s*)(["'])([^"']+)\2"""
+ASSET_HOWTO_RX = re.compile(r"""(\sdata-(?:mp4|poster|vtt-en|vtt-nl)=)(["'])([^"']+)\2""")   # [2026-12-15] how-to-video (howto.js)
 CSS_URL_RX = re.compile(r"""url\(\s*(["']?)([^"')\s]+)\1\s*\)""")
 
 
 def asset_stamper(files, prefix="/", origin="https://www.chiefke.com"):
     """files = {pad in de uitvoer (relatief, /): bytes}, geserveerd onder prefix (hub "/", fees "/chieffees/").
-    → nieuwe dict met ?v=<hash> op elke eigen .js/.css-verwijzing in HTML en elke eigen url() in CSS. Idempotent."""
+    → nieuwe dict met ?v=<hash> op elke eigen .js/.css-verwijzing in HTML, op data-mp4/-poster/-vtt-* van de how-to-speler
+    en op elke eigen url() in CSS. Idempotent."""
     out = dict(files)
     origin = origin.rstrip("/")
 
@@ -1750,7 +1752,12 @@ def asset_stamper(files, prefix="/", origin="https://www.chiefke.com"):
                     return a.group(0)
                 return a.group(1) + a.group(2) + with_v(ref, target) + a.group(2)
             return re.sub(ASSET_ATTR_RX % attr, attr_sub, tag, count=1, flags=re.I)
-        out[rel] = ASSET_TAG_RX.sub(tag_sub, text).encode("utf-8")
+        text = ASSET_TAG_RX.sub(tag_sub, text)
+
+        def howto_sub(m, rel=rel):
+            target = resolve(rel, m.group(3))
+            return m.group(0) if target is None else m.group(1) + m.group(2) + with_v(m.group(3), target) + m.group(2)
+        out[rel] = ASSET_HOWTO_RX.sub(howto_sub, text).encode("utf-8")
     return out
 
 

@@ -50,6 +50,14 @@ const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
 /* puzzeltaal ChiefDaily: chiefdaily.pl (localStorage) > de UI-taal — dezelfde regel als ChiefDaily zelf */
 function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
+/* [2026-12-16] producten met een eigen NL-adres: leeg in de bron, ingevuld door build.py uit langs in
+   21_CHIEFKE/chiefke/mounts.json. langPath = /chief<naam>/… → /chief<naam>/nl/… voor zo'n product (landing + updates, query
+   en #anker blijven), anders de URL ongewijzigd. */
+const NL_PATHS=[];
+function langPath(u,lang){
+  const m=/^(\/chief[a-z0-9]+\/)((?:updates\/)?(?:[?#].*)?)$/.exec(u);
+  return lang==="nl"&&m&&NL_PATHS.includes(m[1])?m[1]+"nl/"+m[2]:u;
+}
 /* link naar één puzzel (ChiefDaily met ?pl=<puzzeltaal>) */
 function itemLink(src,id,pl){return src.link(id)+(src.pl?"?pl="+pl:"")}
 
@@ -113,5 +121,5 @@ function thumbSvg(key,cls){
   const use=document.createElementNS(SVGNS,"use");use.setAttribute("href","#th-"+key);svg.appendChild(use);return svg;
 }
 
-return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus,attemptsText,groupItems,thumbSvg};
+return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,langPath,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus,attemptsText,groupItems,thumbSvg};
 })();

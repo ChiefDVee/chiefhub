@@ -463,10 +463,38 @@ def host(url):
     return re.sub(r"/$", "", re.sub(r"^https?://(www\.)?", "", url))
 
 
+_LANG_PATHS = {}                                                     # cache van lang_paths(); main_target zet hem uit --urlmap
+
+
+def load_lang_paths(path):
+    """[2026-12-16, Nederlands ronde 1] {taal: [productpad, …]} uit products.<n>.langs van de mountmap (21_CHIEFKE, enige bron
+    van "welk product heeft een NL-adres"; nooit hier een lijst). Enkel de niet-standaardtalen van de hub."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            products = json.load(f)["products"]
+        return {l: [p["path"] for p in products if l in (p.get("langs") or ["en"])] for l in HUB_LANGS if l != "en"}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        fail("mountmap %s: %s" % (path, e))
+
+
+def lang_paths(lang):
+    if not _LANG_PATHS:
+        _LANG_PATHS.update(load_lang_paths(os.path.join(CHANGELOG_BASE, "..", "21_CHIEFKE", "chiefke", "mounts.json")))
+    return _LANG_PATHS.get(lang, [])
+
+
+LANG_PAGE_RX = re.compile(r"((?:https://www\.chiefke\.com)?)(/chief[a-z0-9]+/)((?:updates/)?(?:[?#].*)?)")
+
+
 def lang_url(url, lang):
-    """[2026-12-05, NL-hub] link vanaf /nl/ naar een spel: lang=nl erbij (vóór een #anker); EN ongewijzigd."""
+    """[2026-12-05, NL-hub] link vanaf /nl/ naar een spel; EN ongewijzigd. [2026-12-16] Een product met een eigen adres in die
+    taal (langs in mounts.json) → rechtstreeks <pad>nl/… (landing en updates, query en #anker blijven); elk ander product
+    (en elk ander pad) → lang=nl erbij (vóór een #anker). Zelfde regel in de JS: langPath() in src/today-core.js."""
     if lang == "en":
         return url
+    m = LANG_PAGE_RX.fullmatch(url)
+    if m and m.group(2) in lang_paths(lang):
+        return "%s%s%s/%s" % (m.group(1), m.group(2), lang, m.group(3))
     base, sep, frag = url.partition("#")
     return base + ("&" if "?" in base else "?") + "lang=" + lang + sep + frag
 
@@ -803,7 +831,7 @@ def site_url(url, origin):
 
 def hub_data(apps, origin=None, lang="en"):
     """Inline JSON voor de hub-JS: play_now, Continue-whitelist (key + regex, nooit een waarde), teksten, time-out.
-    [2026-12-05, NL-hub] /nl/: URL's met lang=nl, teksten uit HUB_TEXT_NL; de taal van de pagina = <html lang>."""
+    [2026-12-05, NL-hub] /nl/: URL's via lang_url (NL-adres of lang=nl), teksten uit HUB_TEXT_NL; de taal van de pagina = <html lang>."""
     return {
         "play_now": [{"name": n, "url": lang_url(p, lang)} for n, p in play_now_list(apps)],
         "continue": [{"name": a["name"], "url": lang_url(site_url(a["url"], origin), lang), "key": a["continue_key"],
@@ -1215,9 +1243,16 @@ def strip_css(src):
     return "".join(out)
 
 
+CORE_LANG_SLOT = "const NL_PATHS=[];"
+
+
 def stripped_core():
-    """src/today-core.js zoals hij in de pagina's staat: zonder commentaar (de byte-identiek-check vergelijkt hiermee)."""
-    return strip_js(read_core()).rstrip("\n")
+    """src/today-core.js zoals hij in de pagina's staat: zonder commentaar (de byte-identiek-check vergelijkt hiermee).
+    [2026-12-16] NL_PATHS = de producten met een eigen NL-adres, ingevuld uit langs in mounts.json (geen lijst in src/)."""
+    core = strip_js(read_core()).rstrip("\n")
+    if core.count(CORE_LANG_SLOT) != 1:
+        fail("today-core: verwacht precies één regel %s" % CORE_LANG_SLOT)
+    return core.replace(CORE_LANG_SLOT, "const NL_PATHS=%s;" % json.dumps(lang_paths("nl"), separators=(",", ":")))
 
 
 def render_core(nl, indent):
@@ -2039,6 +2074,8 @@ def build_own_page(cfg, data):
 def main_target(a):
     groups = load_apps()
     origin, pairs, dirs = load_urlmap(a["urlmap"])
+    _LANG_PATHS.clear()
+    _LANG_PATHS.update(load_lang_paths(a["urlmap"]))
     rewrite = url_rewriter(pairs, dirs)
     groups = [(sec, [dict(app, url=rewrite(app["url"])) for app in grp]) for sec, grp in groups]
     logs = load_changelogs()

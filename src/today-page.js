@@ -7,7 +7,6 @@ const C=window.ChiefTodayCore,SOURCES=C.SOURCES,streak=C.streak,bestStreak=C.bes
 const SHARE_URL="https://www.chiefke.com/chieftoday/",TIMEOUT=8000,LS_LANG="chiefke.lang";
 const T={
   en:{title:"Today",lead:"All of today's daily puzzles on one page.",share:"Share today",howto:"How to play",home:"All games",language:"Language",close:"Close",shareText:"Share text",
-      foot:"Your status comes straight from each game. This page only remembers your language on this device.",
       not_started:"Not played yet",in_progress:"In progress",solved:"Solved",failed:"Failed",given_up:"Gave up",soon:"Coming soon",
       loading:"Loading…",err:"Couldn't load",retry:"Retry",family:"Family",pts:"{n} pts",moves:"{n} moves",
       places:["1st","2nd","3rd","4th"],
@@ -15,7 +14,6 @@ const T={
       copied:"Copied — paste it anywhere.",manual:"Select the text below and copy it.",nothing:"Nothing to share yet.",
       months:["January","February","March","April","May","June","July","August","September","October","November","December"]},
   nl:{title:"Vandaag",lead:"Alle dagpuzzels van vandaag op één pagina.",share:"Deel vandaag",howto:"Hoe speel je",home:"Alle spellen",language:"Taal",close:"Sluiten",shareText:"Deeltekst",
-      foot:"Je status komt rechtstreeks uit elk spel. Deze pagina onthoudt enkel je taal op dit toestel.",
       not_started:"Nog niet gespeeld",in_progress:"Bezig",solved:"Opgelost",failed:"Mislukt",given_up:"Opgegeven",soon:"Binnenkort",
       loading:"Laden…",err:"Kon niet laden",retry:"Opnieuw",family:"Familie",pts:"{n} ptn",moves:"{n} zetten",
       places:["1e","2e","3e","4e"],
@@ -86,7 +84,7 @@ function card(src,item,it){
   const soon=loaded&&it&&it.ready===false;
   const st=soon?"soon":(it&&T.en[it.status]!==undefined?it.status:"not_started");
   const a=soon||!loaded?el("div","card"):el("a","card");
-  if(a.tagName==="A")a.href=src.link(item[0])+(src.pl?"?pl="+pl():"");
+  if(a.tagName==="A")a.href=C.langPath(C.itemLink(src,item[0],pl()),S.lang);      // [2026-12-16] NL → het NL-adres waar dat bestaat
   a.classList.add("st-"+st);if(!loaded)a.classList.add("loading");
   a.dataset.item=item[0];a.dataset.status=loaded?st:"loading";
   a.appendChild(C.thumbSvg(item[5],"cv"));                       // [2026-12-07] beeld per puzzel (decoratief)
@@ -134,7 +132,6 @@ function paintChrome(){
   document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=t(e.dataset.t)});
   document.querySelectorAll(".chief-lang [data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===S.lang?"true":"false"));
   document.querySelectorAll("[data-ta]").forEach(e=>e.setAttribute("aria-label",t(e.dataset.ta)));
-  const foot=$("today-foot");if(foot)foot.textContent=t("foot");      // regel in de brand-sync-footer (EN-tekst + id in chief_brand_targets.json)
   const home=$("btn-home");home.setAttribute("aria-label",t("home"));home.title=t("home");
   $("btn-help").setAttribute("aria-label",t("howto"));
   for(const id of ["help-body","howto-d-body"]){

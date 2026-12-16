@@ -68,9 +68,9 @@ function paintContinue(){
 const S={data:{},seq:0,t0:0,ms:null,open:null};
 /* [2026-12-05, NL-hub] taal = die van de pagina (/ = en, /nl/ = nl; <html lang> van build.py), niet localStorage: LANGBOOT
    heeft de bezoeker al naar de juiste URL gestuurd. LI = index in de [EN, NL]-paren van today-core; links naar een spel op
-   /nl/ krijgen lang=nl (zoals de kaarten van build.py). */
+   /nl/ gaan naar het NL-adres van dat product (C.langPath) of krijgen lang=nl (zoals de kaarten van build.py: lang_url). */
 const uiLang=document.documentElement.lang==="nl"?"nl":"en",LI=uiLang==="nl"?1:0;
-const L=u=>LI?u.replace(/^([^#]*?)(#.*)?$/,(m,b,h)=>b+(b.indexOf("?")<0?"?":"&")+"lang=nl"+(h||"")):u;
+const L=u=>!LI?u:C.langPath(u,"nl")!==u?C.langPath(u,"nl"):u.replace(/^([^#]*?)(#.*)?$/,(m,b,h)=>b+(b.indexOf("?")<0?"?":"&")+"lang=nl"+(h||""));
 function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function scoreText(it,src){
   if(!it||it.status!=="solved")return "";

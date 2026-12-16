@@ -346,14 +346,15 @@
       "tag": "Word game",
       "tag_nl": "Woordspel",
       "category": "GameApplication",
-      "desc": "Play a word game with letter tiles on a board, in English or Dutch. Against bots or pass-and-play.",
-      "desc_nl": "Speel een woordspel met lettertegels op een bord, in het Engels of Nederlands. Tegen bots of om beurten op één toestel.",
+      "desc": "Play a word game with letter tiles on a board, in English or Dutch. Online with friends or against bots.",
+      "desc_nl": "Speel een woordspel met lettertegels op een bord, in het Nederlands of Engels. Online met vrienden of tegen bots.",
       "points": [
+        "Play online with friends: share a link, no signup",
         "Bots from Beginner to Hard, or pass-and-play on one device",
-        "Live score while you lay tiles",
         "English and Dutch, large and small board"
       ],
       "points_nl": [
+        "Speel online met vrienden: deel een link, zonder account",
         "Bots van Beginner tot Moeilijk, of om beurten op één toestel"
       ],
       "continue_key": "chiefwords.game",

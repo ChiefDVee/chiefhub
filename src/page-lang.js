@@ -1,5 +1,5 @@
-/* page-lang.js — taal en adres van een STATISCHE hubpagina met een NL-adres (2026-12-16; nu ChiefBingo en ChiefDice, klaar voor
-   ChiefPick en ChiefToday). Zelfde gedrag als lang.js van chiefpuzzle. build.py zet dit bestand (zonder commentaar) inline in de
+/* page-lang.js — taal en adres van een STATISCHE hubpagina met een NL-adres (2026-12-16; ChiefBingo, ChiefDice, ChiefPick en
+   ChiefToday). Zelfde gedrag als lang.js van chiefpuzzle. build.py zet dit bestand (zonder commentaar) inline in de
    <head>, tussen de PAGELANG-markers en vóór de CSS: een omleiding naar het adres van de bewaarde taal gebeurt zo vóór de eerste
    render. Nooit in de HTML bewerken, enkel hier + build.py draaien.
    Op <html> (gevuld door build.py): data-langs="en nl" (= langs in mounts.json), data-lang-base="/bingo/", data-lang-sub=""
@@ -13,7 +13,9 @@
      PageLang.t(sleutel, {naam: waarde}) vult {naam} in. Op de updates-pagina's (geen JSON): data-aria-nl + [data-l] (updates.css).
    PageLang.set(l) wisselt ter plaatse, zonder herladen: chiefke.lang, <html lang>, document.title, vaste teksten, links met
    data-lang-href, EN|NL-knoppen en het adres (replaceState); daarna de functies van PageLang.on(fn) voor alles met een toestand.
-   Paden in zo'n pagina zijn altijd absoluut vanaf de root: na replaceState wijst een relatief pad naar iets anders. */
+   Paden in zo'n pagina zijn altijd absoluut vanaf de root: na replaceState wijst een relatief pad naar iets anders.
+   [2026-12-16, ronde 3b] data-lang-to="/dice/" = link naar een andere hubpagina met dezelfde talen (/dice/ of /dice/nl/; pill
+   Pick ↔ Dice). build.py vult hem ook in de HTML in. ⌂ blijft "/" (de hub stuurt met chiefke.lang=nl zelf door naar /nl/). */
 (function (W) {
   "use strict";
   var D = W.document, H = D.documentElement, LS = "chiefke.lang";
@@ -65,6 +67,9 @@
   function paint() {
     fill(D);
     each(D, "[data-lang-href]", function (e) { e.setAttribute("href", page(e.getAttribute("data-lang-href"))); });
+    each(D, "[data-lang-to]", function (e) {
+      e.setAttribute("href", e.getAttribute("data-lang-to") + (current === LANGS[0] ? "" : current + "/"));
+    });
     each(D, "[data-aria-nl]", function (e) {
       if (!e.hasAttribute("data-aria-en")) { e.setAttribute("data-aria-en", e.getAttribute("aria-label")); }
       e.setAttribute("aria-label", e.getAttribute(current === "nl" ? "data-aria-nl" : "data-aria-en"));

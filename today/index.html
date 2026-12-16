@@ -1,34 +1,144 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-langs="en nl" data-lang-base="/today/" data-lang-sub="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="icon" href="../assets/icons/today/favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/today/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="../assets/icons/today/icon-192.png">
-<link rel="apple-touch-icon" href="../assets/icons/today/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<!-- PAGELANG:START -->
+<script id="page-lang">
+(function (W) {
+  "use strict";
+  var D = W.document, H = D.documentElement, LS = "chiefke.lang";
+  var LANGS = (H.getAttribute("data-langs") || "en").split(" ");
+  var BASE = H.getAttribute("data-lang-base") || "/", SUB = H.getAttribute("data-lang-sub") || "";
+  var ATTRS = { aria: "aria-label", title: "title", ph: "placeholder", hint: "data-hint", empty: "data-empty" };
+  var current = H.getAttribute("lang"), leaving = false, texts = null, subs = [];
+
+  function ok(l) { return LANGS.indexOf(l) >= 0; }
+  function read() { try { return W.localStorage.getItem(LS); } catch (e) { return null; } }
+  function save(l) { try { W.localStorage.setItem(LS, l); } catch (e) {  } }
+  function query() {
+    try {
+      var q = /[?&]lang=([^&#]*)/.exec(W.location.search), v = q ? decodeURIComponent(q[1]) : null;
+      return ok(v) ? v : null;
+    } catch (e) { return null; }
+  }
+  function bare() {
+    var keep = W.location.search.replace(/^\?/, "").split("&").filter(function (p) { return p && !/^lang(=|$)/.test(p); });
+    return keep.length ? "?" + keep.join("&") : "";
+  }
+  function page(sub, l) {
+    l = l || current;
+    return BASE + (l === LANGS[0] ? "" : l + "/") + (sub || "");
+  }
+  function table() {
+    if (!texts) {
+      var el = D.getElementById("i18n");
+      texts = el ? JSON.parse(el.textContent) : {};
+    }
+    return texts[current] || {};
+  }
+  function t(key, vars) {
+    var s = table()[key];
+    if (s === undefined) { return key; }
+    return s.replace(/\{([a-z]+)\}/g, function (m, k) { return vars && vars[k] !== undefined ? String(vars[k]) : m; });
+  }
+  function each(root, sel, fn) {
+    var list = root.querySelectorAll(sel), i;
+    for (i = 0; i < list.length; i++) { fn(list[i]); }
+  }
+  function fill(root) {
+    each(root, "[data-i18n]", function (e) { e.textContent = t(e.getAttribute("data-i18n")); });
+    Object.keys(ATTRS).forEach(function (k) {
+      each(root, "[data-i18n-" + k + "]", function (e) { e.setAttribute(ATTRS[k], t(e.getAttribute("data-i18n-" + k))); });
+    });
+    each(root, "template", function (e) { fill(e.content); });
+  }
+  function paint() {
+    fill(D);
+    each(D, "[data-lang-href]", function (e) { e.setAttribute("href", page(e.getAttribute("data-lang-href"))); });
+    each(D, "[data-lang-to]", function (e) {
+      e.setAttribute("href", e.getAttribute("data-lang-to") + (current === LANGS[0] ? "" : current + "/"));
+    });
+    each(D, "[data-aria-nl]", function (e) {
+      if (!e.hasAttribute("data-aria-en")) { e.setAttribute("data-aria-en", e.getAttribute("aria-label")); }
+      e.setAttribute("aria-label", e.getAttribute(current === "nl" ? "data-aria-nl" : "data-aria-en"));
+    });
+    each(D, ".chief-lang [data-lang]", function (b) {
+      var on = b.getAttribute("data-lang") === current;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on && b.getAttribute("data-title")) { D.title = b.getAttribute("data-title"); }
+    });
+  }
+  function set(l) {
+    if (!ok(l) || l === current) { return; }
+    current = l;
+    save(l);
+    H.setAttribute("lang", l);
+    paint();
+    try {
+      W.history.replaceState(W.history.state, "", page(SUB) + bare() + W.location.hash);
+    } catch (e) {  }
+    subs.forEach(function (fn) { fn(l); });
+  }
+
+  if (current !== LANGS[0]) {
+    save(current);
+  } else {
+    var want = query(), stored = read();
+    if (want) { save(want); }
+    want = want || (ok(stored) ? stored : current);
+    if (want !== current) {
+      leaving = true;
+      H.hidden = true;
+      W.location.replace(page(SUB, want) + bare() + W.location.hash);
+    }
+  }
+  D.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest(".chief-lang [data-lang]") : null;
+    if (b) { set(b.getAttribute("data-lang")); }
+  });
+  W.PageLang = { lang: function () { return current; }, set: set, setLang: set, t: t, page: page, fill: fill,
+    on: function (fn) { subs.push(fn); }, leaving: function () { return leaving; } };
+})(window);
+</script>
+<!-- PAGELANG:END -->
+<link rel="manifest" href="/today/manifest.webmanifest">
+<!-- HEADMETA:START -->
+<link rel="icon" href="/assets/icons/today/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/today/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/today/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/icons/today/apple-touch-icon.png">
 <title>ChiefToday — all of today's daily puzzles</title>
 <meta name="description" content="ChiefToday: every daily puzzle of today on one page. See what you solved, keep one streak across all dailies and share your day without spoilers.">
 <link rel="canonical" href="https://www.chiefke.com/chieftoday/">
+<link rel="alternate" hreflang="en" href="https://www.chiefke.com/chieftoday/">
+<link rel="alternate" hreflang="nl" href="https://www.chiefke.com/chieftoday/nl/">
+<link rel="alternate" hreflang="x-default" href="https://www.chiefke.com/chieftoday/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.chiefke.com/chieftoday/">
 <meta property="og:title" content="ChiefToday">
 <meta property="og:description" content="ChiefToday: every daily puzzle of today on one page. See what you solved, keep one streak across all dailies and share your day without spoilers.">
 <meta property="og:site_name" content="chiefke">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="nl_BE">
 <meta property="og:image" content="https://www.chiefke.com/assets/og/today.png?v=0f71c867ca">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ChiefToday">
 <meta name="twitter:image" content="https://www.chiefke.com/assets/og/today.png?v=0f71c867ca">
 <meta name="twitter:site" content="@ChiefXBelgium">
-<link rel="stylesheet" href="../assets/brand/chief-tokens.css">
-<link rel="stylesheet" href="../assets/brand/chief-gamebar.css">
-<link rel="stylesheet" href="../assets/brand/chief-footer.css">
-<link rel="stylesheet" href="../assets/updates/updates.css">
-<link rel="stylesheet" href="../assets/howto/howto.css">
-<script src="../assets/howto/howto.js" defer></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"ChiefToday","url":"https://www.chiefke.com/chieftoday/","description":"ChiefToday: every daily puzzle of today on one page. See what you solved, keep one streak across all dailies and share your day without spoilers.","inLanguage":"en","isAccessibleForFree":true,"image":"https://www.chiefke.com/assets/og/today.png?v=0f71c867ca","publisher":{"@type":"Organization","name":"Chiefke","url":"https://chiefke.com/"}}
+</script>
+<!-- HEADMETA:END -->
+<link rel="stylesheet" href="/assets/brand/chief-tokens.css">
+<link rel="stylesheet" href="/assets/brand/chief-gamebar.css">
+<link rel="stylesheet" href="/assets/brand/chief-footer.css">
+<link rel="stylesheet" href="/assets/updates/updates.css">
+<link rel="stylesheet" href="/assets/howto/howto.css">
+<script src="/assets/howto/howto.js" defer></script>
 <!-- PAGECSS:START -->
 <style>
 :root{color-scheme:dark}
@@ -124,50 +234,50 @@ noscript p{color:var(--chief-muted)}
 </svg>
 <!-- THUMBS:END -->
 <header class="chief-gamebar" id="hdr">
-  <a class="chief-wordmark" href="/today/">Chief<span>Today</span></a>
+  <a class="chief-wordmark" href="/today/" data-lang-href="">Chief<span>Today</span></a>
   <div class="chief-gamebar__actions">
-    <div class="chief-lang" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="nl" aria-pressed="false">NL</button></div>
-    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play" aria-haspopup="dialog" aria-controls="help" aria-expanded="false">?</button>
-    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="https://chiefke.com/" aria-label="All games" title="All games">⌂</a>
+    <div class="chief-lang" role="group" aria-label="Language" data-i18n-aria="language"><button type="button" data-lang="en" aria-pressed="true" data-title="ChiefToday — all of today&#x27;s daily puzzles">EN</button><button type="button" data-lang="nl" aria-pressed="false" data-title="ChiefToday — alle dagpuzzels van vandaag">NL</button></div>
+    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play" data-i18n-aria="howto" aria-haspopup="dialog" aria-controls="help" aria-expanded="false">?</button>
+    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="https://chiefke.com/" aria-label="All games" title="All games" data-i18n-aria="home" data-i18n-title="home">⌂</a>
   </div>
 </header>
 <main class="app" id="app">
   <div class="top">
     <div>
-      <h1><span data-t="title">Today</span> · <time id="day"></time></h1>
-      <p class="lead" data-t="lead">All of today's daily puzzles on one page.</p>
+      <h1><span data-i18n="title">Today</span> · <time id="day"></time></h1>
+      <p class="lead" data-i18n="lead">All of today's daily puzzles on one page.</p>
     </div>
-    <div class="streak" id="streak" aria-live="polite"><span aria-hidden="true">🔥</span><b id="streak-n">0</b><span class="sl"><span id="streak-l">day streak</span><small id="streak-best"></small></span></div>
+    <div class="streak" id="streak" aria-live="polite"><span aria-hidden="true">🔥</span><b id="streak-n">0</b><span class="sl"><span id="streak-l" data-i18n="streak0">Start your streak today</span><small id="streak-best"></small></span></div>
   </div>
   <div id="sources">
-    <noscript><p>ChiefToday needs JavaScript to load the status of today's puzzles. Play <a href="/chiefdaily/">ChiefDaily</a>, <a href="/chiefsolitaire/">ChiefSolitaire</a>, <a href="/chiefhearts/">ChiefHearts</a>, <a href="/chiefbits/">ChiefBits</a>, <a href="/chiefstars/">ChiefStars</a>, <a href="/chiefsix/">ChiefSix</a> or <a href="/chiefcode/">ChiefCode</a>.</p></noscript>
+    <noscript><p data-i18n="noscript">ChiefToday needs JavaScript to load the status of today's puzzles.</p><p class="ns-links"><a href="/chiefdaily/" data-lang-product>ChiefDaily</a> · <a href="/chiefsolitaire/" data-lang-product>ChiefSolitaire</a> · <a href="/chiefhearts/" data-lang-product>ChiefHearts</a> · <a href="/chiefbits/" data-lang-product>ChiefBits</a> · <a href="/chiefstars/" data-lang-product>ChiefStars</a> · <a href="/chiefsix/" data-lang-product>ChiefSix</a> · <a href="/chiefcode/" data-lang-product>ChiefCode</a></p></noscript>
   </div>
   <div class="share">
-    <button class="cta" id="share" type="button" disabled data-t="share">Share today</button>
+    <button class="cta" id="share" type="button" disabled data-i18n="share">Share today</button>
     <p class="share-msg" id="share-msg" aria-live="polite"></p>
-    <textarea id="share-text" rows="5" readonly hidden aria-label="Share text" data-ta="shareText"></textarea>
+    <textarea id="share-text" rows="5" readonly hidden aria-label="Share text" data-i18n-aria="shareText"></textarea>
   </div>
-  <p class="howto-row"><button class="chief-howto__btn" type="button" data-howto-open data-howto-help="btn-help"><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label">How it works</span></button></p>
-  <details class="howto-d" id="howto-d"><summary data-t="howto">How to play</summary><div id="howto-d-body"></div></details>
+  <p class="howto-row"><button class="chief-howto__btn" type="button" data-howto-open data-howto-help="btn-help"><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label" data-i18n="howto_video">How it works</span></button></p>
+  <details class="howto-d" id="howto-d"><summary data-i18n="howto">How to play</summary><div id="howto-d-body"></div></details>
 </main>
-<!-- How to play: the ONE source (EN in the text, NL in data-nl). The ?-sheet and the <details> both clone this list. -->
+<!-- How to play: the ONE source (keys howto_N in the #i18n block). The ?-sheet and the <details> both clone this list. -->
 <template id="howto-src">
 <ul class="howto">
-  <li data-nl="ChiefToday toont alle dagpuzzels van vandaag: de zes puzzels van ChiefDaily, de drie dagelijkse deals van ChiefSolitaire, Harten van de dag bij ChiefHearts en de logicapuzzels van ChiefBits, ChiefStars en ChiefSix en de codekraker ChiefCode. Tik op een puzzel om hem te spelen.">ChiefToday shows every daily puzzle of today: the six puzzles of ChiefDaily, the three daily deals of ChiefSolitaire, the ChiefHearts daily and the logic puzzles of ChiefBits, ChiefStars and ChiefSix and the ChiefCode code-breaker. Tap a puzzle to play it.</li>
-  <li data-nl="Per puzzel zie je of je hem nog niet speelde, bezig bent, hem oploste, er niet in slaagde of opgaf, met je score (bij ChiefHearts je strafpunten en je plaats aan tafel: lager is beter; bij de logicapuzzels je tijd).">For each puzzle you see whether you have not played it yet, are playing it, solved it, failed or gave up, with your score (for ChiefHearts your penalty points and your place at the table: lower is better; for the logic puzzles your time).</li>
-  <li data-nl="Je reeks telt de dagen na elkaar waarop je minstens één dagpuzzel afwerkte met punten (een opgeloste ChiefDaily-puzzel, een gewonnen ChiefSolitaire-deal, een uitgespeelde ChiefHearts-partij of een opgeloste logicapuzzel). Heb je vandaag nog niets afgewerkt, dan telt de reeks tot gisteren.">Your streak counts the days in a row on which you finished at least one daily with points (a solved ChiefDaily puzzle, a won ChiefSolitaire deal, a finished ChiefHearts daily or a solved logic puzzle). If you have not finished one today yet, the streak counts up to yesterday.</li>
-  <li data-nl="Je speelt als wie je in elk spel bent: je familieprofiel of als gast op dit toestel. Familiescores staan op de pagina's van de spellen zelf (Familie).">You play as who you are in each game: your family profile, or as a guest on this device. Family scores live on the game pages themselves (Family).</li>
-  <li data-nl="Delen kopieert enkel je statussen en je reeks, nooit een antwoord.">Share today copies only your statuses and your streak, never an answer.</li>
+  <li data-i18n="howto_1">ChiefToday shows every daily puzzle of today: the six puzzles of ChiefDaily, the three daily deals of ChiefSolitaire, the ChiefHearts daily and the logic puzzles of ChiefBits, ChiefStars and ChiefSix and the ChiefCode code-breaker. Tap a puzzle to play it.</li>
+  <li data-i18n="howto_2">For each puzzle you see whether you have not played it yet, are playing it, solved it, failed or gave up, with your score (for ChiefHearts your penalty points and your place at the table: lower is better; for the logic puzzles your time).</li>
+  <li data-i18n="howto_3">Your streak counts the days in a row on which you finished at least one daily with points (a solved ChiefDaily puzzle, a won ChiefSolitaire deal, a finished ChiefHearts daily or a solved logic puzzle). If you have not finished one today yet, the streak counts up to yesterday.</li>
+  <li data-i18n="howto_4">You play as who you are in each game: your family profile, or as a guest on this device. Family scores live on the game pages themselves (Family).</li>
+  <li data-i18n="howto_5">Share today copies only your statuses and your streak, never an answer.</li>
 </ul>
 </template>
 <div id="help" class="chief-sheet" hidden>
   <div class="chief-sheet__box" role="dialog" aria-modal="true" aria-labelledby="help-title">
-    <div class="chief-sheet__head"><h2 id="help-title" data-t="howto">How to play</h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close" data-ta="close">✕</button></div>
-    <div class="chief-howto" data-howto data-mp4="howto/chieftoday.mp4" data-poster="howto/chieftoday.jpg" data-vtt-en="howto/chieftoday.en.vtt" data-vtt-nl="howto/chieftoday.nl.vtt" data-video-lang="nl"><button class="chief-howto__btn" type="button" data-howto-play><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label">How it works</span></button></div>
+    <div class="chief-sheet__head"><h2 id="help-title" data-i18n="howto">How to play</h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close" data-i18n-aria="close">✕</button></div>
+    <div class="chief-howto" data-howto data-mp4="/today/howto/chieftoday.mp4" data-poster="/today/howto/chieftoday.jpg" data-vtt-en="/today/howto/chieftoday.en.vtt" data-vtt-nl="/today/howto/chieftoday.nl.vtt" data-video-lang="nl"><button class="chief-howto__btn" type="button" data-howto-play><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label" data-i18n="howto_video">How it works</span></button></div>
     <div id="help-body"></div>
     <!-- UPDLINK:START -->
-    <a id="upd-link" class="chief-upd-link" href="/today/updates/"><span data-l="en">What&#39;s new</span><span data-l="nl">Wat is er nieuw</span></a>
-    <script src="../assets/updates/updates.js" data-game="today" data-latest="2026-12-15" defer></script>
+    <a id="upd-link" class="chief-upd-link" href="/today/updates/" data-lang-href="updates/"><span data-l="en">What&#39;s new</span><span data-l="nl">Wat is er nieuw</span></a>
+    <script src="/assets/updates/updates.js" data-game="today" data-latest="2026-12-15" defer></script>
     <!-- UPDLINK:END -->
   </div>
 </div>
@@ -184,6 +294,118 @@ noscript p{color:var(--chief-muted)}
 </footer>
 <!-- CHIEF-FOOTER:END -->
 
+<script type="application/json" id="i18n">
+{
+ "en": {
+  "title": "Today",
+  "lead": "All of today's daily puzzles on one page.",
+  "share": "Share today",
+  "howto": "How to play",
+  "home": "All games",
+  "language": "Language",
+  "close": "Close",
+  "shareText": "Share text",
+  "not_started": "Not played yet",
+  "in_progress": "In progress",
+  "solved": "Solved",
+  "failed": "Failed",
+  "given_up": "Gave up",
+  "soon": "Coming soon",
+  "loading": "Loading…",
+  "err": "Couldn't load",
+  "retry": "Retry",
+  "family": "Family",
+  "pts": "{n} pts",
+  "moves": "{n} moves",
+  "streak1": "day streak",
+  "streakN": "day streak",
+  "streak0": "Start your streak today",
+  "best": "Best: {n}",
+  "copied": "Copied — paste it anywhere.",
+  "manual": "Select the text below and copy it.",
+  "nothing": "Nothing to share yet.",
+  "place_1": "1st",
+  "place_2": "2nd",
+  "place_3": "3rd",
+  "place_4": "4th",
+  "month_1": "January",
+  "month_2": "February",
+  "month_3": "March",
+  "month_4": "April",
+  "month_5": "May",
+  "month_6": "June",
+  "month_7": "July",
+  "month_8": "August",
+  "month_9": "September",
+  "month_10": "October",
+  "month_11": "November",
+  "month_12": "December",
+  "howto_video": "How it works",
+  "howto_1": "ChiefToday shows every daily puzzle of today: the six puzzles of ChiefDaily, the three daily deals of ChiefSolitaire, the ChiefHearts daily and the logic puzzles of ChiefBits, ChiefStars and ChiefSix and the ChiefCode code-breaker. Tap a puzzle to play it.",
+  "howto_2": "For each puzzle you see whether you have not played it yet, are playing it, solved it, failed or gave up, with your score (for ChiefHearts your penalty points and your place at the table: lower is better; for the logic puzzles your time).",
+  "howto_3": "Your streak counts the days in a row on which you finished at least one daily with points (a solved ChiefDaily puzzle, a won ChiefSolitaire deal, a finished ChiefHearts daily or a solved logic puzzle). If you have not finished one today yet, the streak counts up to yesterday.",
+  "howto_4": "You play as who you are in each game: your family profile, or as a guest on this device. Family scores live on the game pages themselves (Family).",
+  "howto_5": "Share today copies only your statuses and your streak, never an answer.",
+  "noscript": "ChiefToday needs JavaScript to load the status of today's puzzles.",
+  "meta_title": "ChiefToday — all of today's daily puzzles",
+  "meta_desc": "ChiefToday: every daily puzzle of today on one page. See what you solved, keep one streak across all dailies and share your day without spoilers."
+ },
+ "nl": {
+  "title": "Vandaag",
+  "lead": "Alle dagpuzzels van vandaag op één pagina.",
+  "share": "Deel vandaag",
+  "howto": "Hoe speel je",
+  "home": "Alle spellen",
+  "language": "Taal",
+  "close": "Sluiten",
+  "shareText": "Deeltekst",
+  "not_started": "Nog niet gespeeld",
+  "in_progress": "Bezig",
+  "solved": "Opgelost",
+  "failed": "Mislukt",
+  "given_up": "Opgegeven",
+  "soon": "Binnenkort",
+  "loading": "Laden…",
+  "err": "Kon niet laden",
+  "retry": "Opnieuw",
+  "family": "Familie",
+  "pts": "{n} ptn",
+  "moves": "{n} zetten",
+  "streak1": "dag op rij",
+  "streakN": "dagen op rij",
+  "streak0": "Begin vandaag aan je reeks",
+  "best": "Beste: {n}",
+  "copied": "Gekopieerd — plak het waar je wil.",
+  "manual": "Selecteer de tekst hieronder en kopieer hem.",
+  "nothing": "Nog niets om te delen.",
+  "place_1": "1e",
+  "place_2": "2e",
+  "place_3": "3e",
+  "place_4": "4e",
+  "month_1": "januari",
+  "month_2": "februari",
+  "month_3": "maart",
+  "month_4": "april",
+  "month_5": "mei",
+  "month_6": "juni",
+  "month_7": "juli",
+  "month_8": "augustus",
+  "month_9": "september",
+  "month_10": "oktober",
+  "month_11": "november",
+  "month_12": "december",
+  "howto_video": "Zo werkt het",
+  "howto_1": "ChiefToday toont alle dagpuzzels van vandaag: de zes puzzels van ChiefDaily, de drie dagelijkse deals van ChiefSolitaire, Harten van de dag bij ChiefHearts en de logicapuzzels van ChiefBits, ChiefStars en ChiefSix en de codekraker ChiefCode. Tik op een puzzel om hem te spelen.",
+  "howto_2": "Per puzzel zie je of je hem nog niet speelde, bezig bent, hem oploste, er niet in slaagde of opgaf, met je score (bij ChiefHearts je strafpunten en je plaats aan tafel: lager is beter; bij de logicapuzzels je tijd).",
+  "howto_3": "Je reeks telt de dagen na elkaar waarop je minstens één dagpuzzel afwerkte met punten (een opgeloste ChiefDaily-puzzel, een gewonnen ChiefSolitaire-deal, een uitgespeelde ChiefHearts-partij of een opgeloste logicapuzzel). Heb je vandaag nog niets afgewerkt, dan telt de reeks tot gisteren.",
+  "howto_4": "Je speelt als wie je in elk spel bent: je familieprofiel of als gast op dit toestel. Familiescores staan op de pagina's van de spellen zelf (Familie).",
+  "howto_5": "Delen kopieert enkel je statussen en je reeks, nooit een antwoord.",
+  "noscript": "ChiefToday heeft JavaScript nodig om de status van de puzzels van vandaag te laden.",
+  "meta_title": "ChiefToday — alle dagpuzzels van vandaag",
+  "meta_desc": "Alle dagpuzzels van vandaag op één pagina: woordpuzzels, patience, hartenjagen en logica. Hou je reeks bij en deel je dag zonder spoilers."
+ }
+}
+</script>
 <!-- TODAYCORE:START -->
 <script>
 window.ChiefTodayCore=(function(){
@@ -217,7 +439,7 @@ const SOURCES=[
 const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
 function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
-const NL_PATHS=["/chiefpairs/","/chieframi/","/chiefmahjong/","/chiefsolitaire/","/chiefhearts/","/chiefwords/","/chiefdaily/","/chiefbits/","/chiefstars/","/chiefsix/","/chiefcode/","/chiefyatzy/","/chiefjinx/","/chiefdice/","/chiefbingo/"];
+const NL_PATHS=["/chiefpairs/","/chieframi/","/chiefmahjong/","/chiefsolitaire/","/chiefhearts/","/chiefwords/","/chiefdaily/","/chiefbits/","/chiefstars/","/chiefsix/","/chiefcode/","/chiefyatzy/","/chiefjinx/","/chiefdice/","/chiefbingo/","/chieftoday/","/chiefpick/"];
 function langPath(u,lang){
   const m=/^(\/chief[a-z0-9]+\/)((?:(?!nl\/)[a-z]+\/)?(?:[?#].*)?)$/.exec(u);
   return lang==="nl"&&m&&NL_PATHS.includes(m[1])?m[1]+"nl/"+m[2]:u;
@@ -283,49 +505,22 @@ return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,langPath,itemLink,brussels,prev,da
 <script>
 (()=>{
 "use strict";
+if(PageLang.leaving())return;   // op weg naar het adres van de bewaarde taal: hier niets starten
 const C=window.ChiefTodayCore,SOURCES=C.SOURCES,streak=C.streak,bestStreak=C.bestStreak,brussels=C.brussels;
-const SHARE_URL="https://www.chiefke.com/chieftoday/",TIMEOUT=8000,LS_LANG="chiefke.lang";
-const T={
-  en:{title:"Today",lead:"All of today's daily puzzles on one page.",share:"Share today",howto:"How to play",home:"All games",language:"Language",close:"Close",shareText:"Share text",
-      not_started:"Not played yet",in_progress:"In progress",solved:"Solved",failed:"Failed",given_up:"Gave up",soon:"Coming soon",
-      loading:"Loading…",err:"Couldn't load",retry:"Retry",family:"Family",pts:"{n} pts",moves:"{n} moves",
-      places:["1st","2nd","3rd","4th"],
-      streak1:"day streak",streakN:"day streak",streak0:"Start your streak today",best:"Best: {n}",
-      copied:"Copied — paste it anywhere.",manual:"Select the text below and copy it.",nothing:"Nothing to share yet.",
-      months:["January","February","March","April","May","June","July","August","September","October","November","December"]},
-  nl:{title:"Vandaag",lead:"Alle dagpuzzels van vandaag op één pagina.",share:"Deel vandaag",howto:"Hoe speel je",home:"Alle spellen",language:"Taal",close:"Sluiten",shareText:"Deeltekst",
-      not_started:"Nog niet gespeeld",in_progress:"Bezig",solved:"Opgelost",failed:"Mislukt",given_up:"Opgegeven",soon:"Binnenkort",
-      loading:"Laden…",err:"Kon niet laden",retry:"Opnieuw",family:"Familie",pts:"{n} ptn",moves:"{n} zetten",
-      places:["1e","2e","3e","4e"],
-      streak1:"dag op rij",streakN:"dagen op rij",streak0:"Begin vandaag aan je reeks",best:"Beste: {n}",
-      copied:"Gekopieerd — plak het waar je wil.",manual:"Selecteer de tekst hieronder en kopieer hem.",nothing:"Nog niets om te delen.",
-      months:["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"]}
-};
+const SHARE_URL="https://www.chiefke.com/chieftoday/",TIMEOUT=8000;   // + "nl/" in het Nederlands (shareText)
+const STATUSES=["not_started","in_progress","solved","failed","given_up"];
 const MARK={not_started:"○",in_progress:"◐",solved:"✓",failed:"✕",given_up:"–",soon:"…"};
 const SQ={solved:"🟧",in_progress:"🔲"};          // share: al de rest (niet gespeeld, mislukt, opgegeven) = ⬛
 const $=id=>document.getElementById(id);
-const S={lang:"en",data:{},err:{},busy:{},seq:0};
+const S={lang:PageLang.lang(),pl:"en",data:{},err:{},busy:{},seq:0};
 
-const okLang=v=>v==="en"||v==="nl";
-function urlLang(){try{const m=/[?&]lang=([^&#]*)/.exec(location.search);const v=m?decodeURIComponent(m[1]):null;return okLang(v)?v:null}catch(e){return null}}
-function initLang(){
-  const u=urlLang();
-  if(u){S.lang=u;try{localStorage.setItem(LS_LANG,u)}catch(e){}return}
-  try{const s=localStorage.getItem(LS_LANG);if(okLang(s))S.lang=s}catch(e){}
-}
-function setLang(l){
-  if(!okLang(l)||l===S.lang)return;
-  const oldPl=pl();S.lang=l;
-  try{localStorage.setItem(LS_LANG,l)}catch(e){}
-  try{if(/[?&]lang=/.test(location.search))history.replaceState(history.state,"",location.pathname+location.search.replace(/([?&]lang=)[^&#]*/,"$1"+l)+location.hash)}catch(e){}
-  paintChrome();render();
-  if(pl()!==oldPl)load("daily");       // puzzeltaal volgt de UI-taal zolang chiefdaily.pl niet gekozen is
-}
-function pl(){return C.puzzleLang(S.lang)}
-const t=(k,n)=>{const s=(T[S.lang][k]!==undefined?T[S.lang][k]:T.en[k]);return n===undefined?s:String(s).replace("{n}",n)};
+function pl(){return S.pl}
+const T=(k,n)=>PageLang.t(k,n===undefined?undefined:{n});
+const at=u=>C.langPath(u,S.lang);                                      // NL → het NL-adres waar dat bestaat
+const home=u=>S.lang==="nl"&&/^\/#/.test(u)?"/nl/"+u.slice(1):at(u);   // "/#puzzles" → "/nl/#puzzles"
 
 function today(){return C.dayOf(SOURCES.map(s=>S.data[s.id]))}
-function fmtDay(iso){const p=iso.split("-").map(Number);return p[2]+" "+t("months")[p[1]-1]+" "+p[0]}
+function fmtDay(iso){const p=iso.split("-").map(Number);return p[2]+" "+T("month_"+p[1])+" "+p[0]}
 
 async function load(id){
   const src=SOURCES.find(s=>s.id===id);if(!src)return;
@@ -336,7 +531,7 @@ async function load(id){
   if(data){S.data[id]=data;S.err[id]=false}else{S.err[id]=true}
   render();
 }
-function loadAll(){SOURCES.forEach(s=>load(s.id))}
+function loadAll(){S.pl=C.puzzleLang(S.lang);SOURCES.forEach(s=>load(s.id))}
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function itemsOf(src){const d=S.data[src.id];const map={};if(d)for(const it of d.items)if(it&&typeof it.id==="string")map[it.id]=it;return map}
@@ -348,44 +543,44 @@ function scoreText(it,src){
     const att=C.attemptsText(it);return (att?att+" · ":"")+mmss(it.score);
   }
   if(Number.isInteger(it.place)&&it.place>=1&&typeof it.score==="number"){      // plaats aan tafel (lager = beter)
-    const pl=t("places")[it.place-1];return t("pts",it.score)+(pl?" · "+pl:"");
+    const pl=it.place<=4?T("place_"+it.place):"";return T("pts",it.score)+(pl?" · "+pl:"");
   }
-  if(typeof it.score==="number"&&it.score>0)return t("pts",it.score);
-  if(it.status!=="not_started"&&typeof it.moves==="number"&&it.moves>0)return t("moves",it.moves);
+  if(typeof it.score==="number"&&it.score>0)return T("pts",it.score);
+  if(it.status!=="not_started"&&typeof it.moves==="number"&&it.moves>0)return T("moves",it.moves);
   return "";
 }
 function card(src,item,it){
   const loaded=!!S.data[src.id];
   const soon=loaded&&it&&it.ready===false;
-  const st=soon?"soon":(it&&T.en[it.status]!==undefined?it.status:"not_started");
+  const st=soon?"soon":(it&&STATUSES.includes(it.status)?it.status:"not_started");
   const a=soon||!loaded?el("div","card"):el("a","card");
-  if(a.tagName==="A")a.href=C.langPath(C.itemLink(src,item[0],pl()),S.lang);      // [2026-12-16] NL → het NL-adres waar dat bestaat
+  if(a.tagName==="A")a.href=at(C.itemLink(src,item[0],pl()));                    // [2026-12-16] NL → het NL-adres waar dat bestaat
   a.classList.add("st-"+st);if(!loaded)a.classList.add("loading");
   a.dataset.item=item[0];a.dataset.status=loaded?st:"loading";
   a.appendChild(C.thumbSvg(item[5],"cv"));                       // [2026-12-07] beeld per puzzel (decoratief)
   const ct=el("span","ct");ct.appendChild(el("span","cn",S.lang==="nl"?item[2]:item[1]));
   const cs=el("span","cs");const i=el("i","",loaded?MARK[st]:"·");i.setAttribute("aria-hidden","true");
-  cs.appendChild(i);cs.appendChild(el("span","",loaded?t(st):(S.err[src.id]?t("err"):t("loading"))));ct.appendChild(cs);a.appendChild(ct);
+  cs.appendChild(i);cs.appendChild(el("span","",loaded?T(st):(S.err[src.id]?T("err"):T("loading"))));ct.appendChild(cs);a.appendChild(ct);
   a.appendChild(el("span","cp",soon?"":scoreText(it,src)));
   const li=el("li");li.appendChild(a);return li;
 }
 function group(src){
   const sec=el("section","src");sec.dataset.src=src.id;sec.setAttribute("aria-labelledby","h-"+src.id);
   const head=el("div","src-head");const h=el("h2");h.id="h-"+src.id;
-  const ha=el("a");ha.href=src.home+(src.pl?"?pl="+pl():"");
+  const ha=el("a");ha.href=home(src.home+(src.pl?"?pl="+pl():""));
   if(src.title){ha.appendChild(document.createTextNode(S.lang==="nl"?src.title[1]:src.title[0]))}
   else{ha.appendChild(document.createTextNode("Chief"));ha.appendChild(el("span","",src.name.slice(5)))}
   h.appendChild(ha);head.appendChild(h);
   const links=el("div","src-links");
   const d=S.data[src.id];
-  if(d&&d.family===true&&src.family){const f=el("a","pill",t("family"));f.href=src.family+(src.pl?"?pl="+pl():"");links.appendChild(f)}
+  if(d&&d.family===true&&src.family){const f=el("a","pill",T("family"));f.href=src.family+(src.pl?"?pl="+pl():"");links.appendChild(f)}
   head.appendChild(links);sec.appendChild(head);
   const ul=el("ul","cards");const map=itemsOf(src);
   for(const item of src.items)ul.appendChild(card(src,item,map[item[0]]));
   sec.appendChild(ul);
   if(S.err[src.id]&&!S.busy[src.id]){
-    const p=el("p","src-err");p.setAttribute("role","status");p.appendChild(el("span","",t("err")));
-    const b=el("button","pill retry",t("retry"));b.type="button";b.dataset.retry=src.id;p.appendChild(b);sec.appendChild(p);
+    const p=el("p","src-err");p.setAttribute("role","status");p.appendChild(el("span","",T("err")));
+    const b=el("button","pill retry",T("retry"));b.type="button";b.dataset.retry=src.id;p.appendChild(b);sec.appendChild(p);
   }
   return sec;
 }
@@ -398,22 +593,12 @@ function render(){
   const datas=SOURCES.map(s=>S.data[s.id]).filter(Boolean);
   const n=streak(datas,day),best=bestStreak(datas);
   $("streak-n").textContent=String(n);$("streak").classList.toggle("on",n>0);
-  $("streak-l").textContent=n===0?t("streak0"):(n===1?t("streak1"):t("streakN"));
-  $("streak-best").textContent=best>0?t("best",Math.max(best,n)):"";
+  $("streak-l").textContent=n===0?T("streak0"):(n===1?T("streak1"):T("streakN"));
+  $("streak-best").textContent=best>0?T("best",Math.max(best,n)):"";
   $("share").disabled=!datas.length;
 }
 function paintChrome(){
-  document.documentElement.lang=S.lang;
-  document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=t(e.dataset.t)});
-  document.querySelectorAll(".chief-lang [data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===S.lang?"true":"false"));
-  document.querySelectorAll("[data-ta]").forEach(e=>e.setAttribute("aria-label",t(e.dataset.ta)));
-  const home=$("btn-home");home.setAttribute("aria-label",t("home"));home.title=t("home");
-  $("btn-help").setAttribute("aria-label",t("howto"));
-  for(const id of ["help-body","howto-d-body"]){
-    const frag=$("howto-src").content.cloneNode(true);
-    if(S.lang==="nl")frag.querySelectorAll("li[data-nl]").forEach(li=>{li.textContent=li.dataset.nl});
-    $(id).replaceChildren(frag);
-  }
+  for(const id of ["help-body","howto-d-body"])$(id).replaceChildren($("howto-src").content.cloneNode(true));
   $("share-msg").textContent="";$("share-text").hidden=true;
 }
 
@@ -427,14 +612,14 @@ function shareText(){
     const sq=src.items.filter(it=>!(map[it[0]]&&map[it[0]].ready===false)).map(it=>SQ[(map[it[0]]||{}).status]||"⬛").join("");
     if(sq)lines.push(src.short[S.lang==="nl"?1:0]+"  "+sq);
   }
-  lines.push(SHARE_URL);
+  lines.push(SHARE_URL+(S.lang==="nl"?"nl/":""));
   return lines.join("\n");
 }
-function shareFallback(txt){const ta=$("share-text");ta.value=txt;ta.hidden=false;$("share-msg").textContent=t("manual");try{ta.focus();ta.select()}catch(e){}}
+function shareFallback(txt){const ta=$("share-text");ta.value=txt;ta.hidden=false;$("share-msg").textContent=T("manual");try{ta.focus();ta.select()}catch(e){}}
 function share(){
-  if(!SOURCES.some(s=>S.data[s.id])){$("share-msg").textContent=t("nothing");return}
+  if(!SOURCES.some(s=>S.data[s.id])){$("share-msg").textContent=T("nothing");return}
   const txt=shareText();$("share-text").hidden=true;
-  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>{$("share-msg").textContent=t("copied")},()=>shareFallback(txt));return}}catch(e){}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>{$("share-msg").textContent=T("copied")},()=>shareFallback(txt));return}}catch(e){}
   shareFallback(txt);
 }
 
@@ -450,7 +635,6 @@ document.addEventListener("keydown",e=>{if(!help.hidden&&e.key==="Escape"){e.pre
 window.addEventListener("resize",()=>{if(!help.hidden)placeHelp()});
 if(window.ResizeObserver)try{new ResizeObserver(placeHelp).observe($("hdr"))}catch(e){}
 
-document.querySelector(".chief-lang").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(b)setLang(b.dataset.lang)});
 $("sources").addEventListener("click",e=>{const b=e.target.closest("[data-retry]");if(b)load(b.dataset.retry)});
 $("share").onclick=share;
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadAll()});
@@ -458,7 +642,8 @@ window.addEventListener("pageshow",e=>{if(e.persisted)loadAll()});
 
 window.ChiefToday={SOURCES,shareText,streak,load,loadAll,state:()=>JSON.parse(JSON.stringify(S)),lang:()=>S.lang,pl};
 
-initLang();paintChrome();render();loadAll();
+PageLang.on(l=>{S.lang=l;paintChrome();render()});
+paintChrome();render();loadAll();
 })();
 </script>
 <!-- PAGEJS:END -->

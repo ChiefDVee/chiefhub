@@ -58,6 +58,9 @@
   function paint() {
     fill(D);
     each(D, "[data-lang-href]", function (e) { e.setAttribute("href", page(e.getAttribute("data-lang-href"))); });
+    each(D, "[data-lang-to]", function (e) {
+      e.setAttribute("href", e.getAttribute("data-lang-to") + (current === LANGS[0] ? "" : current + "/"));
+    });
     each(D, "[data-aria-nl]", function (e) {
       if (!e.hasAttribute("data-aria-en")) { e.setAttribute("data-aria-en", e.getAttribute("aria-label")); }
       e.setAttribute("aria-label", e.getAttribute(current === "nl" ? "data-aria-nl" : "data-aria-en"));

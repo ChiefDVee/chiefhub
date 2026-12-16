@@ -1,39 +1,144 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-langs="en nl" data-lang-base="/pick/" data-lang-sub="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="icon" href="../assets/icons/pick/favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/pick/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="../assets/icons/pick/icon-192.png">
-<link rel="apple-touch-icon" href="../assets/icons/pick/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<!-- PAGELANG:START -->
+<script id="page-lang">
+(function (W) {
+  "use strict";
+  var D = W.document, H = D.documentElement, LS = "chiefke.lang";
+  var LANGS = (H.getAttribute("data-langs") || "en").split(" ");
+  var BASE = H.getAttribute("data-lang-base") || "/", SUB = H.getAttribute("data-lang-sub") || "";
+  var ATTRS = { aria: "aria-label", title: "title", ph: "placeholder", hint: "data-hint", empty: "data-empty" };
+  var current = H.getAttribute("lang"), leaving = false, texts = null, subs = [];
+
+  function ok(l) { return LANGS.indexOf(l) >= 0; }
+  function read() { try { return W.localStorage.getItem(LS); } catch (e) { return null; } }
+  function save(l) { try { W.localStorage.setItem(LS, l); } catch (e) {  } }
+  function query() {
+    try {
+      var q = /[?&]lang=([^&#]*)/.exec(W.location.search), v = q ? decodeURIComponent(q[1]) : null;
+      return ok(v) ? v : null;
+    } catch (e) { return null; }
+  }
+  function bare() {
+    var keep = W.location.search.replace(/^\?/, "").split("&").filter(function (p) { return p && !/^lang(=|$)/.test(p); });
+    return keep.length ? "?" + keep.join("&") : "";
+  }
+  function page(sub, l) {
+    l = l || current;
+    return BASE + (l === LANGS[0] ? "" : l + "/") + (sub || "");
+  }
+  function table() {
+    if (!texts) {
+      var el = D.getElementById("i18n");
+      texts = el ? JSON.parse(el.textContent) : {};
+    }
+    return texts[current] || {};
+  }
+  function t(key, vars) {
+    var s = table()[key];
+    if (s === undefined) { return key; }
+    return s.replace(/\{([a-z]+)\}/g, function (m, k) { return vars && vars[k] !== undefined ? String(vars[k]) : m; });
+  }
+  function each(root, sel, fn) {
+    var list = root.querySelectorAll(sel), i;
+    for (i = 0; i < list.length; i++) { fn(list[i]); }
+  }
+  function fill(root) {
+    each(root, "[data-i18n]", function (e) { e.textContent = t(e.getAttribute("data-i18n")); });
+    Object.keys(ATTRS).forEach(function (k) {
+      each(root, "[data-i18n-" + k + "]", function (e) { e.setAttribute(ATTRS[k], t(e.getAttribute("data-i18n-" + k))); });
+    });
+    each(root, "template", function (e) { fill(e.content); });
+  }
+  function paint() {
+    fill(D);
+    each(D, "[data-lang-href]", function (e) { e.setAttribute("href", page(e.getAttribute("data-lang-href"))); });
+    each(D, "[data-lang-to]", function (e) {
+      e.setAttribute("href", e.getAttribute("data-lang-to") + (current === LANGS[0] ? "" : current + "/"));
+    });
+    each(D, "[data-aria-nl]", function (e) {
+      if (!e.hasAttribute("data-aria-en")) { e.setAttribute("data-aria-en", e.getAttribute("aria-label")); }
+      e.setAttribute("aria-label", e.getAttribute(current === "nl" ? "data-aria-nl" : "data-aria-en"));
+    });
+    each(D, ".chief-lang [data-lang]", function (b) {
+      var on = b.getAttribute("data-lang") === current;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on && b.getAttribute("data-title")) { D.title = b.getAttribute("data-title"); }
+    });
+  }
+  function set(l) {
+    if (!ok(l) || l === current) { return; }
+    current = l;
+    save(l);
+    H.setAttribute("lang", l);
+    paint();
+    try {
+      W.history.replaceState(W.history.state, "", page(SUB) + bare() + W.location.hash);
+    } catch (e) {  }
+    subs.forEach(function (fn) { fn(l); });
+  }
+
+  if (current !== LANGS[0]) {
+    save(current);
+  } else {
+    var want = query(), stored = read();
+    if (want) { save(want); }
+    want = want || (ok(stored) ? stored : current);
+    if (want !== current) {
+      leaving = true;
+      H.hidden = true;
+      W.location.replace(page(SUB, want) + bare() + W.location.hash);
+    }
+  }
+  D.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest(".chief-lang [data-lang]") : null;
+    if (b) { set(b.getAttribute("data-lang")); }
+  });
+  W.PageLang = { lang: function () { return current; }, set: set, setLang: set, t: t, page: page, fill: fill,
+    on: function (fn) { subs.push(fn); }, leaving: function () { return leaving; } };
+})(window);
+</script>
+<!-- PAGELANG:END -->
+<link rel="manifest" href="/pick/manifest.webmanifest">
+<!-- HEADMETA:START -->
+<link rel="icon" href="/assets/icons/pick/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/pick/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/pick/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/icons/pick/apple-touch-icon.png">
 <title>Random Number Generator — ChiefPick</title>
 <meta name="description" content="Free random number generator and picker: numbers, a raffle draw, a name picker, a team generator, lottery numbers and a spinning wheel. No signup.">
 <link rel="canonical" href="https://www.chiefke.com/chiefpick/">
+<link rel="alternate" hreflang="en" href="https://www.chiefke.com/chiefpick/">
+<link rel="alternate" hreflang="nl" href="https://www.chiefke.com/chiefpick/nl/">
+<link rel="alternate" hreflang="x-default" href="https://www.chiefke.com/chiefpick/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.chiefke.com/chiefpick/">
-<meta property="og:title" content="Random Number Generator — ChiefPick">
+<meta property="og:title" content="ChiefPick">
 <meta property="og:description" content="Free random number generator and picker: numbers, a raffle draw, a name picker, a team generator, lottery numbers and a spinning wheel. No signup.">
 <meta property="og:site_name" content="chiefke">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="nl_BE">
 <meta property="og:image" content="https://www.chiefke.com/assets/og/pick.png?v=e5aa82c256">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Random Number Generator — ChiefPick">
-<meta name="twitter:description" content="Free random number generator and picker: numbers, a raffle draw, a name picker, a team generator, lottery numbers and a spinning wheel. No signup.">
+<meta name="twitter:title" content="ChiefPick">
 <meta name="twitter:image" content="https://www.chiefke.com/assets/og/pick.png?v=e5aa82c256">
 <meta name="twitter:site" content="@ChiefXBelgium">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"ChiefPick","url":"https://www.chiefke.com/chiefpick/","description":"Free random number generator and picker: numbers, a raffle draw, a name picker, a team generator, lottery numbers and a spinning wheel. No signup.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","isAccessibleForFree":true,"inLanguage":["en","nl"],"image":"https://www.chiefke.com/assets/og/pick.png?v=e5aa82c256","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"Chiefke","url":"https://chiefke.com/"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"ChiefPick","url":"https://www.chiefke.com/chiefpick/","description":"Free random number generator and picker: numbers, a raffle draw, a name picker, a team generator, lottery numbers and a spinning wheel. No signup.","inLanguage":"en","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"image":"https://www.chiefke.com/assets/og/pick.png?v=e5aa82c256","publisher":{"@type":"Organization","name":"Chiefke","url":"https://chiefke.com/"}}
 </script>
-<link rel="stylesheet" href="../assets/brand/chief-tokens.css">
-<link rel="stylesheet" href="../assets/brand/chief-gamebar.css">
-<link rel="stylesheet" href="../assets/brand/chief-footer.css">
-<link rel="stylesheet" href="../assets/updates/updates.css">
-<link rel="stylesheet" href="../assets/howto/howto.css">
-<script src="../assets/howto/howto.js" defer></script>
+<!-- HEADMETA:END -->
+<link rel="stylesheet" href="/assets/brand/chief-tokens.css">
+<link rel="stylesheet" href="/assets/brand/chief-gamebar.css">
+<link rel="stylesheet" href="/assets/brand/chief-footer.css">
+<link rel="stylesheet" href="/assets/updates/updates.css">
+<link rel="stylesheet" href="/assets/howto/howto.css">
+<script src="/assets/howto/howto.js" defer></script>
 <style>
 /* ChiefPick (2026-12-09): random number generator / picker. Self-contained (inline CSS + JS, zoals dice/ en today/), geen server,
    geen libraries. Toeval enkel via crypto.getRandomValues (RNG-kern window.ChiefPickRNG, rejection sampling, nooit modulo zonder
@@ -220,97 +325,97 @@ noscript p{color:var(--chief-muted)}
 </head>
 <body>
 <header class="chief-gamebar" id="hdr">
-  <a class="chief-wordmark" href="/pick/">Chief<span>Pick</span></a>
+  <a class="chief-wordmark" href="/pick/" data-lang-href="">Chief<span>Pick</span></a>
   <div class="chief-gamebar__actions">
-    <a class="chief-gamebar__pill" id="to-dice" href="/dice/" aria-label="Roll ChiefDice" data-ta="toDice"><span class="chief-gamebar__label" data-t="toDice">Roll ChiefDice</span><span class="chief-gamebar__icon" aria-hidden="true">🎲→</span></a>
-    <div class="chief-lang" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="nl" aria-pressed="false">NL</button></div>
-    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play" aria-haspopup="dialog" aria-controls="help" aria-expanded="false">?</button>
-    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="https://chiefke.com/" aria-label="All games" title="All games">⌂</a>
+    <a class="chief-gamebar__pill" id="to-dice" href="/dice/" data-lang-to="/dice/" aria-label="Roll ChiefDice" data-i18n-aria="toDice"><span class="chief-gamebar__label" data-i18n="toDice">Roll ChiefDice</span><span class="chief-gamebar__icon" aria-hidden="true">🎲→</span></a>
+    <div class="chief-lang" role="group" aria-label="Language" data-i18n-aria="language"><button type="button" data-lang="en" aria-pressed="true" data-title="Random Number Generator — ChiefPick">EN</button><button type="button" data-lang="nl" aria-pressed="false" data-title="Willekeurig getal kiezen, tombola en rad — ChiefPick">NL</button></div>
+    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play" data-i18n-aria="howto" aria-haspopup="dialog" aria-controls="help" aria-expanded="false">?</button>
+    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="https://chiefke.com/" aria-label="All games" title="All games" data-i18n-aria="home" data-i18n-title="home">⌂</a>
   </div>
 </header>
 <main class="app" id="app">
-  <h1 class="ttl" data-t="h1">Random number generator</h1>
-  <p class="lead" data-t="lead">Pick numbers, run a raffle draw, choose from a list, split teams or spin a wheel.</p>
+  <h1 class="ttl" data-i18n="h1">Random number generator</h1>
+  <p class="lead" data-i18n="lead">Pick numbers, run a raffle draw, choose from a list, split teams or spin a wheel.</p>
   <noscript><p>ChiefPick needs JavaScript: the numbers are made in your browser.</p></noscript>
-  <div class="modes" id="modes" role="tablist" aria-label="Mode" data-ta="modes">
-    <button type="button" role="tab" id="tab-number" data-mode="number" aria-selected="true" aria-controls="p-number" data-t="m_number">Number</button>
-    <button type="button" role="tab" id="tab-draw" data-mode="draw" aria-selected="false" aria-controls="p-draw" data-t="m_draw">Draw</button>
-    <button type="button" role="tab" id="tab-list" data-mode="list" aria-selected="false" aria-controls="p-list" data-t="m_list">List</button>
-    <button type="button" role="tab" id="tab-ticket" data-mode="ticket" aria-selected="false" aria-controls="p-ticket" data-t="m_ticket">Ticket</button>
-    <button type="button" role="tab" id="tab-wheel" data-mode="wheel" aria-selected="false" aria-controls="p-wheel" data-t="m_wheel">Wheel</button>
+  <div class="modes" id="modes" role="tablist" aria-label="Mode" data-i18n-aria="modes">
+    <button type="button" role="tab" id="tab-number" data-mode="number" aria-selected="true" aria-controls="p-number" data-i18n="m_number">Number</button>
+    <button type="button" role="tab" id="tab-draw" data-mode="draw" aria-selected="false" aria-controls="p-draw" data-i18n="m_draw">Draw</button>
+    <button type="button" role="tab" id="tab-list" data-mode="list" aria-selected="false" aria-controls="p-list" data-i18n="m_list">List</button>
+    <button type="button" role="tab" id="tab-ticket" data-mode="ticket" aria-selected="false" aria-controls="p-ticket" data-i18n="m_ticket">Ticket</button>
+    <button type="button" role="tab" id="tab-wheel" data-mode="wheel" aria-selected="false" aria-controls="p-wheel" data-i18n="m_wheel">Wheel</button>
   </div>
 
   <!-- Number -->
   <section class="panel" id="p-number" role="tabpanel" aria-labelledby="tab-number">
     <div class="fields">
-      <label class="fld"><span data-t="min">Min</span><input id="n-min" type="number" step="1" value="1"></label>
-      <label class="fld"><span data-t="max">Max</span><input id="n-max" type="number" step="1" value="100"></label>
-      <label class="fld"><span data-t="count">How many</span><input id="n-n" type="number" step="1" min="1" value="1"></label>
+      <label class="fld"><span data-i18n="min">Min</span><input id="n-min" type="number" step="1" value="1"></label>
+      <label class="fld"><span data-i18n="max">Max</span><input id="n-max" type="number" step="1" value="100"></label>
+      <label class="fld"><span data-i18n="count">How many</span><input id="n-n" type="number" step="1" min="1" value="1"></label>
     </div>
     <div class="row">
-      <button class="tg" id="n-dup" type="button" aria-pressed="false" data-t="dup">Allow repeats</button>
-      <button class="tg" id="n-sort" type="button" aria-pressed="false" data-t="sort">Sort</button>
+      <button class="tg" id="n-dup" type="button" aria-pressed="false" data-i18n="dup">Allow repeats</button>
+      <button class="tg" id="n-sort" type="button" aria-pressed="false" data-i18n="sort">Sort</button>
     </div>
-    <details class="more" id="n-more"><summary data-t="more">More options</summary><div class="fields">
-      <label class="fld wide"><span data-t="exclude">Exclude</span><input id="n-ex" type="text" autocomplete="off" placeholder="13, 20-25" data-tp="exHint"></label>
-      <label class="fld"><span data-t="step">Step</span><input id="n-step" type="number" step="1" min="1" value="1"></label>
+    <details class="more" id="n-more"><summary data-i18n="more">More options</summary><div class="fields">
+      <label class="fld wide"><span data-i18n="exclude">Exclude</span><input id="n-ex" type="text" autocomplete="off" placeholder="13, 20-25" data-i18n-ph="exHint"></label>
+      <label class="fld"><span data-i18n="step">Step</span><input id="n-step" type="number" step="1" min="1" value="1"></label>
     </div></details>
     <p class="err" id="n-err" role="alert" hidden></p>
-    <button class="go wide" id="n-go" type="button" data-t="pick">Pick</button>
-    <div class="out idle" id="n-out" aria-live="polite"><span data-t="tapPick">Tap Pick</span></div>
+    <button class="go wide" id="n-go" type="button" data-i18n="pick">Pick</button>
+    <div class="out idle" id="n-out" aria-live="polite"><span data-i18n="tapPick">Tap Pick</span></div>
   </section>
 
   <!-- Draw (tombola) -->
   <section class="panel" id="p-draw" role="tabpanel" aria-labelledby="tab-draw" hidden>
     <div class="fields" id="d-fields">
-      <label class="fld"><span data-t="min">Min</span><input id="d-min" type="number" step="1" value="1"></label>
-      <label class="fld"><span data-t="max">Max</span><input id="d-max" type="number" step="1" value="100"></label>
-      <label class="fld wide"><span data-t="exclude">Exclude</span><input id="d-ex" type="text" autocomplete="off" placeholder="13, 20-25" data-tp="exHint"></label>
+      <label class="fld"><span data-i18n="min">Min</span><input id="d-min" type="number" step="1" value="1"></label>
+      <label class="fld"><span data-i18n="max">Max</span><input id="d-max" type="number" step="1" value="100"></label>
+      <label class="fld wide"><span data-i18n="exclude">Exclude</span><input id="d-ex" type="text" autocomplete="off" placeholder="13, 20-25" data-i18n-ph="exHint"></label>
     </div>
-    <div class="row" id="d-locked" hidden><button class="chief-btn--danger-small" id="d-new" type="button" data-t="startNew">Start a new draw</button></div>
+    <div class="row" id="d-locked" hidden><button class="chief-btn--danger-small" id="d-new" type="button" data-i18n="startNew">Start a new draw</button></div>
     <p class="err" id="d-err" role="alert" hidden></p>
     <div class="row">
-      <button class="go" id="d-go" type="button" data-t="draw">Draw</button>
-      <label class="fld" style="width:5.5rem"><span data-t="count">How many</span><input id="d-n" type="number" step="1" min="1" value="3"></label>
+      <button class="go" id="d-go" type="button" data-i18n="draw">Draw</button>
+      <label class="fld" style="width:5.5rem"><span data-i18n="count">How many</span><input id="d-n" type="number" step="1" min="1" value="3"></label>
       <button class="ghost" id="d-gon" type="button">Draw 3</button>
     </div>
     <p class="cnt" id="d-cnt" aria-live="polite"></p>
     <div class="out" id="d-out"><div class="lastball" id="d-last"></div></div>
     <div class="dhead">
-      <h2 data-t="drawnTitle">Drawn</h2>
-      <div class="seg" role="group" aria-label="Order" data-ta="orderLbl"><button type="button" id="d-ord" aria-pressed="true" data-t="order">Order</button><button type="button" id="d-srt" aria-pressed="false" data-t="sorted">Sorted</button></div>
+      <h2 data-i18n="drawnTitle">Drawn</h2>
+      <div class="seg" role="group" aria-label="Order" data-i18n-aria="orderLbl"><button type="button" id="d-ord" aria-pressed="true" data-i18n="order">Order</button><button type="button" id="d-srt" aria-pressed="false" data-i18n="sorted">Sorted</button></div>
     </div>
-    <ol class="balls" id="d-list" aria-label="Drawn" data-ta="drawnTitle"></ol>
-    <p class="note" id="d-none" data-t="noneDrawn">Nothing drawn yet</p>
+    <ol class="balls" id="d-list" aria-label="Drawn" data-i18n-aria="drawnTitle"></ol>
+    <p class="note" id="d-none" data-i18n="noneDrawn">Nothing drawn yet</p>
     <div class="row">
-      <button class="ghost" id="d-undoCancel" type="button" data-t="cancel" hidden>Cancel</button>
-      <button class="ghost" id="d-undo" type="button" data-t="undo">Undo last</button>
-      <button class="ghost" id="d-resetCancel" type="button" data-t="cancel" hidden>Cancel</button>
-      <button class="chief-btn--danger-small" id="d-reset" type="button" data-t="newDraw">New draw</button>
+      <button class="ghost" id="d-undoCancel" type="button" data-i18n="cancel" hidden>Cancel</button>
+      <button class="ghost" id="d-undo" type="button" data-i18n="undo">Undo last</button>
+      <button class="ghost" id="d-resetCancel" type="button" data-i18n="cancel" hidden>Cancel</button>
+      <button class="chief-btn--danger-small" id="d-reset" type="button" data-i18n="newDraw">New draw</button>
     </div>
   </section>
 
   <!-- List -->
   <section class="panel" id="p-list" role="tabpanel" aria-labelledby="tab-list" hidden>
     <div id="l-slot-list"><div class="stack" id="l-ed">
-      <label class="fld"><span data-t="items">Items</span><textarea id="l-text" rows="7" autocomplete="off" spellcheck="false" placeholder="One name per line" data-tp="itemsPh"></textarea></label>
-      <p class="note" id="l-hint" data-t="listHint">Pasting one column from Excel or Sheets works. Up to 10,000 items.</p>
+      <label class="fld"><span data-i18n="items">Items</span><textarea id="l-text" rows="7" autocomplete="off" spellcheck="false" placeholder="One name per line" data-i18n-ph="itemsPh"></textarea></label>
+      <p class="note" id="l-hint" data-i18n="listHint">Pasting one column from Excel or Sheets works. Up to 10,000 items.</p>
       <div class="row">
         <p class="cnt" id="l-cnt"></p>
-        <button class="tg" id="l-dupk" type="button" aria-pressed="false" data-t="keepDup">Keep duplicates</button>
+        <button class="tg" id="l-dupk" type="button" aria-pressed="false" data-i18n="keepDup">Keep duplicates</button>
       </div>
       <div class="row">
-        <button class="ghost" id="l-load" type="button" data-t="loadFile">Load file</button>
+        <button class="ghost" id="l-load" type="button" data-i18n="loadFile">Load file</button>
         <input id="l-file" type="file" accept=".txt,.csv,text/plain,text/csv" hidden>
-        <button class="ghost" id="l-clearCancel" type="button" data-t="cancel" hidden>Cancel</button>
-        <button class="chief-btn--danger-small" id="l-clear" type="button" data-t="clearList">Clear list</button>
+        <button class="ghost" id="l-clearCancel" type="button" data-i18n="cancel" hidden>Cancel</button>
+        <button class="chief-btn--danger-small" id="l-clear" type="button" data-i18n="clearList">Clear list</button>
       </div>
       <div class="imp" id="l-imp" hidden>
         <p class="note" id="l-imp-txt"></p>
         <div class="row">
-          <button class="ghost" id="l-imp-rep" type="button" data-t="impReplace">Replace list</button>
-          <button class="ghost" id="l-imp-add" type="button" data-t="impAdd">Add to list</button>
-          <button class="ghost" id="l-imp-x" type="button" data-t="cancel">Cancel</button>
+          <button class="ghost" id="l-imp-rep" type="button" data-i18n="impReplace">Replace list</button>
+          <button class="ghost" id="l-imp-add" type="button" data-i18n="impAdd">Add to list</button>
+          <button class="ghost" id="l-imp-x" type="button" data-i18n="cancel">Cancel</button>
         </div>
       </div>
       <p class="note" id="l-fok" role="status" hidden></p>
@@ -319,113 +424,113 @@ noscript p{color:var(--chief-muted)}
     </div></div>
     <p class="err" id="l-err" role="alert" hidden></p>
     <div class="row">
-      <button class="go" id="l-one" type="button" data-t="pickOne">Pick one</button>
-      <button class="ghost" id="l-shuf" type="button" data-t="shuffle">Shuffle</button>
+      <button class="go" id="l-one" type="button" data-i18n="pickOne">Pick one</button>
+      <button class="ghost" id="l-shuf" type="button" data-i18n="shuffle">Shuffle</button>
     </div>
     <div class="row">
-      <label class="fld" style="width:5.5rem"><span data-t="count">How many</span><input id="l-n" type="number" step="1" min="1" value="2"></label>
+      <label class="fld" style="width:5.5rem"><span data-i18n="count">How many</span><input id="l-n" type="number" step="1" min="1" value="2"></label>
       <button class="ghost" id="l-pn" type="button">Pick 2</button>
     </div>
     <div class="row">
-      <div class="seg" role="group" aria-label="Teams" data-ta="teams"><button type="button" id="l-tk" aria-pressed="true" data-t="teamCount">Teams</button><button type="button" id="l-ts" aria-pressed="false" data-t="teamSize">Team size</button></div>
-      <input id="l-tv" type="number" step="1" min="1" value="2" style="width:5rem" aria-label="Number of teams" data-ta="teamCount">
-      <button class="ghost" id="l-teams" type="button" data-t="makeTeams">Make teams</button>
+      <div class="seg" role="group" aria-label="Teams" data-i18n-aria="teams"><button type="button" id="l-tk" aria-pressed="true" data-i18n="teamCount">Teams</button><button type="button" id="l-ts" aria-pressed="false" data-i18n="teamSize">Team size</button></div>
+      <input id="l-tv" type="number" step="1" min="1" value="2" style="width:5rem" aria-label="Number of teams" data-i18n-aria="teamCountL">
+      <button class="ghost" id="l-teams" type="button" data-i18n="makeTeams">Make teams</button>
     </div>
-    <div class="out idle" id="l-out" aria-live="polite"><span data-t="listIdle">Add items, then pick</span></div>
+    <div class="out idle" id="l-out" aria-live="polite"><span data-i18n="listIdle">Add items, then pick</span></div>
   </section>
 
   <!-- Ticket -->
   <section class="panel" id="p-ticket" role="tabpanel" aria-labelledby="tab-ticket" hidden>
-    <div class="presets" id="t-presets" role="group" aria-label="Form" data-ta="presets"></div>
-    <details class="more" id="t-ownd"><summary data-t="own">Own preset</summary><div>
+    <div class="presets" id="t-presets" role="group" aria-label="Form" data-i18n-aria="presets"></div>
+    <details class="more" id="t-ownd"><summary data-i18n="own">Own preset</summary><div>
       <div class="ofg">
-        <label class="fld"><span data-t="main">Numbers</span><input id="t-n" type="number" step="1" min="1" value="6"></label>
-        <span class="of" data-t="of">of</span>
-        <label class="fld"><span>&nbsp;</span><input id="t-m" type="number" step="1" min="1" value="42" aria-label="Highest number" data-ta="highest"></label>
+        <label class="fld"><span data-i18n="main">Numbers</span><input id="t-n" type="number" step="1" min="1" value="6"></label>
+        <span class="of" data-i18n="of">of</span>
+        <label class="fld"><span>&nbsp;</span><input id="t-m" type="number" step="1" min="1" value="42" aria-label="Highest number" data-i18n-aria="highest"></label>
         <span class="of">+</span>
-        <label class="fld"><span data-t="bonus">Bonus</span><input id="t-k" type="number" step="1" min="0" value="0"></label>
-        <span class="of" data-t="of">of</span>
-        <label class="fld"><span>&nbsp;</span><input id="t-l" type="number" step="1" min="0" value="0" aria-label="Highest bonus number" data-ta="highestB"></label>
+        <label class="fld"><span data-i18n="bonus">Bonus</span><input id="t-k" type="number" step="1" min="0" value="0"></label>
+        <span class="of" data-i18n="of">of</span>
+        <label class="fld"><span>&nbsp;</span><input id="t-l" type="number" step="1" min="0" value="0" aria-label="Highest bonus number" data-i18n-aria="highestB"></label>
       </div>
-      <div class="row" style="margin-top:var(--chief-space-3)"><button class="ghost" id="t-save" type="button" data-t="savePreset">Save preset</button></div>
+      <div class="row" style="margin-top:var(--chief-space-3)"><button class="ghost" id="t-save" type="button" data-i18n="savePreset">Save preset</button></div>
     </div></details>
     <div class="row">
-      <label class="fld" style="width:5.5rem"><span data-t="rows">Rows</span><input id="t-rows" type="number" step="1" min="1" max="20" value="1"></label>
-      <button class="go" id="t-go" type="button" data-t="makeRows">Fill</button>
+      <label class="fld" style="width:5.5rem"><span data-i18n="rows">Rows</span><input id="t-rows" type="number" step="1" min="1" max="20" value="1"></label>
+      <button class="go" id="t-go" type="button" data-i18n="makeRows">Fill</button>
     </div>
     <p class="err" id="t-err" role="alert" hidden></p>
-    <div class="out idle" id="t-out" aria-live="polite"><span data-t="ticketIdle">Choose a form, then Fill</span></div>
-    <p class="note" data-t="ticketNote">Every combination is equally likely.</p>
+    <div class="out idle" id="t-out" aria-live="polite"><span data-i18n="ticketIdle">Choose a form, then Fill</span></div>
+    <p class="note" data-i18n="ticketNote">Every combination is equally likely.</p>
   </section>
 
   <!-- Wheel -->
   <section class="panel" id="p-wheel" role="tabpanel" aria-labelledby="tab-wheel" hidden>
     <div class="row">
-      <div class="seg" role="group" aria-label="Slots" data-ta="wheelSrc"><button type="button" id="w-sl" aria-pressed="true" data-t="fromList">From list</button><button type="button" id="w-sr" aria-pressed="false" data-t="fromRange">Range</button></div>
-      <button class="tg" id="w-rm" type="button" aria-pressed="false" data-t="removeAfter">Remove after pick</button>
+      <div class="seg" role="group" aria-label="Slots" data-i18n-aria="wheelSrc"><button type="button" id="w-sl" aria-pressed="true" data-i18n="fromList">From list</button><button type="button" id="w-sr" aria-pressed="false" data-i18n="fromRange">Range</button></div>
+      <button class="tg" id="w-rm" type="button" aria-pressed="false" data-i18n="removeAfter">Remove after pick</button>
     </div>
-    <details class="more" id="w-edit"><summary data-t="editList">Edit list</summary><div id="l-slot-wheel"></div></details>
+    <details class="more" id="w-edit"><summary data-i18n="editList">Edit list</summary><div id="l-slot-wheel"></div></details>
     <div class="fields" id="w-range" hidden>
-      <label class="fld"><span data-t="min">Min</span><input id="w-min" type="number" step="1" value="1"></label>
-      <label class="fld"><span data-t="max">Max</span><input id="w-max" type="number" step="1" value="12"></label>
+      <label class="fld"><span data-i18n="min">Min</span><input id="w-min" type="number" step="1" value="1"></label>
+      <label class="fld"><span data-i18n="max">Max</span><input id="w-max" type="number" step="1" value="12"></label>
     </div>
     <p class="err" id="w-err" role="alert" hidden></p>
-    <div class="row" id="w-alt" hidden><button class="ghost" id="w-usenum" type="button" data-t="useNumber">Use Number</button></div>
+    <div class="row" id="w-alt" hidden><button class="ghost" id="w-usenum" type="button" data-i18n="useNumber">Use Number</button></div>
     <div class="wheelbox" id="w-box">
-      <svg class="wheel" id="wheel" viewBox="-105 -105 210 210" role="img" aria-label="Wheel" data-ta="m_wheel">
+      <svg class="wheel" id="wheel" viewBox="-105 -105 210 210" role="img" aria-label="Wheel" data-i18n-aria="m_wheel">
         <g class="rot" id="w-rot"></g>
         <circle class="rim" cx="0" cy="0" r="97"/>
         <circle class="hub" cx="0" cy="0" r="9"/>
         <path class="ptr" d="M0,-90 L-8,-104 L8,-104 Z"/>
       </svg>
     </div>
-    <button class="go wide" id="w-go" type="button" data-t="spin">Spin</button>
-    <div class="row"><button class="ghost" id="w-reset" type="button" data-t="resetWheel">Reset wheel</button></div>
-    <div class="out idle" id="w-out" aria-live="polite"><span data-t="wheelIdle">Tap Spin</span></div>
+    <button class="go wide" id="w-go" type="button" data-i18n="spin">Spin</button>
+    <div class="row"><button class="ghost" id="w-reset" type="button" data-i18n="resetWheel">Reset wheel</button></div>
+    <div class="out idle" id="w-out" aria-live="polite"><span data-i18n="wheelIdle">Tap Spin</span></div>
   </section>
 
   <div class="outbar" id="outbar" hidden>
-    <button class="ghost" id="copy" type="button" data-t="copy">Copy</button>
-    <span class="lbl" data-t="fmt">as</span>
-    <div class="seg" role="group" aria-label="Copy as" data-ta="fmtLbl"><button type="button" data-fmt="comma" aria-pressed="true">1, 2</button><button type="button" data-fmt="lines" aria-pressed="false" data-t="fmtLines">Lines</button><button type="button" data-fmt="spaces" aria-pressed="false">1 2</button></div>
-    <button class="ghost" id="share" type="button" data-t="share">Share</button>
-    <button class="ghost" id="full" type="button" data-t="full">Full screen</button>
+    <button class="ghost" id="copy" type="button" data-i18n="copy">Copy</button>
+    <span class="lbl" data-i18n="fmt">as</span>
+    <div class="seg" role="group" aria-label="Copy as" data-i18n-aria="fmtLbl"><button type="button" data-fmt="comma" aria-pressed="true">1, 2</button><button type="button" data-fmt="lines" aria-pressed="false" data-i18n="fmtLines">Lines</button><button type="button" data-fmt="spaces" aria-pressed="false">1 2</button></div>
+    <button class="ghost" id="share" type="button" data-i18n="share">Share</button>
+    <button class="ghost" id="full" type="button" data-i18n="full">Full screen</button>
   </div>
 
   <section class="hist" aria-labelledby="h-title">
     <div class="hhead">
-      <h2 id="h-title" data-t="history">History</h2>
-      <div class="row"><button class="ghost" id="h-clearCancel" type="button" data-t="cancel" hidden>Cancel</button><button class="chief-btn--danger-small" id="h-clear" type="button" data-t="clear">Clear history</button></div>
+      <h2 id="h-title" data-i18n="history">History</h2>
+      <div class="row"><button class="ghost" id="h-clearCancel" type="button" data-i18n="cancel" hidden>Cancel</button><button class="chief-btn--danger-small" id="h-clear" type="button" data-i18n="clear">Clear history</button></div>
     </div>
-    <ol class="hlist" id="h-list" data-empty="No results yet"></ol>
+    <ol class="hlist" id="h-list" data-empty="No results yet" data-i18n-empty="histEmpty"></ol>
   </section>
-  <p class="howto-row"><button class="chief-howto__btn" type="button" data-howto-open data-howto-help="btn-help"><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label">How it works</span></button></p>
-  <details class="howto-d" id="howto-d"><summary data-t="howto">How to play</summary><div id="howto-d-body"></div></details>
+  <p class="howto-row"><button class="chief-howto__btn" type="button" data-howto-open data-howto-help="btn-help"><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label" data-i18n="howto_video">How it works</span></button></p>
+  <details class="howto-d" id="howto-d"><summary data-i18n="howto">How to play</summary><div id="howto-d-body"></div></details>
   <p class="sr" id="say" aria-live="polite"></p>
 </main>
-<!-- How to play: the ONE source (EN in the text, NL in data-nl). The ?-sheet and the <details> both clone this list. -->
+<!-- How to play: the ONE source (keys howto_N in the #i18n block). The ?-sheet and the <details> both clone this list. -->
 <template id="howto-src">
 <ul class="howto">
-  <li data-nl="Getal kiest één of meer gehele getallen tussen Min en Max, tot 1000 tegelijk. Met Dubbels toestaan kan een getal meer dan eens voorkomen; Sorteren zet de uitkomst op volgorde.">Number picks one or more whole numbers between Min and Max, up to 1,000 at once. Allow repeats lets a number come up more than once; Sort puts the result in order.</li>
-  <li data-nl="Meer opties: Uitsluiten slaat getallen en reeksen over (13, 20-25), Stap houdt elk n-de getal vanaf Min (2 = om de twee). Negatieve getallen kunnen ook.">More options: Exclude skips numbers and ranges (13, 20-25), Step keeps every n-th number from Min (2 = every other number). Negative numbers work too.</li>
-  <li data-nl="Trekking is een tombola: elk getal komt er één keer uit, één of tot 1000 tegelijk. Je trekking blijft bewaard op dit toestel en het bereik ligt vast zolang ze loopt; Ongedaan maken neemt het laatste getal terug, Nieuwe trekking starten (net onder het bereik) begint opnieuw.">Draw is a raffle: every number comes out once, one at a time or up to 1,000 at once. Your draw is saved on this device and the range is locked while it runs; Undo last takes back the last number, Start a new draw (right under the range) starts over.</li>
-  <li data-nl="Lijst kiest uit je eigen namen (tot 10.000): één naam, meerdere zonder herhaling (tot 1000), een nieuwe volgorde of eerlijke teams (de teams verschillen hoogstens één). Typ of plak één naam per regel (één kolom uit Excel of Sheets werkt), of tik op Bestand laden voor een .txt- of .csv-bestand: enkel de eerste kolom telt en het bestand verlaat je toestel nooit.">List picks from your own names (up to 10,000): one, several without repeats (up to 1,000), a new order or fair teams (team sizes differ by at most one). Type or paste one name per line (one column from Excel or Sheets works), or tap Load file for a .txt or .csv file: only the first column counts and the file never leaves your device.</li>
-  <li data-nl="Tip — een winnaar kiezen uit reacties: plak de gebruikersnamen in Lijst, laat Dubbels houden uit en kies 1.">Tip — pick a winner from comments: paste the usernames in List, keep duplicates off, pick 1.</li>
-  <li data-nl="Formulier vult rijen lottocijfers in een vast formaat, elke rij gesorteerd, met de bonusgetallen apart. Elke combinatie is even waarschijnlijk.">Ticket fills rows of lottery numbers in a fixed form, each row sorted, with the bonus numbers apart. Every combination is equally likely.</li>
-  <li data-nl="Rad draait je lijst (Lijst bewerken opent ze meteen bij het rad) of een reeks, hoogstens 50 vakken. De uitkomst ligt vast voor het rad begint te draaien; Verwijderen na keuze haalt het gekozen vak eraf.">Wheel spins your list (Edit list opens it right at the wheel) or a range, up to 50 slots. The result is fixed before the wheel starts turning; Remove after pick takes the chosen slot off.</li>
-  <li data-nl="Kopiëren en Delen geven de uitkomst als tekst; meer dan 12 uitkomsten staan in een compacte lijst. Een gedeelde link bevat enkel je instellingen, nooit de uitkomst of je lijst. Volledig scherm toont het laatste getal groot.">Copy and Share give the result as text; more than 12 results show as a compact list. A shared link only carries your settings, never the result or your list. Full screen shows the last number big.</li>
-  <li data-nl="De getallen komen uit de cryptografische toevalsgenerator van je browser. Er wordt niets verstuurd.">Numbers come from your browser's cryptographic random generator. Nothing is sent anywhere.</li>
+  <li data-i18n="howto_1">Number picks one or more whole numbers between Min and Max, up to 1,000 at once. Allow repeats lets a number come up more than once; Sort puts the result in order.</li>
+  <li data-i18n="howto_2">More options: Exclude skips numbers and ranges (13, 20-25), Step keeps every n-th number from Min (2 = every other number). Negative numbers work too.</li>
+  <li data-i18n="howto_3">Draw is a raffle: every number comes out once, one at a time or up to 1,000 at once. Your draw is saved on this device and the range is locked while it runs; Undo last takes back the last number, Start a new draw (right under the range) starts over.</li>
+  <li data-i18n="howto_4">List picks from your own names (up to 10,000): one, several without repeats (up to 1,000), a new order or fair teams (team sizes differ by at most one). Type or paste one name per line (one column from Excel or Sheets works), or tap Load file for a .txt or .csv file: only the first column counts and the file never leaves your device.</li>
+  <li data-i18n="howto_5">Tip — pick a winner from comments: paste the usernames in List, keep duplicates off, pick 1.</li>
+  <li data-i18n="howto_6">Ticket fills rows of lottery numbers in a fixed form, each row sorted, with the bonus numbers apart. Every combination is equally likely.</li>
+  <li data-i18n="howto_7">Wheel spins your list (Edit list opens it right at the wheel) or a range, up to 50 slots. The result is fixed before the wheel starts turning; Remove after pick takes the chosen slot off.</li>
+  <li data-i18n="howto_8">Copy and Share give the result as text; more than 12 results show as a compact list. A shared link only carries your settings, never the result or your list. Full screen shows the last number big.</li>
+  <li data-i18n="howto_9">Numbers come from your browser's cryptographic random generator. Nothing is sent anywhere.</li>
 </ul>
 </template>
 <div id="help" class="chief-sheet" hidden>
   <div class="chief-sheet__box" role="dialog" aria-modal="true" aria-labelledby="help-title">
-    <div class="chief-sheet__head"><h2 id="help-title" data-t="howto">How to play</h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close" data-ta="close">✕</button></div>
-    <div class="chief-howto" data-howto data-mp4="howto/chiefpick.mp4" data-poster="howto/chiefpick.jpg" data-vtt-en="howto/chiefpick.en.vtt" data-vtt-nl="howto/chiefpick.nl.vtt" data-video-lang="nl"><button class="chief-howto__btn" type="button" data-howto-play><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label">How it works</span></button></div>
+    <div class="chief-sheet__head"><h2 id="help-title" data-i18n="howto">How to play</h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close" data-i18n-aria="close">✕</button></div>
+    <div class="chief-howto" data-howto data-mp4="/pick/howto/chiefpick.mp4" data-poster="/pick/howto/chiefpick.jpg" data-vtt-en="/pick/howto/chiefpick.en.vtt" data-vtt-nl="/pick/howto/chiefpick.nl.vtt" data-video-lang="nl"><button class="chief-howto__btn" type="button" data-howto-play><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label" data-i18n="howto_video">How it works</span></button></div>
     <div id="help-body"></div>
-    <div class="sheet-opts"><button class="tg" id="anim-tg" type="button" aria-pressed="true" data-t="anim">Animations</button></div>
+    <div class="sheet-opts"><button class="tg" id="anim-tg" type="button" aria-pressed="true" data-i18n="anim">Animations</button></div>
     <!-- UPDLINK:START -->
-    <a id="upd-link" class="chief-upd-link" href="/pick/updates/"><span data-l="en">What&#39;s new</span><span data-l="nl">Wat is er nieuw</span></a>
-    <script src="../assets/updates/updates.js" data-game="pick" data-latest="2026-12-15" defer></script>
+    <a id="upd-link" class="chief-upd-link" href="/pick/updates/" data-lang-href="updates/"><span data-l="en">What&#39;s new</span><span data-l="nl">Wat is er nieuw</span></a>
+    <script src="/assets/updates/updates.js" data-game="pick" data-latest="2026-12-15" defer></script>
     <!-- UPDLINK:END -->
   </div>
 </div>
@@ -442,14 +547,300 @@ noscript p{color:var(--chief-muted)}
 </footer>
 <!-- CHIEF-FOOTER:END -->
 
-<div class="focus" id="focus" hidden role="dialog" aria-label="Full screen" data-ta="full">
-  <button class="fx" id="f-close" type="button" aria-label="Close full screen" data-ta="closeFull">✕</button>
+<div class="focus" id="focus" hidden role="dialog" aria-label="Full screen" data-i18n-aria="full">
+  <button class="fx" id="f-close" type="button" aria-label="Close full screen" data-i18n-aria="closeFull">✕</button>
   <div class="fbig idle" id="f-big" aria-live="polite"></div>
   <p class="fcnt" id="f-cnt"></p>
   <ol class="fl" id="f-last"></ol>
   <button class="go" id="f-go" type="button">Pick</button>
 </div>
 
+<script type="application/json" id="i18n">
+{
+ "en": {
+  "h1": "Random number generator",
+  "lead": "Pick numbers, run a raffle draw, choose from a list, split teams or spin a wheel.",
+  "modes": "Mode",
+  "m_number": "Number",
+  "m_draw": "Draw",
+  "m_list": "List",
+  "m_ticket": "Ticket",
+  "m_wheel": "Wheel",
+  "min": "Min",
+  "max": "Max",
+  "count": "How many",
+  "dup": "Allow repeats",
+  "sort": "Sort",
+  "more": "More options",
+  "exclude": "Exclude",
+  "exHint": "13, 20-25",
+  "step": "Step",
+  "pick": "Pick",
+  "tapPick": "Tap Pick",
+  "draw": "Draw",
+  "drawN": "Draw {n}",
+  "drawCount": "{a} of {b} drawn · {c} left",
+  "drawAll": "All {b} drawn",
+  "undo": "Undo last",
+  "undoArm": "Tap again — undo {n}",
+  "newDraw": "New draw",
+  "newArm": "Tap again — new draw",
+  "cancel": "Cancel",
+  "startNew": "Start a new draw",
+  "startNewArm": "Tap again to start a new draw",
+  "order": "Order",
+  "sorted": "Sorted",
+  "orderLbl": "Order",
+  "drawnTitle": "Drawn",
+  "noneDrawn": "Nothing drawn yet",
+  "items": "Items",
+  "itemsPh": "One name per line",
+  "nItems": "{n} items",
+  "nItem1": "1 item",
+  "keepDup": "Keep duplicates",
+  "pickOne": "Pick one",
+  "pickN": "Pick {n}",
+  "listHint": "Pasting one column from Excel or Sheets works. Up to 10,000 items.",
+  "loadFile": "Load file",
+  "clearList": "Clear list",
+  "clearListArm": "Tap again — clear list",
+  "impAsk": "{x} in {f}.",
+  "impReplace": "Replace list",
+  "impAdd": "Add to list",
+  "impDone": "Loaded: {x}.",
+  "impCut": "Only the first {n} were loaded.",
+  "e_fileBig": "This file is too big (max 2 MB). Nothing was loaded.",
+  "e_fileBin": "This isn't a text file. Use a .txt or .csv file.",
+  "e_fileEmpty": "No items found in this file.",
+  "e_fileRead": "Couldn't read this file.",
+  "e_save": "Couldn't save the list on this device. It keeps working until you close this page.",
+  "editList": "Edit list",
+  "listFirst": "Add names to your list first",
+  "nRes": "{n} results",
+  "shuffle": "Shuffle",
+  "teams": "Teams",
+  "teamCount": "Teams",
+  "teamSize": "Team size",
+  "teamCountL": "Number of teams",
+  "teamSizeL": "Players per team",
+  "makeTeams": "Make teams",
+  "team": "Team {n}",
+  "listIdle": "Add items, then pick",
+  "presets": "Form",
+  "own": "Own preset",
+  "main": "Numbers",
+  "of": "of",
+  "bonus": "Bonus",
+  "highest": "Highest number",
+  "highestB": "Highest bonus number",
+  "savePreset": "Save preset",
+  "removePreset": "Remove preset {p}",
+  "rows": "Rows",
+  "makeRows": "Fill",
+  "ticketIdle": "Choose a form, then Fill",
+  "ticketNote": "Every combination is equally likely.",
+  "wheelSrc": "Slots",
+  "fromList": "From list",
+  "fromRange": "Range",
+  "removeAfter": "Remove after pick",
+  "spin": "Spin",
+  "resetWheel": "Reset wheel",
+  "wheelIdle": "Tap Spin",
+  "wheelEmpty": "Add at least 2 names to your list, or choose a range.",
+  "wheelMax": "Too many slots for the wheel (max {n}). Use Number instead.",
+  "useNumber": "Use Number",
+  "copy": "Copy",
+  "copied": "Copied ✓",
+  "copyFail": "Couldn't copy",
+  "share": "Share",
+  "full": "Full screen",
+  "closeFull": "Close full screen",
+  "fmt": "as",
+  "fmtLbl": "Copy as",
+  "fmtLines": "Lines",
+  "history": "History",
+  "histEmpty": "No results yet",
+  "clear": "Clear history",
+  "clearArm": "Tap again — clear history",
+  "howto": "How to play",
+  "home": "All games",
+  "language": "Language",
+  "close": "Close",
+  "anim": "Animations",
+  "toDice": "Roll ChiefDice",
+  "e_int": "Enter whole numbers.",
+  "e_order": "Min must not be greater than max.",
+  "e_big": "Keep numbers between −9007199254740991 and 9007199254740991.",
+  "e_span": "This range is too large.",
+  "e_ex": "Couldn't read the exclude list. Use numbers and ranges like 13, 20-25.",
+  "e_step": "Step must be a whole number of 1 or more.",
+  "e_n": "How many must be between 1 and {n}.",
+  "e_few": "Only {n} numbers are available. Allow repeats or pick fewer.",
+  "e_none": "No numbers left in this range.",
+  "e_list": "Add at least {n} items.",
+  "e_listMax": "Up to {n} items, one per line.",
+  "e_teams": "Choose between 2 and {n} teams.",
+  "e_size": "Team size must be between 1 and {n}.",
+  "e_rows": "Rows must be between 1 and {n}.",
+  "e_preset": "Check the form: N of M with 1 ≤ N ≤ 20 and N ≤ M ≤ 99, bonus K of L with K ≤ L ≤ 99 (K up to 5).",
+  "e_drawMax": "This draw holds at most {n} numbers. Start a new draw.",
+  "e_presets": "Up to {n} own presets.",
+  "howto_1": "Number picks one or more whole numbers between Min and Max, up to 1,000 at once. Allow repeats lets a number come up more than once; Sort puts the result in order.",
+  "howto_2": "More options: Exclude skips numbers and ranges (13, 20-25), Step keeps every n-th number from Min (2 = every other number). Negative numbers work too.",
+  "howto_3": "Draw is a raffle: every number comes out once, one at a time or up to 1,000 at once. Your draw is saved on this device and the range is locked while it runs; Undo last takes back the last number, Start a new draw (right under the range) starts over.",
+  "howto_4": "List picks from your own names (up to 10,000): one, several without repeats (up to 1,000), a new order or fair teams (team sizes differ by at most one). Type or paste one name per line (one column from Excel or Sheets works), or tap Load file for a .txt or .csv file: only the first column counts and the file never leaves your device.",
+  "howto_5": "Tip — pick a winner from comments: paste the usernames in List, keep duplicates off, pick 1.",
+  "howto_6": "Ticket fills rows of lottery numbers in a fixed form, each row sorted, with the bonus numbers apart. Every combination is equally likely.",
+  "howto_7": "Wheel spins your list (Edit list opens it right at the wheel) or a range, up to 50 slots. The result is fixed before the wheel starts turning; Remove after pick takes the chosen slot off.",
+  "howto_8": "Copy and Share give the result as text; more than 12 results show as a compact list. A shared link only carries your settings, never the result or your list. Full screen shows the last number big.",
+  "howto_9": "Numbers come from your browser's cryptographic random generator. Nothing is sent anywhere.",
+  "howto_video": "How it works",
+  "meta_title": "Random Number Generator — ChiefPick",
+  "meta_desc": "Free random number generator and picker: numbers, a raffle draw, a name picker, a team generator, lottery numbers and a spinning wheel. No signup."
+ },
+ "nl": {
+  "h1": "Willekeurige getallen",
+  "lead": "Kies getallen, hou een tombola, kies uit een lijst, maak teams of draai aan het rad.",
+  "modes": "Modus",
+  "m_number": "Getal",
+  "m_draw": "Trekking",
+  "m_list": "Lijst",
+  "m_ticket": "Formulier",
+  "m_wheel": "Rad",
+  "min": "Min",
+  "max": "Max",
+  "count": "Hoeveel",
+  "dup": "Dubbels toestaan",
+  "sort": "Sorteren",
+  "more": "Meer opties",
+  "exclude": "Uitsluiten",
+  "exHint": "13, 20-25",
+  "step": "Stap",
+  "pick": "Kies",
+  "tapPick": "Tik op Kies",
+  "draw": "Trek",
+  "drawN": "Trek {n}",
+  "drawCount": "{a} van {b} getrokken · nog {c}",
+  "drawAll": "Alle {b} getrokken",
+  "undo": "Ongedaan maken",
+  "undoArm": "Tik nog eens — {n} terugnemen",
+  "newDraw": "Nieuwe trekking",
+  "newArm": "Tik nog eens — nieuwe trekking",
+  "cancel": "Annuleren",
+  "startNew": "Nieuwe trekking starten",
+  "startNewArm": "Tik nog eens om een nieuwe trekking te starten",
+  "order": "Volgorde",
+  "sorted": "Gesorteerd",
+  "orderLbl": "Volgorde",
+  "drawnTitle": "Getrokken",
+  "noneDrawn": "Nog niets getrokken",
+  "items": "Items",
+  "itemsPh": "Eén naam per regel",
+  "nItems": "{n} items",
+  "nItem1": "1 item",
+  "keepDup": "Dubbels houden",
+  "pickOne": "Kies één",
+  "pickN": "Kies {n}",
+  "listHint": "Plakken van één kolom uit Excel of Sheets werkt. Tot 10.000 items.",
+  "loadFile": "Bestand laden",
+  "clearList": "Lijst wissen",
+  "clearListArm": "Tik nog eens — lijst wissen",
+  "impAsk": "{x} in {f}.",
+  "impReplace": "Lijst vervangen",
+  "impAdd": "Toevoegen aan lijst",
+  "impDone": "Geladen: {x}.",
+  "impCut": "Enkel de eerste {n} zijn geladen.",
+  "e_fileBig": "Dit bestand is te groot (max. 2 MB). Er is niets geladen.",
+  "e_fileBin": "Dit is geen tekstbestand. Gebruik een .txt- of .csv-bestand.",
+  "e_fileEmpty": "Geen items gevonden in dit bestand.",
+  "e_fileRead": "Dit bestand kon niet gelezen worden.",
+  "e_save": "De lijst kon niet bewaard worden op dit toestel. Ze blijft werken tot je deze pagina sluit.",
+  "editList": "Lijst bewerken",
+  "listFirst": "Zet eerst namen in je lijst",
+  "nRes": "{n} uitkomsten",
+  "shuffle": "Schudden",
+  "teams": "Teams",
+  "teamCount": "Teams",
+  "teamSize": "Teamgrootte",
+  "teamCountL": "Aantal teams",
+  "teamSizeL": "Spelers per team",
+  "makeTeams": "Maak teams",
+  "team": "Team {n}",
+  "listIdle": "Voeg items toe en kies",
+  "presets": "Formulier",
+  "own": "Eigen formulier",
+  "main": "Getallen",
+  "of": "uit",
+  "bonus": "Bonus",
+  "highest": "Hoogste getal",
+  "highestB": "Hoogste bonusgetal",
+  "savePreset": "Formulier bewaren",
+  "removePreset": "Formulier {p} verwijderen",
+  "rows": "Rijen",
+  "makeRows": "Vul in",
+  "ticketIdle": "Kies een formulier en tik op Vul in",
+  "ticketNote": "Elke combinatie is even waarschijnlijk.",
+  "wheelSrc": "Vakken",
+  "fromList": "Uit lijst",
+  "fromRange": "Bereik",
+  "removeAfter": "Verwijderen na keuze",
+  "spin": "Draai",
+  "resetWheel": "Rad herstellen",
+  "wheelIdle": "Tik op Draai",
+  "wheelEmpty": "Zet minstens 2 namen in je lijst, of kies een bereik.",
+  "wheelMax": "Te veel vakken voor het rad (max {n}). Gebruik Getal.",
+  "useNumber": "Gebruik Getal",
+  "copy": "Kopiëren",
+  "copied": "Gekopieerd ✓",
+  "copyFail": "Kopiëren lukte niet",
+  "share": "Delen",
+  "full": "Volledig scherm",
+  "closeFull": "Volledig scherm sluiten",
+  "fmt": "als",
+  "fmtLbl": "Kopiëren als",
+  "fmtLines": "Regels",
+  "history": "Historiek",
+  "histEmpty": "Nog geen uitkomsten",
+  "clear": "Historiek wissen",
+  "clearArm": "Tik nog eens — historiek wissen",
+  "howto": "Hoe werkt het",
+  "home": "Alle spellen",
+  "language": "Taal",
+  "close": "Sluiten",
+  "anim": "Animaties",
+  "toDice": "Gooi met ChiefDice",
+  "e_int": "Geef gehele getallen in.",
+  "e_order": "Min mag niet groter zijn dan max.",
+  "e_big": "Blijf tussen −9007199254740991 en 9007199254740991.",
+  "e_span": "Dit bereik is te groot.",
+  "e_ex": "De uitsluitlijst is niet leesbaar. Gebruik getallen en reeksen zoals 13, 20-25.",
+  "e_step": "Stap moet een geheel getal van 1 of meer zijn.",
+  "e_n": "Hoeveel moet tussen 1 en {n} liggen.",
+  "e_few": "Er zijn maar {n} getallen beschikbaar. Sta dubbels toe of kies er minder.",
+  "e_none": "Geen getallen meer over in dit bereik.",
+  "e_list": "Voeg minstens {n} items toe.",
+  "e_listMax": "Hoogstens {n} items, één per regel.",
+  "e_teams": "Kies tussen 2 en {n} teams.",
+  "e_size": "Teamgrootte moet tussen 1 en {n} liggen.",
+  "e_rows": "Rijen moet tussen 1 en {n} liggen.",
+  "e_preset": "Kijk het formulier na: N uit M met 1 ≤ N ≤ 20 en N ≤ M ≤ 99, bonus K uit L met K ≤ L ≤ 99 (K tot 5).",
+  "e_drawMax": "Deze trekking bevat hoogstens {n} getallen. Begin een nieuwe trekking.",
+  "e_presets": "Hoogstens {n} eigen formulieren.",
+  "howto_1": "Getal kiest één of meer gehele getallen tussen Min en Max, tot 1000 tegelijk. Met Dubbels toestaan kan een getal meer dan eens voorkomen; Sorteren zet de uitkomst op volgorde.",
+  "howto_2": "Meer opties: Uitsluiten slaat getallen en reeksen over (13, 20-25), Stap houdt elk n-de getal vanaf Min (2 = om de twee). Negatieve getallen kunnen ook.",
+  "howto_3": "Trekking is een tombola: elk getal komt er één keer uit, één of tot 1000 tegelijk. Je trekking blijft bewaard op dit toestel en het bereik ligt vast zolang ze loopt; Ongedaan maken neemt het laatste getal terug, Nieuwe trekking starten (net onder het bereik) begint opnieuw.",
+  "howto_4": "Lijst kiest uit je eigen namen (tot 10.000): één naam, meerdere zonder herhaling (tot 1000), een nieuwe volgorde of eerlijke teams (de teams verschillen hoogstens één). Typ of plak één naam per regel (één kolom uit Excel of Sheets werkt), of tik op Bestand laden voor een .txt- of .csv-bestand: enkel de eerste kolom telt en het bestand verlaat je toestel nooit.",
+  "howto_5": "Tip — een winnaar kiezen uit reacties: plak de gebruikersnamen in Lijst, laat Dubbels houden uit en kies 1.",
+  "howto_6": "Formulier vult rijen lottocijfers in een vast formaat, elke rij gesorteerd, met de bonusgetallen apart. Elke combinatie is even waarschijnlijk.",
+  "howto_7": "Rad draait je lijst (Lijst bewerken opent ze meteen bij het rad) of een reeks, hoogstens 50 vakken. De uitkomst ligt vast voor het rad begint te draaien; Verwijderen na keuze haalt het gekozen vak eraf.",
+  "howto_8": "Kopiëren en Delen geven de uitkomst als tekst; meer dan 12 uitkomsten staan in een compacte lijst. Een gedeelde link bevat enkel je instellingen, nooit de uitkomst of je lijst. Volledig scherm toont het laatste getal groot.",
+  "howto_9": "De getallen komen uit de cryptografische toevalsgenerator van je browser. Er wordt niets verstuurd.",
+  "howto_video": "Zo werkt het",
+  "meta_title": "Willekeurig getal kiezen, tombola en rad — ChiefPick",
+  "meta_desc": "Gratis willekeurige getallen, een tombola, namen trekken, teams maken en een draaiend rad. Eerlijk toeval op je eigen toestel. Zonder account."
+ }
+}
+</script>
 <script>
 /* ChiefPickRNG — de RNG-kern (apart testbaar, geen DOM). Enkel crypto.getRandomValues; nooit een niet-cryptografische bron, nooit modulo zonder
    rejection. Bereik begrensd tot ±Number.MAX_SAFE_INTEGER en een spanwijdte ≤ 2^53. Fouten = RangeError met een code in .code. */
@@ -576,9 +967,10 @@ return {below:below,randInt:randInt,parseEx:parseEx,cands:cands,sampleUnique:sam
 <script>
 (()=>{
 "use strict";
+if(PageLang.leaving())return;   // op weg naar het adres van de bewaarde taal: hier niets starten
 const R=window.ChiefPickRNG;
 const $=id=>document.getElementById(id);
-const LS_LANG="chiefke.lang",K_DRAW="chiefpick.draw",K_LIST="chiefpick.list",K_PRESETS="chiefpick.presets",K_ANIM="chiefpick.anim",
+const K_DRAW="chiefpick.draw",K_LIST="chiefpick.list",K_PRESETS="chiefpick.presets",K_ANIM="chiefpick.anim",
       K_HIST="chiefpick.history",K_COPY="chiefpick.copy";
 const SHARE_BASE="https://www.chiefke.com/chiefpick/";
 const MODES=["number","draw","list","ticket","wheel"];
@@ -587,67 +979,11 @@ const MODES=["number","draw","list","ticket","wheel"];
 const BIGMAX=12,LPICK=1000,DL_COMPACT=100,FILE_MAX=2*1024*1024,LIST_CHARS=1000000;
 const NMAX=1000,LMAX=10000,DRAWMAX=10000,DRAWN_STEP=1000,HMAX=50,WMAX=50,ROWMAX=20,PMAX=10,ROLL_MS=1200,ROLL_CAP=1500,SPIN_MS=3600,SPIN_CAP=4000;
 const PRESETS=[{id:"6-45",n:6,m:45},{id:"5-50-2-12",n:5,m:50,k:2,l:12},{id:"6-49",n:6,m:49},{id:"5-50",n:5,m:50}];
-const T={
-  en:{h1:"Random number generator",lead:"Pick numbers, run a raffle draw, choose from a list, split teams or spin a wheel.",
-      modes:"Mode",m_number:"Number",m_draw:"Draw",m_list:"List",m_ticket:"Ticket",m_wheel:"Wheel",
-      min:"Min",max:"Max",count:"How many",dup:"Allow repeats",sort:"Sort",more:"More options",exclude:"Exclude",exHint:"13, 20-25",step:"Step",
-      pick:"Pick",tapPick:"Tap Pick",draw:"Draw",drawN:"Draw {n}",drawCount:"{a} of {b} drawn · {c} left",drawAll:"All {b} drawn",
-      undo:"Undo last",undoArm:"Tap again — undo {n}",newDraw:"New draw",newArm:"Tap again — new draw",cancel:"Cancel",
-      startNew:"Start a new draw",startNewArm:"Tap again to start a new draw",order:"Order",sorted:"Sorted",orderLbl:"Order",drawnTitle:"Drawn",noneDrawn:"Nothing drawn yet",
-      items:"Items",itemsPh:"One name per line",nItems:"{n} items",nItem1:"1 item",keepDup:"Keep duplicates",pickOne:"Pick one",pickN:"Pick {n}",
-      listHint:"Pasting one column from Excel or Sheets works. Up to 10,000 items.",loadFile:"Load file",clearList:"Clear list",clearListArm:"Tap again — clear list",
-      impAsk:"{x} in {f}.",impReplace:"Replace list",impAdd:"Add to list",impDone:"Loaded: {x}.",impCut:"Only the first {n} were loaded.",
-      e_fileBig:"This file is too big (max 2 MB). Nothing was loaded.",e_fileBin:"This isn't a text file. Use a .txt or .csv file.",
-      e_fileEmpty:"No items found in this file.",e_fileRead:"Couldn't read this file.",
-      e_save:"Couldn't save the list on this device. It keeps working until you close this page.",
-      editList:"Edit list",listFirst:"Add names to your list first",nRes:"{n} results",
-      shuffle:"Shuffle",teams:"Teams",teamCount:"Teams",teamSize:"Team size",teamCountL:"Number of teams",teamSizeL:"Players per team",makeTeams:"Make teams",team:"Team {n}",
-      listIdle:"Add items, then pick",presets:"Form",own:"Own preset",main:"Numbers",of:"of",bonus:"Bonus",highest:"Highest number",highestB:"Highest bonus number",
-      savePreset:"Save preset",removePreset:"Remove preset {p}",rows:"Rows",makeRows:"Fill",ticketIdle:"Choose a form, then Fill",ticketNote:"Every combination is equally likely.",
-      wheelSrc:"Slots",fromList:"From list",fromRange:"Range",removeAfter:"Remove after pick",spin:"Spin",resetWheel:"Reset wheel",wheelIdle:"Tap Spin",
-      wheelEmpty:"Add at least 2 names to your list, or choose a range.",wheelMax:"Too many slots for the wheel (max {n}). Use Number instead.",useNumber:"Use Number",
-      copy:"Copy",copied:"Copied ✓",copyFail:"Couldn't copy",share:"Share",full:"Full screen",closeFull:"Close full screen",fmt:"as",fmtLbl:"Copy as",fmtLines:"Lines",
-      history:"History",histEmpty:"No results yet",clear:"Clear history",clearArm:"Tap again — clear history",
-      howto:"How to play",home:"All games",language:"Language",close:"Close",anim:"Animations",toDice:"Roll ChiefDice",
-      e_int:"Enter whole numbers.",e_order:"Min must not be greater than max.",e_big:"Keep numbers between −9007199254740991 and 9007199254740991.",
-      e_span:"This range is too large.",e_ex:"Couldn't read the exclude list. Use numbers and ranges like 13, 20-25.",e_step:"Step must be a whole number of 1 or more.",
-      e_n:"How many must be between 1 and {n}.",e_few:"Only {n} numbers are available. Allow repeats or pick fewer.",e_none:"No numbers left in this range.",
-      e_list:"Add at least {n} items.",e_listMax:"Up to {n} items, one per line.",e_teams:"Choose between 2 and {n} teams.",e_size:"Team size must be between 1 and {n}.",
-      e_rows:"Rows must be between 1 and {n}.",e_preset:"Check the form: N of M with 1 ≤ N ≤ 20 and N ≤ M ≤ 99, bonus K of L with K ≤ L ≤ 99 (K up to 5).",
-      e_drawMax:"This draw holds at most {n} numbers. Start a new draw.",e_presets:"Up to {n} own presets."},
-  nl:{h1:"Willekeurige getallen",lead:"Kies getallen, hou een tombola, kies uit een lijst, maak teams of draai aan het rad.",
-      modes:"Modus",m_number:"Getal",m_draw:"Trekking",m_list:"Lijst",m_ticket:"Formulier",m_wheel:"Rad",
-      min:"Min",max:"Max",count:"Hoeveel",dup:"Dubbels toestaan",sort:"Sorteren",more:"Meer opties",exclude:"Uitsluiten",exHint:"13, 20-25",step:"Stap",
-      pick:"Kies",tapPick:"Tik op Kies",draw:"Trek",drawN:"Trek {n}",drawCount:"{a} van {b} getrokken · nog {c}",drawAll:"Alle {b} getrokken",
-      undo:"Ongedaan maken",undoArm:"Tik nog eens — {n} terugnemen",newDraw:"Nieuwe trekking",newArm:"Tik nog eens — nieuwe trekking",cancel:"Annuleren",
-      startNew:"Nieuwe trekking starten",startNewArm:"Tik nog eens om een nieuwe trekking te starten",order:"Volgorde",sorted:"Gesorteerd",orderLbl:"Volgorde",drawnTitle:"Getrokken",noneDrawn:"Nog niets getrokken",
-      items:"Items",itemsPh:"Eén naam per regel",nItems:"{n} items",nItem1:"1 item",keepDup:"Dubbels houden",pickOne:"Kies één",pickN:"Kies {n}",
-      listHint:"Plakken van één kolom uit Excel of Sheets werkt. Tot 10.000 items.",loadFile:"Bestand laden",clearList:"Lijst wissen",clearListArm:"Tik nog eens — lijst wissen",
-      impAsk:"{x} in {f}.",impReplace:"Lijst vervangen",impAdd:"Toevoegen aan lijst",impDone:"Geladen: {x}.",impCut:"Enkel de eerste {n} zijn geladen.",
-      e_fileBig:"Dit bestand is te groot (max. 2 MB). Er is niets geladen.",e_fileBin:"Dit is geen tekstbestand. Gebruik een .txt- of .csv-bestand.",
-      e_fileEmpty:"Geen items gevonden in dit bestand.",e_fileRead:"Dit bestand kon niet gelezen worden.",
-      e_save:"De lijst kon niet bewaard worden op dit toestel. Ze blijft werken tot je deze pagina sluit.",
-      editList:"Lijst bewerken",listFirst:"Zet eerst namen in je lijst",nRes:"{n} uitkomsten",
-      shuffle:"Schudden",teams:"Teams",teamCount:"Teams",teamSize:"Teamgrootte",teamCountL:"Aantal teams",teamSizeL:"Spelers per team",makeTeams:"Maak teams",team:"Team {n}",
-      listIdle:"Voeg items toe en kies",presets:"Formulier",own:"Eigen formulier",main:"Getallen",of:"uit",bonus:"Bonus",highest:"Hoogste getal",highestB:"Hoogste bonusgetal",
-      savePreset:"Formulier bewaren",removePreset:"Formulier {p} verwijderen",rows:"Rijen",makeRows:"Vul in",ticketIdle:"Kies een formulier en tik op Vul in",ticketNote:"Elke combinatie is even waarschijnlijk.",
-      wheelSrc:"Vakken",fromList:"Uit lijst",fromRange:"Bereik",removeAfter:"Verwijderen na keuze",spin:"Draai",resetWheel:"Rad herstellen",wheelIdle:"Tik op Draai",
-      wheelEmpty:"Zet minstens 2 namen in je lijst, of kies een bereik.",wheelMax:"Te veel vakken voor het rad (max {n}). Gebruik Getal.",useNumber:"Gebruik Getal",
-      copy:"Kopiëren",copied:"Gekopieerd ✓",copyFail:"Kopiëren lukte niet",share:"Delen",full:"Volledig scherm",closeFull:"Volledig scherm sluiten",fmt:"als",fmtLbl:"Kopiëren als",fmtLines:"Regels",
-      history:"Historiek",histEmpty:"Nog geen uitkomsten",clear:"Historiek wissen",clearArm:"Tik nog eens — historiek wissen",
-      howto:"Hoe werkt het",home:"Alle spellen",language:"Taal",close:"Sluiten",anim:"Animaties",toDice:"Gooi met ChiefDice",
-      e_int:"Geef gehele getallen in.",e_order:"Min mag niet groter zijn dan max.",e_big:"Blijf tussen −9007199254740991 en 9007199254740991.",
-      e_span:"Dit bereik is te groot.",e_ex:"De uitsluitlijst is niet leesbaar. Gebruik getallen en reeksen zoals 13, 20-25.",e_step:"Stap moet een geheel getal van 1 of meer zijn.",
-      e_n:"Hoeveel moet tussen 1 en {n} liggen.",e_few:"Er zijn maar {n} getallen beschikbaar. Sta dubbels toe of kies er minder.",e_none:"Geen getallen meer over in dit bereik.",
-      e_list:"Voeg minstens {n} items toe.",e_listMax:"Hoogstens {n} items, één per regel.",e_teams:"Kies tussen 2 en {n} teams.",e_size:"Teamgrootte moet tussen 1 en {n} liggen.",
-      e_rows:"Rijen moet tussen 1 en {n} liggen.",e_preset:"Kijk het formulier na: N uit M met 1 ≤ N ≤ 20 en N ≤ M ≤ 99, bonus K uit L met K ≤ L ≤ 99 (K tot 5).",
-      e_drawMax:"Deze trekking bevat hoogstens {n} getallen. Begin een nieuwe trekking.",e_presets:"Hoogstens {n} eigen formulieren."}
-};
 const S={lang:"en",mode:"number",dup:false,sort:false,anim:true,copyFmt:"comma",cur:{},nHist:[],draw:null,drawSorted:false,
          list:{text:"",keep:false},teamsBy:"count",presets:[],preset:"6-45",wheel:{src:"list",items:[],rot:0,remove:false,spinning:false},rolling:false};
 const RM=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
-const t=(k,n,x)=>{let s=(T[S.lang][k]!==undefined?T[S.lang][k]:T.en[k]);if(n!==undefined)s=String(s).split("{n}").join(n);
-  if(x)for(const key in x)s=String(s).split("{"+key+"}").join(x[key]);return s};
+/* [2026-12-16, ronde 3b] teksten = het #i18n-blok (PageLang.t, één bron met build.py); T(sleutel, n, {x: …}) vult {n} en {x} in */
+const T=(k,n,x)=>{const v=Object.assign({},x||{});if(n!==undefined)v.n=n;return PageLang.t(k,v)};
 const fmtN=v=>String(v).replace("-","−");
 const animOn=()=>S.anim&&!RM.matches;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -656,7 +992,7 @@ const fmtBig=v=>{try{return Number(v).toLocaleString(S.lang==="nl"?"nl-BE":"en-U
 /* [2026-12-10, K5] > BIGMAX uitkomsten: compact raster (tekst, geen animatie) + aantal erboven; kolombreedte volgt de langste waarde */
 function compactList(vals,isText){
   const box=document.createDocumentFragment(),ol=el("ol","grid"+(isText?" txt":""));
-  box.appendChild(el("p","rcnt",t("nRes",fmtBig(vals.length))));
+  box.appendChild(el("p","rcnt",T("nRes",fmtBig(vals.length))));
   let mx=1;vals.forEach(v=>{const s=isText?String(v):fmtN(v);if(s.length>mx)mx=s.length;ol.appendChild(el("li","",s))});
   if(!isText)ol.style.setProperty("--gw",(mx*.62+1.6).toFixed(2)+"em");
   box.appendChild(ol);return box;
@@ -665,36 +1001,15 @@ const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const lsJSON=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 const intOf=s=>{s=String(s).trim();if(!/^-?\d+$/.test(s))return NaN;const v=Number(s);return Number.isSafeInteger(v)?v:NaN};
-function errText(e){if(e&&e.code)return t(e.code,e.n!==undefined?e.n:undefined);return t("e_int")}
+function errText(e){if(e&&e.code)return T(e.code,e.n!==undefined?e.n:undefined);return T("e_int")}
 function showErr(id,msg){const p=$(id);if(!msg){p.hidden=true;p.textContent="";return}p.textContent=msg;p.hidden=false}
 function say(txt){$("say").textContent=txt}
 
-/* ---------------------------------------------------------------- taal: geldige ?lang= > localStorage chiefke.lang > en */
-const okLang=v=>v==="en"||v==="nl";
-function urlLang(){try{const m=/[?&]lang=([^&#]*)/.exec(location.search);const v=m?decodeURIComponent(m[1]):null;return okLang(v)?v:null}catch(e){return null}}
-function initLang(){const u=urlLang();if(u){S.lang=u;lsSet(LS_LANG,u);return}const s=lsGet(LS_LANG);if(okLang(s))S.lang=s}
-function setLang(l){
-  if(!okLang(l)||l===S.lang)return;
-  S.lang=l;lsSet(LS_LANG,l);
-  try{if(/[?&]lang=/.test(location.search))history.replaceState(history.state,"",location.pathname+location.search.replace(/([?&]lang=)[^&#]*/,"$1"+l)+location.hash)}catch(e){}
-  paintChrome();renderAll();
-}
+/* ---------------------------------------------------------------- taal (2026-12-16, ronde 3b): adres per taal via page-lang.js
+   (/chiefpick/ = EN, /chiefpick/nl/ = NL). PageLang wisselt ter plaatse (vaste teksten, adres, titel); hier enkel wat een toestand heeft. */
 function paintChrome(){
-  document.documentElement.lang=S.lang;
-  document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=t(e.dataset.t)});
-  document.querySelectorAll("[data-ta]").forEach(e=>e.setAttribute("aria-label",t(e.dataset.ta)));
-  document.querySelectorAll("[data-tp]").forEach(e=>e.setAttribute("placeholder",t(e.dataset.tp)));
-  document.querySelectorAll(".chief-lang [data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===S.lang?"true":"false"));
-  $("to-dice").href=S.lang==="nl"?"/dice/nl/":"/dice/";   // ChiefDice has its own Dutch address (langs in mounts.json)
-  const home=$("btn-home");home.setAttribute("aria-label",t("home"));home.title=t("home");
-  $("btn-help").setAttribute("aria-label",t("howto"));
-  $("h-list").dataset.empty=t("histEmpty");
-  for(const id of ["help-body","howto-d-body"]){
-    const frag=$("howto-src").content.cloneNode(true);
-    if(S.lang==="nl")frag.querySelectorAll("li[data-nl]").forEach(li=>{li.textContent=li.dataset.nl});
-    $(id).replaceChildren(frag);
-  }
-  $("l-tv").setAttribute("aria-label",t(S.teamsBy==="count"?"teamCountL":"teamSizeL"));
+  for(const id of ["help-body","howto-d-body"])$(id).replaceChildren($("howto-src").content.cloneNode(true));
+  $("l-tv").setAttribute("aria-label",T(S.teamsBy==="count"?"teamCountL":"teamSizeL"));
 }
 
 /* ---------------------------------------------------------------- modus */
@@ -713,7 +1028,7 @@ function loadHist(){const h=lsJSON(K_HIST);return Array.isArray(h)?h.filter(x=>x
 function addHist(m,v){const h=loadHist();h.unshift({m,v:String(v).slice(0,400)});lsSet(K_HIST,JSON.stringify(h.slice(0,HMAX)));renderHist()}
 function renderHist(){
   const h=loadHist(),ol=$("h-list");ol.replaceChildren();
-  h.forEach(x=>{const li=el("li");li.appendChild(el("span","hm",t("m_"+x.m)));li.appendChild(el("span","hv",x.v));ol.appendChild(li)});
+  h.forEach(x=>{const li=el("li");li.appendChild(el("span","hm",T("m_"+x.m)));li.appendChild(el("span","hv",x.v));ol.appendChild(li)});
   $("h-clear").disabled=!h.length&&!armed.h;
 }
 
@@ -721,7 +1036,7 @@ function renderHist(){
 const ARM_MS=5000;const armed={};
 function arm(key,btn,cancel,label,labelArmed,action,ok,ms){
   const b=$(btn),c=cancel?$(cancel):null;
-  const paint=on=>{b.textContent=on?labelArmed():t(label);b.classList.toggle("chief-btn--confirming",on);if(c)c.hidden=!on};
+  const paint=on=>{b.textContent=on?labelArmed():T(label);b.classList.toggle("chief-btn--confirming",on);if(c)c.hidden=!on};
   const disarm=()=>{if(!armed[key])return;clearTimeout(armed[key]);armed[key]=0;paint(false)};
   const armNow=()=>{if(armed[key]||(ok&&!ok()))return;armed[key]=setTimeout(disarm,ms||ARM_MS);paint(true)};   // [K7] ook vanuit een ander element
   b.addEventListener("click",()=>{
@@ -740,7 +1055,7 @@ function paintOut(){
   $("full").hidden=!(S.mode==="number"||S.mode==="draw");
   document.querySelectorAll("[data-fmt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fmt===S.copyFmt?"true":"false"));
 }
-function flash(btn,key){const b=$(btn);b.textContent=t(key);clearTimeout(b._ft);b._ft=setTimeout(()=>{b.textContent=t(b.dataset.t)},1600)}
+function flash(btn,key){const b=$(btn);b.textContent=T(key);clearTimeout(b._ft);b._ft=setTimeout(()=>{b.textContent=T(b.dataset.i18n)},1600)}
 function copyText(txt,btn){
   const fallback=()=>{const ta=el("textarea");ta.value=txt;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
     let ok=false;try{ta.select();ok=document.execCommand("copy")}catch(e){}ta.remove();flash(btn,ok?"copied":"copyFail")};
@@ -759,8 +1074,7 @@ function settingsUrl(){
   else if(S.mode==="list"){add("n",$("l-n").value.trim())}
   else if(S.mode==="ticket"){add("preset",S.preset)}
   else if(S.mode==="wheel"&&S.wheel.src==="range"){add("min",$("w-min").value.trim());add("max",$("w-max").value.trim())}
-  if(S.lang==="nl")p.set("lang","nl");
-  return SHARE_BASE+"?"+p.toString();
+  return SHARE_BASE+(S.lang==="nl"?"nl/":"")+"?"+p.toString();          // [ronde 3b] NL-deellink = het NL-adres
 }
 $("share").onclick=()=>{
   const c=curOut();if(!c)return;const txt=fmtItems(c.items),url=settingsUrl();
@@ -822,7 +1136,7 @@ function showNumber(vals,fresh){
     })));
     rollT=setTimeout(()=>{rl.replaceChildren();rl.textContent=txt;S.rolling=false;$("n-go").disabled=false;say(txt)},ROLL_CAP);   // harde bovengrens
   }else if(vals.length>BIGMAX){
-    out.appendChild(compactList(vals,false));say(t("nRes",vals.length));
+    out.appendChild(compactList(vals,false));say(T("nRes",vals.length));
   }else{
     const ol=el("ol","nums"+(fresh&&animOn()?" fade":""));vals.forEach(v=>ol.appendChild(el("li","",fmtN(v))));out.appendChild(ol);say(vals.join(", "));
   }
@@ -856,11 +1170,11 @@ function doDraw(n){
   let d=S.draw;
   try{if(!d||!d.drawn.length)d=drawFromFields()}catch(e){showErr("d-err",errText(e));return false}
   const nn=n===undefined?1:n;
-  if(!Number.isInteger(nn)||nn<1||nn>DRAWN_STEP){showErr("d-err",t("e_n",DRAWN_STEP));return false}
+  if(!Number.isInteger(nn)||nn<1||nn>DRAWN_STEP){showErr("d-err",T("e_n",DRAWN_STEP));return false}
   let c;try{c=drawCands(d)}catch(e){showErr("d-err",errText(e));return false}
   const left=c.size-d.drawn.length;
-  if(left<1){showErr("d-err",t("e_none"));return false}
-  if(d.drawn.length>=DRAWMAX){showErr("d-err",t("e_drawMax",DRAWMAX));return false}
+  if(left<1){showErr("d-err",T("e_none"));return false}
+  if(d.drawn.length>=DRAWMAX){showErr("d-err",T("e_drawMax",DRAWMAX));return false}
   showErr("d-err","");
   const take=Math.min(nn,left,DRAWMAX-d.drawn.length),ks=d.drawn.map(x=>x-d.min);
   const got=take===1?[R.drawFrom(c,ks)]:R.drawMany(c,ks,take);       // [2026-12-10, K5] tot 1000 tegelijk: één merge, geen O(n²)
@@ -878,7 +1192,7 @@ function renderDraw(fresh){
   if(has){$("d-min").value=d.min;$("d-max").value=d.max;$("d-ex").value=d.ex}
   let total=null,left=null;
   try{const dd=has?d:drawFromFields();total=drawCands(dd).size;left=total-(has?d.drawn.length:0)}catch(e){}
-  $("d-cnt").textContent=total===null?"":left===0?t("drawAll",undefined,{b:total}):t("drawCount",undefined,{a:has?d.drawn.length:0,b:total,c:left});
+  $("d-cnt").textContent=total===null?"":left===0?T("drawAll",undefined,{b:total}):T("drawCount",undefined,{a:has?d.drawn.length:0,b:total,c:left});
   const last=$("d-last");last.replaceChildren();
   if(has){const v=d.drawn[d.drawn.length-1],b=ball(v);if(fresh&&animOn())last.classList.add("pop");else last.classList.remove("pop");
     void last.offsetWidth;last.appendChild(b);last.setAttribute("aria-label",String(v));say(String(v))}
@@ -894,23 +1208,23 @@ function renderDraw(fresh){
   $("d-go").disabled=left===0;$("d-gon").disabled=left===0;
   $("d-undo").disabled=!has&&!armed.undo;$("d-reset").disabled=!has&&!armed.reset;
   S.cur.draw=has?{items:d.drawn.map(String),vals:d.drawn}:null;
-  const gn=intOf($("d-n").value);$("d-gon").textContent=t("drawN",Number.isNaN(gn)?"N":gn);
+  const gn=intOf($("d-n").value);$("d-gon").textContent=T("drawN",Number.isNaN(gn)?"N":gn);
   paintOut();
 }
 $("d-go").onclick=()=>doDraw(1);
 $("d-gon").onclick=()=>{const n=intOf($("d-n").value);doDraw(Number.isNaN(n)?-1:n)};
-$("d-n").addEventListener("input",()=>{const gn=intOf($("d-n").value);$("d-gon").textContent=t("drawN",Number.isNaN(gn)?"N":gn)});
+$("d-n").addEventListener("input",()=>{const gn=intOf($("d-n").value);$("d-gon").textContent=T("drawN",Number.isNaN(gn)?"N":gn)});
 ["d-min","d-max","d-ex"].forEach(id=>$(id).addEventListener("input",()=>{showErr("d-err","");renderDraw(false)}));
 $("d-ord").onclick=()=>{S.drawSorted=false;renderDraw(false)};
 $("d-srt").onclick=()=>{S.drawSorted=true;renderDraw(false)};
-const undoArm=arm("undo","d-undo","d-undoCancel","undo",()=>t("undoArm",fmtN(S.draw.drawn[S.draw.drawn.length-1])),()=>{
+const undoArm=arm("undo","d-undo","d-undoCancel","undo",()=>T("undoArm",fmtN(S.draw.drawn[S.draw.drawn.length-1])),()=>{
   if(!S.draw||!S.draw.drawn.length)return;S.draw.drawn.pop();if(!S.draw.drawn.length)S.draw.drawn=[];saveDraw();renderDraw(false);paintFocus();
 },()=>!!(S.draw&&S.draw.drawn.length));
-const resetArm=arm("reset","d-reset","d-resetCancel","newDraw",()=>t("newArm"),()=>{newArm.disarm();S.draw=null;saveDraw();renderDraw(false);paintFocus()},()=>!!(S.draw&&S.draw.drawn.length));
+const resetArm=arm("reset","d-reset","d-resetCancel","newDraw",()=>T("newArm"),()=>{newArm.disarm();S.draw=null;saveDraw();renderDraw(false);paintFocus()},()=>!!(S.draw&&S.draw.drawn.length));
 /* [2026-12-10, K7] "Start a new draw" staat onder het vergrendelde bereik: zelfde reset als New draw (dubbele tik, inline), daarna Min in focus.
    Een tik op een vergrendeld veld bewapent hem meteen; de bewapening vervalt na NEW_ARM_MS of bij een tik ergens anders. */
 const NEW_ARM_MS=4000,D_FIELDS=["d-min","d-max","d-ex"];
-const newArm=arm("dnew","d-new",null,"startNew",()=>t("startNewArm"),()=>{
+const newArm=arm("dnew","d-new",null,"startNew",()=>T("startNewArm"),()=>{
   resetArm.disarm();S.draw=null;saveDraw();renderDraw(false);paintFocus();try{$("d-min").focus({preventScroll:true})}catch(e){}
 },()=>!!(S.draw&&S.draw.drawn.length),NEW_ARM_MS);
 D_FIELDS.forEach(id=>$(id).addEventListener("click",()=>{if($(id).readOnly)newArm.armNow()}));
@@ -923,32 +1237,32 @@ function listItems(){
   if(S.list.keep)return lines;
   const seen=new Set(),out=[];lines.forEach(s=>{const k=s.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(s)}});return out;
 }
-const itemsText=n=>n===1?t("nItem1"):t("nItems",fmtBig(n));
+const itemsText=n=>n===1?T("nItem1"):T("nItems",fmtBig(n));
 function paintListCount(){const n=listItems().length;$("l-cnt").textContent=itemsText(n);
-  const pn=intOf($("l-n").value);$("l-pn").textContent=t("pickN",Number.isNaN(pn)?"N":pn);
+  const pn=intOf($("l-n").value);$("l-pn").textContent=T("pickN",Number.isNaN(pn)?"N":pn);
   $("l-clear").disabled=!$("l-text").value.trim()&&!armed.lc}
-function listGuard(min){const it=listItems();if(it.length>LMAX){showErr("l-err",t("e_listMax",fmtBig(LMAX)));return null}if(it.length<min){showErr("l-err",t("e_list",min));return null}showErr("l-err","");return it}
+function listGuard(min){const it=listItems();if(it.length>LMAX){showErr("l-err",T("e_listMax",fmtBig(LMAX)));return null}if(it.length<min){showErr("l-err",T("e_list",min));return null}showErr("l-err","");return it}
 function showList(items,teams){
   const out=$("l-out");out.classList.remove("idle");out.replaceChildren();
-  if(teams){const g=el("div","teams"+(animOn()?" fade":""));teams.forEach((tm,i)=>{const s=el("section");s.appendChild(el("h3","",t("team",i+1)));const ol=el("ol");tm.forEach(x=>ol.appendChild(el("li","",x)));s.appendChild(ol);g.appendChild(s)});out.appendChild(g)}
+  if(teams){const g=el("div","teams"+(animOn()?" fade":""));teams.forEach((tm,i)=>{const s=el("section");s.appendChild(el("h3","",T("team",i+1)));const ol=el("ol");tm.forEach(x=>ol.appendChild(el("li","",x)));s.appendChild(ol);g.appendChild(s)});out.appendChild(g)}
   else if(items.length===1){out.appendChild(el("div","big"+(animOn()?" fade":""),items[0]))}
   else if(items.length>BIGMAX){out.appendChild(compactList(items,true))}                     // [2026-12-10, K5] geen animatie
   else{const ol=el("ol","nums txt"+(animOn()?" fade":""));items.forEach(x=>ol.appendChild(el("li","",x)));out.appendChild(ol)}
-  say(teams?teams.map((tm,i)=>t("team",i+1)+": "+tm.join(", ")).join(" · "):items.length>BIGMAX?t("nRes",items.length):items.join(", "));
+  say(teams?teams.map((tm,i)=>T("team",i+1)+": "+tm.join(", ")).join(" · "):items.length>BIGMAX?T("nRes",items.length):items.join(", "));
   paintOut();
 }
-function listResult(items,teams,hist){S.cur.list={items:teams?teams.map((tm,i)=>t("team",i+1)+": "+tm.join(", ")):items};addHist("list",hist);showList(items,teams)}
+function listResult(items,teams,hist){S.cur.list={items:teams?teams.map((tm,i)=>T("team",i+1)+": "+tm.join(", ")):items};addHist("list",hist);showList(items,teams)}
 $("l-one").onclick=()=>{const it=listGuard(1);if(!it)return;const v=R.pick(it);listResult([v],null,v)};
 $("l-pn").onclick=()=>{const it=listGuard(1);if(!it)return;const n=intOf($("l-n").value),mx=Math.min(it.length,LPICK);
-  if(Number.isNaN(n)||n<1||n>mx){showErr("l-err",t("e_n",fmtBig(mx)));return}
+  if(Number.isNaN(n)||n<1||n>mx){showErr("l-err",T("e_n",fmtBig(mx)));return}
   const v=R.sampleArr(it,n);listResult(v,null,v.join(", "))};
 $("l-shuf").onclick=()=>{const it=listGuard(2);if(!it)return;const v=R.shuffle(it);listResult(v,null,v.join(", "))};
 $("l-teams").onclick=()=>{const it=listGuard(2);if(!it)return;const v=intOf($("l-tv").value);let k;
-  if(S.teamsBy==="count"){if(Number.isNaN(v)||v<2||v>it.length){showErr("l-err",t("e_teams",it.length));return}k=v}
-  else{if(Number.isNaN(v)||v<1||v>=it.length){showErr("l-err",t("e_size",it.length-1));return}k=Math.ceil(it.length/v)}
-  const tm=R.teams(it,k);listResult(null,tm,tm.map((x,i)=>t("team",i+1)+": "+x.join(", ")).join(" | "))};
+  if(S.teamsBy==="count"){if(Number.isNaN(v)||v<2||v>it.length){showErr("l-err",T("e_teams",it.length));return}k=v}
+  else{if(Number.isNaN(v)||v<1||v>=it.length){showErr("l-err",T("e_size",it.length-1));return}k=Math.ceil(it.length/v)}
+  const tm=R.teams(it,k);listResult(null,tm,tm.map((x,i)=>T("team",i+1)+": "+x.join(", ")).join(" | "))};
 function setTeamsBy(by){S.teamsBy=by;$("l-tk").setAttribute("aria-pressed",by==="count"?"true":"false");$("l-ts").setAttribute("aria-pressed",by==="size"?"true":"false");
-  $("l-tv").setAttribute("aria-label",t(by==="count"?"teamCountL":"teamSizeL"))}
+  $("l-tv").setAttribute("aria-label",T(by==="count"?"teamCountL":"teamSizeL"))}
 $("l-tk").onclick=()=>setTeamsBy("count");$("l-ts").onclick=()=>setTeamsBy("size");
 let listT=0;
 /* elke wijziging van de lijst (typen, wissen, import): teller, rad (als het zichtbaar is) en bewaren */
@@ -960,13 +1274,13 @@ $("l-dupk").onclick=()=>{S.list.keep=!S.list.keep;$("l-dupk").setAttribute("aria
 function saveList(){
   const txt=$("l-text").value;
   const ok=txt.length<=LIST_CHARS&&lsSet(K_LIST,JSON.stringify({text:txt,keep:S.list.keep}));
-  showErr("l-save",ok?"":t("e_save"));
+  showErr("l-save",ok?"":T("e_save"));
 }
 function loadList(){const l=lsJSON(K_LIST);if(l&&typeof l.text==="string"){$("l-text").value=l.text.slice(0,LIST_CHARS);S.list.keep=l.keep===true}
   $("l-dupk").setAttribute("aria-pressed",S.list.keep?"true":"false");paintListCount()}
 
 /* [2026-12-10, K1] lijst wissen: kleine knop, dubbele tik inline; wist chiefpick.list en zet het rad terug (zoals Reset wheel) */
-const listClearArm=arm("lc","l-clear","l-clearCancel","clearList",()=>t("clearListArm"),()=>{
+const listClearArm=arm("lc","l-clear","l-clearCancel","clearList",()=>T("clearListArm"),()=>{
   $("l-text").value="";clearTimeout(listT);lsDel(K_LIST);showErr("l-save","");fileMsg("");hideImp();
   S.wheel.spinning=false;clearTimeout(S.wheel.t);S.wheel.key="";S.wheel.rot=0;S.wheel.win=-1;S.wheel.last=null;
   showErr("l-err","");paintListCount();loadWheel(true);
@@ -997,13 +1311,13 @@ function cleanItem(s){s=s.replace(/[﻿]/g,"").trim();
 function parseListText(txt){return String(txt).split(/\r\n|\r|\n/).map(l=>cleanItem(firstCol(l))).filter(Boolean)}
 function readListFile(f){
   hideImp();fileMsg("");
-  if(f.size>FILE_MAX){fileMsg("",t("e_fileBig"));return}
+  if(f.size>FILE_MAX){fileMsg("",T("e_fileBig"));return}
   const fr=new FileReader();
-  fr.onerror=()=>fileMsg("",t("e_fileRead"));
+  fr.onerror=()=>fileMsg("",T("e_fileRead"));
   fr.onload=()=>{
-    const txt=decodeText(new Uint8Array(fr.result));if(txt===null){fileMsg("",t("e_fileBin"));return}
-    const items=parseListText(txt);if(!items.length){fileMsg("",t("e_fileEmpty"));return}
-    impPending=items;$("l-imp-txt").textContent=t("impAsk",undefined,{x:itemsText(items.length),f:f.name||"file"});$("l-imp").hidden=false;
+    const txt=decodeText(new Uint8Array(fr.result));if(txt===null){fileMsg("",T("e_fileBin"));return}
+    const items=parseListText(txt);if(!items.length){fileMsg("",T("e_fileEmpty"));return}
+    impPending=items;$("l-imp-txt").textContent=T("impAsk",undefined,{x:itemsText(items.length),f:f.name||"file"});$("l-imp").hidden=false;
   };
   fr.readAsArrayBuffer(f);
 }
@@ -1013,7 +1327,7 @@ function applyImport(mode){
   for(const s of items){if(!S.list.keep){const k=s.toLowerCase();if(seen.has(k))continue;seen.add(k)}if(add.length>=room){more=true;break}add.push(s)}
   const base=mode==="add"?$("l-text").value.replace(/\s+$/,""):"";
   $("l-text").value=base&&add.length?base+"\n"+add.join("\n"):base||add.join("\n");
-  fileMsg(more?t("impCut",fmtBig(LMAX)):t("impDone",undefined,{x:itemsText(add.length)}));
+  fileMsg(more?T("impCut",fmtBig(LMAX)):T("impDone",undefined,{x:itemsText(add.length)}));
   listChanged(true);
 }
 $("l-load").onclick=()=>{$("l-file").value="";$("l-file").click()};
@@ -1030,7 +1344,7 @@ function parsePreset(s){
 function validPreset(p){return Number.isInteger(p.n)&&Number.isInteger(p.m)&&Number.isInteger(p.k)&&Number.isInteger(p.l)&&p.n>=1&&p.n<=20&&p.m>=p.n&&p.m<=99
   &&p.k>=0&&p.k<=5&&(p.k===0?p.l===0||p.l>=0:p.l>=p.k&&p.l<=99)}
 function presetObj(p){const k=p.k||0,l=k?p.l:0;return {id:p.n+"-"+p.m+(k?"-"+k+"-"+l:""),n:p.n,m:p.m,k,l}}
-function presetLabel(p){return p.k?p.n+" + "+p.k+" "+t("of")+" "+p.m+" / "+p.l:p.n+" "+t("of")+" "+p.m}
+function presetLabel(p){return p.k?p.n+" + "+p.k+" "+T("of")+" "+p.m+" / "+p.l:p.n+" "+T("of")+" "+p.m}
 function allPresets(){return PRESETS.map(presetObj).concat(S.presets)}
 function loadPresets(){const a=lsJSON(K_PRESETS);S.presets=Array.isArray(a)?a.map(x=>typeof x==="string"?parsePreset(x):null).filter(Boolean).slice(0,PMAX):[]}
 function savePresets(){lsSet(K_PRESETS,JSON.stringify(S.presets.map(p=>p.id)))}
@@ -1042,7 +1356,7 @@ function renderPresets(){
     const b=el("button","tg",presetLabel(p));b.type="button";b.dataset.preset=p.id;b.setAttribute("aria-pressed",p.id===S.preset?"true":"false");
     if(!own){box.appendChild(b);return}
     const w=el("span","own");w.appendChild(b);
-    const x=el("button","ghost x","✕");x.type="button";x.dataset.rm=p.id;x.setAttribute("aria-label",t("removePreset",undefined,{p:presetLabel(p)}));w.appendChild(x);box.appendChild(w);
+    const x=el("button","ghost x","✕");x.type="button";x.dataset.rm=p.id;x.setAttribute("aria-label",T("removePreset",undefined,{p:presetLabel(p)}));w.appendChild(x);box.appendChild(w);
   });
 }
 $("t-presets").addEventListener("click",e=>{
@@ -1051,16 +1365,16 @@ $("t-presets").addEventListener("click",e=>{
 });
 $("t-save").onclick=()=>{
   const p={n:intOf($("t-n").value),m:intOf($("t-m").value),k:intOf($("t-k").value||"0"),l:intOf($("t-l").value||"0")};
-  if(!validPreset(p)||(p.k>0&&!(p.l>=p.k))){showErr("t-err",t("e_preset"));return}
+  if(!validPreset(p)||(p.k>0&&!(p.l>=p.k))){showErr("t-err",T("e_preset"));return}
   const o=presetObj(p);
-  if(!allPresets().some(q=>q.id===o.id)){if(S.presets.length>=PMAX){showErr("t-err",t("e_presets",PMAX));return}S.presets.push(o);savePresets()}
+  if(!allPresets().some(q=>q.id===o.id)){if(S.presets.length>=PMAX){showErr("t-err",T("e_presets",PMAX));return}S.presets.push(o);savePresets()}
   showErr("t-err","");S.preset=o.id;renderPresets();
 };
 function ticketRows(p,rows){const out=[];for(let i=0;i<rows;i++){const main=R.sampleUnique(1,p.m,p.n).sort((a,b)=>a-b),bonus=p.k?R.sampleUnique(1,p.l,p.k).sort((a,b)=>a-b):[];out.push({main,bonus})}return out}
 function rowText(r){return r.main.join(" ")+(r.bonus.length?" + "+r.bonus.join(" "):"")}
 $("t-go").onclick=()=>{
-  const rows=intOf($("t-rows").value);if(Number.isNaN(rows)||rows<1||rows>ROWMAX){showErr("t-err",t("e_rows",ROWMAX));return}
-  const p=allPresets().find(q=>q.id===S.preset);if(!p){showErr("t-err",t("e_preset"));return}
+  const rows=intOf($("t-rows").value);if(Number.isNaN(rows)||rows<1||rows>ROWMAX){showErr("t-err",T("e_rows",ROWMAX));return}
+  const p=allPresets().find(q=>q.id===S.preset);if(!p){showErr("t-err",T("e_preset"));return}
   showErr("t-err","");
   const res=ticketRows(p,rows);S.cur.ticket={items:res.map(rowText),rows:res,preset:p.id};
   addHist("ticket",res.map(rowText).join(" | "));
@@ -1088,10 +1402,10 @@ function loadWheel(force){
   if(S.wheel.spinning)return;
   let it;$("w-alt").hidden=true;
   try{it=wheelSource()}catch(e){
-    S.wheel.items=[];drawWheel();showErr("w-err",e.code==="wheelMax"?t("wheelMax",WMAX):e.code==="wheelEmpty"||e.code==="listFirst"?t(e.code):errText(e));
+    S.wheel.items=[];drawWheel();showErr("w-err",e.code==="wheelMax"?T("wheelMax",WMAX):e.code==="wheelEmpty"||e.code==="listFirst"?T(e.code):errText(e));
     if(S.wheel.src==="list"&&S.mode==="wheel")$("w-edit").open=true;  // [2026-12-10, K3] lege lijst: melding + lijst open, Spin uit
     $("w-alt").hidden=e.code!=="wheelMax";$("w-go").disabled=true;return}
-  if(it.length>WMAX){S.wheel.items=[];drawWheel();showErr("w-err",t("wheelMax",WMAX));$("w-alt").hidden=false;$("w-go").disabled=true;return}
+  if(it.length>WMAX){S.wheel.items=[];drawWheel();showErr("w-err",T("wheelMax",WMAX));$("w-alt").hidden=false;$("w-go").disabled=true;return}
   showErr("w-err","");
   if(force||!S.wheel.loaded||S.wheel.key!==it.join("\n")){S.wheel.items=it.slice();S.wheel.key=it.join("\n");S.wheel.loaded=true;S.wheel.rot=0;S.wheel.win=-1}
   drawWheel();$("w-go").disabled=S.wheel.items.length<1;
@@ -1164,9 +1478,9 @@ function paintFocus(){
   if($("focus").hidden)return;
   const big=$("f-big"),last=$("f-last");let main=null,prev=[];
   if(S.mode==="draw"){const d=S.draw;if(d&&d.drawn.length){main=d.drawn[d.drawn.length-1];prev=d.drawn.slice(-6,-1).reverse()}
-    $("f-cnt").textContent=$("d-cnt").textContent;$("f-go").textContent=t("draw");$("f-go").disabled=$("d-go").disabled}
-  else{if(S.nHist.length){main=S.nHist[0];prev=S.nHist.slice(1,6)}$("f-cnt").textContent="";$("f-go").textContent=t("pick");$("f-go").disabled=false}
-  const txt=main===null?t(S.mode==="draw"?"noneDrawn":"tapPick"):fmtN(main);
+    $("f-cnt").textContent=$("d-cnt").textContent;$("f-go").textContent=T("draw");$("f-go").disabled=$("d-go").disabled}
+  else{if(S.nHist.length){main=S.nHist[0];prev=S.nHist.slice(1,6)}$("f-cnt").textContent="";$("f-go").textContent=T("pick");$("f-go").disabled=false}
+  const txt=main===null?T(S.mode==="draw"?"noneDrawn":"tapPick"):fmtN(main);
   big.textContent=txt;big.classList.toggle("idle",main===null);big.style.setProperty("--len",Math.max(2,[...txt].length));
   last.replaceChildren();let mx=2;prev.forEach(v=>{const b=el("b","",fmtN(v));mx=Math.max(mx,String(v).length);const li=el("li");li.appendChild(b);last.appendChild(li)});
   last.style.setProperty("--len",Math.min(12,mx));
@@ -1195,7 +1509,6 @@ $("btn-home").addEventListener("click",e=>{if(!help.hidden){e.preventDefault();c
 window.addEventListener("resize",()=>{if(!help.hidden)placeHelp()});
 if(window.ResizeObserver)try{new ResizeObserver(placeHelp).observe($("hdr"))}catch(e){}
 $("anim-tg").onclick=()=>{S.anim=!S.anim;lsSet(K_ANIM,S.anim?"on":"off");$("anim-tg").setAttribute("aria-pressed",S.anim?"true":"false")};
-document.querySelector(".chief-lang").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(b)setLang(b.dataset.lang)});
 document.addEventListener("keydown",e=>{
   if(!help.hidden){if(e.key==="Escape"){e.preventDefault();closeHelp()}return}
   if(e.key==="Escape"&&!$("focus").hidden){e.preventDefault();closeFocus();return}
@@ -1207,7 +1520,7 @@ document.addEventListener("keydown",e=>{
 });
 
 /* historiek wissen: dubbele tik */
-const histArm=arm("h","h-clear","h-clearCancel","clear",()=>t("clearArm"),()=>{lsDel(K_HIST);renderHist()},()=>loadHist().length>0);
+const histArm=arm("h","h-clear","h-clearCancel","clear",()=>T("clearArm"),()=>{lsDel(K_HIST);renderHist()},()=>loadHist().length>0);
 
 /* ---------------------------------------------------------------- deellink lezen: ongeldige parameters stil negeren */
 function applyUrl(){
@@ -1247,7 +1560,8 @@ window.ChiefPick={rng:R,setMode,pick:pickNumber,draw:doDraw,spin,wheelIndexAt,sp
   listItems,labelAngles:()=>Array.from(document.querySelectorAll("#w-rot text")).map(x=>{const m=/rotate\(([-\d.]+)\)/.exec(x.getAttribute("transform"));
     return ((((S.wheel.rot+(m?+m[1]:0))%360)+360)%360)}),listCount:()=>listItems().length,ticketRows:(id,rows)=>ticketRows(allPresets().find(p=>p.id===id)||parsePreset(id),rows),parsePreset,settingsUrl,lang:()=>S.lang,isRolling:()=>S.rolling};
 
-initLang();
+S.lang=PageLang.lang();
+PageLang.on(l=>{S.lang=l;paintChrome();renderAll()});
 S.anim=lsGet(K_ANIM)!=="off";$("anim-tg").setAttribute("aria-pressed",S.anim?"true":"false");
 const cf=lsGet(K_COPY);if(cf==="comma"||cf==="lines"||cf==="spaces")S.copyFmt=cf;
 S.draw=loadDraw();if(S.draw&&!S.draw.drawn.length){$("d-min").value=S.draw.min;$("d-max").value=S.draw.max;$("d-ex").value=S.draw.ex;S.draw=null}

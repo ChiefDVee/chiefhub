@@ -693,7 +693,7 @@
   <section class="block today" id="today" aria-labelledby="today-title">
     <div class="block-head"><h2 class="section-title" id="today-title">Puzzels van vandaag</h2><p class="today-streak" id="today-streak" aria-live="polite"></p></div>
     <ul class="today-groups" id="today-groups"></ul>
-    <p class="block-more"><a class="more-link" href="https://www.chiefke.com/chieftoday/?lang=nl">Open Vandaag →</a></p>
+    <p class="block-more"><a class="more-link" href="https://www.chiefke.com/chieftoday/nl/">Open Vandaag →</a></p>
   </section>
   <section class="block continue" id="continue" aria-labelledby="continue-title" hidden>
     <h2 class="section-title" id="continue-title">Verder spelen</h2>
@@ -706,7 +706,7 @@
       <h2 class="section-title" id="puzzles-title">Puzzels</h2>
       <ul class="grid">
         <li>
-          <a class="card" href="https://www.chiefke.com/chieftoday/?lang=nl" rel="noopener">
+          <a class="card" href="https://www.chiefke.com/chieftoday/nl/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-today"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Today</span></h3><span class="tag">Dagelijks</span></div>
             <p>Alle dagpuzzels van vandaag op één pagina: woordpuzzels, logicapuzzels en kaartdeals, met je status en score per puzzel.</p>
@@ -883,7 +883,7 @@
           </a>
         </li>
         <li>
-          <a class="card" href="https://www.chiefke.com/chiefpick/?lang=nl" rel="noopener">
+          <a class="card" href="https://www.chiefke.com/chiefpick/nl/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-pick"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Pick</span></h3><span class="tag">Tool</span></div>
             <p>Willekeurige getallen, een tombola, een namenkiezer, eerlijke teams, loterijgetallen en een rad.</p>
@@ -987,7 +987,7 @@ const SOURCES=[
 const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
 function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
-const NL_PATHS=["/chiefpairs/","/chieframi/","/chiefmahjong/","/chiefsolitaire/","/chiefhearts/","/chiefwords/","/chiefdaily/","/chiefbits/","/chiefstars/","/chiefsix/","/chiefcode/","/chiefyatzy/","/chiefjinx/","/chiefdice/","/chiefbingo/"];
+const NL_PATHS=["/chiefpairs/","/chieframi/","/chiefmahjong/","/chiefsolitaire/","/chiefhearts/","/chiefwords/","/chiefdaily/","/chiefbits/","/chiefstars/","/chiefsix/","/chiefcode/","/chiefyatzy/","/chiefjinx/","/chiefdice/","/chiefbingo/","/chieftoday/","/chiefpick/"];
 function langPath(u,lang){
   const m=/^(\/chief[a-z0-9]+\/)((?:(?!nl\/)[a-z]+\/)?(?:[?#].*)?)$/.exec(u);
   return lang==="nl"&&m&&NL_PATHS.includes(m[1])?m[1]+"nl/"+m[2]:u;

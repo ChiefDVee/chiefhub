@@ -116,7 +116,7 @@
 # logo's of parameters in de URL ("No tracking" moet waar blijven). ALSO_EXTERNAL = externe pills achteraan in "Also by Chief"
 # (nu enkel THE INVISIBLE SYSTEM): bewust NIET in apps.json (dat voedt chief-social, hub-post en JSON-LD). Ontbrekend
 # (NL-)veld, geen https:// of een query in een van beide tabellen → exit 2, ook met --check (check_links).
-# [2026-12-16, NL-adres van een statische pagina] Een sites-regel met "langs": ["en", "nl"] in mounts.json (nu dice, bingo) →
+# [2026-12-16, NL-adres van een statische pagina] Een sites-regel met "langs": ["en", "nl"] in mounts.json (dice, bingo, pick, today) →
 # build.py maakt naast <map>/index.html (EN, de bron, met de hand bewerkt) ook <map>/nl/index.html en <map>/nl/updates/index.html
 # (volledig gegenereerd, nooit met de hand). Eén tekstbron per pagina: <script type="application/json" id="i18n">{"en": {…},
 # "nl": {…}}</script>; de browser (src/page-lang.js, inline in het PAGELANG-blok) en build.py lezen hetzelfde blok. build.py vult
@@ -207,7 +207,7 @@ CHANGELOGS = (
 # beide talen in de server-HTML ([data-l="en"|"nl"], updates.css kiest via <html lang>) + EN|NL-toggle. [2026-12-16] dice/bingo
 # horen hier NIET in: zij hebben een eigen NL-adres (langs in mounts.json, zie page_langs) en nemen page-lang.js. Taalregel = die van de sites: geldige ?lang= > localStorage
 # chiefke.lang > en; title/description/canonical/og blijven Engels.
-BILINGUAL = frozenset({"today", "pick"})   # [2026-12-09] ChiefPick: EN|NL zoals ChiefToday
+BILINGUAL = frozenset()   # [2026-12-16, ronde 3b] today + pick hebben nu een eigen NL-adres (langs) en nemen page-lang.js zoals dice/bingo
 # window.ChiefHubI18n = {lang(), setLang()} voor updates.js (data-i18n) op de tweetalige updates-pagina's
 LANG_JS = ('window.ChiefHubI18n=(function(){var K="chiefke.lang",cur="en";function ok(v){return v==="en"||v==="nl"}'
            'var u=null;try{var m=/[?&]lang=([^&#]*)/.exec(location.search);u=m?decodeURIComponent(m[1]):null}catch(e){}'
@@ -2118,6 +2118,13 @@ def build_index_nl(src, groups, logs, origin=None, existing=None):
 
 # ---------------------------------------------------------------------- statische pagina met een NL-adres (2026-12-16)
 PAGE_LANG_SRC = os.path.join(HERE, "src", "page-lang.js")
+# [2026-12-16, ronde 3b] JSON-LD van een pagina met een NL-adres: in HEADMETA, per taal (url, description, inLanguage, og-beeld
+# van die taal). Naam = de spelnaam uit CHANGELOGS, description = meta_desc uit het i18n-blok. Pagina zonder regel = geen JSON-LD.
+PAGE_LD = {
+    "pick": {"type": "WebApplication", "extra": {"applicationCategory": "UtilitiesApplication", "operatingSystem": "Web",
+                                                 "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}},
+    "today": {"type": "WebPage", "extra": {"isAccessibleForFree": True}},
+}
 I18N_RX = re.compile(r'<script type="application/json" id="i18n">(.*?)</script>', re.S)
 I18N_VAR_RX = re.compile(r"\{([a-z]+)\}")
 I18N_ATTRS = (("aria", "aria-label"), ("title", "title"), ("ph", "placeholder"), ("hint", "data-hint"), ("empty", "data-empty"))
@@ -2212,6 +2219,15 @@ def render_headmeta(cfg, texts, langs, lang, nl, indent):
         '<meta name="twitter:title" content="%s">' % a(name),
         '<meta name="twitter:image" content="%s">' % img,
         '<meta name="twitter:site" content="@ChiefXBelgium">']
+    ld = PAGE_LD.get(own)
+    if ld:                                                             # [ronde 3b] JSON-LD in de taal van de pagina
+        doc = {"@context": "https://schema.org", "@type": ld["type"], "name": name, "url": lang_url(base, lang),
+               "description": texts[lang]["meta_desc"], "inLanguage": lang}
+        doc.update(ld.get("extra", {}))
+        doc["image"] = img
+        doc["publisher"] = {"@type": "Organization", "name": "Chiefke", "url": "https://chiefke.com/"}
+        lines += ['<script type="application/ld+json">', json.dumps(doc, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+                  "</script>"]
     return nl.join(indent + l for l in lines)
 
 
@@ -2238,6 +2254,18 @@ def localize(cfg, src, texts, langs, lang):
         sub = re.search(r'\sdata-lang-href="([^"]*)"', tag)
         if sub:
             tag = put(tag, "href", home + sub.group(1))
+        to = re.search(r'\sdata-lang-to="/([a-z]+)/"', tag)                 # [ronde 3b] pill naar een andere hubpagina (Pick ↔ Dice)
+        if to:
+            if lang not in page_langs(to.group(1)):
+                fail("%s/index.html: data-lang-to /%s/ heeft geen adres in %s (langs in mounts.json)" % (own, to.group(1), lang))
+            tag = put(tag, "href", "/%s/%s" % (to.group(1), "" if lang == langs[0] else lang + "/"))
+        elif re.search(r"\sdata-lang-product\b", tag):                    # [ronde 3b] link naar een product: adres in die taal (lang_url)
+            href = re.search(r'\shref="(/chief[a-z0-9]+/[^"]*)"', tag)
+            if not href:
+                fail("%s/index.html: data-lang-product zonder href=\"/chief<naam>/…\": %s" % (own, tag[:120]))
+            tag = put(tag, "href", lang_url(href.group(1), lang))
+        elif "data-lang-to=" in tag:
+            fail("%s/index.html: data-lang-to verwacht \"/<map>/\": %s" % (own, tag[:120]))
         btn = re.search(r'\sdata-lang="([a-z]+)"', tag)
         if btn:
             tag = put(tag, "aria-pressed", "true" if btn.group(1) == lang else "false")

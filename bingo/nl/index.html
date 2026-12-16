@@ -500,7 +500,7 @@ html.prv,html.prv body{overflow:hidden}
       <div class="drum" id="drum" aria-hidden="true"></div>
       <div id="ball" class="ball idle" aria-live="assertive"><div class="art" id="ballArt"></div><span class="sr"><span id="letter"></span> <span id="num" data-i18n="ready">Klaar</span></span></div>
     </div>
-    <div class="meta"><span id="count"><b>0</b><span id="countOf"> / 75 drawn</span></span><span><span data-i18n="game_time">Speeltijd</span> <b id="clock">0:00</b></span></div>
+    <div class="meta"><span id="count"><b>0</b><span id="countOf" data-i18n-n="drawn" data-n="75"> / 75 getrokken</span></span><span><span data-i18n="game_time">Speeltijd</span> <b id="clock">0:00</b></span></div>
     <div class="bar" id="bar" hidden><i id="barFill"></i></div>
     <div class="barnote" id="barNote" hidden data-i18n="waiting_low">wacht op de aankondiging</div>
     <div class="recent" id="recent" aria-label="Vorige ballen" data-i18n-aria="prev_balls"></div>
@@ -1062,13 +1062,15 @@ const reflow=()=>{if(!roRaf)roRaf=requestAnimationFrame(paintSizes)};
 if(window.ResizeObserver)try{const ro=new ResizeObserver(reflow);[Z.main.art,Z.focus.art,Z.main.drum,Z.focus.drum,$("grid"),$("fList")].forEach(e=>ro.observe(e))}catch(e){}
 window.addEventListener("resize",reflow);
 
-/* Draw animation (purely visual — state, board, scoring, Copy calls and speech never wait for it): the drum turns T_SPIN ms,
+/* Draw animation (purely visual — state, board, scoring and Copy calls never wait for it; only the spoken call does, T_CALL): the drum turns T_SPIN ms,
    then the new ball rolls T_ROLL ms out of the drum to its place (translate + rotate, ends upright) while the previous ball
    slides to the history. transform/opacity only, WAAPI. A new draw, Undo, New game, the 75/90 switch or a tap on the ball/drum
    ends a running animation at once (endRoll: finish() = end state); never a queue. prefers-reduced-motion: no animation.
-   The winner overlay waits for the landing (ROLL.win, shown by endRoll). */
-const ROLL={on:false,anims:[],ghosts:[],t:0,win:false};
-const T_SPIN=500,T_ROLL=400;
+   The winner overlay waits for the landing (ROLL.win, shown by endRoll).
+   The voice calls the ball while it rolls out: T_CALL ms after the draw = 200 ms before the landing; a roll that is cut short
+   calls at once, no roll = no wait (drawOne). */
+const ROLL={on:false,anims:[],ghosts:[],t:0,call:0,win:false};
+const T_SPIN=500,T_ROLL=400,T_CALL=T_SPIN+T_ROLL-200;
 const RMQ=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
 function endRoll(keepWin){
   clearTimeout(ROLL.t);ROLL.t=0;
@@ -1076,6 +1078,7 @@ function endRoll(keepWin){
   a.forEach(x=>{try{x.finish()}catch(e){try{x.cancel()}catch(e2){}}});
   ROLL.ghosts.forEach(g=>g.remove());ROLL.ghosts=[];
   const was=ROLL.on;ROLL.on=false;
+  if(was&&keepWin!==false)sqRelease();   /* false = Undo/New game: they clear the waiting call */
   if(ROLL.win){ROLL.win=false;if(was&&keepWin!==false)renderPlayers()}
 }
 function roll(prev){
@@ -1099,10 +1102,11 @@ function roll(prev){
     A(g,[{transform:"none",opacity:1},{transform:to,opacity:1,offset:.8},{transform:to,opacity:0}],{duration:450,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"});
   }
   if(h)A(h,[{opacity:0},{opacity:1}],{duration:150,delay:380,fill:"backwards"});
+  ROLL.call=setTimeout(sqRelease,T_CALL);
   ROLL.t=setTimeout(()=>endRoll(),T_SPIN+T_ROLL+10);
 }
 [Z.main.ball,Z.main.drum].forEach(e=>e.addEventListener("click",()=>{if(ROLL.on)endRoll()}));
-window.ChiefBingoBalls=Object.freeze({ballSVG,drumSVG,rolling:()=>ROLL.on,T:T_SPIN+T_ROLL});   /* pure renderers + state, for the tests */
+window.ChiefBingoBalls=Object.freeze({ballSVG,drumSVG,rolling:()=>ROLL.on,T:T_SPIN+T_ROLL,T_CALL});   /* pure renderers + state, for the tests */
 
 function newGame(mode){endRoll(false);stopAuto();sqClear();S.mode=mode;S.order=shuffle(mode);S.idx=0;S.winOpen=null;S.startedAt=null;S.endedAt=null;save();buildGrid();render(false)}
 
@@ -1160,7 +1164,9 @@ function render(anim){
    Watchdog: no onend after max(4 s, 120 ms/char) → next item; paused → resume().
    Language (2026-12-16): ball calls AND win announcements follow the page (EN|NL), never just the device. Text, language and voice
    are chosen when an item is spoken, not when it is queued: after a language switch the running announcement finishes and the
-   next one is in the new language, and voices that load late (iOS, voiceschanged) are used as soon as they are there. */
+   next one is in the new language, and voices that load late (iOS, voiceschanged) are used as soon as they are there.
+   A ball call is queued at the draw (so the order is fixed and sqWinPending() is right) but may hold: the queue stops at it until
+   sqRelease() — the rolling ball, see T_CALL. */
 const SQ={q:[],cur:null,live:new Set(),wd:0,rs:0};
 const hasTTS=()=>"speechSynthesis" in window;
 const tagOf=l=>String(l||"").replace(/_/g,"-");
@@ -1176,13 +1182,19 @@ function pickVoice(page){
   return v?{lang:tagOf(v.lang),voice:v}:{lang:want[0],voice:null};
 }
 /* text = string, or a function that builds it in the language of the moment */
-function enqueue(text,win){
+function enqueue(text,win,hold){
   if(!S.voice||!hasTTS())return;
-  SQ.q.push({text,win});
+  SQ.q.push({text,win,hold:!!hold});
   if(!SQ.cur)sqNext();
+}
+function sqRelease(){
+  clearTimeout(ROLL.call);ROLL.call=0;
+  SQ.q.forEach(x=>{x.hold=false});
+  if(!SQ.cur&&SQ.q.length)sqNext();
 }
 function sqNext(){
   clearTimeout(SQ.wd);clearInterval(SQ.rs);SQ.cur=null;
+  if(SQ.q.length&&SQ.q[0].hold)return;
   const it=SQ.q.shift();
   if(!it){sqIdle();return}
   SQ.cur=it;
@@ -1201,6 +1213,7 @@ function sqNext(){
   }catch(e){clearTimeout(SQ.wd);setTimeout(next,0)}
 }
 function sqClear(){
+  clearTimeout(ROLL.call);ROLL.call=0;
   SQ.q=[];SQ.cur=null;clearTimeout(SQ.wd);clearInterval(SQ.rs);
   if(hasTTS())try{speechSynthesis.cancel()}catch(e){}
   SQ.live.clear();sqIdle();
@@ -1211,7 +1224,18 @@ function sqIdle(){
   if(!annWait||annT)return;
   annT=setTimeout(()=>{annT=null;annWait=false;showWait();if(auto)drawOne()},1000);
 }
-function speak(n){enqueue((letter(n)?letter(n)+" ":"")+n,false)}
+function speak(n,hold){enqueue((letter(n)?letter(n)+" ":"")+n,false,hold)}
+/* iOS only lets a page speak after it has spoken inside a tap, and the call now comes after the tap: the first tap on the page with
+   Voice on says a silent space, outside SQ (after a reload the first ball is heard, also with Auto). */
+let unlocked=false;
+document.addEventListener("click",()=>{
+  if(unlocked||!S.voice||!hasTTS())return;
+  try{
+    const u=new SpeechSynthesisUtterance(" ");u.volume=0;
+    const fin=()=>SQ.live.delete(u);u.onend=fin;u.onerror=fin;SQ.live.add(u);
+    speechSynthesis.speak(u);unlocked=true;
+  }catch(e){}
+},true);
 
 function drawOne(){
   if(done())return;
@@ -1220,7 +1244,8 @@ function drawOne(){
   S.idx++;
   if(done()){S.endedAt=Date.now();stopAuto()}
   annWait=false;clearTimeout(annT);annT=null;winPause=false;
-  save();speak(S.order[S.idx-1]);render(true);keepAwake();
+  save();speak(S.order[S.idx-1],true);render(true);keepAwake();
+  if(!ROLL.on)sqRelease();   /* no animation: call at once */
   if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
   if(auto){if(winPause)stopAuto();else schedule()}
   winPause=false;

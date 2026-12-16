@@ -4,6 +4,12 @@
   "entries": [
     {
       "date": "2026-12-16",
+      "kind": "improved",
+      "en": "The voice now calls the ball as it rolls out, not before you see it.",
+      "nl": "De stem roept de bal nu af terwijl hij uitrolt, niet meer voor je hem ziet."
+    },
+    {
+      "date": "2026-12-16",
       "kind": "new",
       "en": "ChiefBingo now speaks Dutch too: screen, caller voice and printed cards.",
       "nl": "ChiefBingo is er nu ook in het Nederlands: scherm, stem en printkaarten."

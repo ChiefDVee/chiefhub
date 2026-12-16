@@ -508,12 +508,12 @@ def page_langs(own):
     return _DIR_LANGS.get(own, (None, ["en"]))[1]
 
 
-LANG_PAGE_RX = re.compile(r"((?:https://www\.chiefke\.com)?)(/chief[a-z0-9]+/)((?:updates/)?(?:[?#].*)?)")
+LANG_PAGE_RX = re.compile(r"((?:https://www\.chiefke\.com)?)(/chief[a-z0-9]+/)((?:(?!nl/)[a-z]+/)?(?:[?#].*)?)")
 
 
 def lang_url(url, lang):
     """[2026-12-05, NL-hub] link vanaf /nl/ naar een spel; EN ongewijzigd. [2026-12-16] Een product met een eigen adres in die
-    taal (langs in mounts.json) → rechtstreeks <pad>nl/… (landing en updates, query en #anker blijven); elk ander product
+    taal (langs in mounts.json) → rechtstreeks <pad>nl/… (landing, updates/ en elke subpagina <naam>/, query en #anker blijven); elk ander product
     (en elk ander pad) → lang=nl erbij (vóór een #anker). Zelfde regel in de JS: langPath() in src/today-core.js."""
     if lang == "en":
         return url
@@ -2116,6 +2116,7 @@ I18N_RX = re.compile(r'<script type="application/json" id="i18n">(.*?)</script>'
 I18N_VAR_RX = re.compile(r"\{([a-z]+)\}")
 I18N_ATTRS = (("aria", "aria-label"), ("title", "title"), ("ph", "placeholder"), ("hint", "data-hint"), ("empty", "data-empty"))
 I18N_TEXT_RX = re.compile(r'(<([a-zA-Z][a-zA-Z0-9]*)\b[^>]*\sdata-i18n="([^"]+)"[^>]*>)([^<]*)(</\2>)')
+I18N_N_RX = re.compile(r'(<[a-z]+\b[^>]*\sdata-i18n-n="([^"]+)" data-n="(\d+)"[^>]*>)([^<]*)(?=</)')       # tekst met {n}, beginwaarde in data-n
 I18N_JS_RX = re.compile(r"""(?<![\w.])T\(\s*"([^"]+)"\s*[,)]""")
 PAGE_HTML_RX = re.compile(r"<html\b[^>]*>")
 
@@ -2238,6 +2239,7 @@ def localize(cfg, src, texts, langs, lang):
         return tag
 
     def markup(part):
+        part = I18N_N_RX.sub(lambda m: m.group(1) + html.escape(tx[m.group(2)].replace("{n}", m.group(3)), quote=False), part)
         part = I18N_TEXT_RX.sub(lambda m: m.group(1) + html.escape(tx[m.group(3)], quote=False) + m.group(5), part)
         return TAG_RX.sub(attrs, part)
     out = replace_block(src, "HEADMETA", lambda n, i: render_headmeta(cfg, texts, langs, lang, n, i), nl)

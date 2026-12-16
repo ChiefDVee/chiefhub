@@ -51,11 +51,12 @@ const okLang=v=>v==="en"||v==="nl";
 /* puzzeltaal ChiefDaily: chiefdaily.pl (localStorage) > de UI-taal — dezelfde regel als ChiefDaily zelf */
 function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
 /* [2026-12-16] producten met een eigen NL-adres: leeg in de bron, ingevuld door build.py uit langs in
-   21_CHIEFKE/chiefke/mounts.json. langPath = /chief<naam>/… → /chief<naam>/nl/… voor zo'n product (landing + updates, query
-   en #anker blijven), anders de URL ongewijzigd. */
+   21_CHIEFKE/chiefke/mounts.json. langPath = /chief<naam>/… → /chief<naam>/nl/… voor zo'n product (landing, updates/ en elke
+   subpagina <naam>/ zoals /chiefdaily/guess/; query en #anker blijven), anders de URL ongewijzigd. Een pad zonder slash op het
+   einde (stats, family) of dieper (roomlink, api) heeft geen taaladres. */
 const NL_PATHS=[];
 function langPath(u,lang){
-  const m=/^(\/chief[a-z0-9]+\/)((?:updates\/)?(?:[?#].*)?)$/.exec(u);
+  const m=/^(\/chief[a-z0-9]+\/)((?:(?!nl\/)[a-z]+\/)?(?:[?#].*)?)$/.exec(u);
   return lang==="nl"&&m&&NL_PATHS.includes(m[1])?m[1]+"nl/"+m[2]:u;
 }
 /* link naar één puzzel (ChiefDaily met ?pl=<puzzeltaal>) */

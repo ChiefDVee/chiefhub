@@ -413,14 +413,14 @@
       "tag_nl": "Spel",
       "category": "GameApplication",
       "desc": "Roll 1 to 10 dice for any board game. Hold the ones you like, re-roll the rest.",
-      "desc_nl": "Gooi 1 tot 10 dobbelstenen voor elk bordspel. Hou de stenen die je wilt, gooi de rest opnieuw.",
+      "desc_nl": "Gooi 1 tot 10 dobbelstenen voor elk bordspel. Hou vast wat je wil, gooi de rest opnieuw.",
       "points": [
         "Tap a die to hold it, tap the table to roll",
         "Last 10 rolls with their totals",
         "Full-screen table view, fair crypto-random rolls"
       ],
       "points_nl": [
-        "Tik op een steen om hem vast te houden, tik op de tafel om te gooien"
+        "Tik op een dobbelsteen om hem vast te houden, tik op de tafel om te gooien"
       ]
     },
     {
@@ -438,7 +438,7 @@
       "points": [
         "75-ball (B-I-N-G-O) or 90-ball games",
         "Own cards (75-ball): live scoring, auto-pause on a win",
-        "Full-screen caller view, read aloud in your device language"
+        "Full-screen caller view, read aloud in English or Dutch"
       ],
       "points_nl": [
         "Spellen met 75 ballen (B-I-N-G-O) of 90 ballen"

@@ -116,6 +116,15 @@
 # logo's of parameters in de URL ("No tracking" moet waar blijven). ALSO_EXTERNAL = externe pills achteraan in "Also by Chief"
 # (nu enkel THE INVISIBLE SYSTEM): bewust NIET in apps.json (dat voedt chief-social, hub-post en JSON-LD). Ontbrekend
 # (NL-)veld, geen https:// of een query in een van beide tabellen → exit 2, ook met --check (check_links).
+# [2026-12-16, NL-adres van een statische pagina] Een sites-regel met "langs": ["en", "nl"] in mounts.json (nu dice, bingo) →
+# build.py maakt naast <map>/index.html (EN, de bron, met de hand bewerkt) ook <map>/nl/index.html en <map>/nl/updates/index.html
+# (volledig gegenereerd, nooit met de hand). Eén tekstbron per pagina: <script type="application/json" id="i18n">{"en": {…},
+# "nl": {…}}</script>; de browser (src/page-lang.js, inline in het PAGELANG-blok) en build.py lezen hetzelfde blok. build.py vult
+# data-i18n (tekst), data-i18n-aria|title|ph|hint|empty (attributen) en data-lang-href (adres) in de taal van de pagina in, zodat
+# de HTML ook zonder JS klopt, en schrijft het HEADMETA-blok (title, description, canonical, hreflang, og, twitter). Andere
+# sleutels of {plaatshouders} in één taal, een lege tekst, een onbekende sleutel in de markup of in T("…"), geen meta_title of
+# meta_desc, of langs zonder i18n-blok (en omgekeerd) → exit 2 met de sleutel. Nieuwe pagina (Pick, Today) → stappen in
+# 06_NOTES/SCRIPTS/CHIEFS_CHIEFHUB_COMMAND.md.
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -195,8 +204,8 @@ CHANGELOGS = (
     ("pick", "ChiefPick", "changelog/pick.json", "https://www.chiefke.com/chiefpick/updates/", "pick"),    # [2026-12-09] tool, EN|NL
 )
 # [2026-11-28] ChiefToday is tweetalig (EN|NL, gedeelde chiefke.lang): zijn updates-pagina en de UPDLINK in de ?-sheet krijgen
-# beide talen in de server-HTML ([data-l="en"|"nl"], updates.css kiest via <html lang>) + EN|NL-toggle; dice/bingo blijven
-# Engels-only (CLAUDE.md: Uitzondering ChiefDice en ChiefBingo). Taalregel = die van de sites: geldige ?lang= > localStorage
+# beide talen in de server-HTML ([data-l="en"|"nl"], updates.css kiest via <html lang>) + EN|NL-toggle. [2026-12-16] dice/bingo
+# horen hier NIET in: zij hebben een eigen NL-adres (langs in mounts.json, zie page_langs) en nemen page-lang.js. Taalregel = die van de sites: geldige ?lang= > localStorage
 # chiefke.lang > en; title/description/canonical/og blijven Engels.
 BILINGUAL = frozenset({"today", "pick"})   # [2026-12-09] ChiefPick: EN|NL zoals ChiefToday
 # window.ChiefHubI18n = {lang(), setLang()} voor updates.js (data-i18n) op de tweetalige updates-pagina's
@@ -463,6 +472,7 @@ def host(url):
     return re.sub(r"/$", "", re.sub(r"^https?://(www\.)?", "", url))
 
 
+_DIR_LANGS = {}      # [2026-12-16] {map: (pad op www, [talen])} van de hubpagina's (sites in mounts.json), samen met _LANG_PATHS
 _LANG_PATHS = {}                                                     # cache van lang_paths(); main_target zet hem uit --urlmap
 
 
@@ -471,9 +481,18 @@ def load_lang_paths(path):
     van "welk product heeft een NL-adres"; nooit hier een lijst). Enkel de niet-standaardtalen van de hub."""
     try:
         with open(path, encoding="utf-8") as f:
-            products = json.load(f)["products"]
-        return {l: [p["path"] for p in products if l in (p.get("langs") or ["en"])] for l in HUB_LANGS if l != "en"}
-    except (OSError, ValueError, KeyError, TypeError) as e:
+            cfg = json.load(f)
+        rows = cfg["products"] + cfg.get("sites", [])                 # [2026-12-16] ook statische sites (dice, bingo)
+        out = {l: [p["path"] for p in rows if l in (p.get("langs") or ["en"])] for l in HUB_LANGS if l != "en"}
+        _DIR_LANGS.clear()
+        for s in cfg.get("sites", []):
+            langs = s.get("langs") or ["en"]
+            if s.get("site") == "hub" and s.get("dir"):
+                if langs[0] != "en" or any(l not in HUB_LANGS for l in langs) or len(set(langs)) != len(langs):
+                    fail("mountmap %s: %s langs %r: begint met en, enkel %s" % (path, s["path"], langs, "/".join(HUB_LANGS)))
+                _DIR_LANGS[s["dir"]] = (s["path"], list(langs))
+        return out
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as e:
         fail("mountmap %s: %s" % (path, e))
 
 
@@ -481,6 +500,12 @@ def lang_paths(lang):
     if not _LANG_PATHS:
         _LANG_PATHS.update(load_lang_paths(os.path.join(CHANGELOG_BASE, "..", "21_CHIEFKE", "chiefke", "mounts.json")))
     return _LANG_PATHS.get(lang, [])
+
+
+def page_langs(own):
+    """[2026-12-16] talen met een eigen adres van een hubpagina (dice, bingo, …): langs van zijn sites-regel, standaard ["en"]."""
+    lang_paths("nl")
+    return _DIR_LANGS.get(own, (None, ["en"]))[1]
 
 
 LANG_PAGE_RX = re.compile(r"((?:https://www\.chiefke\.com)?)(/chief[a-z0-9]+/)((?:updates/)?(?:[?#].*)?)")
@@ -1307,21 +1332,30 @@ def bi_aria(nl_text, two):
 def render_updlink(cfg, data, nl, indent):
     """Link "What's new" in de ?-sheet van dice/bingo (enkel Engels) / today (EN + NL) + updates.js (bolletje op ?)."""
     gid, name, rel, url, own = cfg
-    link = bi(chief_updates.TEXTS["en"]["link"], chief_updates.TEXTS["nl"]["link"], own in BILINGUAL).replace("'", "&#39;")
+    multi = len(page_langs(own)) > 1
+    link = bi(chief_updates.TEXTS["en"]["link"], chief_updates.TEXTS["nl"]["link"], own in BILINGUAL or multi).replace("'", "&#39;")
     return nl.join([
-        indent + '<a id="upd-link" class="chief-upd-link" href="/%s/updates/">%s</a>' % (own, link),
-        indent + '<script src="../assets/updates/updates.js" data-game="%s" data-latest="%s" defer></script>'
-        % (gid, chief_updates.latest(data)),
+        indent + '<a id="upd-link" class="chief-upd-link" href="/%s/updates/"%s>%s</a>'
+        % (own, ' data-lang-href="updates/"' if multi else "", link),
+        indent + '<script src="%sassets/updates/updates.js" data-game="%s" data-latest="%s" defer></script>'
+        % ("/" if multi else "../", gid, chief_updates.latest(data)),
     ])
 
 
-def render_updates_page(cfg, data, footer):
+def render_updates_page(cfg, data, footer, lang="en"):
     """Volledige statische pagina <own>/updates/index.html (Engels zoals het spel; BILINGUAL: EN + NL in de HTML met
-    EN|NL-toggle); footerblok = dat van chief-brand-sync. title/description/canonical/og altijd Engels."""
+    EN|NL-toggle); footerblok = dat van chief-brand-sync. title/description/canonical/og altijd Engels.
+    [2026-12-16] Pagina met een NL-adres (page_langs): lang = "nl" → <own>/nl/updates/index.html met NL title, description,
+    canonical, og en aria-labels; beide talen staan in beide pagina's ([data-l]) en page-lang.js wisselt ter plaatse."""
     gid, name, rel, url, own = cfg
+    langs = page_langs(own)
+    multi = len(langs) > 1
+    root = "/" if multi else "../../"                                   # na replaceState mag geen pad van het adres afhangen
+    home = "/%s/%s" % (own, "" if lang == "en" else lang + "/")
+    url = lang_url(url, lang) if multi else url
     e = lambda s: html.escape(s, quote=False)
     a = html.escape
-    two = own in BILINGUAL
+    two = own in BILINGUAL or multi
     ctx = chief_updates.page_context(data, name)
     t = ctx["upd_t"]["en"]
     tn = ctx["upd_t"]["nl"]
@@ -1331,17 +1365,29 @@ def render_updates_page(cfg, data, footer):
 
     def L(obj):
         return bi(obj["en"], obj["nl"], two)
-    desc = chief_updates.description(name, data)
-    title = "What's new in %s" % name
-    icons = "../../assets/icons/%s/" % own
+
+    def aria(en, nl_text):
+        """aria-label in de taal van de pagina; tweetalig: beide varianten erbij voor het wisselen."""
+        if not multi:
+            return ' aria-label="%s"%s' % (a(en), bi_aria(nl_text, two))
+        return ' aria-label="%s" data-aria-en="%s" data-aria-nl="%s"' % (a(nl_text if lang == "nl" else en), a(en), a(nl_text))
+
+    def to(sub):
+        return ' data-lang-href="%s"' % sub if multi else ""
+    descs = {"en": chief_updates.description(name, data), "nl": "%(about)s %(launched)s." % tn}
+    titles = {"en": "What's new in %s" % name, "nl": "Nieuw in %s" % name}
+    desc, title = descs[lang], titles[lang]
+    og = own if lang == "en" else "%s-%s" % (own, lang)
+    icons = root + "assets/icons/%s/" % own
     lines = [
         "<!doctype html>",
-        '<html lang="en">',
+        html_tag(own, lang, "updates/") if multi else '<html lang="en">',
         "<head>",
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
         '<meta name="theme-color" content="#0a0a0a">',
         "<!-- GENERATED by build.py uit changelog/%s.json (enkel het footerblok komt van chief-brand-sync) -->" % gid,
+    ] + ([render_pagelang("\n", "")] if multi else []) + [
         '<link rel="icon" href="%sfavicon.ico" sizes="16x16 32x32 48x48">' % icons,
     ] + (['<link rel="icon" href="%sfavicon.svg" type="image/svg+xml">' % icons]       # [2026-11-28] enkel als die bestaat
          if os.path.isfile(os.path.join(HERE, "assets", "icons", own, "favicon.svg")) else []) + [
@@ -1350,42 +1396,43 @@ def render_updates_page(cfg, data, footer):
         "<title>%s</title>" % e(title),
         '<meta name="description" content="%s">' % a(desc),
         '<link rel="canonical" href="%s">' % a(url),
+    ] + (hreflang_lines(cfg[3], langs) + og_locale_lines(lang, langs) if multi else []) + [
         '<meta property="og:type" content="website">',
         '<meta property="og:url" content="%s">' % a(url),
         '<meta property="og:title" content="%s">' % a(title),
         '<meta property="og:description" content="%s">' % a(desc),
         '<meta property="og:site_name" content="chiefke">',
-        '<meta property="og:image" content="https://www.chiefke.com/assets/og/%s.png">' % own,
+        '<meta property="og:image" content="https://www.chiefke.com/assets/og/%s.png">' % og,
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
         '<meta name="twitter:card" content="summary_large_image">',
         '<meta name="twitter:site" content="@ChiefXBelgium">',
         '<meta name="twitter:title" content="%s">' % a(title),
         '<meta name="twitter:description" content="%s">' % a(desc),
-        '<meta name="twitter:image" content="https://www.chiefke.com/assets/og/%s.png">' % own,
-        '<link rel="stylesheet" href="../../assets/brand/chief-tokens.css">',
-        '<link rel="stylesheet" href="../../assets/brand/chief-gamebar.css">',
-        '<link rel="stylesheet" href="../../assets/brand/chief-footer.css">',
-        '<link rel="stylesheet" href="../../assets/updates/updates.css">',
+        '<meta name="twitter:image" content="https://www.chiefke.com/assets/og/%s.png">' % og,
+    ] + ['<link rel="stylesheet" href="%sassets/%s">' % (root, f) for f in
+         ("brand/chief-tokens.css", "brand/chief-gamebar.css", "brand/chief-footer.css", "updates/updates.css")] + [
         "<style>",
         "html{color-scheme:dark}",
         "body{margin:0;background:var(--chief-bg);color:var(--chief-text);font-family:var(--chief-font-body);"
         "min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}",
         ".chief-wordmark span{color:var(--chief-accent)}",
         "</style>",
-    ] + (["<script>%s</script>" % LANG_JS] if two else []) + [
-        '<script src="../../assets/updates/updates.js" data-game="%s" data-latest="%s" data-page="updates"%s defer></script>'
-        % (gid, chief_updates.latest(data), ' data-i18n="ChiefHubI18n"' if two else ""),
+    ] + (["<script>%s</script>" % LANG_JS] if two and not multi else []) + [
+        '<script src="%sassets/updates/updates.js" data-game="%s" data-latest="%s" data-page="updates"%s defer></script>'
+        % (root, gid, chief_updates.latest(data), ' data-i18n="ChiefHubI18n"' if two and not multi else ""),
         "</head>",
         "<body>",
         '<header class="chief-gamebar">',
-        '  <a class="chief-wordmark" href="/%s/">Chief<span>%s</span></a>' % (own, e(name[len(NAME_PREFIX):])),
+        '  <a class="chief-wordmark" href="%s"%s>Chief<span>%s</span></a>' % (home, to(""), e(name[len(NAME_PREFIX):])),
         '  <div class="chief-gamebar__actions">',
-    ] + (['    <div class="chief-lang" role="group" aria-label="Language" data-aria-nl="Taal"><button type="button" data-lang="en" aria-pressed="true">'
-          'EN</button><button type="button" data-lang="nl" aria-pressed="false">NL</button></div>'] if two else []) + [
-        '    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play"%s '
-        'aria-haspopup="dialog" aria-controls="help">?</button>' % bi_aria("Hoe speel je", two),
-        '    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="/%s/" aria-label="%s">⌂</a>' % (own, a(name)),
+    ] + (['    <div class="chief-lang" role="group"%s>%s</div>' % (aria("Language", "Taal"), "".join(
+        '<button type="button" data-lang="%s" aria-pressed="%s"%s>%s</button>'
+        % (l, "true" if l == lang else "false", ' data-title="%s"' % a(titles[l]) if multi else "", l.upper())
+        for l in HUB_LANGS))] if two else []) + [
+        '    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button"%s '
+        'aria-haspopup="dialog" aria-controls="help">?</button>' % aria("How to play", "Hoe speel je" if not multi else "Hoe werkt het"),
+        '    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="%s"%s aria-label="%s">⌂</a>' % (home, to(""), a(name)),
         "  </div>",
         "</header>",
         "",
@@ -1412,9 +1459,9 @@ def render_updates_page(cfg, data, footer):
         '<div id="help" class="chief-sheet" hidden>',
         '  <div class="chief-sheet__box" role="dialog" aria-modal="true" aria-labelledby="help-title">',
         '    <div class="chief-sheet__head"><h2 id="help-title">%s</h2><button id="btn-help-close" class="chief-gamebar__btn" '
-        'type="button" aria-label="Close"%s>✕</button></div>' % (B("title"), bi_aria("Sluiten", two)),
+        'type="button"%s>✕</button></div>' % (B("title"), aria("Close", "Sluiten")),
         '    <p class="upd-sheet-text">%s</p>' % B("about"),
-        '    <a class="chief-upd-link" href="/%s/">%s</a>' % (own, B("back")),
+        '    <a class="chief-upd-link" href="%s"%s>%s</a>' % (home, to(""), B("back")),
         "  </div>",
         "</div>",
         footer,
@@ -1572,13 +1619,18 @@ def legal_pages():
     return [build_legal_page(d, l) for d in LEGAL_DOCS for l in LEGAL_LANGS]
 
 
-def updates_page_path(own):
-    return os.path.join(HERE, own, "updates", "index.html")
+def updates_page_path(own, lang="en"):
+    return os.path.join(HERE, own, *([] if lang == "en" else [lang]), "updates", "index.html")
 
 
-def build_updates_page(cfg, data):
+def build_updates_pages(cfg, data):
+    """[2026-12-16] de updates-pagina in elke taal met een eigen adres."""
+    return [build_updates_page(cfg, data, l) for l in page_langs(cfg[4])]
+
+
+def build_updates_page(cfg, data, lang="en"):
     """→ (pad, oude inhoud of None, nieuwe inhoud); het bestaande footerblok blijft (chief-brand-sync)."""
-    path = updates_page_path(cfg[4])
+    path = updates_page_path(cfg[4], lang)
     old = None
     footer = EMPTY_FOOTER
     if os.path.isfile(path):
@@ -1587,7 +1639,7 @@ def build_updates_page(cfg, data):
         m = FOOTER_RE.search(old)
         if m:
             footer = m.group(0)
-    return path, old, render_updates_page(cfg, data, footer)
+    return path, old, render_updates_page(cfg, data, footer, lang)
 
 
 def write_atomic(path, text):
@@ -1915,6 +1967,8 @@ def target_files(generated, rewrite, dirs, relativize=None):
             out[dest] = data
     for src in sorted(set(generated) - seen):                       # [2026-12-05] gegenereerd, nog niet in de repo (nl/)
         rel = os.path.relpath(src, HERE).replace(os.sep, "/")
+        head, sep, rest = rel.partition("/")
+        rel = dirs.get(head, head) + sep + rest                     # [2026-12-16] ook hier dice/ → chiefdice/
         text = generated[src]
         if src.endswith(".html"):
             text = stamp(text)
@@ -2056,8 +2110,153 @@ def build_index_nl(src, groups, logs, origin=None, existing=None):
     return out
 
 
+# ---------------------------------------------------------------------- statische pagina met een NL-adres (2026-12-16)
+PAGE_LANG_SRC = os.path.join(HERE, "src", "page-lang.js")
+I18N_RX = re.compile(r'<script type="application/json" id="i18n">(.*?)</script>', re.S)
+I18N_VAR_RX = re.compile(r"\{([a-z]+)\}")
+I18N_ATTRS = (("aria", "aria-label"), ("title", "title"), ("ph", "placeholder"), ("hint", "data-hint"), ("empty", "data-empty"))
+I18N_TEXT_RX = re.compile(r'(<([a-zA-Z][a-zA-Z0-9]*)\b[^>]*\sdata-i18n="([^"]+)"[^>]*>)([^<]*)(</\2>)')
+I18N_JS_RX = re.compile(r"""(?<![\w.])T\(\s*"([^"]+)"\s*[,)]""")
+PAGE_HTML_RX = re.compile(r"<html\b[^>]*>")
+
+
+def html_tag(own, lang, sub):
+    """<html>-tag van een pagina met een adres per taal (leest page-lang.js)."""
+    return '<html lang="%s" data-langs="%s" data-lang-base="/%s/" data-lang-sub="%s">' % (lang, " ".join(page_langs(own)), own, sub)
+
+
+def hreflang_lines(url, langs):
+    """hreflang per taal + x-default (= de eerste taal); url = het adres zonder taal."""
+    return ['<link rel="alternate" hreflang="%s" href="%s">' % (hl, html.escape(lang_url(url, l)))
+            for hl, l in [(l, l) for l in langs] + [("x-default", langs[0])]]
+
+
+def og_locale_lines(lang, langs):
+    return ['<meta property="og:locale" content="%s">' % HUB_LOCALE[lang]] + [
+        '<meta property="og:locale:alternate" content="%s">' % HUB_LOCALE[l] for l in langs if l != lang]
+
+
+def render_pagelang(nl, indent):
+    """src/page-lang.js zonder commentaar. Het id houdt "het eerste <script> zonder attributen" = het script van de pagina."""
+    body = strip_js(read_text(PAGE_LANG_SRC)).strip("\n")
+    if not body.strip() or "</script" in body.lower() or "<!--" in body:
+        fail("PAGELANG: src/page-lang.js ontbreekt, is leeg of bevat </script of <!--")
+    return indent + '<script id="page-lang">' + nl + body.replace("\n", nl) + nl + indent + "</script>"
+
+
+def page_texts(rel, src, langs):
+    """Het i18n-blok van een pagina, gecontroleerd: zelfde sleutels en {plaatshouders} in elke taal, geen lege tekst, en elke
+    sleutel uit de markup en uit T("…") bestaat. Anders exit 2 met de sleutel."""
+    blocks = I18N_RX.findall(src)
+    if len(blocks) != 1:
+        fail("%s: langs in mounts.json zegt %s, dus precies één i18n-blok verwacht (gevonden: %d)" % (rel, "/".join(langs), len(blocks)))
+    try:
+        texts = json.loads(blocks[0])
+    except ValueError as e:
+        fail("%s: i18n-blok is geen geldige JSON: %s" % (rel, e))
+    if sorted(texts) != sorted(langs):
+        fail("%s: i18n-blok heeft talen %s, mounts.json zegt %s" % (rel, "/".join(sorted(texts)), "/".join(sorted(langs))))
+    keys = set().union(*(set(texts[l]) for l in langs)) | {"meta_title", "meta_desc"}
+    for k in sorted(keys):
+        for l in langs:
+            v = texts[l].get(k)
+            if not isinstance(v, str) or not v.strip():
+                fail("%s: i18n-tekst %s.%s ontbreekt of is leeg" % (rel, l, k))
+            if set(I18N_VAR_RX.findall(v)) != set(I18N_VAR_RX.findall(texts[langs[0]].get(k) or "")):
+                fail("%s: i18n-tekst %s.%s heeft andere {plaatshouders} dan %s.%s" % (rel, l, k, langs[0], k))
+    for l in langs:
+        if len(texts[l]["meta_desc"]) > META_MAX:
+            fail("%s: i18n-tekst %s.meta_desc is %d tekens (max %d)" % (rel, l, len(texts[l]["meta_desc"]), META_MAX))
+    markup = SCRIPT_BLOCK_RX.sub("", src)
+    used = set(re.findall(r'\sdata-i18n(?:-[a-z]+)?="([^"]+)"', markup)) | set(I18N_JS_RX.findall(src))
+    for k in sorted(used - keys):
+        fail("%s: sleutel %s wordt gebruikt maar staat niet in het i18n-blok" % (rel, k))
+    if len(I18N_TEXT_RX.findall(markup)) != len(re.findall(r'\sdata-i18n="', markup)):
+        fail("%s: een element met data-i18n mag enkel tekst bevatten (geen tags erin)" % rel)
+    return texts
+
+
+def render_headmeta(cfg, texts, langs, lang, nl, indent):
+    """title, description, canonical naar zichzelf, hreflang + x-default, og/twitter en og:locale in de taal van de pagina."""
+    gid, name, rel, upd_url, own = cfg
+    a = html.escape
+    base = upd_url[:-len("updates/")]
+    url, desc = a(lang_url(base, lang)), a(texts[lang]["meta_desc"])
+    img = "https://www.chiefke.com/assets/og/%s.png" % (own if lang == langs[0] else "%s-%s" % (own, lang))
+    icons = "/assets/icons/%s/" % own
+    svg = os.path.isfile(os.path.join(HERE, "assets", "icons", own, "favicon.svg"))
+    lines = ['<link rel="icon" href="%sfavicon.ico" sizes="16x16 32x32 48x48">' % icons] + (
+        ['<link rel="icon" href="%sfavicon.svg" type="image/svg+xml">' % icons] if svg else []) + [
+        '<link rel="icon" type="image/png" sizes="32x32" href="%sfavicon-32.png">' % icons,
+        '<link rel="icon" type="image/png" sizes="192x192" href="%sicon-192.png">' % icons,
+        '<link rel="apple-touch-icon" href="%sapple-touch-icon.png">' % icons,
+        "<title>%s</title>" % html.escape(texts[lang]["meta_title"], quote=False),
+        '<meta name="description" content="%s">' % desc,
+        '<link rel="canonical" href="%s">' % url] + hreflang_lines(base, langs) + [
+        '<meta property="og:type" content="website">',
+        '<meta property="og:url" content="%s">' % url,
+        '<meta property="og:title" content="%s">' % a(name),
+        '<meta property="og:description" content="%s">' % desc,
+        '<meta property="og:site_name" content="chiefke">'] + og_locale_lines(lang, langs) + [
+        '<meta property="og:image" content="%s">' % img,
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        '<meta name="twitter:title" content="%s">' % a(name),
+        '<meta name="twitter:image" content="%s">' % img,
+        '<meta name="twitter:site" content="@ChiefXBelgium">']
+    return nl.join(indent + l for l in lines)
+
+
+def localize(cfg, src, texts, langs, lang):
+    """Eén pagina in één taal uit de template (<own>/index.html): <html>-tag, HEADMETA, PAGELANG, vaste teksten en attributen,
+    data-lang-href en de EN|NL-knoppen. Scripts blijven byte-identiek. Idempotent: EN → EN verandert niets."""
+    own = cfg[4]
+    nl = "\r\n" if "\r\n" in src else "\n"
+    tx = texts[lang]
+    home = "/%s/%s" % (own, "" if lang == langs[0] else lang + "/")
+
+    def put(tag, attr, value):
+        new, n = re.subn(r'(\s%s=")[^"]*(")' % re.escape(attr), lambda m: m.group(1) + html.escape(value) + m.group(2), tag, count=1)
+        if n != 1:
+            fail("%s/index.html: attribuut %s ontbreekt in %s" % (own, attr, tag[:120]))
+        return new
+
+    def attrs(m):
+        tag = m.group(0)
+        for k, attr in I18N_ATTRS:
+            key = re.search(r'\sdata-i18n-%s="([^"]+)"' % k, tag)
+            if key:
+                tag = put(tag, attr, tx[key.group(1)])
+        sub = re.search(r'\sdata-lang-href="([^"]*)"', tag)
+        if sub:
+            tag = put(tag, "href", home + sub.group(1))
+        btn = re.search(r'\sdata-lang="([a-z]+)"', tag)
+        if btn:
+            tag = put(tag, "aria-pressed", "true" if btn.group(1) == lang else "false")
+            tag = re.sub(r'\sdata-title="[^"]*"', "", tag)[:-1] + ' data-title="%s">' % html.escape(texts[btn.group(1)]["meta_title"])
+        return tag
+
+    def markup(part):
+        part = I18N_TEXT_RX.sub(lambda m: m.group(1) + html.escape(tx[m.group(3)], quote=False) + m.group(5), part)
+        return TAG_RX.sub(attrs, part)
+    out = replace_block(src, "HEADMETA", lambda n, i: render_headmeta(cfg, texts, langs, lang, n, i), nl)
+    out = replace_block(out, "PAGELANG", render_pagelang, nl)
+    out, n = PAGE_HTML_RX.subn(lambda m: html_tag(own, lang, ""), out, count=1)
+    parts, pos = [], 0
+    for m in SCRIPT_BLOCK_RX.finditer(out):
+        parts += [markup(out[pos:m.start()]), m.group(0)]
+        pos = m.end()
+    out = "".join(parts) + markup(out[pos:])
+    if lang != langs[0]:
+        out = re.sub(r"\A(<!doctype html>)(\r?\n)", lambda m: m.group(0) + "<!-- GENERATED by build.py from %s/index.html — never "
+                     "edit by hand (footer: chief-brand-sync) -->" % own + m.group(2), out, count=1, flags=re.I)
+    return out
+
+
 def build_own_page(cfg, data):
-    """dice/bingo/today/pick index.html: UPDLINK (+ TODAYCORE en THUMBS voor today). → (pad, oud, nieuw)."""
+    """dice/bingo/today/pick index.html: UPDLINK (+ TODAYCORE en THUMBS voor today). → [(pad, oud, nieuw)]; [2026-12-16] een
+    pagina met een NL-adres (page_langs) levert ook <own>/nl/index.html (oud = None zolang die niet bestaat)."""
     page = os.path.join(HERE, cfg[4], "index.html")
     with open(page, encoding="utf-8", newline="") as f:
         psrc = f.read()
@@ -2068,7 +2267,22 @@ def build_own_page(cfg, data):
         new = replace_block(new, "PAGECSS", render_inline("PAGECSS"), pnl)     # [2026-12-10] src/today-page.css
         new = replace_block(new, "PAGEJS", render_inline("PAGEJS"), pnl)       # [2026-12-10] src/today-page.js
         new = replace_block(new, "THUMBS", render_today_thumbs, pnl)   # [2026-12-07] beeld per item
-    return page, psrc, new
+    rel, langs = os.path.relpath(page, HERE), page_langs(cfg[4])
+    if len(langs) == 1:
+        if I18N_RX.search(new):
+            fail("%s heeft een i18n-blok, maar mounts.json geeft de pagina geen langs" % rel)
+        return [(page, psrc, new)]
+    texts = page_texts(rel, new, langs)
+    out = [(page, psrc, localize(cfg, new, texts, langs, langs[0]))]
+    for lang in langs[1:]:
+        path = os.path.join(HERE, cfg[4], lang, "index.html")
+        old = read_text(path)
+        text = localize(cfg, new, texts, langs, lang)
+        foot = FOOTER_RE.search(old)                                   # footer = brand-sync, per pagina (zoals nl/index.html)
+        if foot:
+            text = FOOTER_RE.sub(lambda _m: foot.group(0), text, count=1)
+        out.append((path, old or None, text))
+    return out
 
 
 def main_target(a):
@@ -2086,10 +2300,8 @@ def main_target(a):
     for cfg, data in logs:
         if cfg[4] is None:
             continue
-        page, _old, new = build_own_page(cfg, data)
-        generated[page] = new
-        path, _old, new = build_updates_page(cfg, data)
-        generated[path] = new
+        for path, _old, new in build_own_page(cfg, data) + build_updates_pages(cfg, data):
+            generated[path] = new
     for path, _old, new in legal_pages():                         # [2026-12-05] /privacy/, /terms/ (+ /nl/)
         generated[path] = new
     return build_target(generated, a["out"], a["urlmap"], a["check"], groups)
@@ -2117,8 +2329,7 @@ def main():
     for cfg, data in logs:
         if cfg[4] is None:
             continue
-        todo.append(build_own_page(cfg, data))
-        todo.append(build_updates_page(cfg, data))
+        todo += build_own_page(cfg, data) + build_updates_pages(cfg, data)
     todo += legal_pages()                                          # [2026-12-05] /privacy/, /terms/ (+ /nl/)
     # [og-cachebust] ?v= op de og-beelden van elk gegenereerd bestand en van elke andere hub-pagina met og:image (qotd/)
     stamp = hub_og_stamp()

@@ -217,7 +217,7 @@ const SOURCES=[
 const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
 function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
-const NL_PATHS=["/chiefbits/","/chiefstars/","/chiefsix/","/chiefcode/"];
+const NL_PATHS=["/chiefbits/","/chiefstars/","/chiefsix/","/chiefcode/","/chiefdice/","/chiefbingo/"];
 function langPath(u,lang){
   const m=/^(\/chief[a-z0-9]+\/)((?:updates\/)?(?:[?#].*)?)$/.exec(u);
   return lang==="nl"&&m&&NL_PATHS.includes(m[1])?m[1]+"nl/"+m[2]:u;

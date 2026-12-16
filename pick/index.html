@@ -685,6 +685,7 @@ function paintChrome(){
   document.querySelectorAll("[data-ta]").forEach(e=>e.setAttribute("aria-label",t(e.dataset.ta)));
   document.querySelectorAll("[data-tp]").forEach(e=>e.setAttribute("placeholder",t(e.dataset.tp)));
   document.querySelectorAll(".chief-lang [data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===S.lang?"true":"false"));
+  $("to-dice").href=S.lang==="nl"?"/dice/nl/":"/dice/";   // ChiefDice has its own Dutch address (langs in mounts.json)
   const home=$("btn-home");home.setAttribute("aria-label",t("home"));home.title=t("home");
   $("btn-help").setAttribute("aria-label",t("howto"));
   $("h-list").dataset.empty=t("histEmpty");

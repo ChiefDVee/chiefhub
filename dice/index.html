@@ -1,22 +1,129 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-langs="en nl" data-lang-base="/dice/" data-lang-sub="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="icon" href="../assets/icons/dice/favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" href="../assets/icons/dice/favicon.svg" type="image/svg+xml">
-<link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/dice/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="../assets/icons/dice/icon-192.png">
-<link rel="apple-touch-icon" href="../assets/icons/dice/apple-touch-icon.png">
+<!-- PAGELANG:START -->
+<script id="page-lang">
+(function (W) {
+  "use strict";
+  var D = W.document, H = D.documentElement, LS = "chiefke.lang";
+  var LANGS = (H.getAttribute("data-langs") || "en").split(" ");
+  var BASE = H.getAttribute("data-lang-base") || "/", SUB = H.getAttribute("data-lang-sub") || "";
+  var ATTRS = { aria: "aria-label", title: "title", ph: "placeholder", hint: "data-hint", empty: "data-empty" };
+  var current = H.getAttribute("lang"), leaving = false, texts = null, subs = [];
+
+  function ok(l) { return LANGS.indexOf(l) >= 0; }
+  function read() { try { return W.localStorage.getItem(LS); } catch (e) { return null; } }
+  function save(l) { try { W.localStorage.setItem(LS, l); } catch (e) {  } }
+  function query() {
+    try {
+      var q = /[?&]lang=([^&#]*)/.exec(W.location.search), v = q ? decodeURIComponent(q[1]) : null;
+      return ok(v) ? v : null;
+    } catch (e) { return null; }
+  }
+  function bare() {
+    var keep = W.location.search.replace(/^\?/, "").split("&").filter(function (p) { return p && !/^lang(=|$)/.test(p); });
+    return keep.length ? "?" + keep.join("&") : "";
+  }
+  function page(sub, l) {
+    l = l || current;
+    return BASE + (l === LANGS[0] ? "" : l + "/") + (sub || "");
+  }
+  function table() {
+    if (!texts) {
+      var el = D.getElementById("i18n");
+      texts = el ? JSON.parse(el.textContent) : {};
+    }
+    return texts[current] || {};
+  }
+  function t(key, vars) {
+    var s = table()[key];
+    if (s === undefined) { return key; }
+    return s.replace(/\{([a-z]+)\}/g, function (m, k) { return vars && vars[k] !== undefined ? String(vars[k]) : m; });
+  }
+  function each(root, sel, fn) {
+    var list = root.querySelectorAll(sel), i;
+    for (i = 0; i < list.length; i++) { fn(list[i]); }
+  }
+  function fill(root) {
+    each(root, "[data-i18n]", function (e) { e.textContent = t(e.getAttribute("data-i18n")); });
+    Object.keys(ATTRS).forEach(function (k) {
+      each(root, "[data-i18n-" + k + "]", function (e) { e.setAttribute(ATTRS[k], t(e.getAttribute("data-i18n-" + k))); });
+    });
+    each(root, "template", function (e) { fill(e.content); });
+  }
+  function paint() {
+    fill(D);
+    each(D, "[data-lang-href]", function (e) { e.setAttribute("href", page(e.getAttribute("data-lang-href"))); });
+    each(D, "[data-aria-nl]", function (e) {
+      if (!e.hasAttribute("data-aria-en")) { e.setAttribute("data-aria-en", e.getAttribute("aria-label")); }
+      e.setAttribute("aria-label", e.getAttribute(current === "nl" ? "data-aria-nl" : "data-aria-en"));
+    });
+    each(D, ".chief-lang [data-lang]", function (b) {
+      var on = b.getAttribute("data-lang") === current;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on && b.getAttribute("data-title")) { D.title = b.getAttribute("data-title"); }
+    });
+  }
+  function set(l) {
+    if (!ok(l) || l === current) { return; }
+    current = l;
+    save(l);
+    H.setAttribute("lang", l);
+    paint();
+    try {
+      W.history.replaceState(W.history.state, "", page(SUB) + bare() + W.location.hash);
+    } catch (e) {  }
+    subs.forEach(function (fn) { fn(l); });
+  }
+
+  if (current !== LANGS[0]) {
+    save(current);
+  } else {
+    var want = query(), stored = read();
+    if (want) { save(want); }
+    want = want || (ok(stored) ? stored : current);
+    if (want !== current) {
+      leaving = true;
+      H.hidden = true;
+      W.location.replace(page(SUB, want) + bare() + W.location.hash);
+    }
+  }
+  D.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest(".chief-lang [data-lang]") : null;
+    if (b) { set(b.getAttribute("data-lang")); }
+  });
+  W.PageLang = { lang: function () { return current; }, set: set, setLang: set, t: t, page: page, fill: fill,
+    on: function (fn) { subs.push(fn); }, leaving: function () { return leaving; } };
+})(window);
+</script>
+<!-- PAGELANG:END -->
+<link rel="icon" href="/assets/icons/dice/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/assets/icons/dice/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/dice/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/dice/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/icons/dice/apple-touch-icon.png">
+<!-- HEADMETA:START -->
+<link rel="icon" href="/assets/icons/dice/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/assets/icons/dice/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/dice/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/dice/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/icons/dice/apple-touch-icon.png">
 <title>ChiefDice — dice roller for board games</title>
 <meta name="description" content="ChiefDice: free dice roller. Roll 1 to 10 dice, hold the ones you want, see your last 10 rolls and go full screen for the whole table. No signup.">
 <link rel="canonical" href="https://www.chiefke.com/chiefdice/">
+<link rel="alternate" hreflang="en" href="https://www.chiefke.com/chiefdice/">
+<link rel="alternate" hreflang="nl" href="https://www.chiefke.com/chiefdice/nl/">
+<link rel="alternate" hreflang="x-default" href="https://www.chiefke.com/chiefdice/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.chiefke.com/chiefdice/">
 <meta property="og:title" content="ChiefDice">
 <meta property="og:description" content="ChiefDice: free dice roller. Roll 1 to 10 dice, hold the ones you want, see your last 10 rolls and go full screen for the whole table. No signup.">
 <meta property="og:site_name" content="chiefke">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="nl_BE">
 <meta property="og:image" content="https://www.chiefke.com/assets/og/dice.png?v=9a7633b22a">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,12 +131,13 @@
 <meta name="twitter:title" content="ChiefDice">
 <meta name="twitter:image" content="https://www.chiefke.com/assets/og/dice.png?v=9a7633b22a">
 <meta name="twitter:site" content="@ChiefXBelgium">
-<link rel="stylesheet" href="../assets/brand/chief-tokens.css">
-<link rel="stylesheet" href="../assets/brand/chief-gamebar.css">
-<link rel="stylesheet" href="../assets/brand/chief-footer.css">
-<link rel="stylesheet" href="../assets/updates/updates.css">
-<link rel="stylesheet" href="../assets/howto/howto.css">
-<script src="../assets/howto/howto.js" defer></script>
+<!-- HEADMETA:END -->
+<link rel="stylesheet" href="/assets/brand/chief-tokens.css">
+<link rel="stylesheet" href="/assets/brand/chief-gamebar.css">
+<link rel="stylesheet" href="/assets/brand/chief-footer.css">
+<link rel="stylesheet" href="/assets/updates/updates.css">
+<link rel="stylesheet" href="/assets/howto/howto.css">
+<script src="/assets/howto/howto.js" defer></script>
 <style>
 /* Layout: the first screen = game chrome (.chief-gamebar, ../assets/brand/chief-gamebar.css) + the tool (.app); the dice area
    takes what is left and JS sizes the dice to fit it. Portrait = one column, landscape (≥700 px wide) = dice left, controls right.
@@ -37,8 +145,10 @@
    Fonts = system font via the tokens, sizes only via var(--chief-fs-*) — exceptions, each by name in the guard (test_chiefhub_chrome.py):
    the HOLD badge (calc(var(--s) …), game piece that scales with the die) and the full-screen total (calc(var(--fs-s) …), the
    full-screen die size; full-screen projection view, CLAUDE.md: Uitzondering lettergrootte projectie).
-   Controls tap ≥ --chief-tap (44 px); dice are game pieces (exempt). Header: [Play ChiefYatzy] [Open ChiefPick] [?] [⌂], English only, no language
-   toggle (CLAUDE.md: Uitzondering ChiefDice en ChiefBingo (enkel Engels)). */
+   Controls tap ≥ --chief-tap (44 px); dice are game pieces (exempt). Header: [Play ChiefYatzy] [Open ChiefPick] [EN|NL] [?] [⌂].
+   Languages (2026-12-16): /chiefdice/ = English, /chiefdice/nl/ = Dutch (dice/nl/index.html is GENERATED from this file by build.py,
+   never edit it). Every text = a key in the #i18n JSON block below (data-i18n… in the markup, T() in the script); page-lang.js
+   switches in place. Paths are absolute from the root: a relative path breaks once the address changes. */
 :root{
   --bg:var(--chief-bg); --paper:var(--chief-surface); --ink:var(--chief-text); --muted:var(--chief-muted); --line:var(--chief-border);
   --hit:var(--chief-accent); --hit-ink:var(--chief-accent-ink); --die:var(--chief-die); --pip:var(--chief-bg);
@@ -108,7 +218,7 @@ button:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
 .hrow .hl{color:var(--muted);font:800 var(--chief-fs-xs) var(--body);letter-spacing:.12em;text-transform:uppercase}
 .strip{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .strip::-webkit-scrollbar{display:none}
-.strip:empty::before{content:"No rolls yet";color:var(--muted);font-size:var(--chief-fs-sm)}
+.strip:empty::before{content:attr(data-empty);color:var(--muted);font-size:var(--chief-fs-sm)}
 .strip span{flex:none;display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;
   white-space:nowrap;font-variant-numeric:tabular-nums;font-size:var(--chief-fs-sm)}
 .strip span:first-child{border-color:var(--hit)}
@@ -128,6 +238,35 @@ button:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
   .hint{display:none}
   .total{flex-direction:column;align-items:center;gap:4px}
   .total b{font-size:var(--chief-fs-title)}
+}
+/* Narrow header (two pills + EN|NL do not fit next to the wordmark): the pills get their own row, with their text */
+@media (max-width:619px){
+  .chief-gamebar{flex-wrap:wrap;row-gap:calc(var(--chief-space-2) / 2)}
+  .chief-gamebar::after{content:"";order:8;flex:0 0 100%;height:0} /* line break before the pills (counts as a row: half the gap twice) */
+  .chief-gamebar .chief-wordmark{margin-right:auto}
+  .chief-gamebar__actions{display:contents}
+  .chief-gamebar__pill{order:9;flex:1 1 0;min-width:0}
+  .chief-gamebar__pill .chief-gamebar__label{display:inline}
+  .chief-gamebar__pill .chief-gamebar__icon{display:none}
+  .app,.main,.side{gap:8px} /* the extra row must not make the dice smaller */
+  .area{padding:8px}
+}
+/* Just above that: one row, the pills as icons (their text does not fit yet next to the wordmark and EN|NL) */
+@media (min-width:620px) and (max-width:699px){
+  .chief-gamebar__pill .chief-gamebar__label{display:none}
+}
+/* Very narrow: the dice count gets its own row in both languages */
+@media (orientation:portrait) and (max-width:380px){
+  .ctrls{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ctrls.nohaptic{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ctrls .step{grid-column:1/-1;justify-content:space-between}
+}
+/* Narrow portrait: the long Dutch dice count ("10 dobbelstenen") gets a full row, so the three toggles keep their width */
+@media (orientation:portrait) and (max-width:619px){
+  html[lang="nl"] .ctrls{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html[lang="nl"] .ctrls.nohaptic{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[lang="nl"] .ctrls .step{grid-column:1/-1;justify-content:space-between}
+  html[lang="nl"] .hint{white-space:normal;text-wrap:balance} /* two lines: the Dutch sentence does not fit on one */
 }
 /* Full screen: dice + total + roll only; tap anywhere (except a button) = roll */
 .focus{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;gap:2vh;cursor:pointer;
@@ -153,41 +292,42 @@ button:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
 <body>
 <div class="screen">
 <header class="chief-gamebar" id="hdr">
-  <a class="chief-wordmark" href="/dice/">Chief<span>Dice</span></a>
+  <a class="chief-wordmark" href="/dice/" data-lang-href="">Chief<span>Dice</span></a>
   <div class="chief-gamebar__actions">
-    <a class="chief-gamebar__pill" href="https://www.chiefke.com/chiefyatzy/" aria-label="Play ChiefYatzy"><span class="chief-gamebar__label">Play ChiefYatzy</span><span class="chief-gamebar__icon" aria-hidden="true">🎲→</span></a>
-    <a class="chief-gamebar__pill" id="to-pick" href="/pick/" aria-label="Open ChiefPick"><span class="chief-gamebar__label">Open ChiefPick</span><span class="chief-gamebar__icon" aria-hidden="true">🔢→</span></a>
-    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play" aria-haspopup="dialog" aria-controls="help" aria-expanded="false">?</button>
-    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="https://chiefke.com/" aria-label="All games" title="All games">⌂</a>
+    <a class="chief-gamebar__pill" href="https://www.chiefke.com/chiefyatzy/" aria-label="Play ChiefYatzy" data-i18n-aria="yatzy"><span class="chief-gamebar__label" data-i18n="yatzy">Play ChiefYatzy</span><span class="chief-gamebar__icon" aria-hidden="true">🎲→</span></a>
+    <a class="chief-gamebar__pill" id="to-pick" href="/pick/" aria-label="Open ChiefPick" data-i18n-aria="pick"><span class="chief-gamebar__label" data-i18n="pick">Open ChiefPick</span><span class="chief-gamebar__icon" aria-hidden="true">🔢→</span></a>
+    <div class="chief-lang" role="group" aria-label="Language" data-i18n-aria="language"><button type="button" data-lang="en" aria-pressed="true" data-title="ChiefDice — dice roller for board games">EN</button><button type="button" data-lang="nl" aria-pressed="false" data-title="ChiefDice — dobbelstenen voor je bordspel">NL</button></div>
+    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How to play" data-i18n-aria="howto" aria-haspopup="dialog" aria-controls="help" aria-expanded="false">?</button>
+    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="https://chiefke.com/" aria-label="All games" title="All games" data-i18n-aria="home" data-i18n-title="home">⌂</a>
   </div>
 </header>
 <div class="app">
   <div class="main">
-    <section class="area" id="area" aria-label="Dice — tap a die to hold it, tap the table to roll">
+    <section class="area" id="area" aria-label="Dice — tap a die to hold it, tap the table to roll" data-i18n-aria="area">
       <div class="dice" id="dice"></div>
     </section>
     <div class="side">
       <p class="hint" id="hint"></p>
-      <div class="total"><span class="tl">Total</span><b id="total" aria-live="polite">Tap to roll</b></div>
+      <div class="total"><span class="tl" data-i18n="total">Total</span><b id="total" aria-live="polite" data-i18n="tap_roll">Tap to roll</b></div>
       <div class="actions">
-        <button class="roll" id="roll" type="button">Roll</button>
-        <button class="ghost" id="release" type="button">Release all</button>
+        <button class="roll" id="roll" type="button" data-i18n="roll">Roll</button>
+        <button class="ghost" id="release" type="button" data-i18n="release">Release all</button>
       </div>
       <div class="ctrls" id="ctrls">
-        <div class="step" role="group" aria-label="Number of dice">
-          <button id="minus" type="button" aria-label="Fewer dice">−</button>
-          <output id="cnt">2 dice</output>
-          <button id="plus" type="button" aria-label="More dice">+</button>
+        <div class="step" role="group" aria-label="Number of dice" data-i18n-aria="count_label">
+          <button id="minus" type="button" aria-label="Fewer dice" data-i18n-aria="fewer">−</button>
+          <output id="cnt" data-i18n="dice2">2 dice</output>
+          <button id="plus" type="button" aria-label="More dice" data-i18n-aria="more">+</button>
         </div>
-        <button class="ghost" id="sound" type="button" aria-pressed="false">Sound</button>
-        <button class="ghost" id="haptic" type="button" aria-pressed="false">Haptic</button>
-        <button class="ghost" id="full" type="button">Full screen</button>
+        <button class="ghost" id="sound" type="button" aria-pressed="false" data-i18n="sound">Sound</button>
+        <button class="ghost" id="haptic" type="button" aria-pressed="false" data-i18n="haptic">Haptic</button>
+        <button class="ghost" id="full" type="button" data-i18n="full">Full screen</button>
       </div>
       <div class="hrow">
-        <span class="hl">Last 10</span>
-        <div class="strip" id="hist" aria-label="Last 10 rolls, newest first"></div>
-        <button class="ghost" id="clearCancel" type="button" hidden>Cancel</button>
-        <button class="ghost" id="clear" type="button">Clear</button>
+        <span class="hl" data-i18n="last10">Last 10</span>
+        <div class="strip" id="hist" aria-label="Last 10 rolls, newest first" data-i18n-aria="hist_label" data-empty="No rolls yet" data-i18n-empty="no_rolls"></div>
+        <button class="ghost" id="clearCancel" type="button" hidden data-i18n="cancel">Cancel</button>
+        <button class="ghost" id="clear" type="button" data-i18n="clear">Clear</button>
       </div>
     </div>
   </div>
@@ -197,30 +337,30 @@ button:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
      data-hint phrases joined with " · ". Never repeat this text elsewhere on the page. -->
 <template id="howto-src">
 <ul class="howto">
-  <li data-hint="Tap a die to hold it">Tap a die to hold it: a held die keeps its value. Tap it again, or use Release all, to let it roll again.</li>
-  <li data-hint="tap the table or press Space to roll">Tap the table, press Roll or press Space to roll the dice that are not held.</li>
-  <li>Use − and + to roll 1 to 10 dice. Changing the number releases every hold.</li>
-  <li>Last 10 shows the latest rolls, newest first. Clear empties the list after a second tap (Tap again); Cancel keeps it.</li>
-  <li>Full screen shows only the dice, the total and Roll. Tap ✕ or press Escape to close it.</li>
-  <li>Every roll uses crypto.getRandomValues, so each face is equally likely.</li>
+  <li data-hint="Tap a die to hold it" data-i18n-hint="hint1" data-i18n="how1">Tap a die to hold it: a held die keeps its value. Tap it again, or use Release all, to let it roll again.</li>
+  <li data-hint="tap the table or press Space to roll" data-i18n-hint="hint2" data-i18n="how2">Tap the table, press Roll or press Space to roll the dice that are not held.</li>
+  <li data-i18n="how3">Use − and + to roll 1 to 10 dice. Changing the number releases every hold.</li>
+  <li data-i18n="how4">Last 10 shows the latest rolls, newest first. Clear empties the list after a second tap (Tap again); Cancel keeps it.</li>
+  <li data-i18n="how5">Full screen shows only the dice, the total and Roll. Tap ✕ or press Escape to close it.</li>
+  <li data-i18n="how6">Every roll uses crypto.getRandomValues, so each face is equally likely.</li>
 </ul>
 </template>
 <div id="help" class="chief-sheet" hidden>
   <div class="chief-sheet__box" role="dialog" aria-modal="true" aria-labelledby="help-title">
-    <div class="chief-sheet__head"><h2 id="help-title">How to play</h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close">✕</button></div>
-    <div class="chief-howto" data-howto data-mp4="howto/chiefdice.mp4" data-poster="howto/chiefdice.jpg" data-vtt-en="howto/chiefdice.en.vtt" data-vtt-nl="howto/chiefdice.nl.vtt" data-video-lang="en"><button class="chief-howto__btn" type="button" data-howto-play><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label">How it works</span></button></div>
+    <div class="chief-sheet__head"><h2 id="help-title" data-i18n="howto">How to play</h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close" data-i18n-aria="close">✕</button></div>
+    <div class="chief-howto" data-howto data-mp4="/dice/howto/chiefdice.mp4" data-poster="/dice/howto/chiefdice.jpg" data-vtt-en="/dice/howto/chiefdice.en.vtt" data-vtt-nl="/dice/howto/chiefdice.nl.vtt" data-video-lang="en"><button class="chief-howto__btn" type="button" data-howto-play><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label" data-i18n="howto_video">How it works</span></button></div>
     <div id="help-body"></div>
     <!-- UPDLINK:START -->
-    <a id="upd-link" class="chief-upd-link" href="/dice/updates/">What&#39;s new</a>
-    <script src="../assets/updates/updates.js" data-game="dice" data-latest="2026-12-15" defer></script>
+    <a id="upd-link" class="chief-upd-link" href="/dice/updates/" data-lang-href="updates/"><span data-l="en">What&#39;s new</span><span data-l="nl">Wat is er nieuw</span></a>
+    <script src="/assets/updates/updates.js" data-game="dice" data-latest="2026-12-16" defer></script>
     <!-- UPDLINK:END -->
   </div>
 </div>
 <!-- CHIEF-FOOTER:START -->
-<!-- GENERATED by chief_brand_sync_engine.py — bron chief-assets brand/footer/chief-footer.html sha256:12b914039080 cfg:bc8f9c03 — NIET MET DE HAND BEWERKEN -->
+<!-- GENERATED by chief_brand_sync_engine.py — bron chief-assets brand/footer/chief-footer.html sha256:12b914039080 cfg:c71e0200 — NIET MET DE HAND BEWERKEN -->
 <footer class="chief-footer">
   <div class="cf-inner">
-    <p class="cf-line">Rolls use crypto.getRandomValues. Your settings and last 10 rolls stay on this device.</p>
+    <p class="cf-line"><span class="cf-en">Rolls use crypto.getRandomValues. Your settings and last 10 rolls stay on this device.</span><span class="cf-nl" lang="nl">Worpen gebruiken crypto.getRandomValues. Je instellingen en laatste 10 worpen blijven op dit toestel.</span></p>
     <nav class="cf-links" aria-label="Footer"><a class="cf-en" href="https://chiefke.com" rel="noopener">More tools → chiefke.com</a><a class="cf-nl" lang="nl" href="https://chiefke.com/nl/" rel="noopener">Meer spellen en tools → chiefke.com</a></nav>
     <nav class="cf-links cf-social" aria-label="Chiefke"><a href="https://www.facebook.com/playchiefgames" target="_blank" rel="noopener">Facebook</a><a href="https://www.youtube.com/@playchiefgames" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@playchiefgames" target="_blank" rel="noopener">TikTok</a><a href="https://x.com/ChiefXBelgium" target="_blank" rel="noopener" aria-label="X: @ChiefXBelgium"><span aria-hidden="true">𝕏</span> @ChiefXBelgium</a></nav>
     <nav class="cf-links cf-legal" aria-label="Privacy &amp; contact"><a class="cf-en" href="https://chiefke.com/privacy/">Privacy</a><a class="cf-nl" lang="nl" href="https://chiefke.com/nl/privacy/">Privacy</a><a class="cf-en" href="https://chiefke.com/terms/">Terms</a><a class="cf-nl" lang="nl" href="https://chiefke.com/nl/terms/">Voorwaarden</a><a href="mailto:info@chiefke.com">info@chiefke.com</a><a href="https://m.me/playchiefgames" target="_blank" rel="noopener">Messenger</a></nav>
@@ -229,18 +369,112 @@ button:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
 </footer>
 <!-- CHIEF-FOOTER:END -->
 
-<div class="focus" id="focus" hidden role="dialog" aria-label="Full-screen dice">
-  <button class="fx" id="fClose" type="button" aria-label="Close full screen">✕</button>
+<div class="focus" id="focus" hidden role="dialog" aria-label="Full-screen dice" data-i18n-aria="full_label">
+  <button class="fx" id="fClose" type="button" aria-label="Close full screen" data-i18n-aria="full_close">✕</button>
   <div class="farea" id="fArea"><div class="dice" id="fDice"></div></div>
-  <div class="fbar"><div class="ftot" id="fTotal" aria-live="polite"></div><button class="roll" id="fRoll" type="button">Roll</button><button class="ghost frel" id="fRelease" type="button">Release all</button></div>
+  <div class="fbar"><div class="ftot" id="fTotal" aria-live="polite"></div><button class="roll" id="fRoll" type="button" data-i18n="roll">Roll</button><button class="ghost frel" id="fRelease" type="button" data-i18n="release">Release all</button></div>
 </div>
 
+<!-- All texts of this page, EN + NL: the ONE source for the browser (page-lang.js) and for build.py (dice/nl/index.html). Same keys and
+     same {placeholders} in both languages, otherwise build.py stops (exit 2). -->
+<script type="application/json" id="i18n">
+{"en": {
+  "meta_title": "ChiefDice — dice roller for board games",
+  "meta_desc": "ChiefDice: free dice roller. Roll 1 to 10 dice, hold the ones you want, see your last 10 rolls and go full screen for the whole table. No signup.",
+  "yatzy": "Play ChiefYatzy",
+  "pick": "Open ChiefPick",
+  "language": "Language",
+  "howto": "How to play",
+  "howto_video": "How it works",
+  "home": "All games",
+  "close": "Close",
+  "area": "Dice — tap a die to hold it, tap the table to roll",
+  "total": "Total",
+  "tap_roll": "Tap to roll",
+  "roll": "Roll",
+  "release": "Release all",
+  "count_label": "Number of dice",
+  "fewer": "Fewer dice",
+  "more": "More dice",
+  "dice1": "1 die",
+  "dice2": "2 dice",
+  "dice_n": "{n} dice",
+  "sound": "Sound",
+  "haptic": "Haptic",
+  "full": "Full screen",
+  "last10": "Last 10",
+  "hist_label": "Last 10 rolls, newest first",
+  "no_rolls": "No rolls yet",
+  "cancel": "Cancel",
+  "clear": "Clear",
+  "clear_ask": "Tap again — clear history",
+  "full_label": "Full-screen dice",
+  "full_close": "Close full screen",
+  "hold": "HOLD",
+  "all_held": "All dice held · tap a die to release",
+  "die_label": "Die {i}: {v}",
+  "die_held": "Die {i}: {v}, held",
+  "how1": "Tap a die to hold it: a held die keeps its value. Tap it again, or use Release all, to let it roll again.",
+  "hint1": "Tap a die to hold it",
+  "how2": "Tap the table, press Roll or press Space to roll the dice that are not held.",
+  "hint2": "tap the table or press Space to roll",
+  "how3": "Use − and + to roll 1 to 10 dice. Changing the number releases every hold.",
+  "how4": "Last 10 shows the latest rolls, newest first. Clear empties the list after a second tap (Tap again); Cancel keeps it.",
+  "how5": "Full screen shows only the dice, the total and Roll. Tap ✕ or press Escape to close it.",
+  "how6": "Every roll uses crypto.getRandomValues, so each face is equally likely."
+}, "nl": {
+  "meta_title": "ChiefDice — dobbelstenen voor je bordspel",
+  "meta_desc": "ChiefDice: gratis dobbelstenen. Gooi er 1 tot 10, hou vast wat je wil, bekijk je laatste 10 worpen en speel op volledig scherm. Zonder account.",
+  "yatzy": "Speel ChiefYatzy",
+  "pick": "Open ChiefPick",
+  "language": "Taal",
+  "howto": "Hoe werkt het",
+  "howto_video": "Zo werkt het",
+  "home": "Alle spellen",
+  "close": "Sluiten",
+  "area": "Dobbelstenen — tik op een dobbelsteen om hem vast te houden, tik op de tafel om te gooien",
+  "total": "Totaal",
+  "tap_roll": "Tik om te gooien",
+  "roll": "Gooi",
+  "release": "Alles loslaten",
+  "count_label": "Aantal dobbelstenen",
+  "fewer": "Minder dobbelstenen",
+  "more": "Meer dobbelstenen",
+  "dice1": "1 dobbelsteen",
+  "dice2": "2 dobbelstenen",
+  "dice_n": "{n} dobbelstenen",
+  "sound": "Geluid",
+  "haptic": "Trillen",
+  "full": "Volledig scherm",
+  "last10": "Laatste 10",
+  "hist_label": "Laatste 10 worpen, nieuwste eerst",
+  "no_rolls": "Nog geen worpen",
+  "cancel": "Annuleren",
+  "clear": "Wissen",
+  "clear_ask": "Tik nog eens — wis de worpen",
+  "full_label": "Dobbelstenen op volledig scherm",
+  "full_close": "Volledig scherm sluiten",
+  "hold": "VAST",
+  "all_held": "Alles ligt vast · tik op een dobbelsteen om hem los te laten",
+  "die_label": "Dobbelsteen {i}: {v}",
+  "die_held": "Dobbelsteen {i}: {v}, vast",
+  "how1": "Tik op een dobbelsteen om hem vast te houden: hij houdt zijn waarde. Tik er nog eens op, of gebruik Alles loslaten, om hem weer mee te gooien.",
+  "hint1": "Tik op een dobbelsteen om hem vast te houden",
+  "how2": "Tik op de tafel, op Gooi of druk op de spatiebalk om de losse dobbelstenen te gooien.",
+  "hint2": "tik op de tafel of druk op de spatiebalk om te gooien",
+  "how3": "Kies met − en + hoeveel dobbelstenen je gooit: 1 tot 10. Wijzig je het aantal, dan ligt niets meer vast.",
+  "how4": "Laatste 10 toont je recentste worpen, de nieuwste eerst. Wissen maakt de lijst leeg na een tweede tik (Tik nog eens); met Annuleren blijft ze staan.",
+  "how5": "Volledig scherm toont enkel de dobbelstenen, het totaal en Gooi. Tik op ✕ of druk op Escape om te sluiten.",
+  "how6": "Elke worp gebruikt crypto.getRandomValues, dus elk vlak heeft evenveel kans."
+}}
+</script>
 <script>
 (()=>{
+if(PageLang.leaving())return;   // on its way to /nl/: start nothing here
+const T=PageLang.t;
 const KEY="chief-dice-v1",MIN=1,MAX=10,ANIM=600,TICK=75,HMAX=10;
 const S={count:2,sound:false,haptic:false,values:[],held:[],hist:[],rolled:false};
 let rolling=false,shown=[],shuffleT=0,animT=0,rollCount=0;
-const ALLHELD="All dice held · tap a die to release";
 const allHeld=()=>S.held.length>0&&S.held.every(Boolean);
 const $=id=>document.getElementById(id);
 const RM=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
@@ -305,21 +539,21 @@ function renderDice(box,interactive){
     for(let i=0;i<n;i++){
       const d=document.createElement(interactive?"button":"div");
       d.className="die";d.dataset.i=i;if(interactive)d.type="button";
-      d.innerHTML='<span class="fc"></span><span class="hold">HOLD</span>';box.appendChild(d);
+      d.innerHTML='<span class="fc"></span><span class="hold"></span>';box.appendChild(d);
     }
   }
   [...box.children].forEach((d,i)=>{
     const v=vals[i];
     if(d.dataset.v!==String(v)){d.firstChild.innerHTML=face(v);d.dataset.v=v}
-    d.classList.toggle("held",S.held[i]);
-    if(interactive){d.setAttribute("aria-pressed",S.held[i]);d.setAttribute("aria-label",`Die ${i+1}: ${v}${S.held[i]?", held":""}`)}
+    d.classList.toggle("held",S.held[i]);d.lastChild.textContent=T("hold");
+    if(interactive){d.setAttribute("aria-pressed",S.held[i]);d.setAttribute("aria-label",T(S.held[i]?"die_held":"die_label",{i:i+1,v}))}
   });
   if(rebuilt)fit(box,interactive?380:460);
 }
 
 function render(){
   const n=S.count;
-  $("cnt").textContent=n+(n===1?" die":" dice");
+  $("cnt").textContent=n===1?T("dice1"):T("dice_n",{n});
   $("minus").disabled=n<=MIN;$("plus").disabled=n>=MAX;
   $("sound").setAttribute("aria-pressed",S.sound);$("haptic").setAttribute("aria-pressed",S.haptic);
   const none=!S.held.some(Boolean),all=allHeld();
@@ -327,7 +561,7 @@ function render(){
   renderDice($("dice"),true);
   if(!$("focus").hidden)renderDice($("fDice"),true);
   let txt,idle=false;
-  if(rolling)txt="…";else if(all){txt=ALLHELD;idle=true}else if(S.rolled)txt=String(sum(S.values));else{txt="Tap to roll";idle=true}
+  if(rolling)txt="…";else if(all){txt=T("all_held");idle=true}else if(S.rolled)txt=String(sum(S.values));else{txt=T("tap_roll");idle=true}
   for(const t of [$("total"),$("fTotal")]){t.textContent=txt;t.classList.toggle("idle",idle);t.classList.toggle("busy",rolling);t.classList.toggle("allheld",all&&!rolling)}
   $("hist").innerHTML=S.hist.map(h=>`<span><b>${sum(h.v)}</b>${h.v.length>1?`<small>${h.v.join("·")}</small>`:""}</span>`).join("");
   $("clear").disabled=!S.hist.length;
@@ -343,7 +577,7 @@ function tumble(on){
 /* Roll: held dice keep their value. Ignored while an animation runs (double tap = one roll). */
 function roll(opt){
   if(rolling)return false;
-  if(allHeld()){render();return false}            // nothing to roll: the total area shows ALLHELD until a die is released
+  if(allHeld()){render();return false}            // nothing to roll: the total area shows "all_held" until a die is released
   const target=S.values.map((v,i)=>S.held[i]?v:die());
   const test=!!(opt&&opt.instant);
   if(test||RM.matches){finish(target,!test);return true}
@@ -448,7 +682,7 @@ $("haptic").onclick=()=>{S.haptic=!S.haptic;save();render();buzz(20)};
    history" (.chief-btn--confirming) with Cancel to its left (Clear keeps its right edge, so a quick second tap still hits Clear),
    second tap within ARM_MS clears, otherwise back. No alert/confirm/toast. */
 const ARM_MS=5000;let clearArm=0;
-function paintClear(on){const b=$("clear");b.textContent=on?"Tap again — clear history":"Clear";b.classList.toggle("chief-btn--confirming",on);$("clearCancel").hidden=!on}
+function paintClear(on){const b=$("clear");b.textContent=T(on?"clear_ask":"clear");b.classList.toggle("chief-btn--confirming",on);$("clearCancel").hidden=!on}
 function disarmClear(){if(!clearArm)return;clearTimeout(clearArm);clearArm=0;paintClear(false)}
 $("clear").onclick=()=>{
   if(clearArm){disarmClear();S.hist=[];save();render();return}
@@ -459,8 +693,14 @@ $("clearCancel").onclick=disarmClear;
 /* How to play (Games UI ronde 3): ?-sheet below the header; content = clone of #howto-src (one source, also the hint line).
    Closes with ✕, Escape, a tap beside it and ⌂ (first tap only closes the sheet, the next one leaves for the hub); focus back on ?. */
 const help=$("help"),helpBtn=$("btn-help");
-$("help-body").replaceChildren($("howto-src").content.cloneNode(true));
-$("hint").textContent=[...$("howto-src").content.querySelectorAll("[data-hint]")].map(li=>li.dataset.hint).join(" · ");
+function paintHowto(){
+  $("help-body").replaceChildren($("howto-src").content.cloneNode(true));
+  $("hint").textContent=[...$("howto-src").content.querySelectorAll("[data-hint]")].map(li=>li.dataset.hint).join(" · ");
+}
+paintHowto();
+/* EN|NL: page-lang.js has already switched the fixed texts; here everything that depends on the state. The roll, the held dice and
+   the history are untouched. */
+PageLang.on(()=>{paintHowto();render();if(clearArm)paintClear(true);placeHelp();fitAll()});
 /* --chief-gamebar-h = bottom of the header: the shared chief-gamebar.css puts the sheet there (UI ronde 4; was a local sheet top) */
 function placeHelp(){document.body.style.setProperty("--chief-gamebar-h",Math.max(0,Math.ceil($("hdr").getBoundingClientRect().bottom))+"px")}
 function openHelp(){placeHelp();help.hidden=false;helpBtn.setAttribute("aria-expanded","true");try{$("btn-help-close").focus({preventScroll:true})}catch(e){}}

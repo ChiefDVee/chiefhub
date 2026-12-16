@@ -473,6 +473,7 @@ def host(url):
 
 
 _DIR_LANGS = {}      # [2026-12-16] {map: (pad op www, [talen])} van de hubpagina's (sites in mounts.json), samen met _LANG_PATHS
+_OWN_LANG = {}       # [2026-12-16, ronde 2b] {productpad: taal} van een spel dat op zijn eigen pad niet Engels is (langs ["nl"]: ChiefKingen)
 _LANG_PATHS = {}                                                     # cache van lang_paths(); main_target zet hem uit --urlmap
 
 
@@ -483,7 +484,9 @@ def load_lang_paths(path):
         with open(path, encoding="utf-8") as f:
             cfg = json.load(f)
         rows = cfg["products"] + cfg.get("sites", [])                 # [2026-12-16] ook statische sites (dice, bingo)
-        out = {l: [p["path"] for p in rows if l in (p.get("langs") or ["en"])] for l in HUB_LANGS if l != "en"}
+        out = {l: [p["path"] for p in rows if l in (p.get("langs") or ["en"])[1:]] for l in HUB_LANGS if l != "en"}
+        _OWN_LANG.clear()
+        _OWN_LANG.update({p["path"]: p["langs"][0] for p in rows if (p.get("langs") or ["en"])[0] != "en"})
         _DIR_LANGS.clear()
         for s in cfg.get("sites", []):
             langs = s.get("langs") or ["en"]
@@ -514,10 +517,13 @@ LANG_PAGE_RX = re.compile(r"((?:https://www\.chiefke\.com)?)(/chief[a-z0-9]+/)((
 def lang_url(url, lang):
     """[2026-12-05, NL-hub] link vanaf /nl/ naar een spel; EN ongewijzigd. [2026-12-16] Een product met een eigen adres in die
     taal (langs in mounts.json) → rechtstreeks <pad>nl/… (landing, updates/ en elke subpagina <naam>/, query en #anker blijven); elk ander product
-    (en elk ander pad) → lang=nl erbij (vóór een #anker). Zelfde regel in de JS: langPath() in src/today-core.js."""
-    if lang == "en":
-        return url
+    (en elk ander pad) → lang=nl erbij (vóór een #anker). Zelfde regel in de JS: langPath() in src/today-core.js.
+    [ronde 2b] Een spel dat op zijn eigen pad al in die taal is (ChiefKingen: nl) → de URL zelf; vanaf de Engelse hub → lang=en erbij."""
+    lang_paths("nl")                                                   # laadt de mountmap (ook _OWN_LANG)
     m = LANG_PAGE_RX.fullmatch(url)
+    own = _OWN_LANG.get(m.group(2), "en") if m else "en"
+    if lang == own:
+        return url
     if m and m.group(2) in lang_paths(lang):
         return "%s%s%s/%s" % (m.group(1), m.group(2), lang, m.group(3))
     base, sep, frag = url.partition("#")

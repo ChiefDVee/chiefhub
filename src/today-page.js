@@ -14,8 +14,10 @@ const S={lang:PageLang.lang(),pl:"en",data:{},err:{},busy:{},seq:0};
 
 /* ---- taal (2026-12-16, ronde 3b): adres per taal via page-lang.js (/chieftoday/ = EN, /chieftoday/nl/ = NL). De taalknop wisselt
    ter plaatse en haalt NIETS opnieuw op: de statussen blijven staan. Puzzeltaal ChiefDaily = chiefdaily.pl (localStorage) > de UI-taal,
-   vastgelegd bij het ophalen (loadAll): links en ?pl= horen zo altijd bij de getoonde statussen. */
+   voor het ophalen vastgelegd in loadAll. De links volgen de schermtaal van nu (linkPl): koos de speler geen puzzeltaal, dan opent een tik
+   na een taalwissel de puzzel in die taal, zoals ChiefDaily zelf zou doen; een gekozen puzzeltaal blijft (2026-12-17, ronde 3c). */
 function pl(){return S.pl}
+function linkPl(){return C.puzzleLang(S.lang)}
 const T=(k,n)=>PageLang.t(k,n===undefined?undefined:{n});
 const at=u=>C.langPath(u,S.lang);                                      // NL → het NL-adres waar dat bestaat
 const home=u=>S.lang==="nl"&&/^\/#/.test(u)?"/nl/"+u.slice(1):at(u);   // "/#puzzles" → "/nl/#puzzles"
@@ -58,7 +60,7 @@ function card(src,item,it){
   const soon=loaded&&it&&it.ready===false;
   const st=soon?"soon":(it&&STATUSES.includes(it.status)?it.status:"not_started");
   const a=soon||!loaded?el("div","card"):el("a","card");
-  if(a.tagName==="A")a.href=at(C.itemLink(src,item[0],pl()));                    // [2026-12-16] NL → het NL-adres waar dat bestaat
+  if(a.tagName==="A")a.href=at(C.itemLink(src,item[0],linkPl()));                    // [2026-12-16] NL → het NL-adres waar dat bestaat
   a.classList.add("st-"+st);if(!loaded)a.classList.add("loading");
   a.dataset.item=item[0];a.dataset.status=loaded?st:"loading";
   a.appendChild(C.thumbSvg(item[5],"cv"));                       // [2026-12-07] beeld per puzzel (decoratief)
@@ -71,13 +73,13 @@ function card(src,item,it){
 function group(src){
   const sec=el("section","src");sec.dataset.src=src.id;sec.setAttribute("aria-labelledby","h-"+src.id);
   const head=el("div","src-head");const h=el("h2");h.id="h-"+src.id;
-  const ha=el("a");ha.href=home(src.home+(src.pl?"?pl="+pl():""));
+  const ha=el("a");ha.href=home(src.home+(src.pl?"?pl="+linkPl():""));
   if(src.title){ha.appendChild(document.createTextNode(S.lang==="nl"?src.title[1]:src.title[0]))}
   else{ha.appendChild(document.createTextNode("Chief"));ha.appendChild(el("span","",src.name.slice(5)))}
   h.appendChild(ha);head.appendChild(h);
   const links=el("div","src-links");
   const d=S.data[src.id];
-  if(d&&d.family===true&&src.family){const f=el("a","pill",T("family"));f.href=src.family+(src.pl?"?pl="+pl():"");links.appendChild(f)}
+  if(d&&d.family===true&&src.family){const f=el("a","pill",T("family"));f.href=src.family+(src.pl?"?pl="+linkPl():"");links.appendChild(f)}
   head.appendChild(links);sec.appendChild(head);
   const ul=el("ul","cards");const map=itemsOf(src);
   for(const item of src.items)ul.appendChild(card(src,item,map[item[0]]));

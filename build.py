@@ -843,8 +843,11 @@ def render_also(apps, nl, indent, lang="en"):
            indent + '  <h2 class="section-title" id="also-title">%s</h2>' % T("also_title", lang),
            indent + '  <ul class="pill-row">']
     for app in apps:
+        # [2026-12-17, ronde 3c] een tool met een adres in die taal (langs in mounts.json) → rechtstreeks; Count en QOTD blijven Engels
+        path = app["url"].replace("https://www.chiefke.com", "", 1)
+        url = lang_url(app["url"], lang) if lang != "en" and path in lang_paths(lang) else app["url"]
         out.append(indent + '    <li><a class="pill-link" href="%s">%s<span class="pill-sep" aria-hidden="true"> · </span>'
-                            '<span class="pill-short">%s</span></a></li>' % (html.escape(app["url"]), render_name(app["name"]),
+                            '<span class="pill-short">%s</span></a></li>' % (html.escape(url), render_name(app["name"]),
                                                                               e(tr(app, "short", lang))))
     for row in ALSO_EXTERNAL:
         out.append(indent + '    <li><a class="pill-link" href="%s" target="_blank" rel="noopener">%s<span class="pill-sep" aria-hidden="true"> · </span>'

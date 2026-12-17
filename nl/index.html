@@ -899,12 +899,12 @@
   <section class="latest" id="latest" aria-labelledby="latest-title">
     <h2 class="section-title" id="latest-title">Laatste updates</h2>
     <ol class="latest-list">
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefjinx/nl/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">JINX</span></span><span class="latest-kind">Opgelost</span><time datetime="2026-12-17">17 december 2026</time></span><span class="latest-text">Een spel beëindigen toont nu altijd het eindoverzicht en springt niet meer soms terug naar de lobby.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefbingo/nl/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Bingo</span></span><span class="latest-kind">Beter</span><time datetime="2026-12-16">16 december 2026</time></span><span class="latest-text">De stem roept de bal nu af terwijl hij uitrolt, niet meer voor je hem ziet.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefcount/updates/?lang=nl"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Count</span></span><span class="latest-kind">Opgelost</span><time datetime="2026-12-16">16 december 2026</time></span><span class="latest-text">ChiefCount opent nu in elke browser. Sommige bezoekers kregen de melding "Access denied".</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefdice/nl/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Dice</span></span><span class="latest-kind">Nieuw</span><time datetime="2026-12-16">16 december 2026</time></span><span class="latest-text">ChiefDice is er nu ook in het Nederlands.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefkingen/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Kingen</span></span><span class="latest-kind">Beter</span><time datetime="2026-12-16">16 december 2026</time></span><span class="latest-text">Kingen opent nu standaard in het Nederlands. Engels blijft één tik weg.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefsix/nl/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Six</span></span><span class="latest-kind">Opgelost</span><time datetime="2026-12-16">16 december 2026</time></span><span class="latest-text">De potloodknop staat weer volledig in beeld op kleinere gsm's.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefwords/nl/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Words</span></span><span class="latest-kind">Nieuw</span><time datetime="2026-12-16">16 december 2026</time></span><span class="latest-text">Online spelen met vrienden: open een room en deel de link, geen code nodig. Je spel blijft 7 dagen staan.</span></a></li>
     </ol>
   </section>
   <!-- LATEST:END -->
@@ -922,10 +922,10 @@
   <section class="block also" id="also" aria-labelledby="also-title">
     <h2 class="section-title" id="also-title">Ook van Chief</h2>
     <ul class="pill-row">
-      <li><a class="pill-link" href="https://www.chiefke.com/chiefdca/">Chief<span class="name-accent">DCA</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">Bitcoin-DCA-backtester</span></a></li>
-      <li><a class="pill-link" href="https://www.chiefke.com/chieffees/">Chief<span class="name-accent">Fees</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">live Bitcoin-fees</span></a></li>
+      <li><a class="pill-link" href="https://www.chiefke.com/chiefdca/nl/">Chief<span class="name-accent">DCA</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">Bitcoin-DCA-backtester</span></a></li>
+      <li><a class="pill-link" href="https://www.chiefke.com/chieffees/nl/">Chief<span class="name-accent">Fees</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">live Bitcoin-fees</span></a></li>
       <li><a class="pill-link" href="https://www.chiefke.com/chiefqotd/">Chief<span class="name-accent">QOTD</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">dagelijkse droge quotes</span></a></li>
-      <li><a class="pill-link" href="https://www.chiefke.com/chiefmix/">Chief<span class="name-accent">Mix</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">tekst- en bestandsversleuteling</span></a></li>
+      <li><a class="pill-link" href="https://www.chiefke.com/chiefmix/nl/">Chief<span class="name-accent">Mix</span><span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">tekst- en bestandsversleuteling</span></a></li>
       <li><a class="pill-link" href="https://www.youtube.com/@invisiblesystemai" target="_blank" rel="noopener">The Invisible System<span class="pill-sep" aria-hidden="true"> · </span><span class="pill-short">AI-duiding, elke maandag nieuw</span></a></li>
     </ul>
   </section>
@@ -987,7 +987,7 @@ const SOURCES=[
 const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
 function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
-const NL_PATHS=["/chiefpairs/","/chieframi/","/chiefmahjong/","/chiefsolitaire/","/chiefhearts/","/chiefwords/","/chiefdaily/","/chiefbits/","/chiefstars/","/chiefsix/","/chiefcode/","/chiefyatzy/","/chiefjinx/","/chiefdice/","/chiefbingo/","/chieftoday/","/chiefpick/"];
+const NL_PATHS=["/chiefpairs/","/chieframi/","/chiefmahjong/","/chiefsolitaire/","/chiefhearts/","/chiefwords/","/chiefdaily/","/chiefbits/","/chiefstars/","/chiefsix/","/chiefcode/","/chiefyatzy/","/chiefjinx/","/chiefmix/","/chiefdca/","/chiefdice/","/chiefbingo/","/chieftoday/","/chiefpick/","/chieffees/"];
 function langPath(u,lang){
   const m=/^(\/chief[a-z0-9]+\/)((?:(?!nl\/)[a-z]+\/)?(?:[?#].*)?)$/.exec(u);
   return lang==="nl"&&m&&NL_PATHS.includes(m[1])?m[1]+"nl/"+m[2]:u;

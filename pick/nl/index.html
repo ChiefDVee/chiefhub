@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0a0a0a">
 <!-- PAGELANG:START -->
 <script id="page-lang">
+(function (W) { try { var L = W.location, s = L.search; if (!/[?&]ref(=|&|$)/.test(s)) { return; } var q = s.replace(/^\?/, "").split("&").filter(function (p) { return p && !/^ref(=|$)/.test(p); }); W.history.replaceState(W.history.state, "", L.pathname + (q.length ? "?" + q.join("&") : "") + L.hash); } catch (e) {  } })(window);
 (function (W) {
   "use strict";
   var D = W.document, H = D.documentElement, LS = "chiefke.lang";

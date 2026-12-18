@@ -753,8 +753,25 @@ LANGBOOT_JS = {
 }
 
 
+REF_STRIP_SRC = os.path.join(HERE, "src", "ref-strip.js")
+
+
+def ref_strip_js():
+    """[2026-12-18, herkomst] src/ref-strip.js zonder commentaar, op één regel: haalt ?ref= na het laden uit de adresbalk.
+    Vooraan in LANGBOOT (vóór de taalomleiding: /nl/ krijgt dan geen ref mee) en PAGELANG, en in REFSTRIP (qotd/)."""
+    body = strip_js(read_text(REF_STRIP_SRC))
+    one = " ".join(ln.strip() for ln in body.splitlines() if ln.strip())
+    if not one or "</script" in one.lower() or "<!--" in one or "ref" not in one:
+        fail("REFSTRIP: src/ref-strip.js ontbreekt, is leeg of bevat </script of <!--")
+    return one
+
+
 def render_langboot(nl, indent, lang="en"):
-    return indent + "<script>%s</script>" % LANGBOOT_JS[lang]
+    return indent + "<script>%s%s</script>" % (ref_strip_js(), LANGBOOT_JS[lang])
+
+
+def render_refstrip(nl, indent):
+    return indent + "<script>%s</script>" % ref_strip_js()
 
 
 def render_head(nl, indent, lang="en"):
@@ -2158,6 +2175,7 @@ def render_pagelang(nl, indent):
     body = strip_js(read_text(PAGE_LANG_SRC)).strip("\n")
     if not body.strip() or "</script" in body.lower() or "<!--" in body:
         fail("PAGELANG: src/page-lang.js ontbreekt, is leeg of bevat </script of <!--")
+    body = ref_strip_js() + "\n" + body                           # [2026-12-18] ?ref= weg vóór de taalomleiding
     return indent + '<script id="page-lang">' + nl + body.replace("\n", nl) + nl + indent + "</script>"
 
 
@@ -2377,7 +2395,10 @@ def main():
     for p in og_pages():
         if p not in done:
             text = read_text(p)
-            todo.append((p, text, stamp(text)))
+            new = text
+            if "<!-- REFSTRIP:START -->" in text:                   # [2026-12-18] handgemaakte pagina's (qotd/): ?ref= weg
+                new = replace_block(new, "REFSTRIP", render_refstrip, "\r\n" if "\r\n" in text else "\n")
+            todo.append((p, text, stamp(new)))
     stale = [p for p, old, new in todo if old != new]
     if not stale:
         print("index.html up-to-date (%d apps, %d sections, %d changelogs)" % (len(apps), len(groups), len(logs)))

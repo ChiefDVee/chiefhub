@@ -673,6 +673,15 @@
   .follow-item:hover, .follow-item:focus-visible { border-color: var(--chief-accent); }
   .follow-name { font-weight: var(--chief-fw-bold); }
   .follow-text { font-size: var(--chief-fs-sm); color: var(--chief-muted); }
+  .follow-short { display: none; }
+  @media (max-width: 520px) {
+    .follow-list { display: flex; flex-wrap: wrap; }
+    .follow-list li { max-width: 100%; }
+    .follow-item { display: inline-flex; flex-flow: row wrap; align-items: center; gap: 0; height: auto; max-width: 100%;
+      padding: var(--chief-space-1) var(--chief-space-4); border-radius: var(--chief-radius-pill); font-size: var(--chief-fs-sm); }
+    .follow-text { display: none; }
+    .follow-short { display: inline; color: var(--chief-muted); white-space: pre; }
+  }
 
   .why { margin-top: var(--chief-space-7); padding: var(--chief-space-5); border: 1px dashed var(--chief-border); border-radius: var(--chief-radius); color: var(--chief-muted); }
   .why h2 { margin: 0 0 var(--chief-space-2); font-size: var(--chief-fs-md); color: var(--chief-text); }
@@ -757,13 +766,13 @@
     <!-- APPS:START -->
     <div class="filters" id="filters" role="group" aria-label="Filter games"><button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All</button><button type="button" class="filter-chip" data-filter="daily" aria-pressed="false">Daily</button><button type="button" class="filter-chip" data-filter="quick" aria-pressed="false">Quick</button><button type="button" class="filter-chip" data-filter="bots" aria-pressed="false">vs bots</button><button type="button" class="filter-chip" data-filter="together" aria-pressed="false">Play together</button></div>
     <section class="apps-section" id="puzzles" aria-labelledby="puzzles-title" data-tags="daily quick">
-      <div class="rail-head"><h2 class="section-title" id="puzzles-title">Puzzles</h2><div class="rail-ctl"><button type="button" class="rail-btn" data-dir="-1" aria-controls="puzzles-list" aria-label="Scroll back" hidden>‹</button><button type="button" class="rail-btn" data-dir="1" aria-controls="puzzles-list" aria-label="Scroll forward" hidden>›</button><button type="button" class="rail-all" aria-expanded="false" aria-controls="puzzles-list" aria-describedby="puzzles-title"><span>All <span class="rail-n">4</span></span><span class="rail-arrow" aria-hidden="true">→</span></button></div></div>
+      <div class="rail-head"><h2 class="section-title" id="puzzles-title">Puzzles</h2><div class="rail-ctl"><button type="button" class="rail-btn" data-dir="-1" aria-controls="puzzles-list" aria-label="Scroll back" hidden>‹</button><button type="button" class="rail-btn" data-dir="1" aria-controls="puzzles-list" aria-label="Scroll forward" hidden>›</button><button type="button" class="rail-all" aria-expanded="false" aria-controls="puzzles-list" aria-describedby="puzzles-title" hidden><span>All <span class="rail-n">4</span></span><span class="rail-arrow" aria-hidden="true">→</span></button></div></div>
       <ul class="grid" id="puzzles-list">
         <li class="card-item" data-tags="daily quick">
           <a class="card" href="https://www.chiefke.com/chiefbits/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-bits"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Bits</span></h3><span class="tag">Logic puzzle</span></div>
-            <p class="card-short">0 and 1 logic puzzle</p>
+            <p class="card-short">Never three in a row</p>
             <p class="card-desc">Fill the grid with 0s and 1s: never three in a row, every line balanced. A new daily puzzle, plus free play at three levels.</p>
             <ul class="points"><li>A new daily grid, the same for everyone</li></ul>
           </a>
@@ -772,7 +781,7 @@
           <a class="card" href="https://www.chiefke.com/chiefstars/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-stars"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Stars</span></h3><span class="tag">Logic puzzle</span></div>
-            <p class="card-short">Star placement logic puzzle</p>
+            <p class="card-short">Stars that never touch</p>
             <p class="card-desc">Place one star in every row, column and region, and stars never touch. A new daily puzzle, plus free play at three levels.</p>
             <ul class="points"><li>A new daily grid, the same for everyone</li></ul>
           </a>
@@ -781,7 +790,7 @@
           <a class="card" href="https://www.chiefke.com/chiefsix/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-six"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Six</span></h3><span class="tag">Logic puzzle</span></div>
-            <p class="card-short">6×6 number puzzle</p>
+            <p class="card-short">1 to 6, once in every line and box</p>
             <p class="card-desc">Put 1 to 6 in every row, column and box of a 6×6 grid. A new daily puzzle, plus free play at three levels.</p>
             <ul class="points"><li>A new daily grid, the same for everyone</li></ul>
           </a>
@@ -790,7 +799,7 @@
           <a class="card" href="https://www.chiefke.com/chiefcode/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-code"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Code</span></h3><span class="tag">Deduction</span></div>
-            <p class="card-short">Code-breaking game</p>
+            <p class="card-short">Crack the daily code in 8 guesses</p>
             <p class="card-desc">Crack the secret code of colored shapes in as few guesses as possible. A new daily code, plus free play at three levels.</p>
             <ul class="points"><li>A new daily code, the same for everyone</li></ul>
           </a>
@@ -798,13 +807,13 @@
       </ul>
     </section>
     <section class="apps-section" id="words" aria-labelledby="words-title" data-tags="daily quick bots together">
-      <div class="rail-head"><h2 class="section-title" id="words-title">Word games</h2><div class="rail-ctl"><button type="button" class="rail-btn" data-dir="-1" aria-controls="words-list" aria-label="Scroll back" hidden>‹</button><button type="button" class="rail-btn" data-dir="1" aria-controls="words-list" aria-label="Scroll forward" hidden>›</button><button type="button" class="rail-all" aria-expanded="false" aria-controls="words-list" aria-describedby="words-title"><span>All <span class="rail-n">2</span></span><span class="rail-arrow" aria-hidden="true">→</span></button></div></div>
+      <div class="rail-head"><h2 class="section-title" id="words-title">Word games</h2><div class="rail-ctl"><button type="button" class="rail-btn" data-dir="-1" aria-controls="words-list" aria-label="Scroll back" hidden>‹</button><button type="button" class="rail-btn" data-dir="1" aria-controls="words-list" aria-label="Scroll forward" hidden>›</button><button type="button" class="rail-all" aria-expanded="false" aria-controls="words-list" aria-describedby="words-title" hidden><span>All <span class="rail-n">2</span></span><span class="rail-arrow" aria-hidden="true">→</span></button></div></div>
       <ul class="grid" id="words-list">
         <li class="card-item" data-tags="bots together">
           <a class="card" href="https://www.chiefke.com/chiefwords/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-words"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Words</span></h3><span class="tag">Word game</span></div>
-            <p class="card-short">Letter tile word game</p>
+            <p class="card-short">Lay words against bots or friends</p>
             <p class="card-desc">Play a word game with letter tiles on a board, in English or Dutch. Online with friends or against bots.</p>
             <ul class="points"><li>Play online with friends: share a link, no signup</li></ul>
           </a>
@@ -813,7 +822,7 @@
           <a class="card" href="https://www.chiefke.com/chiefdaily/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-daily"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Daily</span></h3><span class="tag">Word game</span></div>
-            <p class="card-short">Daily word puzzles</p>
+            <p class="card-short">Six small word puzzles a day</p>
             <p class="card-desc">Small word puzzles every day: guess the word, climb a ladder, fill the ring, crack the cipher, swap letters, link a chain. Same puzzles for everyone, in English or Dutch.</p>
             <ul class="points"><li>New puzzles daily, in English and Dutch</li></ul>
           </a>
@@ -821,13 +830,13 @@
       </ul>
     </section>
     <section class="apps-section" id="cards" aria-labelledby="cards-title" data-tags="daily quick bots together">
-      <div class="rail-head"><h2 class="section-title" id="cards-title">Card games</h2><div class="rail-ctl"><button type="button" class="rail-btn" data-dir="-1" aria-controls="cards-list" aria-label="Scroll back" hidden>‹</button><button type="button" class="rail-btn" data-dir="1" aria-controls="cards-list" aria-label="Scroll forward" hidden>›</button><button type="button" class="rail-all" aria-expanded="false" aria-controls="cards-list" aria-describedby="cards-title"><span>All <span class="rail-n">8</span></span><span class="rail-arrow" aria-hidden="true">→</span></button></div></div>
+      <div class="rail-head"><h2 class="section-title" id="cards-title">Card games</h2><div class="rail-ctl"><button type="button" class="rail-btn" data-dir="-1" aria-controls="cards-list" aria-label="Scroll back" hidden>‹</button><button type="button" class="rail-btn" data-dir="1" aria-controls="cards-list" aria-label="Scroll forward" hidden>›</button><button type="button" class="rail-all" aria-expanded="false" aria-controls="cards-list" aria-describedby="cards-title" hidden><span>All <span class="rail-n">8</span></span><span class="rail-arrow" aria-hidden="true">→</span></button></div></div>
       <ul class="grid" id="cards-list">
         <li class="card-item" data-tags="quick bots together">
           <a class="card" href="https://www.chiefke.com/chiefpairs/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-pairs"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Pairs</span></h3><span class="tag">Card game</span></div>
-            <p class="card-short">Card-matching game</p>
+            <p class="card-short">Flip two and remember where</p>
             <p class="card-desc">Flip two cards, find the identical pairs. Solo on the clock, against bots or online with friends.</p>
             <ul class="points"><li>6 to 52 pairs from a real deck, fairly shuffled</li></ul>
           </a>
@@ -836,7 +845,7 @@
           <a class="card" href="https://www.chiefke.com/chieframi/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-rami"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Rami</span></h3><span class="tag">Card game</span></div>
-            <p class="card-short">Rummy card game</p>
+            <p class="card-short">Open with 50, then empty your hand</p>
             <p class="card-desc">Rummy with two decks and four jokers: build runs and sets, open with 50, go out first. Lowest score wins. Against bots, pass-and-play or online with friends.</p>
             <ul class="points"><li>2 to 6 players, bots from Easy to Hard</li></ul>
           </a>
@@ -845,7 +854,7 @@
           <a class="card" href="https://www.chiefke.com/chiefmahjong/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-mahjong"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Mahjong</span></h3><span class="tag">Tile game</span></div>
-            <p class="card-short">Tile-matching solitaire</p>
+            <p class="card-short">Clear the board, two tiles at a time</p>
             <p class="card-desc">Tile-matching solitaire: pick two identical free tiles until the board is clear. Every board can be cleared. Solo against the clock, or race a bot on the same board.</p>
             <ul class="points"><li>Three boards: Pocket 36, Terrace 72, Summit 144 tiles</li></ul>
           </a>
@@ -863,7 +872,7 @@
           <a class="card" href="https://www.chiefke.com/chiefhearts/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-hearts"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Hearts</span></h3><span class="tag">Card game</span></div>
-            <p class="card-short">Hearts card game</p>
+            <p class="card-short">Dodge the hearts, fear the queen</p>
             <p class="card-desc">The classic trick-taking game for four: pass three cards, dodge the hearts and the queen of spades, or shoot the moon. Lowest score wins. Against bots, pass-and-play or online with friends.</p>
             <ul class="points"><li>Three bots (Easy to Hard), pass-and-play, or online: share a link</li></ul>
           </a>
@@ -872,7 +881,7 @@
           <a class="card" href="https://www.chiefke.com/chiefkingen/?lang=en" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-kingen"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Kingen</span></h3><span class="tag">Card game</span></div>
-            <p class="card-short">Flemish card game Kingen</p>
+            <p class="card-short">Flemish classic in ten contracts</p>
             <p class="card-desc">The Flemish card game for four: six deals where you dodge tricks, hearts, queens or the king of hearts, then four trump deals. Highest total wins. Against bots, pass-and-play or online with friends.</p>
             <ul class="points"><li>Three bots (Easy to Hard), pass-and-play, or online: share a link</li></ul>
           </a>
@@ -881,7 +890,7 @@
           <a class="card" href="https://www.chiefke.com/chiefjinx/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-jinx"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">JINX</span></h3><span class="tag">Game</span></div>
-            <p class="card-short">Family card game</p>
+            <p class="card-short">Shout JINX! on your last card</p>
             <p class="card-desc">Fast family card game. Race 1–3 bots to 250 or 500, or play online: create a room for 2 to 4, share the link, empty seats are bots. Shout JINX! on your last card.</p>
             <ul class="points"><li>Vs 1–3 bots, first to 250 or 500 wins</li></ul>
           </a>
@@ -890,7 +899,7 @@
           <a class="card" href="https://www.chiefke.com/chiefcount/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-count"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Count</span></h3><span class="tag">Trainer</span></div>
-            <p class="card-short">Blackjack strategy trainer</p>
+            <p class="card-short">Blackjack: hit, stand or double?</p>
             <p class="card-desc">Blackjack basic strategy trainer. The house still wins, just slower.</p>
             <ul class="points"><li>Drill basic strategy hand by hand</li></ul>
           </a>
@@ -898,13 +907,13 @@
       </ul>
     </section>
     <section class="apps-section" id="dice" aria-labelledby="dice-title" data-tags="bots together">
-      <div class="rail-head"><h2 class="section-title" id="dice-title">Dice &amp; bingo</h2><div class="rail-ctl"><button type="button" class="rail-btn" data-dir="-1" aria-controls="dice-list" aria-label="Scroll back" hidden>‹</button><button type="button" class="rail-btn" data-dir="1" aria-controls="dice-list" aria-label="Scroll forward" hidden>›</button><button type="button" class="rail-all" aria-expanded="false" aria-controls="dice-list" aria-describedby="dice-title"><span>All <span class="rail-n">4</span></span><span class="rail-arrow" aria-hidden="true">→</span></button></div></div>
+      <div class="rail-head"><h2 class="section-title" id="dice-title">Dice &amp; bingo</h2><div class="rail-ctl"><button type="button" class="rail-btn" data-dir="-1" aria-controls="dice-list" aria-label="Scroll back" hidden>‹</button><button type="button" class="rail-btn" data-dir="1" aria-controls="dice-list" aria-label="Scroll forward" hidden>›</button><button type="button" class="rail-all" aria-expanded="false" aria-controls="dice-list" aria-describedby="dice-title" hidden><span>All <span class="rail-n">4</span></span><span class="rail-arrow" aria-hidden="true">→</span></button></div></div>
       <ul class="grid" id="dice-list">
         <li class="card-item" data-tags="bots together">
           <a class="card" href="https://www.chiefke.com/chiefyatzy/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-yatzy"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Yatzy</span></h3><span class="tag">Game</span></div>
-            <p class="card-short">Family dice game</p>
+            <p class="card-short">Five dice, three rolls, one box</p>
             <p class="card-desc">Five dice, three rolls, one box. Against bots, pass-and-play or online with friends.</p>
             <ul class="points"><li>1–5 bots, pass the phone, or online: share a link, no signup</li></ul>
           </a>
@@ -913,7 +922,7 @@
           <a class="card" href="https://www.chiefke.com/chiefdice/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-dice"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Dice</span></h3><span class="tag">Game</span></div>
-            <p class="card-short">Dice roller</p>
+            <p class="card-short">Roll, hold, roll again</p>
             <p class="card-desc">Roll 1 to 10 dice for any board game. Hold the ones you like, re-roll the rest.</p>
             <ul class="points"><li>Tap a die to hold it, tap the table to roll</li></ul>
           </a>
@@ -922,7 +931,7 @@
           <a class="card" href="https://www.chiefke.com/chiefbingo/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-bingo"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Bingo</span></h3><span class="tag">Game</span></div>
-            <p class="card-short">Bingo number caller</p>
+            <p class="card-short">75 or 90 balls, called out loud</p>
             <p class="card-desc">Bingo caller for 75 or 90 balls. Play bought cards, or generate your own with live scoring.</p>
             <ul class="points"><li>75-ball (B-I-N-G-O) or 90-ball games</li></ul>
           </a>
@@ -931,7 +940,7 @@
           <a class="card" href="https://www.chiefke.com/chiefpick/" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-pick"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Pick</span></h3><span class="tag">Tool</span></div>
-            <p class="card-short">Random number generator</p>
+            <p class="card-short">Number, raffle, list or wheel</p>
             <p class="card-desc">Random numbers, a raffle draw, a name picker, fair teams, lottery numbers and a wheel.</p>
             <ul class="points"><li>Pick numbers, draw a raffle or spin a wheel</li></ul>
             <span class="card-cta">Pick now</span>
@@ -945,12 +954,12 @@
   <section class="latest" id="latest" aria-labelledby="latest-title">
     <h2 class="section-title" id="latest-title">Latest updates</h2>
     <ol class="latest-list">
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefbits/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Bits</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-20">20 December 2026</time></span><span class="latest-text">Family: one profile for all games — pick it once, it follows you everywhere.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefcode/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Code</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-20">20 December 2026</time></span><span class="latest-text">Family: one profile for all games — pick it once, it follows you everywhere.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefbits/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Bits</span> · Chief<span class="name-accent">Code</span> · Chief<span class="name-accent">Six</span> · Chief<span class="name-accent">Stars</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-20">20 December 2026</time></span><span class="latest-text">Family: one profile for all games — pick it once, it follows you everywhere.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefdaily/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Daily</span></span><span class="latest-kind">Fixed</span><time datetime="2026-12-20">20 December 2026</time></span><span class="latest-text">With How to play open, the home button now only closes the help. Your puzzle stays in place.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefhearts/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Hearts</span></span><span class="latest-kind">Fixed</span><time datetime="2026-12-20">20 December 2026</time></span><span class="latest-text">With How to play open, the home button now only closes the help. Your game stays in place.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefjinx/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">JINX</span></span><span class="latest-kind">Fixed</span><time datetime="2026-12-20">20 December 2026</time></span><span class="latest-text">With How to play open, the home button now only closes the help. Your game stays in place.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefkingen/updates/?lang=en"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Kingen</span></span><span class="latest-kind">Fixed</span><time datetime="2026-12-20">20 December 2026</time></span><span class="latest-text">With How to play open, the home button now only closes the help. Your game stays in place.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefhearts/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Hearts</span> · Chief<span class="name-accent">JINX</span> · Chief<span class="name-accent">Kingen</span> · Chief<span class="name-accent">Mahjong</span> · Chief<span class="name-accent">Pairs</span> · Chief<span class="name-accent">Rami</span> · Chief<span class="name-accent">Solitaire</span> · Chief<span class="name-accent">Words</span> · Chief<span class="name-accent">Yatzy</span></span><span class="latest-kind">Fixed</span><time datetime="2026-12-20">20 December 2026</time></span><span class="latest-text">With How to play open, the home button now only closes the help. Your game stays in place.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefbingo/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Bingo</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-16">16 December 2026</time></span><span class="latest-text">The voice now calls the ball as it rolls out, not before you see it.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefcount/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Count</span></span><span class="latest-kind">Fixed</span><time datetime="2026-12-16">16 December 2026</time></span><span class="latest-text">ChiefCount now opens in every browser. Some visitors got an "Access denied" message.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefdice/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Dice</span></span><span class="latest-kind">New</span><time datetime="2026-12-16">16 December 2026</time></span><span class="latest-text">ChiefDice is now available in Dutch.</span></a></li>
     </ol>
   </section>
   <!-- LATEST:END -->
@@ -958,9 +967,9 @@
   <section class="block follow" id="follow" aria-labelledby="follow-title">
     <h2 class="section-title" id="follow-title">Follow Chiefke</h2>
     <ul class="follow-list">
-      <li><a class="follow-item" href="https://www.facebook.com/playchiefgames" target="_blank" rel="noopener"><span class="follow-name">Facebook</span><span class="follow-text">Daily puzzles to solve and news about the games. In Dutch.</span></a></li>
-      <li><a class="follow-item" href="https://www.youtube.com/@playchiefgames" target="_blank" rel="noopener"><span class="follow-name">YouTube</span><span class="follow-text">A how-to video for almost every game, plus short puzzle videos.</span></a></li>
-      <li><a class="follow-item" href="https://www.tiktok.com/@playchiefgames" target="_blank" rel="noopener"><span class="follow-name">TikTok</span><span class="follow-text">The daily puzzles in short videos and pictures.</span></a></li>
+      <li><a class="follow-item" href="https://www.facebook.com/playchiefgames" target="_blank" rel="noopener"><span class="follow-name">Facebook</span><span class="follow-text">Daily puzzles to solve and news about the games. In Dutch.</span><span class="follow-short"><span aria-hidden="true"> · </span>Daily puzzles, in Dutch</span></a></li>
+      <li><a class="follow-item" href="https://www.youtube.com/@playchiefgames" target="_blank" rel="noopener"><span class="follow-name">YouTube</span><span class="follow-text">A how-to video for almost every game, plus short puzzle videos.</span><span class="follow-short"><span aria-hidden="true"> · </span>How-to and puzzle videos</span></a></li>
+      <li><a class="follow-item" href="https://www.tiktok.com/@playchiefgames" target="_blank" rel="noopener"><span class="follow-name">TikTok</span><span class="follow-text">The daily puzzles in short videos and pictures.</span><span class="follow-short"><span aria-hidden="true"> · </span>Daily puzzle videos</span></a></li>
     </ul>
   </section>
   <!-- FOLLOW:END -->
@@ -1109,7 +1118,8 @@ function rails(){
     n:sec.querySelector(".rail-n"),btns:[...sec.querySelectorAll(".rail-btn")],cards:[...sec.querySelectorAll(".card-item")]}));
   const shown=(r,f)=>r.cards.filter(c=>f==="all"||c.dataset.tags.split(" ").includes(f));
   function arrows(r){
-    const max=r.ul.scrollWidth-r.ul.clientWidth,off=r.ul.classList.contains("is-open")||max<=1;
+    const max=r.ul.scrollWidth-r.ul.clientWidth,open=r.ul.classList.contains("is-open"),off=open||max<=1;
+    r.all.hidden=!open&&max<=1;
     for(const b of r.btns){b.hidden=off;b.setAttribute("aria-disabled",(b.dataset.dir==="1"?r.ul.scrollLeft>=max-1:r.ul.scrollLeft<=1)?"true":"false")}
   }
   function paint(f){
@@ -1126,7 +1136,8 @@ function rails(){
     });
     r.ul.addEventListener("scroll",()=>arrows(r),{passive:true});
   }
-  window.addEventListener("resize",()=>list.forEach(arrows));
+  if(window.ResizeObserver){const ro=new ResizeObserver(es=>{for(const e of es)arrows(list.find(r=>r.ul===e.target))});for(const r of list)ro.observe(r.ul)}
+  else window.addEventListener("resize",()=>list.forEach(arrows));
   paint(root.dataset.filter||"all");
   const on=chips.find(c=>c.getAttribute("aria-pressed")==="true"),box=$("filters");      // bewaarde chip in beeld in de chiprij
   if(on)box.scrollLeft=on.offsetLeft+on.offsetWidth-box.offsetLeft-box.clientWidth+16;

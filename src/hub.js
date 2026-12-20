@@ -15,9 +15,11 @@ function rails(){
   const list=[...document.querySelectorAll(".apps-section")].map(sec=>({sec,ul:sec.querySelector(".grid"),all:sec.querySelector(".rail-all"),
     n:sec.querySelector(".rail-n"),btns:[...sec.querySelectorAll(".rail-btn")],cards:[...sec.querySelectorAll(".card-item")]}));
   const shown=(r,f)=>r.cards.filter(c=>f==="all"||c.dataset.tags.split(" ").includes(f));
-  /* ‹ › weg als alles past of de rail open is; aan een uiteinde aria-disabled (geen disabled: de focus blijft staan) */
+  /* ‹ › weg als alles past of de rail open is; aan een uiteinde aria-disabled (geen disabled: de focus blijft staan).
+     "All N" (2026-12-20, P45) volgt dezelfde meting: enkel als er kaarten buiten beeld zitten, of als de rail open is (om te sluiten). */
   function arrows(r){
-    const max=r.ul.scrollWidth-r.ul.clientWidth,off=r.ul.classList.contains("is-open")||max<=1;
+    const max=r.ul.scrollWidth-r.ul.clientWidth,open=r.ul.classList.contains("is-open"),off=open||max<=1;
+    r.all.hidden=!open&&max<=1;
     for(const b of r.btns){b.hidden=off;b.setAttribute("aria-disabled",(b.dataset.dir==="1"?r.ul.scrollLeft>=max-1:r.ul.scrollLeft<=1)?"true":"false")}
   }
   function paint(f){
@@ -34,7 +36,8 @@ function rails(){
     });
     r.ul.addEventListener("scroll",()=>arrows(r),{passive:true});
   }
-  window.addEventListener("resize",()=>list.forEach(arrows));
+  if(window.ResizeObserver){const ro=new ResizeObserver(es=>{for(const e of es)arrows(list.find(r=>r.ul===e.target))});for(const r of list)ro.observe(r.ul)}
+  else window.addEventListener("resize",()=>list.forEach(arrows));
   paint(root.dataset.filter||"all");
   const on=chips.find(c=>c.getAttribute("aria-pressed")==="true"),box=$("filters");      // bewaarde chip in beeld in de chiprij
   if(on)box.scrollLeft=on.offsetLeft+on.offsetWidth-box.offsetLeft-box.clientWidth+16;

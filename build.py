@@ -131,6 +131,9 @@
 # together = exact guest_online (chief_social_extra.json, als die lokaal bestaat); apps[].in_rails false = enkel JSON-LD
 # (ChiefToday). Keuze in localStorage chiefke.hubfilter. Elke overtreding → exit 2 (set_tags, check_texts). Sprite: herhaalde
 # style-attributen → gedeelde klassen (share_styles).
+# [2026-12-20, P45] short/short_nl van een spelkaart zegt wat het spel eigen maakt en begint nooit met het woord van de eigen tag
+# (check_short → exit 2). Latest updates: zelfde datum + zelfde tekst in de taal van de pagina = één kaartje met alle spelnamen,
+# pas daarna LATEST_N (latest_entries). "All N" start hidden: hub.js toont hem enkel als de rail overloopt. Volgblok: ≤ 520 px pills.
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -289,6 +292,9 @@ HUB_TEXT = {
     "follow_facebook": "Daily puzzles to solve and news about the games. In Dutch.",
     "follow_youtube": "A how-to video for almost every game, plus short puzzle videos.",
     "follow_tiktok": "The daily puzzles in short videos and pictures.",
+    "follow_facebook_short": "Daily puzzles, in Dutch",      # [2026-12-20, P45] pill op een smal scherm (≤ 520 px), ±4 woorden
+    "follow_youtube_short": "How-to and puzzle videos",
+    "follow_tiktok_short": "Daily puzzle videos",
     "lang_label": "Language",
     "why_title": "Why these exist",          # [2026-12-05, NL-hub] was statische tekst in index.html
     "why_p1": "Everyone I know — me included — was going mad from the ads. Pop-ups, banners, \"watch this video to continue\", "
@@ -337,6 +343,9 @@ HUB_TEXT_NL = {
     "follow_facebook": "Elke dag puzzels om mee te doen en nieuws over de spellen.",
     "follow_youtube": "Een uitlegvideo voor bijna elk spel, plus korte puzzelvideo's.",
     "follow_tiktok": "De dagpuzzels in korte video's en beelden.",
+    "follow_facebook_short": "Elke dag puzzels",
+    "follow_youtube_short": "Uitleg- en puzzelvideo's",
+    "follow_tiktok_short": "Dagpuzzels in video's",
     "lang_label": "Taal",
     "why_title": "Waarom deze spellen bestaan",
     "why_p1": "Iedereen die ik ken, ikzelf incluis, werd gek van de advertenties. Pop-ups, banners, \"bekijk deze video om verder "
@@ -446,6 +455,9 @@ def load_apps():
         fail("apps.json: game cards share a thumb (each game card needs its own src/thumbs/<key>.svg): %s"
              % "; ".join("%s → %s" % (k, ", ".join(v)) for k, v in sorted(dup.items())))
     set_tags(apps, compact_ids)
+    for i, app in enumerate(apps):
+        if app["section"] not in compact_ids:
+            check_short(i, app)
     if not any(a.get("play_now") for a in apps):
         fail("apps.json: no app with play_now (Play now needs at least one direct-start path)")
     groups = [(sec, [a for a in apps if a["section"] == sec["id"]]) for sec in sections]
@@ -489,6 +501,19 @@ def set_tags(apps, compact_ids):
         if not any(t in a["all_tags"] for a in rails):
             fail("tag %r: no game card in the rails has it (empty filter chip)" % t)
     check_together(apps)
+
+
+def first_word(text):
+    m = re.search(r"\w+", text)
+    return m.group(0).casefold() if m else ""
+
+
+def check_short(i, app):
+    """[2026-12-20, P45] De tag staat al op de kaart: short/short_nl mag niet met het eerste woord van tag/tag_nl beginnen (exit 2)."""
+    for k, t in (("short", "tag"), ("short_nl", "tag_nl")):
+        if first_word(app[k]) == first_word(app[t]):
+            fail("apps.json apps[%d] (%s) %s %r starts with its own tag word (%s %r): say what makes the game special"
+                 % (i, app["name"], k, app[k], t, app[t]))
 
 
 def in_rails(app):
@@ -642,8 +667,9 @@ def check_links():
     for name, url, key in FOLLOW:
         if not PLAIN_HTTPS_RE.match(url):
             fail("FOLLOW %s: url must be a plain https:// link without query: %r" % (name, url))
-        if key not in HUB_TEXT:
-            fail("FOLLOW %s: unknown HUB_TEXT key %r" % (name, key))
+        for k in (key, key + "_short"):
+            if k not in HUB_TEXT:
+                fail("FOLLOW %s: unknown HUB_TEXT key %r" % (name, k))
     for i, row in enumerate(ALSO_EXTERNAL):
         missing = [k for k in ("name", "url", "short", "short_nl") if not isinstance(row.get(k), str) or not row[k].strip()]
         if missing:
@@ -704,7 +730,7 @@ def render_cards(groups, nl, indent, lang="en"):
         out += [
             indent + '<section class="apps-section" id="%s" aria-labelledby="%s-title" data-tags="%s">' % (sid, sid, " ".join(tags)),
             indent + '  <div class="rail-head"><h2 class="section-title" id="%s-title">%s</h2><div class="rail-ctl">%s'
-                     '<button type="button" class="rail-all" aria-expanded="false" aria-controls="%s-list" aria-describedby="%s-title">'
+                     '<button type="button" class="rail-all" aria-expanded="false" aria-controls="%s-list" aria-describedby="%s-title" hidden>'
                      '<span>%s</span><span class="rail-arrow" aria-hidden="true">→</span></button></div></div>'
             % (sid, e(tr(sec, "title", lang)), arrows, sid, sid, count),
             indent + '  <ul class="grid" id="%s-list">' % sid,
@@ -792,9 +818,9 @@ def load_changelogs():
     return out
 
 
-def latest_entries(logs, n=LATEST_N):
-    """Max. één entry per spel: per spel de nieuwste (gelijke datum → de eerste in het bestand), daarna datum aflopend,
-    gelijke datum → spelnaam (A→Z); de n bovenste."""
+def newest_entries(logs):
+    """Eén entry per spel: de nieuwste (gelijke datum → de eerste in het bestand); daarna datum aflopend, gelijke datum →
+    spelnaam (A→Z). → [(cfg, entry)]"""
     rows = []
     for cfg, data in logs:
         if not data["entries"]:
@@ -804,7 +830,16 @@ def latest_entries(logs, n=LATEST_N):
         rows.append((cfg, ent))
     rows.sort(key=lambda r: r[0][1])                     # spelnaam A→Z (stabiele sort: tie-break bij gelijke datum)
     rows.sort(key=lambda r: r[1]["date"], reverse=True)  # datum aflopend
-    return rows[:n]
+    return rows
+
+
+def latest_entries(logs, lang="en", n=LATEST_N):
+    """[2026-12-20, P45] newest_entries met dezelfde datum én dezelfde tekst in lang samengevoegd (ongeacht de soort: die van het
+    eerste spel telt), daarna de n bovenste. → [([cfg, …], entry)]; het eerste spel levert de link."""
+    merged = {}                                          # dict houdt de volgorde: een groep staat op de plaats van zijn eerste spel
+    for cfg, ent in newest_entries(logs):
+        merged.setdefault((ent["date"], ent[lang].strip()), ([], ent))[0].append(cfg)
+    return list(merged.values())[:n]
 
 
 def render_latest(logs, nl, indent, lang="en"):
@@ -813,12 +848,12 @@ def render_latest(logs, nl, indent, lang="en"):
     out = [indent + '<section class="latest" id="latest" aria-labelledby="latest-title">',
            indent + '  <h2 class="section-title" id="latest-title">%s</h2>' % T("latest_title", lang),
            indent + '  <ol class="latest-list">']
-    for cfg, ent in latest_entries(logs):
-        gid, name, rel, url, own = cfg
+    for cfgs, ent in latest_entries(logs, lang):
+        names = " · ".join(render_name(cfg[1]) for cfg in cfgs)
         out += [indent + '    <li><a class="latest-item" href="%s"><span class="latest-meta"><span class="latest-game">%s</span>'
                          '<span class="latest-kind">%s</span><time datetime="%s">%s</time></span><span class="latest-text">%s</span></a></li>'
-                % (a(lang_url(url, lang)), render_name(name), e(chief_updates.KIND_LABEL[ent["kind"]][lang]), a(ent["date"]),
-                   e(chief_updates.fmt_date(ent["date"], lang)), e(ent[lang]))]
+                % (a(lang_url(cfgs[0][3], lang)), names, e(chief_updates.KIND_LABEL[ent["kind"]][lang]), a(ent["date"]),
+                   e(chief_updates.fmt_date(ent["date"], lang)), e(ent[lang].strip()))]
     out += [indent + "  </ol>", indent + "</section>"]
     return nl.join(out)
 
@@ -963,13 +998,15 @@ def render_front(apps, nl, indent, lang="en"):
 
 
 def render_follow(nl, indent, lang="en"):
-    """[2026-12-15] Blok "Follow Chiefke": één kaartje per kanaal, de hele kaart is de link (extern, gewoon <a href>)."""
+    """[2026-12-15] Blok "Follow Chiefke": één kaartje per kanaal, de hele kaart is de link (extern, gewoon <a href>).
+    [2026-12-20, P45] Smal scherm: hub.css maakt er een pill van met de korte tekst (<sleutel>_short) i.p.v. de zin."""
     out = [indent + '<section class="block follow" id="follow" aria-labelledby="follow-title">',
            indent + '  <h2 class="section-title" id="follow-title">%s</h2>' % T("follow_title", lang),
            indent + '  <ul class="follow-list">']
     for name, url, key in FOLLOW:
         out.append(indent + '    <li><a class="follow-item" href="%s" target="_blank" rel="noopener"><span class="follow-name">%s</span>'
-                            '<span class="follow-text">%s</span></a></li>' % (html.escape(url), html.escape(name, quote=False), T(key, lang)))
+                            '<span class="follow-text">%s</span><span class="follow-short"><span aria-hidden="true"> · </span>%s</span></a></li>'
+                   % (html.escape(url), html.escape(name, quote=False), T(key, lang), T(key + "_short", lang)))
     out += [indent + "  </ul>", indent + "</section>"]
     return nl.join(out)
 

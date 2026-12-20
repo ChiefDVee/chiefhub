@@ -5,6 +5,42 @@
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
+
+/* ---- Rails + filterchips (2026-12-20, fase 2). Staat vóór #hub-data: de rails werken ook als de rest faalt. html.js en
+   data-filter staan al op <html> (LANGBOOT-blok, vóór de eerste render); het verbergen zelf doet hub.css op data-tags. */
+const FILTER="chiefke.hubfilter";
+function rails(){
+  const root=document.documentElement,still=matchMedia("(prefers-reduced-motion: reduce)");
+  const chips=[...document.querySelectorAll(".filter-chip")];
+  const list=[...document.querySelectorAll(".apps-section")].map(sec=>({sec,ul:sec.querySelector(".grid"),all:sec.querySelector(".rail-all"),
+    n:sec.querySelector(".rail-n"),btns:[...sec.querySelectorAll(".rail-btn")],cards:[...sec.querySelectorAll(".card-item")]}));
+  const shown=(r,f)=>r.cards.filter(c=>f==="all"||c.dataset.tags.split(" ").includes(f));
+  /* ‹ › weg als alles past of de rail open is; aan een uiteinde aria-disabled (geen disabled: de focus blijft staan) */
+  function arrows(r){
+    const max=r.ul.scrollWidth-r.ul.clientWidth,off=r.ul.classList.contains("is-open")||max<=1;
+    for(const b of r.btns){b.hidden=off;b.setAttribute("aria-disabled",(b.dataset.dir==="1"?r.ul.scrollLeft>=max-1:r.ul.scrollLeft<=1)?"true":"false")}
+  }
+  function paint(f){
+    root.dataset.filter=f;
+    for(const c of chips)c.setAttribute("aria-pressed",c.dataset.filter===f?"true":"false");
+    for(const r of list){r.n.textContent=String(shown(r,f).length);r.ul.scrollLeft=0;arrows(r)}
+  }
+  for(const c of chips)c.addEventListener("click",()=>{lsSet(FILTER,c.dataset.filter);paint(c.dataset.filter)});
+  for(const r of list){
+    r.all.addEventListener("click",()=>{r.all.setAttribute("aria-expanded",r.ul.classList.toggle("is-open")?"true":"false");arrows(r)});
+    for(const b of r.btns)b.addEventListener("click",()=>{
+      const c=shown(r,root.dataset.filter)[0];
+      r.ul.scrollBy({left:Number(b.dataset.dir)*(c.offsetWidth+parseFloat(getComputedStyle(r.ul).columnGap)),behavior:still.matches?"auto":"smooth"});
+    });
+    r.ul.addEventListener("scroll",()=>arrows(r),{passive:true});
+  }
+  window.addEventListener("resize",()=>list.forEach(arrows));
+  paint(root.dataset.filter||"all");
+  const on=chips.find(c=>c.getAttribute("aria-pressed")==="true"),box=$("filters");      // bewaarde chip in beeld in de chiprij
+  if(on)box.scrollLeft=on.offsetLeft+on.offsetWidth-box.offsetLeft-box.clientWidth+16;
+}
+rails();
+
 let D=null;
 try{D=JSON.parse($("hub-data").textContent)}catch(e){return}
 const C=window.ChiefTodayCore,T=D.t;

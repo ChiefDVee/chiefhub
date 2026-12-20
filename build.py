@@ -105,7 +105,7 @@
 # enkel de item-thumbs). Sprite-budget THUMBS_TOTAL_MAX 50 → 72 KB.
 # [2026-12-09, ChiefPick] pick/ = statische hub-site zoals dice/today (eigen pagina in CHANGELOGS, tweetalig via BILINGUAL).
 # apps.json kent een optioneel knoplabel per kaart: cta + cta_nl (samen, ≤ CTA_MAX tekens; één zonder de ander → exit 2,
-# ook --check); met cta toont de kaart dat label i.p.v. de host-regel (zonder cta: host, zoals vroeger).
+# ook --check); met cta toont de volle kaart dat label onderaan (zonder cta: niets; de host-regel is weg sinds 2026-12-20).
 # [2026-12-10, geen dev-commentaar] De inline CSS/JS van de gegenereerde pagina's komt uit src/ en wordt in de UITVOER
 # ontdaan van commentaar (strip_js/strip_css; bronbestanden blijven ongemoeid): TODAYCORE (src/today-core.js), HUBCSS +
 # HUBJS (src/hub.css, src/hub.js → index.html + nl/index.html), PAGECSS + PAGEJS (src/today-page.css/.js → today/).
@@ -125,6 +125,12 @@
 # sleutels of {plaatshouders} in één taal, een lege tekst, een onbekende sleutel in de markup of in T("…"), geen meta_title of
 # meta_desc, of langs zonder i18n-blok (en omgekeerd) → exit 2 met de sleutel. Nieuwe pagina (Pick, Today) → stappen in
 # 06_NOTES/SCRIPTS/CHIEFS_CHIEFHUB_COMMAND.md.
+# [2026-12-20, hub v2 fase 2] Elke spelsectie = rail met compacte kaarten (beeld, naam, tag, short); "All N" klapt ter plaatse
+# open naar de volle kaarten (desc + één bullet + cta). Eén kaart in de HTML, hub.css kiest de vorm; zonder JS = volle kaarten.
+# Geen host-regel meer. apps[].tags (verplicht per spelkaart, vaste set TAGS) = filterchips: daily afgeleid uit SOURCES,
+# together = exact guest_online (chief_social_extra.json, als die lokaal bestaat); apps[].in_rails false = enkel JSON-LD
+# (ChiefToday). Keuze in localStorage chiefke.hubfilter. Elke overtreding → exit 2 (set_tags, check_texts). Sprite: herhaalde
+# style-attributen → gedeelde klassen (share_styles).
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -231,7 +237,14 @@ INLINE_SOURCES = {"HUBCSS": ("style", os.path.join(HERE, "src", "hub.css")),
                   "PAGEJS": ("script", os.path.join(HERE, "src", "today-page.js"))}
 HUB_TODAY_TIMEOUT_MS = 2500     # Today-blok op de hub: harde bovengrens per bron (ChiefToday zelf: 8 s)
 CONTINUE_MAX = 3
-CTA_MAX = 24     # [2026-12-09, ChiefPick] apps[].cta/cta_nl: eigen knoplabel op de kaart i.p.v. de host-regel
+CTA_MAX = 24     # [2026-12-09, ChiefPick] apps[].cta/cta_nl: eigen knoplabel op de volle kaart (zonder = geen regel)
+# [2026-12-20, hub v2 fase 2] vaste set tags = de filterchips, in chipvolgorde. daily = afgeleid uit today-core SOURCES (nooit in
+# apps.json); together = exact guest_online (check_together). Chiplabel = HUB_TEXT["filter_<tag>"], filterregel = src/hub.css.
+TAGS = ("daily", "quick", "bots", "together")
+TAGS_DERIVED = ("daily",)
+TODAY_PATH = "/chieftoday/"      # ChiefToday = alle dailies samen: krijgt daily mee zodra in_rails weg is
+GUEST_ONLINE_REL = "../00_SCRIPTS/engines/chief_social_extra.json"     # bron van guest_online, relatief aan CHANGELOG_BASE
+FILTER_KEY = "chiefke.hubfilter"
 # [2026-11-30, play now random] enige toegelaten query = "?start=1" (directe start op de spellanding), aan het einde
 PLAY_NOW_RE = re.compile(r"^/chief[a-z0-9-]+/[A-Za-z0-9/_.=&-]*(\?start=1)?$")
 CONTINUE_KEY_RE = re.compile(r"^chief[a-z0-9]+\.[a-z0-9_]+$")
@@ -261,6 +274,15 @@ HUB_TEXT = {
     "today_streak1": "{n}-day streak",       # [2026-12-05] enkelvoud (NL: "1 dag op rij")
     "continue_title": "Continue",
     "continue_label": "Game in progress",
+    "filter_label": "Filter games",          # [2026-12-20, fase 2] chips boven de rails: filter_all + filter_<tag> per TAGS
+    "filter_all": "All",
+    "filter_daily": "Daily",
+    "filter_quick": "Quick",
+    "filter_bots": "vs bots",
+    "filter_together": "Play together",
+    "rail_all": "All {n}",
+    "rail_prev": "Scroll back",
+    "rail_next": "Scroll forward",
     "also_title": "Also by Chief",
     "latest_title": "Latest updates",        # [2026-12-05, NL-hub] was vast in render_latest
     "follow_title": "Follow Chiefke",        # [2026-12-15] blok FOLLOW
@@ -300,6 +322,15 @@ HUB_TEXT_NL = {
     "today_streak1": "{n} dag op rij",
     "continue_title": "Verder spelen",
     "continue_label": "Spel bezig",
+    "filter_label": "Spellen filteren",
+    "filter_all": "Alles",
+    "filter_daily": "Dagelijks",
+    "filter_quick": "Snel",
+    "filter_bots": "Tegen bots",
+    "filter_together": "Samen spelen",
+    "rail_all": "Alle {n}",
+    "rail_prev": "Terug schuiven",
+    "rail_next": "Verder schuiven",
     "also_title": "Ook van Chief",
     "latest_title": "Laatste updates",
     "follow_title": "Volg Chiefke",
@@ -414,10 +445,70 @@ def load_apps():
     if dup:
         fail("apps.json: game cards share a thumb (each game card needs its own src/thumbs/<key>.svg): %s"
              % "; ".join("%s → %s" % (k, ", ".join(v)) for k, v in sorted(dup.items())))
+    set_tags(apps, compact_ids)
     if not any(a.get("play_now") for a in apps):
         fail("apps.json: no app with play_now (Play now needs at least one direct-start path)")
     groups = [(sec, [a for a in apps if a["section"] == sec["id"]]) for sec in sections]
     return [(sec, grp) for sec, grp in groups if grp]
+
+
+def app_path(app):
+    """https://www.chiefke.com/chiefbits/ → /chiefbits/"""
+    return re.sub(r"^https://[^/]+", "", app["url"])
+
+
+def set_tags(apps, compact_ids):
+    """[2026-12-20, fase 2] Valideert tags + in_rails en zet app["all_tags"] = tags uit apps.json + de afgeleide, in TAGS-volgorde.
+    Spelkaart: tags verplicht (mag []), in_rails optioneel (false = niet in de rails, wel in JSON-LD). Fout → exit 2."""
+    daily = daily_paths()
+    for i, app in enumerate(apps):
+        where = "apps.json apps[%d] (%s)" % (i, app["name"])
+        if app["section"] in compact_ids:
+            for k in ("tags", "in_rails"):
+                if k in app:
+                    fail("%s %s: only for game cards, not in a compact section" % (where, k))
+            continue
+        if "in_rails" in app and not isinstance(app["in_rails"], bool):
+            fail("%s in_rails must be true/false" % where)
+        tags = app.get("tags")
+        if not isinstance(tags, list):
+            fail("%s needs tags: a list from %s (may be empty)" % (where, "/".join(t for t in TAGS if t not in TAGS_DERIVED)))
+        for t in tags:
+            if t in TAGS_DERIVED:
+                fail("%s tag %r is derived from src/today-core.js SOURCES, never in apps.json" % (where, t))
+            if t not in TAGS:
+                fail("%s unknown tag %r (known: %s)" % (where, t, ", ".join(TAGS)))
+        if len(set(tags)) != len(tags):
+            fail("%s duplicate tag" % where)
+        app["all_tags"] = [t for t in TAGS if t in tags or (t == "daily" and app_path(app) in daily | {TODAY_PATH})]
+    rails = [a for a in apps if a["section"] not in compact_ids and in_rails(a)]
+    lost = sorted(daily - {app_path(a) for a in rails})
+    if lost:
+        fail("tag daily: no game card in the rails for today-core SOURCES path(s) %s" % ", ".join(lost))
+    for t in TAGS:
+        if not any(t in a["all_tags"] for a in rails):
+            fail("tag %r: no game card in the rails has it (empty filter chip)" % t)
+    check_together(apps)
+
+
+def in_rails(app):
+    return app.get("in_rails", True)
+
+
+def check_together(apps):
+    """together = exact guest_online (chief_social_extra.json, toolbox). Bron niet lokaal (PA, losse clone) → geen vergelijking."""
+    path = os.path.normpath(os.path.join(CHANGELOG_BASE, GUEST_ONLINE_REL))
+    if not os.path.isfile(path):
+        return
+    try:
+        with open(path, encoding="utf-8") as f:
+            guest = set(json.load(f)["guest_online"])
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        fail("guest_online (%s): %s" % (path, e))
+    have = {a["name"].lower() for a in apps if "together" in a.get("tags", [])}
+    if have != guest:
+        fail("tag together differs from guest_online (missing: %s; extra: %s)"
+             % (", ".join(sorted(guest - have)) or "-", ", ".join(sorted(have - guest)) or "-"))
 
 
 def thumb_duplicates(apps, compact_ids):
@@ -437,7 +528,7 @@ def check_hub_fields(i, app):
         p = app["play_now"]
         if not isinstance(p, str) or not PLAY_NOW_RE.match(p) or "//" in p or "target" in p.lower():
             fail("%s play_now %r: path on chiefke.com starting with /chief…/, no host, no target, only query ?start=1" % (where, p))
-    # [2026-12-09, ChiefPick] optioneel knoplabel op de kaart: cta + cta_nl samen (vervangt de host-regel; zonder = host)
+    # [2026-12-09, ChiefPick] optioneel knoplabel op de kaart: cta + cta_nl samen (enkel op de volle kaart)
     if ("cta" in app) != ("cta_nl" in app):
         fail("%s cta and cta_nl go together (NL-hub /nl/: no English fallback)" % where)
     for k in ("cta", "cta_nl"):
@@ -455,8 +546,9 @@ def check_hub_fields(i, app):
 
 
 def grid_groups(groups):
-    """Secties die als kaartgrid gerenderd worden (niet compact)."""
-    return [(sec, grp) for sec, grp in groups if not sec.get("compact")]
+    """Secties die als rail/kaartgrid gerenderd worden (niet compact), zonder de kaarten met in_rails false; leeg = weg."""
+    rows = [(sec, [a for a in grp if in_rails(a)]) for sec, grp in groups if not sec.get("compact")]
+    return [(sec, grp) for sec, grp in rows if grp]
 
 
 def compact_apps(groups):
@@ -466,10 +558,6 @@ def compact_apps(groups):
 
 def flat(groups):
     return [a for _, grp in groups for a in grp]
-
-
-def host(url):
-    return re.sub(r"/$", "", re.sub(r"^https?://(www\.)?", "", url))
 
 
 _DIR_LANGS = {}      # [2026-12-16] {map: (pad op www, [talen])} van de hubpagina's (sites in mounts.json), samen met _LANG_PATHS
@@ -536,7 +624,15 @@ def check_texts():
     if a != b:
         fail("HUB_TEXT_NL: sleutels verschillen van HUB_TEXT (ontbreekt: %s; extra: %s)"
              % (", ".join(sorted(a - b)) or "-", ", ".join(sorted(b - a)) or "-"))
+    css = read_inline("HUBCSS")
+    for t in ("all",) + TAGS:                                       # [fase 2] elke chip heeft een label en een filterregel
+        if "filter_" + t not in HUB_TEXT:
+            fail("HUB_TEXT: filter_%s ontbreekt (chip van TAGS)" % t)
+        if t != "all" and '[data-filter="%s"] [data-tags]:not([data-tags~="%s"])' % (t, t) not in css:
+            fail("src/hub.css: filterregel voor tag %r ontbreekt" % t)
     for lang in HUB_LANGS:
+        if HUB_TEXTS[lang]["rail_all"].count("{n}") != 1:
+            fail("rail_all (%s): precies één {n} verwacht" % lang)
         if len(META_DESC[lang]) > META_MAX:
             fail("meta description %s is %d chars (max %d)" % (lang, len(META_DESC[lang]), META_MAX))
 
@@ -585,31 +681,50 @@ def tr(obj, key, lang):
     return obj[key] if lang == "en" else obj[key + "_" + lang]
 
 
+def render_filters(nl, indent, lang="en"):
+    """[2026-12-20, fase 2] Chiprij boven de rails (zonder JS verborgen); de actieve chip zet hub.js uit <html data-filter>."""
+    chips = "".join('<button type="button" class="filter-chip" data-filter="%s" aria-pressed="%s">%s</button>'
+                    % (t, "true" if t == "all" else "false", T("filter_" + t, lang)) for t in ("all",) + TAGS)
+    return indent + '<div class="filters" id="filters" role="group" aria-label="%s">%s</div>' % (
+        html.escape(HUB_TEXTS[lang]["filter_label"]), chips)
+
+
 def render_cards(groups, nl, indent, lang="en"):
+    """Per sectie een rail. Eén kaart in de HTML met alles erin; hub.css toont er met JS de compacte vorm van (beeld, naam, tag,
+    short) en in een opengeklapte rail of zonder JS de volle (desc, bullet, cta)."""
     e = lambda s: html.escape(s, quote=False)  # text nodes
     a = html.escape                             # attributes
-    out = []
+    out = [render_filters(nl, indent, lang)]
     for sec, apps in groups:
         sid = a(sec["id"])
+        tags = [t for t in TAGS if any(t in app["all_tags"] for app in apps)]
+        arrows = "".join('<button type="button" class="rail-btn" data-dir="%s" aria-controls="%s-list" aria-label="%s" hidden>%s</button>'
+                         % (d, sid, a(HUB_TEXTS[lang][k]), g) for d, k, g in (("-1", "rail_prev", "‹"), ("1", "rail_next", "›")))
+        count = T("rail_all", lang).replace("{n}", '<span class="rail-n">%d</span>' % len(apps))
         out += [
-            indent + '<section class="apps-section" id="%s" aria-labelledby="%s-title">' % (sid, sid),
-            indent + '  <h2 class="section-title" id="%s-title">%s</h2>' % (sid, e(tr(sec, "title", lang))),
-            indent + '  <ul class="grid">',
+            indent + '<section class="apps-section" id="%s" aria-labelledby="%s-title" data-tags="%s">' % (sid, sid, " ".join(tags)),
+            indent + '  <div class="rail-head"><h2 class="section-title" id="%s-title">%s</h2><div class="rail-ctl">%s'
+                     '<button type="button" class="rail-all" aria-expanded="false" aria-controls="%s-list" aria-describedby="%s-title">'
+                     '<span>%s</span><span class="rail-arrow" aria-hidden="true">→</span></button></div></div>'
+            % (sid, e(tr(sec, "title", lang)), arrows, sid, sid, count),
+            indent + '  <ul class="grid" id="%s-list">' % sid,
         ]
         i2 = indent + "    "
         for app in apps:
             pts = "<li>%s</li>" % e(tr(app, "points", lang)[0])     # [2026-12-05] max. één bullet zichtbaar (de eerste)
+            short = tr(app, "short", lang)
             out += [
-                i2 + "<li>",
+                i2 + '<li class="card-item" data-tags="%s">' % " ".join(app["all_tags"]),
                 i2 + '  <a class="card" href="%s" rel="noopener">' % a(lang_url(app["url"], lang)),
                 i2 + "    " + thumb_svg(app["thumb"], "card-thumb"),   # verplicht (load_apps), geen terugval meer
                 i2 + '    <div class="card-top"><h3>%s</h3><span class="tag">%s</span></div>' % (render_name(app["name"]), e(tr(app, "tag", lang))),
-                i2 + "    <p>%s</p>" % e(tr(app, "desc", lang)),
+                i2 + '    <p class="card-short">%s</p>' % e(short[:1].upper() + short[1:]),
+                i2 + '    <p class="card-desc">%s</p>' % e(tr(app, "desc", lang)),
                 i2 + '    <ul class="points">%s</ul>' % pts,
-                i2 + '    <span class="host">%s</span>' % e(tr(app, "cta", lang) if app.get("cta") else host(app["url"])),
-                i2 + "  </a>",
-                i2 + "</li>",
             ]
+            if app.get("cta"):
+                out.append(i2 + '    <span class="card-cta">%s</span>' % e(tr(app, "cta", lang)))
+            out += [i2 + "  </a>", i2 + "</li>"]
         out += [indent + "  </ul>", indent + "</section>"]
     return nl.join(out)
 
@@ -766,8 +881,17 @@ def ref_strip_js():
     return one
 
 
-def render_langboot(nl, indent, lang="en"):
-    return indent + "<script>%s%s</script>" % (ref_strip_js(), LANGBOOT_JS[lang])
+def rail_boot_js(section_ids):
+    """[2026-12-20, fase 2] Vóór de eerste render op <html>: class js (rails i.p.v. het raster) + data-filter (bewaarde chip), zodat
+    er niets verschuift. Een #anker naar een spelsectie (redirect van /chiefshuffle/ enz.) toont altijd alles."""
+    return ('(function(){var d=document.documentElement,v=null;d.classList.add("js");'
+            'try{v=localStorage.getItem("%s")}catch(e){}'
+            'if(!/^(?:%s)$/.test(v)||/^#(?:%s)$/.test(location.hash))v="all";d.setAttribute("data-filter",v)})();'
+            % (FILTER_KEY, "|".join(TAGS), "|".join(section_ids)))
+
+
+def render_langboot(nl, indent, lang="en", section_ids=()):
+    return indent + "<script>%s%s%s</script>" % (ref_strip_js(), LANGBOOT_JS[lang], rail_boot_js(section_ids))
 
 
 def render_refstrip(nl, indent):
@@ -971,6 +1095,27 @@ def parse_core(core=None):
     return groups, sources
 
 
+LINK_RE = re.compile(r'\blink:(?:id|\(\))=>((?:"[^"]*"|id)(?:\+(?:"[^"]*"|id))*)\}')
+
+
+def daily_paths(core=None):
+    """[2026-12-20, fase 2] {productpad} van elke daily in SOURCES (link per item, bv. id=>"/chief"+id+"/") = de tag daily."""
+    core = read_core() if core is None else core
+    sources = parse_core(core)[1]
+    links = LINK_RE.findall(core)
+    if len(links) != len(sources):
+        fail("today-core: link onleesbaar bij %d van de %d bronnen (vorm: link:id=>\"/chief\"+id+\"/\")" % (len(sources) - len(links), len(sources)))
+    out = set()
+    for src, expr in zip(sources, links):
+        for it in src["items"]:
+            url = "".join(it[0] if p == "id" else p.strip('"') for p in re.findall(r'"[^"]*"|id', expr))
+            m = re.match(r"/chief[a-z0-9]+/", url)
+            if not m:
+                fail("today-core: bron %s: link %r begint niet met /chief…/" % (src["id"], url))
+            out.add(m.group(0))
+    return out
+
+
 # ---------------------------------------------------------------------- thumbs (2026-12-05)
 _THUMBS = None
 _ROW_THUMBS = None
@@ -1063,6 +1208,8 @@ def thumb_problems(key, text, daily=False):
         p.append("verboden element (text/script/style/image/use/a …)")
     if re.search(r"https?://|href|\bid=|url\(|@import|<!--|\bon[a-z]+=", body, re.I):
         p.append("externe URL/href/id/url()/commentaar/event-handler")
+    if re.search(r"\bclass\s*=", body):
+        p.append("class-attribuut (klassen maakt share_styles in build.py)")
     if daily:
         if re.search(r"\bstyle\s*=", body):
             p.append("style-attribuut (chiefletters-vorm: enkel fill/stroke=\"var(--chief-…)\")")
@@ -1085,7 +1232,8 @@ def item_thumbs(sources):
 
 def used_thumbs(apps, groups, sources):
     """Gebruikte sleutels op de hub in vaste volgorde (sorted): groepen, Today-rijen, mozaïek, kaarten."""
-    return sorted({g["thumb"] for g in groups} | item_thumbs(sources) | set(HERO_MOSAIC) | {a["thumb"] for a in apps if a.get("thumb")})
+    return sorted({g["thumb"] for g in groups} | item_thumbs(sources) | set(HERO_MOSAIC)
+                  | {a["thumb"] for a in apps if a.get("thumb") and in_rails(a)})
 
 
 def render_thumbs(apps, nl, indent):
@@ -1099,14 +1247,30 @@ def render_today_thumbs(nl, indent):
     return render_sprite(sorted(item_thumbs(parse_core()[1])), nl, indent)
 
 
+def share_styles(bodies):
+    """[2026-12-20, fase 2] Slankere sprite: elke style="…" die in de sprite ≥ 2 keer voorkomt → klasse ts<n> met één CSS-regel.
+    Zelfde declaraties, zelfde beeld; de bronnen in src/thumbs/ blijven ongewijzigd. → (bodies, css)"""
+    seen = {}
+    for b in bodies:
+        for st in re.findall(r' style="([^"]*)"', b):
+            seen[st] = seen.get(st, 0) + 1
+    names = {st: "ts%d" % i for i, st in enumerate(sorted((x for x in seen if seen[x] > 1), key=lambda x: (-seen[x], x)))}
+    out = [re.sub(r' style="([^"]*)"', lambda m: ' class="%s"' % names[m.group(1)] if m.group(1) in names else m.group(0), b)
+           for b in bodies]
+    return out, "".join(".%s{%s}" % (n, st) for st, n in names.items())
+
+
 def render_sprite(keys, nl, indent):
     """Eén verborgen sprite met een <symbol> per gebruikte thumb (enkel deze pagina; ≤ THUMBS_TOTAL_MAX)."""
     thumbs = load_row_thumbs()
     missing = [k for k in keys if k not in thumbs]
     if missing:
         fail("thumbs ontbreken: %s" % ", ".join(missing))
+    bodies, css = share_styles([thumbs[k] for k in keys])
     lines = [indent + '<svg class="thumb-sprite" width="0" height="0" aria-hidden="true" focusable="false">']
-    lines += [indent + '  <symbol id="th-%s" viewBox="%s">%s</symbol>' % (k, THUMB_VIEWBOX, thumbs[k]) for k in keys]
+    if css:
+        lines.append(indent + "  <style>%s</style>" % css)
+    lines += [indent + '  <symbol id="th-%s" viewBox="%s">%s</symbol>' % (k, THUMB_VIEWBOX, b) for k, b in zip(keys, bodies)]
     lines.append(indent + "</svg>")
     out = nl.join(lines)
     if len(out.encode("utf-8")) > THUMBS_TOTAL_MAX:
@@ -2083,7 +2247,7 @@ def build_index(src, groups, logs, origin=None, lang="en"):
     check_texts()                                                    # [2026-12-05] NL-teksten compleet, anders exit 2
     check_links()                                                    # [2026-12-15] FOLLOW + ALSO_EXTERNAL geldig, anders exit 2
     parse_core()                                                     # [2026-12-05] groepen geldig, anders exit 2
-    out = replace_block(src, "LANGBOOT", lambda n, i: render_langboot(n, i, lang), nl)
+    out = replace_block(src, "LANGBOOT", lambda n, i: render_langboot(n, i, lang, [sec["id"] for sec, _g in grid_groups(groups)]), nl)
     out = replace_block(out, "HEAD", lambda n, i: render_head(n, i, lang), nl)
     out = replace_block(out, "THUMBS", lambda n, i: render_thumbs(apps, n, i), nl)
     out = replace_block(out, "HEADER", lambda n, i: render_header(n, i, lang), nl)

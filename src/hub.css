@@ -123,14 +123,49 @@
   .pill-sep, .pill-short { color: var(--chief-muted); font-weight: normal; white-space: pre; }
   .continue .pill-link { border-color: var(--chief-accent); }
 
-  /* spelsecties (kaartgrid uit apps.json) */
+  /* spelsecties (2026-12-20, fase 2). Eén kaart in de HTML, twee vormen: met JS (html.js, gezet vóór de eerste render) is elke
+     sectie een rail met compacte kaarten; opengeklapt (.grid.is-open) of zonder JS = raster met de volle kaarten. */
   main { flex: 1; padding-bottom: var(--chief-space-7); }
-  .games { margin-top: var(--chief-space-7); scroll-margin-top: var(--chief-space-4); }
-  .apps-section + .apps-section { margin-top: var(--chief-space-7); }
-  .grid { display: grid; grid-template-columns: 1fr; gap: var(--chief-space-3); list-style: none; margin: 0; padding: 0; }
-  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); gap: var(--chief-space-4); } }
+  .games { --gut: max(16px, env(safe-area-inset-left, 0px)); margin-top: var(--chief-space-7); scroll-margin-top: var(--chief-space-4); }
+  .apps-section { margin-top: var(--chief-space-6); scroll-margin-top: var(--chief-space-4); }
+
+  /* filterchips: hub.js zet <html data-filter>; tags per kaart en per sectie komen uit build.py (TAGS, één regel per tag) */
+  html:not(.js) .filters, html:not(.js) .rail-ctl { display: none; }
+  .filters { display: flex; gap: var(--chief-space-2); margin: 0 calc(-1 * var(--gut)); padding: 2px var(--gut); overflow-x: auto; scrollbar-width: none; }
+  .filters::-webkit-scrollbar, .js .grid:not(.is-open)::-webkit-scrollbar { display: none; }
+  .filter-chip { flex: none; min-width: var(--chief-tap); min-height: var(--chief-tap); margin: 0; padding: 0 var(--chief-space-4);
+    border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill); background: var(--chief-surface); color: var(--chief-text);
+    font-family: inherit; font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+  .filter-chip:hover { border-color: var(--chief-accent); }
+  .filter-chip[aria-pressed="true"] { border-color: var(--chief-accent); background: var(--chief-accent); color: var(--chief-accent-ink); }
+  .filter-chip:focus-visible { outline: 2px solid var(--chief-text); outline-offset: -4px; }
+  .filter-chip[aria-pressed="true"]:focus-visible { outline-color: var(--chief-accent-ink); }
+  [data-filter="daily"] [data-tags]:not([data-tags~="daily"]),
+  [data-filter="quick"] [data-tags]:not([data-tags~="quick"]),
+  [data-filter="bots"] [data-tags]:not([data-tags~="bots"]),
+  [data-filter="together"] [data-tags]:not([data-tags~="together"]) { display: none; }
+
+  .rail-head { display: flex; align-items: center; justify-content: space-between; gap: var(--chief-space-3); min-height: var(--chief-tap);
+    margin: 0 0 var(--chief-space-1); }
+  .rail-head .section-title { margin: 0; }
+  .rail-ctl { display: flex; flex: none; align-items: center; gap: var(--chief-space-1); }
+  .rail-btn, .rail-all { display: inline-flex; align-items: center; justify-content: center; min-width: var(--chief-tap); min-height: var(--chief-tap);
+    margin: 0; border: 0; border-radius: var(--chief-radius-pill); background: none; font-family: inherit; font-weight: var(--chief-fw-bold);
+    cursor: pointer; touch-action: manipulation; }
+  .rail-btn { display: none; color: var(--chief-text); font-size: var(--chief-fs-xl); line-height: 1; }
+  @media (hover: hover) and (pointer: fine) { .rail-btn { display: inline-flex; } }
+  .rail-btn[aria-disabled="true"] { color: var(--chief-border-strong); cursor: default; }
+  .rail-all { gap: var(--chief-space-1); padding: 0 var(--chief-space-2); color: var(--chief-accent); font-size: var(--chief-fs-sm); }
+  .rail-arrow { display: inline-block; transition: transform .15s ease; }
+  .rail-all[aria-expanded="true"] .rail-arrow { transform: rotate(90deg); }
+  .rail-btn:not([aria-disabled="true"]):hover, .rail-all:hover { background: var(--chief-surface); }
+  .rail-btn:focus-visible, .rail-all:focus-visible { outline: 2px solid var(--chief-accent); outline-offset: -2px; }
+
+  /* volle kaart (raster) */
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--chief-space-3); list-style: none; margin: 0; padding: 0; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--chief-space-4); } }
   .card {
-    display: flex; flex-direction: column; height: 100%; padding: var(--chief-space-5);
+    display: flex; flex-direction: column; height: 100%; min-height: var(--chief-tap); padding: var(--chief-space-5);
     background: var(--chief-surface); border: 1px solid var(--chief-border); border-radius: var(--chief-radius);
     text-decoration: none; transition: border-color .15s ease, background .15s ease, transform .15s ease;
   }
@@ -141,11 +176,34 @@
   .tag { flex: none; padding: 3px 9px; border-radius: var(--chief-radius-pill); color: var(--chief-accent); background: var(--chief-accent-dim);
     font-size: var(--chief-fs-xs); font-weight: var(--chief-fw-bold); letter-spacing: .06em; text-transform: uppercase; }
   .card p { margin: var(--chief-space-2) 0 var(--chief-space-3); color: var(--chief-muted); }
-  .points { list-style: none; margin: 0 0 var(--chief-space-4); padding: 0; font-size: var(--chief-fs-sm); color: var(--chief-text); }
+  .card .card-short { display: none; }
+  .points { list-style: none; margin: 0; padding: 0; font-size: var(--chief-fs-sm); color: var(--chief-text); }
   .points li { position: relative; padding-left: 16px; margin: 4px 0; }
   .points li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--chief-accent); }
-  .host { margin-top: auto; font-size: var(--chief-fs-sm); color: var(--chief-muted); font-family: var(--chief-font-mono); word-break: break-all; }
-  .host::after { content: " →"; color: var(--chief-accent); }
+  .card-cta { margin-top: auto; padding-top: var(--chief-space-3); color: var(--chief-accent); font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
+  .card-cta::after { content: " →"; }
+
+  /* rail: compacte kaart; gsm ±2,3 kaarten in beeld tot tegen de schermrand, vanaf 900 px precies vier */
+  .js .grid:not(.is-open) { display: flex; gap: var(--chief-space-2); margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut); overflow-x: auto;
+    overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gut); scrollbar-width: none; }
+  .js .grid:not(.is-open) > .card-item { flex: 0 0 max(40vw, 148px); min-width: 0; scroll-snap-align: start; }
+  @media (min-width: 640px) {
+    .js .grid:not(.is-open) { gap: var(--chief-space-3); }
+    .js .grid:not(.is-open) > .card-item { flex-basis: 200px; }
+  }
+  @media (min-width: 900px) {
+    .filters, .js .grid:not(.is-open) { margin: 0; padding-left: 0; padding-right: 0; scroll-padding: 0; }
+    .js .grid:not(.is-open) > .card-item { flex-basis: calc((100% - 3 * var(--chief-space-3)) / 4); }
+  }
+  .js .grid:not(.is-open) .card { padding: var(--chief-space-2); transform: none; }
+  .js .grid:not(.is-open) .card:focus-visible { outline-offset: -2px; }
+  .js .grid:not(.is-open) .card-thumb { width: 100%; height: auto; aspect-ratio: 3 / 2; margin: 0 0 var(--chief-space-2); }
+  .js .grid:not(.is-open) .card-top { flex-direction: column; align-items: flex-start; gap: var(--chief-space-1); padding: 0 var(--chief-space-1); }
+  .js .grid:not(.is-open) .card h3 { max-width: 100%; font-size: var(--chief-fs-md); line-height: var(--chief-lh-tight); overflow-wrap: anywhere; }
+  .js .grid:not(.is-open) .tag { max-width: 100%; padding: 2px 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .03em; }
+  .js .grid:not(.is-open) .card-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    margin: var(--chief-space-1) 0 var(--chief-space-1); padding: 0 var(--chief-space-1); font-size: var(--chief-fs-sm); line-height: 1.3; }
+  .js .grid:not(.is-open) .card-desc, .js .grid:not(.is-open) .points, .js .grid:not(.is-open) .card-cta { display: none; }
 
   /* Latest updates (build.py uit de changelogs van elk spel) */
   .latest { margin-top: var(--chief-space-7); }
@@ -172,4 +230,4 @@
   .why p { margin: 0; max-width: 46em; }
   .why p + p { margin-top: var(--chief-space-3); }
 
-  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .card, .rail-arrow { transition: none; } .card:hover { transform: none; } }

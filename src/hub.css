@@ -29,6 +29,10 @@
   /* EN|NL (NL-hub 2026-12-05): twee links, elke taal zijn eigen URL (/ en /nl/); stijl zoals .chief-lang (legal.css) */
   .top-in { flex-wrap: wrap; }
   .top-right { display: flex; align-items: center; gap: var(--chief-space-2); min-width: 0; }
+  .hub-me { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: var(--chief-tap); min-height: var(--chief-tap);
+            border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill); text-decoration: none; font-size: var(--chief-fs-md); }
+  .hub-me[hidden] { display: none; }
+  .hub-me:focus-visible { outline: 2px solid var(--chief-text); outline-offset: 2px; }
   .hub-lang { display: inline-flex; flex: none; border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill); overflow: hidden; }
   .hub-lang a { display: inline-flex; align-items: center; justify-content: center; min-width: var(--chief-tap); min-height: var(--chief-tap);
     padding: 0 var(--chief-space-2); color: var(--chief-muted); text-decoration: none; touch-action: manipulation;

@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>Privacy — chiefke.com</title>
-<meta name="description" content="How chiefke.com handles your data: no accounts, no ads, no analytics, no tracking. Only what the games need to work.">
+<meta name="description" content="How chiefke.com handles your data: no account needed, no ads, no analytics, no tracking. Only what the games need to work.">
 <link rel="canonical" href="https://www.chiefke.com/privacy/">
 <link rel="alternate" hreflang="en" href="https://www.chiefke.com/privacy/">
 <link rel="alternate" hreflang="nl" href="https://www.chiefke.com/nl/privacy/">
@@ -19,7 +19,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.chiefke.com/privacy/">
 <meta property="og:title" content="Privacy statement">
-<meta property="og:description" content="How chiefke.com handles your data: no accounts, no ads, no analytics, no tracking. Only what the games need to work.">
+<meta property="og:description" content="How chiefke.com handles your data: no account needed, no ads, no analytics, no tracking. Only what the games need to work.">
 <meta property="og:site_name" content="chiefke">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://www.chiefke.com/assets/og/chiefke.png?v=eb71b847e5">
@@ -28,7 +28,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@ChiefXBelgium">
 <meta name="twitter:title" content="Privacy statement">
-<meta name="twitter:description" content="How chiefke.com handles your data: no accounts, no ads, no analytics, no tracking. Only what the games need to work.">
+<meta name="twitter:description" content="How chiefke.com handles your data: no account needed, no ads, no analytics, no tracking. Only what the games need to work.">
 <meta name="twitter:image" content="https://www.chiefke.com/assets/og/chiefke.png?v=eb71b847e5">
 <link rel="stylesheet" href="../assets/brand/chief-tokens.css">
 <link rel="stylesheet" href="../assets/brand/chief-gamebar.css">
@@ -46,8 +46,8 @@
 
 <main class="legal">
 <h1>Privacy statement</h1>
-<p class="legal-updated"><time datetime="2026-12-20">Last updated: 20 December 2026</time></p>
-<p class="legal-lead">chiefke.com is a set of free browser games and tools. No accounts, no ads, no analytics, no tracking.
+<p class="legal-updated"><time datetime="2026-12-21">Last updated: 21 December 2026</time></p>
+<p class="legal-lead">chiefke.com is a set of free browser games and tools. No account needed, no ads, no analytics, no tracking.
 We only process what the games need to work, and we never sell or share it.</p>
 
 <nav class="legal-toc" aria-label="On this page">
@@ -67,23 +67,27 @@ The hosting logs and our own security logs are kept for about 14 days. From them
 the working copy with IP addresses on our own computer is deleted after 7 days. The log of slow requests contains no IP
 address and no full address, only the route, the duration and the status (14 days).</p>
 
-<h3>Family features (only if you ask for them)</h3>
-<p>Most games work as a guest without anything stored about you. Some games have family features for people who know our
-private family code: profiles, stats, rooms and progress. If you enter that code, we store on our server the profile name and
-avatar you choose, your scores and stats, and the games and rooms you play in. We keep this as long as the profile exists;
-ask us and we delete it. The code itself is never stored in a cookie.</p>
-<p>Shared family profile: we are replacing the separate profile per game with one profile for all games, only on devices that
-entered the family code. For it we store on our server: the name and emoji you choose, that the profile belongs to the family
-group, which game profiles belong to it, a hash of the random key in the <code>chiefke_id</code> cookie with the day (not the time)
-that device was last used, and a hash of your recovery code. We show the recovery code once and cannot look it up. No IP address and no
-browser type are stored with a profile or device; against guessing we count attempts with a pseudonymous hash of the IP address for
-at most an hour. A device that is not used for 400 days is forgotten. You can delete the profile yourself on the profile screen ("This
-device", "Delete profile"): name, emoji, recovery code, group and devices are gone at once and only a number without a name stays. Scores
-and the profile name inside a single game stay there until you ask us to delete them.</p>
+<h3>Profiles (optional)</h3>
+<p>Every game works as a guest without anything stored about you, and that stays so. If you like, you can make a free
+profile: one profile for all games on chiefke.com, with a name and an emoji. No e-mail address, no password. A nickname is
+enough — children and teenagers don't need their real name. For a profile we store on our server: the name and emoji you
+choose, the groups it belongs to (for now only the family group), which game profiles belong to it, your scores, stats,
+saved games and daily-puzzle history inside the games, a hash of the random key in the <code>chiefke_id</code> cookie with
+the day (not the time) that device was last used, and a hash of your recovery code. We show the recovery code once and cannot
+look it up: with it you get your profile back on another device or after clearing your browser. No e-mail address, no IP
+address and no browser type are stored with a profile or device, and nothing is tracked; against guessing and spam we count
+attempts with a pseudonymous hash of the IP address for at most an hour.</p>
+<p>Retention and deleting: a profile that is not used for 24 months is deleted automatically, and a device that is not used
+for 400 days is forgotten. You can delete your profile yourself at any time on the profile screen ("Delete profile"): name,
+emoji, recovery code, groups and devices are gone at once, on every device. Your scores stay in the games, but anonymous
+(under the neutral name "Verwijderd", Dutch for "deleted"), so the results of the other players stay correct.</p>
+<p>Family: some features are only for our family (family rooms, the family ranking and the stats of other family members).
+They need our private invite code. Entering it on the profile screen makes your profile a member of the family group and
+puts a signed marker in the <code>chiefke_family</code> cookie; the code itself is never stored in a cookie.</p>
 <p>Guest games: the result of a finished guest game stays claimable for 15 minutes, then it is deleted. The summary of a
 finished game or room stays available to its players for 7 days. Daily-puzzle progress of a guest that has not changed for
 400 days is deleted.</p>
-<p>Online rooms without the family code: we store the nickname you type and a hash of the random seat key that your browser
+<p>Online rooms as a guest: we store the nickname you type and a hash of the random seat key that your browser
 keeps, so only you can take your seat back. In ChiefYatzy a waiting room disappears after 60 minutes and a game after 2 hours
 without a move; only the summary of a game that the host ended stays, for 7 days. ChiefWords is often played slowly, so an
 online game there (the names, the board and the moves) is kept until 7 days after the last move; a waiting room disappears
@@ -91,10 +95,10 @@ after 60 minutes and a finished game after 24 hours. If the host ends the game, 
 
 <h3>"Report a problem" and error reports</h3>
 <p>If you use "Report a problem", we store your text, the game and screen you were on (game, screen, language, screen size,
-app version, page address), your browser type, a pseudonymous hash of your IP address (to stop spam) and, only in a family
-session, your profile name. If a game hits an error in your browser, it sends a short technical error report (error message,
+app version, page address), your browser type, a pseudonymous hash of your IP address (to stop spam) and, only with a
+profile, your profile name. If a game hits an error in your browser, it sends a short technical error report (error message,
 file and line, the same context). Reports are kept 180 days, error reports 30 days. Counters against spam with a hashed IP
-address are deleted after 1 hour (24 hours in the logic puzzles). Never sent: the family code, room links, tokens, cookies or
+address are deleted after 1 hour (24 hours in the logic puzzles). Never sent: the invite code, room links, tokens, cookies or
 hidden game state.</p>
 
 <h3>Email</h3>
@@ -114,9 +118,9 @@ there is no cookie banner. Cookies are first-party, HttpOnly where possible, Sam
 <table>
   <thead><tr><th scope="col">Name</th><th scope="col">Purpose</th><th scope="col">Duration</th></tr></thead>
   <tbody>
-    <tr><td><code>chiefke_family</code></td><td>Remembers that this device entered the family code (a signed marker, never the code)</td><td>400 days</td></tr>
-    <tr><td><code>chiefke_id</code></td><td>Remembers which shared family profiles this device uses (a random key; only once you pick a shared profile)</td><td>400 days, renewed when used</td></tr>
-    <tr><td><code>chief&lt;game&gt;_fam</code>, <code>chief&lt;game&gt;_prof</code></td><td>Family device and chosen family profile in a game</td><td>400 days, renewed when used</td></tr>
+    <tr><td><code>chiefke_family</code></td><td>Remembers that this device entered the invite code (a signed marker, never the code)</td><td>400 days</td></tr>
+    <tr><td><code>chiefke_id</code></td><td>Remembers which profiles this device uses (a random key; only once you make or pick a profile)</td><td>400 days, renewed when used</td></tr>
+    <tr><td><code>chief&lt;game&gt;_fam</code>, <code>chief&lt;game&gt;_prof</code></td><td>Profile device and chosen profile in a game</td><td>400 days, renewed when used</td></tr>
     <tr><td><code>chief&lt;game&gt;</code>, <code>chief&lt;game&gt;_session</code></td><td>Technical game session: your guest seat, a just-finished guest game, the family session</td><td>Until you close the browser (family session in ChiefJINX: 400 days)</td></tr>
     <tr><td><code>chiefcount_session</code></td><td>ChiefCount practice session</td><td>Until you close the browser</td></tr>
     <tr><td><code>chiefmix_lang</code>, <code>chiefdca_lang</code></td><td>Language you picked in ChiefMix or ChiefDCA</td><td>1 year</td></tr>

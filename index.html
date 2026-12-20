@@ -490,6 +490,10 @@
   .top-nav a:hover, .top-nav a:focus-visible { color: var(--chief-text); background: var(--chief-surface); }
   .top-in { flex-wrap: wrap; }
   .top-right { display: flex; align-items: center; gap: var(--chief-space-2); min-width: 0; }
+  .hub-me { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: var(--chief-tap); min-height: var(--chief-tap);
+            border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill); text-decoration: none; font-size: var(--chief-fs-md); }
+  .hub-me[hidden] { display: none; }
+  .hub-me:focus-visible { outline: 2px solid var(--chief-text); outline-offset: 2px; }
   .hub-lang { display: inline-flex; flex: none; border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill); overflow: hidden; }
   .hub-lang a { display: inline-flex; align-items: center; justify-content: center; min-width: var(--chief-tap); min-height: var(--chief-tap);
     padding: 0 var(--chief-space-2); color: var(--chief-muted); text-decoration: none; touch-action: manipulation;
@@ -733,6 +737,7 @@
     <a class="wordmark" href="/">chief<span>ke</span></a>
     <div class="top-right">
       <nav class="top-nav" aria-label="Hub"><a href="#today">Today</a><a href="#games">All games</a></nav>
+      <a class="hub-me" id="hub-me" hidden aria-label="Profile" title="Profile">👤</a>
       <nav class="hub-lang" aria-label="Language"><a href="/" hreflang="en" lang="en" data-lang="en" aria-current="page">EN</a><a href="/nl/" hreflang="nl" lang="nl" data-lang="nl">NL</a></nav>
     </div>
   </div>
@@ -743,7 +748,7 @@
   <!-- FRONT:START -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-text">
-      <h1 id="hero-title"><span class="hero-l1">Free browser games.</span> <span class="hero-l2">No sign-up. No tracking.</span></h1>
+      <h1 id="hero-title"><span class="hero-l1">Free browser games.</span> <span class="hero-l2">No account needed. No tracking.</span></h1>
       <p class="hero-lead">Logic puzzles, card games, word games and dice. Tap and play on phone, tablet or desktop.</p>
       <div class="hero-actions">
         <a class="btn-play" id="play-now" href="/chiefbits/?start=1"><svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg><span>Play now</span></a>
@@ -990,7 +995,7 @@
     <h2 id="why-title">Why these exist</h2>
     <p>Everyone I know — me included — was going mad from the ads. Pop-ups, banners, "watch this video to continue", "create an account first". Just to roll some dice or play a game of cards.</p>
     <p>So I built my own. Some started as games for my daughter, some as tools I needed myself. I put them online because sooner or later everybody runs into ad rage, so you might as well use them too.</p>
-    <p>No ads. No signup. No trackers. Only the data needed to make things work — there's nothing here worth harvesting anyway. Free, and they stay free. That's the whole business model.</p>
+    <p>No ads. No required account. No trackers. Only the data needed to make things work — there's nothing here worth harvesting anyway. Free, and they stay free. That's the whole business model.</p>
   </section>
   <!-- WHY:END -->
 </main>
@@ -1007,7 +1012,7 @@
 <!-- CHIEF-FOOTER:END -->
 
 <!-- HUBDATA:START -->
-<script type="application/json" id="hub-data">{"continue": [{"key": "chiefwords.game", "name": "ChiefWords", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefwords/"}, {"key": "chiefpairs.game", "name": "ChiefPairs", "pattern": "^[a-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefpairs/"}, {"key": "chieframi.game", "name": "ChiefRami", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefke.com/chieframi/"}, {"key": "chiefmahjong.game", "name": "ChiefMahjong", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefmahjong/"}, {"key": "chiefsolitaire.game", "name": "ChiefSolitaire", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefsolitaire/"}, {"key": "chiefhearts.game", "name": "ChiefHearts", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefhearts/"}, {"key": "chiefkingen.game", "name": "ChiefKingen", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefkingen/?lang=en"}, {"key": "chiefyatzy.game", "name": "ChiefYatzy", "pattern": "^[a-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefyatzy/"}], "continue_max": 3, "play_now": [{"name": "ChiefBits", "url": "/chiefbits/?start=1"}, {"name": "ChiefStars", "url": "/chiefstars/?start=1"}, {"name": "ChiefSix", "url": "/chiefsix/?start=1"}, {"name": "ChiefCode", "url": "/chiefcode/?start=1"}, {"name": "ChiefDaily", "url": "/chiefdaily/guess/"}, {"name": "ChiefPairs", "url": "/chiefpairs/?start=1"}, {"name": "ChiefMahjong", "url": "/chiefmahjong/?start=1"}, {"name": "ChiefSolitaire", "url": "/chiefsolitaire/?start=1"}, {"name": "ChiefKingen", "url": "/chiefkingen/?start=1&lang=en"}], "t": {"continue_label": "Game in progress", "continue_title": "Continue", "today_all_done": "Done ✓", "today_done": "Done", "today_open": "Open Today →", "today_play": "Play", "today_pts": "{n} pts", "today_row_done": "✓ {x}", "today_soon": "Soon", "today_streak": "{n}-day streak", "today_streak1": "{n}-day streak", "today_sum": "{n} of {m} done", "today_title": "Today's puzzles"}, "timeout": 2500}</script>
+<script type="application/json" id="hub-data">{"continue": [{"key": "chiefwords.game", "name": "ChiefWords", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefwords/"}, {"key": "chiefpairs.game", "name": "ChiefPairs", "pattern": "^[a-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefpairs/"}, {"key": "chieframi.game", "name": "ChiefRami", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefke.com/chieframi/"}, {"key": "chiefmahjong.game", "name": "ChiefMahjong", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefmahjong/"}, {"key": "chiefsolitaire.game", "name": "ChiefSolitaire", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefsolitaire/"}, {"key": "chiefhearts.game", "name": "ChiefHearts", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefhearts/"}, {"key": "chiefkingen.game", "name": "ChiefKingen", "pattern": "^[A-Za-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefkingen/?lang=en"}, {"key": "chiefyatzy.game", "name": "ChiefYatzy", "pattern": "^[a-z0-9]{6,32}$", "url": "https://www.chiefke.com/chiefyatzy/"}], "continue_max": 3, "play_now": [{"name": "ChiefBits", "url": "/chiefbits/?start=1"}, {"name": "ChiefStars", "url": "/chiefstars/?start=1"}, {"name": "ChiefSix", "url": "/chiefsix/?start=1"}, {"name": "ChiefCode", "url": "/chiefcode/?start=1"}, {"name": "ChiefDaily", "url": "/chiefdaily/guess/"}, {"name": "ChiefPairs", "url": "/chiefpairs/?start=1"}, {"name": "ChiefMahjong", "url": "/chiefmahjong/?start=1"}, {"name": "ChiefSolitaire", "url": "/chiefsolitaire/?start=1"}, {"name": "ChiefKingen", "url": "/chiefkingen/?start=1&lang=en"}], "status": "/chiefke/api/status", "t": {"continue_label": "Game in progress", "continue_title": "Continue", "today_all_done": "Done ✓", "today_done": "Done", "today_open": "Open Today →", "today_play": "Play", "today_pts": "{n} pts", "today_row_done": "✓ {x}", "today_soon": "Soon", "today_streak": "{n}-day streak", "today_streak1": "{n}-day streak", "today_sum": "{n} of {m} done", "today_title": "Today's puzzles"}, "timeout": 2500}</script>
 <!-- HUBDATA:END -->
 <!-- TODAYCORE:START -->
 <script>
@@ -1282,7 +1287,19 @@ function loadToday(){
 window.addEventListener("pageshow",e=>{if(e.persisted){paintContinue();loadToday()}});
 window.ChiefHub={state:()=>({ms:S.ms,loaded:Object.keys(S.data),open:S.open,playNow:pick,continue:running().map(c=>c.name)}),loadToday,paintContinue};
 
-buildToday();paintToday();paintContinue();loadToday();
+function profileButton(){
+  const a=$("hub-me");
+  if(!a||!window.fetch||typeof D.status!=="string"||D.status.charAt(0)!=="/"||D.status.charAt(1)==="/")return;
+  fetch(D.status,{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
+    if(!d||d.mode!=="on"||typeof d.page!=="string"||d.page.charAt(0)!=="/"||d.page.charAt(1)==="/")return;
+    a.href=d.page+"?return="+encodeURIComponent(location.pathname);
+    if(d.profile&&d.profile.emoji)a.textContent=d.profile.emoji;
+    if(d.profile&&d.profile.name){a.setAttribute("aria-label",d.profile.name);a.title=d.profile.name}
+    a.hidden=false;
+  }).catch(()=>{});
+}
+
+buildToday();paintToday();paintContinue();loadToday();profileButton();
 })();
 </script>
 <!-- HUBJS:END -->

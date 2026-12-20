@@ -260,7 +260,7 @@ HUB_TEXT = {
     "nav_today": "Today",
     "nav_games": "All games",
     "hero_line1": "Free browser games.",
-    "hero_line2": "No sign-up. No tracking.",
+    "hero_line2": "No account needed. No tracking.",
     "hero_lead": "Logic puzzles, card games, word games and dice. Tap and play on phone, tablet or desktop.",
     "hero_play": "Play now",
     "hero_today": "Today's puzzles",
@@ -296,12 +296,13 @@ HUB_TEXT = {
     "follow_youtube_short": "How-to and puzzle videos",
     "follow_tiktok_short": "Daily puzzle videos",
     "lang_label": "Language",
+    "me_label": "Profile",
     "why_title": "Why these exist",          # [2026-12-05, NL-hub] was statische tekst in index.html
     "why_p1": "Everyone I know — me included — was going mad from the ads. Pop-ups, banners, \"watch this video to continue\", "
               "\"create an account first\". Just to roll some dice or play a game of cards.",
     "why_p2": "So I built my own. Some started as games for my daughter, some as tools I needed myself. I put them online because "
               "sooner or later everybody runs into ad rage, so you might as well use them too.",
-    "why_p3": "No ads. No signup. No trackers. Only the data needed to make things work — there's nothing here worth harvesting "
+    "why_p3": "No ads. No required account. No trackers. Only the data needed to make things work — there's nothing here worth harvesting "
               "anyway. Free, and they stay free. That's the whole business model.",
 }
 # [2026-12-05, NL-hub /nl/] NL-tegenhangers = de enige NL-bron voor de UI-teksten van de voordeur; zelfde sleutels als HUB_TEXT
@@ -311,7 +312,7 @@ HUB_TEXT_NL = {
     "nav_today": "Vandaag",
     "nav_games": "Alle spellen",
     "hero_line1": "Gratis browserspellen.",
-    "hero_line2": "Geen registratie. Geen tracking.",
+    "hero_line2": "Geen account nodig. Geen tracking.",
     "hero_lead": "Logicapuzzels, kaartspellen, woordspellen en dobbelstenen. Tik en speel op je gsm, tablet of computer.",
     "hero_play": "Speel nu",
     "hero_today": "Puzzels van vandaag",
@@ -347,12 +348,13 @@ HUB_TEXT_NL = {
     "follow_youtube_short": "Uitleg- en puzzelvideo's",
     "follow_tiktok_short": "Dagpuzzels in video's",
     "lang_label": "Taal",
+    "me_label": "Profiel",
     "why_title": "Waarom deze spellen bestaan",
     "why_p1": "Iedereen die ik ken, ikzelf incluis, werd gek van de advertenties. Pop-ups, banners, \"bekijk deze video om verder "
               "te gaan\", \"maak eerst een account aan\". Gewoon om wat dobbelstenen te gooien of een spelletje kaart te spelen.",
     "why_p2": "Dus maakte ik ze zelf. Sommige begonnen als spelletjes voor mijn dochter, andere als tools die ik zelf nodig had. "
               "Ik zette ze online, want vroeg of laat krijgt iedereen er genoeg van, dus gebruik ze gerust ook.",
-    "why_p3": "Geen advertenties. Geen registratie. Geen trackers. Enkel de gegevens die nodig zijn om alles te laten werken — "
+    "why_p3": "Geen advertenties. Geen verplicht account. Geen trackers. Enkel de gegevens die nodig zijn om alles te laten werken — "
               "er valt hier toch niets te rapen. Gratis, en dat blijft zo. Dat is het hele verdienmodel.",
 }
 HUB_TEXTS = {"en": HUB_TEXT, "nl": HUB_TEXT_NL}
@@ -879,6 +881,10 @@ def render_header(nl, indent, lang="en"):
         indent + '    <div class="top-right">',
         indent + '      <nav class="top-nav" aria-label="%s"><a href="#today">%s</a><a href="#games">%s</a></nav>'
         % (html.escape(HUB_TEXTS[lang]["nav_label"]), T("nav_today", lang), T("nav_games", lang)),
+        # [profielen ronde 3] 👤 naar het gedeelde profielscherm: verborgen; hub.js toont hem enkel als /chiefke/api/status
+        # stand "on" meldt (href = de pagina uit dat antwoord + ?return=). Zonder JS, lokaal of in family/off: nooit zichtbaar.
+        indent + '      <a class="hub-me" id="hub-me" hidden aria-label="%s" title="%s">👤</a>'
+        % (html.escape(HUB_TEXTS[lang]["me_label"]), html.escape(HUB_TEXTS[lang]["me_label"])),
         indent + "      " + render_lang_toggle(lang),
         indent + "    </div>",
         indent + "  </div>",
@@ -1044,7 +1050,7 @@ def site_url(url, origin):
 def hub_data(apps, origin=None, lang="en"):
     """Inline JSON voor de hub-JS: play_now, Continue-whitelist (key + regex, nooit een waarde), teksten, time-out.
     [2026-12-05, NL-hub] /nl/: URL's via lang_url (NL-adres of lang=nl), teksten uit HUB_TEXT_NL; de taal van de pagina = <html lang>."""
-    return {
+    out = {
         "play_now": [{"name": n, "url": lang_url(p, lang)} for n, p in play_now_list(apps)],
         "continue": [{"name": a["name"], "url": lang_url(site_url(a["url"], origin), lang), "key": a["continue_key"],
                       "pattern": a["continue_pattern"]}
@@ -1053,6 +1059,28 @@ def hub_data(apps, origin=None, lang="en"):
         "timeout": HUB_TODAY_TIMEOUT_MS,
         "t": {k: v for k, v in HUB_TEXTS[lang].items() if k.startswith(("today_", "continue_"))},
     }
+    status = dispatcher_status_path()         # [profielen ronde 3] 👤 enkel in stand "on" (hub.js profileButton)
+    if status:
+        out["status"] = status
+    return out
+
+
+def dispatcher_status_path():
+    """[profielen ronde 3] Statuspad van de dispatcher (dispatcher_prefix uit de mountmap, enige bron) voor de 👤 in de kop.
+    Geen mountmap naast de hub (een kopie van build.py in een testsandbox) = geen pad: de 👤 blijft dan altijd verborgen;
+    test_chiefhub_profile_button.py eist het pad in de echte index.html. Mountmap zonder geldige prefix = exit 2."""
+    base = os.environ.get("CHIEF_HUB_CHANGELOG_BASE")   # tests op een kopie: de echte hub → de echte mountmap (read-only)
+    path = os.path.join(base, "..", "21_CHIEFKE", "chiefke", "mounts.json") if base else DEFAULT_URLMAP
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            prefix = json.load(f)["dispatcher_prefix"]
+    except (OSError, ValueError, KeyError) as exc:
+        fail("mountmap %s: dispatcher_prefix ontbreekt (%s)" % (path, exc))
+    if not (isinstance(prefix, str) and prefix.startswith("/") and not prefix.startswith("//") and not prefix.endswith("/")):
+        fail("mountmap: ongeldige dispatcher_prefix %r" % (prefix,))
+    return prefix + "/api/status"
 
 
 def render_hubdata(apps, origin, nl, indent, lang="en"):
@@ -1708,15 +1736,15 @@ def render_updates_page(cfg, data, footer, lang="en"):
 # zijn URL) die chiefke.lang zetten; ⌂ = de hub in de taal van de pagina ("/" of "/nl/", NL-hub 2026-12-05). Inventaris achter de tekst: 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md.
 LEGAL_SRC = os.path.join(HERE, "src", "legal")
 LEGAL_ORIGIN = "https://www.chiefke.com"
-LEGAL_UPDATED = ("2026-12-20", {"en": "Last updated: 20 December 2026", "nl": "Laatst bijgewerkt: 20 december 2026"})
+LEGAL_UPDATED = ("2026-12-21", {"en": "Last updated: 21 December 2026", "nl": "Laatst bijgewerkt: 21 december 2026"})   # [profielen ronde 3]
 LEGAL_DOCS = ("privacy", "terms")
 LEGAL_LANGS = ("en", "nl")
 LEGAL_META = {   # (h1 + og-titel, <title>, meta description ≤ META_MAX, in de taal van de pagina)
     ("privacy", "en"): ("Privacy statement", "Privacy — chiefke.com",
-                        "How chiefke.com handles your data: no accounts, no ads, no analytics, no tracking. "
+                        "How chiefke.com handles your data: no account needed, no ads, no analytics, no tracking. "
                         "Only what the games need to work."),
     ("privacy", "nl"): ("Privacyverklaring", "Privacy — chiefke.com",
-                        "Hoe chiefke.com met je gegevens omgaat: geen accounts, geen advertenties, geen analytics, "
+                        "Hoe chiefke.com met je gegevens omgaat: geen account nodig, geen advertenties, geen analytics, "
                         "geen tracking. Enkel wat de spellen nodig hebben."),
     ("terms", "en"): ("Terms of use", "Terms — chiefke.com",
                       "The short terms of use for the free games and tools on chiefke.com: free, as is, fair use, Belgian law."),

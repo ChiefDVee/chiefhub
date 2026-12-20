@@ -197,5 +197,19 @@ window.addEventListener("pageshow",e=>{if(e.persisted){paintContinue();loadToday
 /* test/console-hook (headless-check) */
 window.ChiefHub={state:()=>({ms:S.ms,loaded:Object.keys(S.data),open:S.open,playNow:pick,continue:running().map(c=>c.name)}),loadToday,paintContinue};
 
-buildToday();paintToday();paintContinue();loadToday();
+/* ---- 👤 (profielen ronde 3): enkel in stand "on". Eén GET naar de status van de dispatcher (zelfde origin, geen query, niets
+   bewaard); faalt hij of is de stand iets anders, dan blijft de knop verborgen. Emoji van het actieve profiel via textContent. */
+function profileButton(){
+  const a=$("hub-me");
+  if(!a||!window.fetch||typeof D.status!=="string"||D.status.charAt(0)!=="/"||D.status.charAt(1)==="/")return;
+  fetch(D.status,{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
+    if(!d||d.mode!=="on"||typeof d.page!=="string"||d.page.charAt(0)!=="/"||d.page.charAt(1)==="/")return;
+    a.href=d.page+"?return="+encodeURIComponent(location.pathname);
+    if(d.profile&&d.profile.emoji)a.textContent=d.profile.emoji;
+    if(d.profile&&d.profile.name){a.setAttribute("aria-label",d.profile.name);a.title=d.profile.name}
+    a.hidden=false;
+  }).catch(()=>{});
+}
+
+buildToday();paintToday();paintContinue();loadToday();profileButton();
 })();

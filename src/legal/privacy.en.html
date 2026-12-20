@@ -26,6 +26,14 @@ address and no full address, only the route, the duration and the status (14 day
 private family code: profiles, stats, rooms and progress. If you enter that code, we store on our server the profile name and
 avatar you choose, your scores and stats, and the games and rooms you play in. We keep this as long as the profile exists;
 ask us and we delete it. The code itself is never stored in a cookie.</p>
+<p>Shared family profile: we are replacing the separate profile per game with one profile for all games, only on devices that
+entered the family code. For it we store on our server: the name and emoji you choose, that the profile belongs to the family
+group, which game profiles belong to it, a hash of the random key in the <code>chiefke_id</code> cookie with the day (not the time)
+that device was last used, and a hash of your recovery code. We show the recovery code once and cannot look it up. No IP address and no
+browser type are stored with a profile or device; against guessing we count attempts with a pseudonymous hash of the IP address for
+at most an hour. A device that is not used for 400 days is forgotten. You can delete the profile yourself on the profile screen ("This
+device", "Delete profile"): name, emoji, recovery code, group and devices are gone at once and only a number without a name stays. Scores
+and the profile name inside a single game stay there until you ask us to delete them.</p>
 <p>Guest games: the result of a finished guest game stays claimable for 15 minutes, then it is deleted. The summary of a
 finished game or room stays available to its players for 7 days. Daily-puzzle progress of a guest that has not changed for
 400 days is deleted.</p>
@@ -61,6 +69,7 @@ there is no cookie banner. Cookies are first-party, HttpOnly where possible, Sam
   <thead><tr><th scope="col">Name</th><th scope="col">Purpose</th><th scope="col">Duration</th></tr></thead>
   <tbody>
     <tr><td><code>chiefke_family</code></td><td>Remembers that this device entered the family code (a signed marker, never the code)</td><td>400 days</td></tr>
+    <tr><td><code>chiefke_id</code></td><td>Remembers which shared family profiles this device uses (a random key; only once you pick a shared profile)</td><td>400 days, renewed when used</td></tr>
     <tr><td><code>chief&lt;game&gt;_fam</code>, <code>chief&lt;game&gt;_prof</code></td><td>Family device and chosen family profile in a game</td><td>400 days, renewed when used</td></tr>
     <tr><td><code>chief&lt;game&gt;</code>, <code>chief&lt;game&gt;_session</code></td><td>Technical game session: your guest seat, a just-finished guest game, the family session</td><td>Until you close the browser (family session in ChiefJINX: 400 days)</td></tr>
     <tr><td><code>chiefcount_session</code></td><td>ChiefCount practice session</td><td>Until you close the browser</td></tr>

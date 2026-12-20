@@ -25,6 +25,14 @@ logboek van trage verzoeken bevat geen IP-adres en geen volledig adres, enkel de
 wie onze privé-familiecode kent: profielen, statistieken, rooms en voortgang. Geef je die code in, dan bewaren we op onze
 server de profielnaam en avatar die je kiest, je scores en statistieken, en de spellen en rooms waarin je speelt. We bewaren
 dat zolang het profiel bestaat; vraag het ons en we wissen het. De code zelf komt nooit in een cookie.</p>
+<p>Gedeeld familieprofiel: we vervangen het aparte profiel per spel door één profiel voor alle spellen, enkel op toestellen waarop
+de familiecode is ingegeven. Daarvoor bewaren we op onze server: de naam en emoji die je kiest, dat het profiel bij de familiegroep
+hoort, welke spelprofielen erbij horen, een hash van de willekeurige sleutel in de cookie <code>chiefke_id</code> met de dag (niet het
+uur) waarop dat toestel het laatst gebruikt is, en een hash van je herstelcode. De herstelcode tonen we één keer; opzoeken kunnen we ze niet.
+Bij een profiel of toestel bewaren we geen IP-adres en geen browsertype; tegen raden tellen we pogingen met een gepseudonimiseerde
+hash van het IP-adres, hoogstens een uur lang. Een toestel dat 400 dagen niet gebruikt wordt, vergeten we. Je verwijdert het profiel zelf op
+het profielscherm ("Dit toestel", "Profiel verwijderen"): naam, emoji, herstelcode, groep en toestellen zijn meteen weg en enkel een nummer
+zonder naam blijft. Scores en de profielnaam binnen één spel blijven daar staan tot je ons vraagt om ze te wissen.</p>
 <p>Gastspellen: de uitslag van een afgewerkt gastspel blijft 15 minuten op te halen en wordt daarna gewist. Het eindoverzicht
 van een afgelopen spel of room blijft 7 dagen beschikbaar voor de spelers ervan. Dagpuzzel-voortgang van een gast die 400
 dagen niet veranderde, wordt gewist.</p>
@@ -61,6 +69,7 @@ chiefke.com.</p>
   <thead><tr><th scope="col">Naam</th><th scope="col">Doel</th><th scope="col">Duur</th></tr></thead>
   <tbody>
     <tr><td><code>chiefke_family</code></td><td>Onthoudt dat dit toestel de familiecode ingaf (een ondertekende markering, nooit de code)</td><td>400 dagen</td></tr>
+    <tr><td><code>chiefke_id</code></td><td>Onthoudt welke gedeelde familieprofielen dit toestel gebruikt (een willekeurige sleutel; pas als je een gedeeld profiel kiest)</td><td>400 dagen, vernieuwd bij gebruik</td></tr>
     <tr><td><code>chief&lt;spel&gt;_fam</code>, <code>chief&lt;spel&gt;_prof</code></td><td>Familietoestel en gekozen familieprofiel in een spel</td><td>400 dagen, vernieuwd bij gebruik</td></tr>
     <tr><td><code>chief&lt;spel&gt;</code>, <code>chief&lt;spel&gt;_session</code></td><td>Technische spelsessie: je gastplaats, een net afgewerkt gastspel, de familiesessie</td><td>Tot je de browser sluit (familiesessie in ChiefJINX: 400 dagen)</td></tr>
     <tr><td><code>chiefcount_session</code></td><td>Oefensessie in ChiefCount</td><td>Tot je de browser sluit</td></tr>

@@ -43,8 +43,10 @@ uitnodigingslink opent, ziet de naam van de groep en het aantal leden, nooit wie
 het deel na de <code>#</code>: je browser stuurt dat niet mee met het adres, dus het staat niet in onze logs. Je verlaat een groep
 wanneer je wil (een eigenaar draagt ze eerst over), en de eigenaar of een beheerder kan een lid verwijderen. Vertrekt het laatste
 lid, of was jouw verwijderde profiel het laatste lid, dan worden de naam van de groep en haar uitnodigingen gewist.</p>
-<p>Familie: sommige functies zijn enkel voor onze familie (familierooms, het familieklassement en de statistieken van andere
-familieleden). Daarvoor is onze privé-uitnodigingscode nodig. Geef je die in op het profielscherm, dan wordt je profiel lid
+<p>Rooms, klassementen en statistieken van een groep zijn enkel voor die groep: de leden zien elkaars rooms, scores en
+statistieken in de spellen. Wie vertrekt of verwijderd wordt, ziet ze vanaf dat moment niet meer; de uitslagen van spellen die je al
+speelde, blijven bij de groep en bij je eigen profiel. Bij elke room, elk spel en elke uitslag bewaren we bij welke groep het hoort.</p>
+<p>Familie: onze familie is een van die groepen. Daarvoor is onze privé-uitnodigingscode nodig. Geef je die in op het profielscherm, dan wordt je profiel lid
 van de familiegroep en komt er een ondertekende markering in de cookie <code>chiefke_family</code>; de code zelf komt nooit
 in een cookie.</p>
 <p>Gastspellen: de uitslag van een afgewerkt gastspel blijft 15 minuten op te halen en wordt daarna gewist. Het eindoverzicht
@@ -95,6 +97,8 @@ chiefke.com.</p>
 dezelfde cookie.</p>
 <p>Je browser bewaart ook wat gegevens op je toestel (localStorage), bijvoorbeeld je taal (<code>chiefke.lang</code>),
 de filter die je op de startpagina koos (<code>chiefke.hubfilter</code>, nooit verstuurd),
+de groep die je in een spel koos (<code>chief&lt;spel&gt;.group</code>, bijvoorbeeld <code>chiefhearts.group</code>: een willekeurig groepsnummer dat
+meegaat naar dat spel, zodat het de juiste groep toont),
 spelinstellingen (zoals het tempo van de tafel in Hearts en Kingen, <code>chiefhearts.tempo</code> en
 <code>chiefkingen.tempo</code>), of je de korte uitleg in ChiefCode al zag (<code>chiefcode.introSeen</code>, nooit verstuurd), of je een puzzelspel al eens opende
 (<code>chiefbits.seen</code>, <code>chiefstars.seen</code>, <code>chiefsix.seen</code> en <code>chiefcode.seen</code>: enkel een 1, zodat een eerste bezoek meteen een spel kan starten; nooit verstuurd), wanneer je de regel over onze Facebook-pagina na een dagpuzzel laatst zag

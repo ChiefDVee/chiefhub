@@ -43,8 +43,10 @@ name and the number of members, never who they are. The key in an invite link is
 does not send it along with the address, so it is not in our logs. You can leave a group at any time (an owner hands it over
 first), and the owner or an admin can remove a member. When the last member leaves, or your deleted profile was the last member,
 the group's name and its invites are deleted.</p>
-<p>Family: some features are only for our family (family rooms, the family ranking and the stats of other family members).
-They need our private invite code. Entering it on the profile screen makes your profile a member of the family group and
+<p>Rooms, rankings and stats of a group are only for that group: its members see each other's rooms, scores and stats in the
+games. Someone who leaves or is removed no longer sees them from that moment on; the results of games you already played stay
+with the group and with your own profile. With each room, game and result we store which group it belongs to.</p>
+<p>Family: our family is one of those groups. It needs our private invite code. Entering it on the profile screen makes your profile a member of the family group and
 puts a signed marker in the <code>chiefke_family</code> cookie; the code itself is never stored in a cookie.</p>
 <p>Guest games: the result of a finished guest game stays claimable for 15 minutes, then it is deleted. The summary of a
 finished game or room stays available to its players for 7 days. Daily-puzzle progress of a guest that has not changed for
@@ -92,6 +94,8 @@ there is no cookie banner. Cookies are first-party, HttpOnly where possible, Sam
 <p>Names can start with <code>__Host-</code> or <code>__Secure-</code>: a browser security prefix, same cookie.</p>
 <p>Your browser also stores some data on your device (localStorage), for example your language (<code>chiefke.lang</code>),
 the filter you chose on the home page (<code>chiefke.hubfilter</code>, never sent anywhere),
+the group you picked in a game (<code>chief&lt;game&gt;.group</code>, for example <code>chiefhearts.group</code>: a random group number, sent along
+to that game so it shows the right group),
 game settings (such as the table tempo in Hearts and Kingen, <code>chiefhearts.tempo</code> and
 <code>chiefkingen.tempo</code>), whether you already saw the short tip in ChiefCode (<code>chiefcode.introSeen</code>, never sent anywhere), whether you opened a puzzle game before
 (<code>chiefbits.seen</code>, <code>chiefstars.seen</code>, <code>chiefsix.seen</code> and <code>chiefcode.seen</code>: only a 1, so a first visit can start a game right away; never sent anywhere), when you last saw the line about our Facebook page after a daily puzzle

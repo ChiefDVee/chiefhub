@@ -1,8 +1,8 @@
-/* ChiefToday-kern (hub v2 fase 1, 2026-11-30) = de ENIGE plek met de dailies. build.py inlinet dit bestand byte-identiek
+/* ChiefToday-kern (hub v2 fase 1, 2026-11-30). [2026-12-21, profielen ronde 4c] GROUPS en SOURCES zijn GEGENEREERD uit
+   21_CHIEFKE/chiefke/dailies.json (enige bron van de dailies, ook voor de Hall of Fame): nooit hier bewerken. build.py inlinet dit bestand byte-identiek
    tussen de TODAYCORE-markers in today/index.html (ChiefToday) én index.html (Today-blok van de
    hub); --check bewaakt beide kopieën. Nooit in de HTML bewerken, enkel hier + build.py draaien.
-   Een nieuwe daily = één regel in SOURCES hieronder + het today-status-contract in die app + één pad in TODAY_APIS
-   (CROSS_FETCH) in 00_SCRIPTS/engines/chiefke_dispatch_check.py.
+   Een nieuwe daily = één regel in dailies.json (+ build.py) + het today-status-contract in die app.
    Contract: GET <api> → {date, items: [{id, status: not_started|in_progress|solved|failed|given_up, score, ready?, place?}],
    streak, best_streak, history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/
    op chiefke.com), same-origin: de cookie van de app (Path=/) gaat mee, geen externe request; zonder sessie maakt een app
@@ -86,7 +86,18 @@ function streak(datas,day){
   if(n>0&&start!==null&&x<start)n=Math.max(n,own);
   return n;
 }
-function bestStreak(datas){let b=0;for(const d of datas)if(d&&Number.isInteger(d.best_streak))b=Math.max(b,d.best_streak);return b}
+/* langste reeks: over de apps heen binnen het venster, of de langste van één bron als die langer is (kan van vóór het venster zijn).
+   De Hall of Fame rekent met dezelfde definitie op de volledige historiek (streaks in 21_CHIEFKE/chiefke/halloffame.py, test). */
+function bestStreak(datas){
+  const done=new Set();let b=0;
+  for(const d of datas){
+    if(!d)continue;
+    if(Number.isInteger(d.best_streak))b=Math.max(b,d.best_streak);
+    if(Array.isArray(d.history))for(const h of d.history)if(h&&h.done)done.add(h.date);
+  }
+  for(const x of done){let n=1,y=prev(x);while(done.has(y)){n++;y=prev(y)}b=Math.max(b,n)}
+  return b;
+}
 
 /* ---- één bron ophalen, enkel lezen. Harde bovengrens = timeout (ms): AbortController + Promise.race (ook zonder
    AbortController of bij een hangende body). → data (contract) of null (fout, time-out, geen JSON). Nooit een retry hier. */

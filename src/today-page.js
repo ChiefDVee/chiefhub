@@ -2,8 +2,8 @@
 "use strict";
 if(PageLang.leaving())return;   // op weg naar het adres van de bewaarde taal: hier niets starten
 /* Bronnen, streak, datums en ophalen komen uit window.ChiefTodayCore (src/today-core.js, door build.py hierboven
-   ingeplakt; dezelfde kern voedt het Today-blok op de hub). Een nieuwe daily = één regel in SOURCES van die kern +
-   het today-status-contract in die app + TODAY_APIS in chiefke_dispatch_check.py. Deze pagina: weergave, taal, share. */
+   ingeplakt; dezelfde kern voedt het Today-blok op de hub). Een nieuwe daily = één regel in 21_CHIEFKE/chiefke/dailies.json +
+   het today-status-contract in die app. Deze pagina: weergave, taal, share; de tab Hall of Fame = src/today-hof.js. */
 const C=window.ChiefTodayCore,SOURCES=C.SOURCES,streak=C.streak,bestStreak=C.bestStreak,brussels=C.brussels;
 const SHARE_URL="https://www.chiefke.com/chieftoday/",TIMEOUT=8000;   // + "nl/" in het Nederlands (shareText)
 const STATUSES=["not_started","in_progress","solved","failed","given_up"];

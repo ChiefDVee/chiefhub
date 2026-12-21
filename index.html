@@ -959,8 +959,8 @@
   <section class="latest" id="latest" aria-labelledby="latest-title">
     <h2 class="section-title" id="latest-title">Latest updates</h2>
     <ol class="latest-list">
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefbits/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Bits</span> · Chief<span class="name-accent">Code</span> · Chief<span class="name-accent">Daily</span> · Chief<span class="name-accent">Six</span> · Chief<span class="name-accent">Solitaire</span> · Chief<span class="name-accent">Stars</span></span><span class="latest-kind">New</span><time datetime="2026-12-21">21 December 2026</time></span><span class="latest-text">With a free profile you can make your own group, invite friends with a link and compare your daily results.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefhearts/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Hearts</span> · Chief<span class="name-accent">JINX</span> · Chief<span class="name-accent">Kingen</span> · Chief<span class="name-accent">Mahjong</span> · Chief<span class="name-accent">Pairs</span> · Chief<span class="name-accent">Rami</span> · Chief<span class="name-accent">Words</span> · Chief<span class="name-accent">Yatzy</span></span><span class="latest-kind">New</span><time datetime="2026-12-21">21 December 2026</time></span><span class="latest-text">With a free profile you can make your own group and invite friends with a link — play rooms and compare stats together.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefbits/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Bits</span> · Chief<span class="name-accent">Code</span> · Chief<span class="name-accent">Daily</span> · Chief<span class="name-accent">Hearts</span> · Chief<span class="name-accent">Six</span> · Chief<span class="name-accent">Solitaire</span> · Chief<span class="name-accent">Stars</span> · Chief<span class="name-accent">Today</span></span><span class="latest-kind">New</span><time datetime="2026-12-21">21 December 2026</time></span><span class="latest-text">New: the Hall of Fame — daily rankings, longest streaks and daily wins, worldwide and in your group.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefjinx/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">JINX</span> · Chief<span class="name-accent">Kingen</span> · Chief<span class="name-accent">Mahjong</span> · Chief<span class="name-accent">Pairs</span> · Chief<span class="name-accent">Rami</span> · Chief<span class="name-accent">Words</span> · Chief<span class="name-accent">Yatzy</span></span><span class="latest-kind">New</span><time datetime="2026-12-21">21 December 2026</time></span><span class="latest-text">With a free profile you can make your own group and invite friends with a link — play rooms and compare stats together.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefbingo/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Bingo</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-16">16 December 2026</time></span><span class="latest-text">The voice now calls the ball as it rolls out, not before you see it.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefcount/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Count</span></span><span class="latest-kind">Fixed</span><time datetime="2026-12-16">16 December 2026</time></span><span class="latest-text">ChiefCount now opens in every browser. Some visitors got an "Access denied" message.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefdice/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Dice</span></span><span class="latest-kind">New</span><time datetime="2026-12-16">16 December 2026</time></span><span class="latest-text">ChiefDice is now available in Dutch.</span></a></li>
@@ -1074,7 +1074,16 @@ function streak(datas,day){
   if(n>0&&start!==null&&x<start)n=Math.max(n,own);
   return n;
 }
-function bestStreak(datas){let b=0;for(const d of datas)if(d&&Number.isInteger(d.best_streak))b=Math.max(b,d.best_streak);return b}
+function bestStreak(datas){
+  const done=new Set();let b=0;
+  for(const d of datas){
+    if(!d)continue;
+    if(Number.isInteger(d.best_streak))b=Math.max(b,d.best_streak);
+    if(Array.isArray(d.history))for(const h of d.history)if(h&&h.done)done.add(h.date);
+  }
+  for(const x of done){let n=1,y=prev(x);while(done.has(y)){n++;y=prev(y)}b=Math.max(b,n)}
+  return b;
+}
 
 function fetchStatus(src,opt){
   opt=opt||{};

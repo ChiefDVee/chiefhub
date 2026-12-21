@@ -213,6 +213,37 @@ details.howto-d summary{min-height:var(--chief-tap);display:flex;align-items:cen
 details.howto-d>div{padding:0 var(--chief-space-4) var(--chief-space-4)}
 noscript p{color:var(--chief-muted)}
 @media (max-width:380px){.card{padding:var(--chief-space-3)}}
+.tabs{display:flex;flex-wrap:wrap;gap:var(--chief-space-2);margin:0 0 var(--chief-space-4)}
+.tabs:empty{display:none}
+.pill[aria-pressed="true"]{border-color:var(--chief-accent);background:var(--chief-accent-dim)}
+.tabs .pill{max-width:100%;overflow-wrap:anywhere}
+.hof-note,.hof-empty{margin:0 0 var(--chief-space-3);color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+.hof-note a{display:inline-flex;align-items:center;min-height:var(--chief-tap);color:var(--chief-accent)}
+.hof-h{margin:var(--chief-space-5) 0 var(--chief-space-3);font-size:var(--chief-fs-subtitle);font-weight:var(--chief-fw-heavy);line-height:var(--chief-lh-tight)}
+.hg{margin:0 0 var(--chief-space-2);border:1px solid var(--chief-border);border-radius:var(--chief-radius);background:var(--chief-surface)}
+.hg summary{display:flex;align-items:center;min-height:var(--chief-tap);padding:0 var(--chief-space-4);font-weight:var(--chief-fw-heavy);cursor:pointer}
+.hg summary::-webkit-details-marker{display:none}
+.hg summary::after{content:"+";margin-left:auto;color:var(--chief-accent);font-size:var(--chief-fs-lg)}
+.hg[open] summary::after{content:"–"}
+.hg-body{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:var(--chief-space-4) var(--chief-space-5);padding:var(--chief-space-2) var(--chief-space-4) var(--chief-space-4)}
+.hg-body>.hof-note{grid-column:1/-1;margin:0}
+.hd{min-width:0}
+.hd h3{margin:0 0 var(--chief-space-2);font-size:var(--chief-fs-md);font-weight:var(--chief-fw-heavy);line-height:var(--chief-lh-tight)}
+.hd select,.hof-form input[type="text"]{width:100%;min-height:var(--chief-tap);margin:0 0 var(--chief-space-2);padding:0 var(--chief-space-3);border:1px solid var(--chief-border-strong);
+  border-radius:var(--chief-radius-sm);background:var(--chief-bg);color:var(--chief-text);font:var(--chief-fs-body) var(--chief-font-body)}
+.hr{margin:0;padding:0;list-style:none}
+.hr li{display:grid;grid-template-columns:2em 1.5em minmax(0,1fr) auto;align-items:center;gap:var(--chief-space-2);padding:var(--chief-space-1) var(--chief-space-2);
+  border-radius:var(--chief-radius-sm);font-size:var(--chief-fs-sm)}
+.hr li+li{border-top:1px solid var(--chief-border)}
+.hr .me{background:var(--chief-accent-dim);font-weight:var(--chief-fw-bold)}
+.hr .gap{border-top:2px dashed var(--chief-border-strong)}
+.hr-n{color:var(--chief-muted);text-align:right;font-variant-numeric:tabular-nums}
+.hr-w{overflow-wrap:anywhere}
+.hr-v{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:var(--chief-fw-bold)}
+#hof-report{margin:var(--chief-space-4) 0 var(--chief-space-3)}
+.hof-form{max-width:520px;color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+.hof-form input[type="text"]{margin:var(--chief-space-2) 0 var(--chief-space-3)}
+.hof-form .hof-hp{position:absolute;left:-9999px;width:1px}
 </style>
 <!-- PAGECSS:END -->
 </head>
@@ -252,25 +283,48 @@ noscript p{color:var(--chief-muted)}
     </div>
     <div class="streak" id="streak" aria-live="polite"><span aria-hidden="true">🔥</span><b id="streak-n">0</b><span class="sl"><span id="streak-l" data-i18n="streak0">Begin vandaag aan je reeks</span><small id="streak-best"></small></span></div>
   </div>
+  <div class="tabs"><button class="pill" type="button" data-tab="today" aria-pressed="true" data-i18n="title">Vandaag</button> <button class="pill" type="button" data-tab="hof" aria-pressed="false" data-i18n="hof">Hall of Fame</button></div>
+  <div id="view-today">
   <div id="sources">
-    <noscript><p data-i18n="noscript">ChiefToday heeft JavaScript nodig om de status van de puzzels van vandaag te laden.</p><p class="ns-links"><a href="/chiefdaily/nl/" data-lang-product>ChiefDaily</a> · <a href="/chiefsolitaire/nl/" data-lang-product>ChiefSolitaire</a> · <a href="/chiefhearts/nl/" data-lang-product>ChiefHearts</a> · <a href="/chiefbits/nl/" data-lang-product>ChiefBits</a> · <a href="/chiefstars/nl/" data-lang-product>ChiefStars</a> · <a href="/chiefsix/nl/" data-lang-product>ChiefSix</a> · <a href="/chiefcode/nl/" data-lang-product>ChiefCode</a></p></noscript>
+    <noscript><p data-i18n="noscript">ChiefToday heeft JavaScript nodig om de status van de puzzels van vandaag te laden.</p>
+    <!-- DAILYLINKS:START -->
+    <p class="ns-links"><a href="/chiefdaily/nl/" data-lang-product>ChiefDaily</a> · <a href="/chiefsolitaire/nl/" data-lang-product>ChiefSolitaire</a> · <a href="/chiefhearts/nl/" data-lang-product>ChiefHearts</a> · <a href="/chiefbits/nl/" data-lang-product>ChiefBits</a> · <a href="/chiefstars/nl/" data-lang-product>ChiefStars</a> · <a href="/chiefsix/nl/" data-lang-product>ChiefSix</a> · <a href="/chiefcode/nl/" data-lang-product>ChiefCode</a></p>
+    <!-- DAILYLINKS:END -->
+    </noscript>
   </div>
   <div class="share">
     <button class="cta" id="share" type="button" disabled data-i18n="share">Deel vandaag</button>
     <p class="share-msg" id="share-msg" aria-live="polite"></p>
     <textarea id="share-text" rows="5" readonly hidden aria-label="Deeltekst" data-i18n-aria="shareText"></textarea>
   </div>
+  </div>
+  <section id="hof" data-nosnippet hidden>
+    <div id="hof-boards" class="tabs"></div>
+    <p id="hof-guest" class="hof-note" hidden></p>
+    <p id="hof-load" class="hof-note" data-i18n="loading">Laden…</p>
+    <p id="hof-err" class="src-err" role="status" hidden><span data-i18n="err">Kon niet laden</span> <button id="hof-retry" class="pill" type="button" data-i18n="retry">Opnieuw</button></p>
+    <div id="hof-body"></div>
+    <button id="hof-report" class="pill" type="button" data-i18n="hof_report">Naam melden</button>
+    <form id="hof-form" class="hof-form" novalidate hidden>
+      <label for="hof-text" data-i18n="hof_report_hint">Welke naam, en wat is er mis mee? Enkel de maker ziet dit.</label>
+      <input id="hof-text" type="text" maxlength="200" autocomplete="off">
+      <input id="hof-hp" class="hof-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button id="hof-send" class="cta" type="submit" data-i18n="hof_send">Versturen</button>
+    </form>
+    <p id="hof-msg" class="share-msg" role="status"></p>
+  </section>
   <p class="howto-row"><button class="chief-howto__btn" type="button" data-howto-open data-howto-help="btn-help"><span class="chief-howto__icon" aria-hidden="true">▶︎</span> <span class="chief-howto__label" data-i18n="howto_video">Zo werkt het</span></button></p>
   <details class="howto-d" id="howto-d"><summary data-i18n="howto">Hoe speel je</summary><div id="howto-d-body"></div></details>
 </main>
 <!-- How to play: the ONE source (keys howto_N in the #i18n block). The ?-sheet and the <details> both clone this list. -->
 <template id="howto-src">
 <ul class="howto">
-  <li data-i18n="howto_1">ChiefToday toont alle dagpuzzels van vandaag: de zes puzzels van ChiefDaily, de drie dagelijkse deals van ChiefSolitaire, Harten van de dag bij ChiefHearts en de logicapuzzels van ChiefBits, ChiefStars en ChiefSix en de codekraker ChiefCode. Tik op een puzzel om hem te spelen.</li>
+  <li data-i18n="howto_1">ChiefToday toont alle dagpuzzels van vandaag: woordpuzzels, patience, hartenjagen en logicapuzzels. Tik op een puzzel om hem te spelen.</li>
   <li data-i18n="howto_2">Per puzzel zie je of je hem nog niet speelde, bezig bent, hem oploste, er niet in slaagde of opgaf, met je score (bij ChiefHearts je strafpunten en je plaats aan tafel: lager is beter; bij de logicapuzzels je tijd).</li>
   <li data-i18n="howto_3">Je reeks telt de dagen na elkaar waarop je minstens één dagpuzzel afwerkte met punten (een opgeloste ChiefDaily-puzzel, een gewonnen ChiefSolitaire-deal, een uitgespeelde ChiefHearts-partij of een opgeloste logicapuzzel). Heb je vandaag nog niets afgewerkt, dan telt de reeks tot gisteren.</li>
   <li data-i18n="howto_4">Je speelt als wie je in elk spel bent: je familieprofiel of als gast op dit toestel. Familiescores staan op de pagina's van de spellen zelf (Familie).</li>
   <li data-i18n="howto_5">Delen kopieert enkel je statussen en je reeks, nooit een antwoord.</li>
+  <li data-i18n="howto_6">De Hall of Fame toont het klassement van vandaag per dagpuzzel (zodra je die zelf hebt afgewerkt), en van aller tijden de langste reeksen, de meeste afgewerkte dagpuzzels en de meeste dagoverwinningen: wereldwijd en in je groepen. Een dagoverwinning telt na middernacht en een gelijke stand wordt gedeeld. Bij de logicapuzzels hou je met een hint geen plaats in het dagklassement. Meedoen is vrijblijvend: maak een profiel als je wil, en zet het globale klassement uit op je profielscherm.</li>
 </ul>
 </template>
 <div id="help" class="chief-sheet" hidden>
@@ -280,7 +334,7 @@ noscript p{color:var(--chief-muted)}
     <div id="help-body"></div>
     <!-- UPDLINK:START -->
     <a id="upd-link" class="chief-upd-link" href="/today/nl/updates/" data-lang-href="updates/"><span data-l="en">What&#39;s new</span><span data-l="nl">Wat is er nieuw</span></a>
-    <script src="/assets/updates/updates.js" data-game="today" data-latest="2026-12-15" defer></script>
+    <script src="/assets/updates/updates.js" data-game="today" data-latest="2026-12-21" defer></script>
     <!-- UPDLINK:END -->
   </div>
 </div>
@@ -344,12 +398,39 @@ noscript p{color:var(--chief-muted)}
   "month_11": "November",
   "month_12": "December",
   "howto_video": "How it works",
-  "howto_1": "ChiefToday shows every daily puzzle of today: the six puzzles of ChiefDaily, the three daily deals of ChiefSolitaire, the ChiefHearts daily and the logic puzzles of ChiefBits, ChiefStars and ChiefSix and the ChiefCode code-breaker. Tap a puzzle to play it.",
+  "howto_1": "ChiefToday shows every daily puzzle of today: word puzzles, solitaire deals, a game of hearts and logic puzzles. Tap a puzzle to play it.",
   "howto_2": "For each puzzle you see whether you have not played it yet, are playing it, solved it, failed or gave up, with your score (for ChiefHearts your penalty points and your place at the table: lower is better; for the logic puzzles your time).",
   "howto_3": "Your streak counts the days in a row on which you finished at least one daily with points (a solved ChiefDaily puzzle, a won ChiefSolitaire deal, a finished ChiefHearts daily or a solved logic puzzle). If you have not finished one today yet, the streak counts up to yesterday.",
   "howto_4": "You play as who you are in each game: your family profile, or as a guest on this device. Family scores live on the game pages themselves (Family).",
   "howto_5": "Share today copies only your statuses and your streak, never an answer.",
   "noscript": "ChiefToday needs JavaScript to load the status of today's puzzles.",
+  "howto_6": "The Hall of Fame shows today's ranking per daily (once you finished that daily yourself), and all-time the longest streaks, the most finished dailies and the most daily wins: worldwide and in your groups. A daily win counts after midnight and a tie is shared. In the logic puzzles a hint keeps you out of the day ranking. Being in it is optional: make a profile if you like, and switch the global ranking off on your profile screen.",
+  "hof": "Hall of Fame",
+  "hof_global": "Worldwide",
+  "hof_alltime": "All-time",
+  "hof_day": "Today per daily",
+  "hof_streak": "Longest streak",
+  "hof_finished": "Dailies finished",
+  "hof_wins": "Daily wins",
+  "hof_which": "Which daily",
+  "hof_all": "All dailies",
+  "hof_now": "Your current streak: {n}",
+  "hof_empty": "Nobody yet. Be the first!",
+  "hof_locked": "Finish this daily to see its ranking. Ranked so far: {n}.",
+  "hof_tries": "{n} tries",
+  "hof_deleted": "Deleted",
+  "hof_why_hint": "Finished with a hint: it counts for your streak, not for this ranking.",
+  "hof_why_failed": "Not solved today, so not in this ranking.",
+  "hof_why_late": "Finished after midnight, so not in this ranking.",
+  "hof_why_fast": "Too fast for this ranking. It does count for your streak.",
+  "hof_guest": "Make a free profile if you like, to be in it",
+  "hof_off": "You are not in the worldwide ranking. Change that on your profile",
+  "hof_report": "Report a name",
+  "hof_report_hint": "Which name, and what is wrong with it? Only the maker sees this.",
+  "hof_send": "Send",
+  "hof_sent": "Thanks, sent.",
+  "hof_unsent": "Not sent. Check your connection and try again.",
+  "hof_rate": "Too many reports. Try again later.",
   "meta_title": "ChiefToday — all of today's daily puzzles",
   "meta_desc": "ChiefToday: every daily puzzle of today on one page. See what you solved, keep one streak across all dailies and share your day without spoilers."
  },
@@ -398,12 +479,39 @@ noscript p{color:var(--chief-muted)}
   "month_11": "november",
   "month_12": "december",
   "howto_video": "Zo werkt het",
-  "howto_1": "ChiefToday toont alle dagpuzzels van vandaag: de zes puzzels van ChiefDaily, de drie dagelijkse deals van ChiefSolitaire, Harten van de dag bij ChiefHearts en de logicapuzzels van ChiefBits, ChiefStars en ChiefSix en de codekraker ChiefCode. Tik op een puzzel om hem te spelen.",
+  "howto_1": "ChiefToday toont alle dagpuzzels van vandaag: woordpuzzels, patience, hartenjagen en logicapuzzels. Tik op een puzzel om hem te spelen.",
   "howto_2": "Per puzzel zie je of je hem nog niet speelde, bezig bent, hem oploste, er niet in slaagde of opgaf, met je score (bij ChiefHearts je strafpunten en je plaats aan tafel: lager is beter; bij de logicapuzzels je tijd).",
   "howto_3": "Je reeks telt de dagen na elkaar waarop je minstens één dagpuzzel afwerkte met punten (een opgeloste ChiefDaily-puzzel, een gewonnen ChiefSolitaire-deal, een uitgespeelde ChiefHearts-partij of een opgeloste logicapuzzel). Heb je vandaag nog niets afgewerkt, dan telt de reeks tot gisteren.",
   "howto_4": "Je speelt als wie je in elk spel bent: je familieprofiel of als gast op dit toestel. Familiescores staan op de pagina's van de spellen zelf (Familie).",
   "howto_5": "Delen kopieert enkel je statussen en je reeks, nooit een antwoord.",
   "noscript": "ChiefToday heeft JavaScript nodig om de status van de puzzels van vandaag te laden.",
+  "howto_6": "De Hall of Fame toont het klassement van vandaag per dagpuzzel (zodra je die zelf hebt afgewerkt), en van aller tijden de langste reeksen, de meeste afgewerkte dagpuzzels en de meeste dagoverwinningen: wereldwijd en in je groepen. Een dagoverwinning telt na middernacht en een gelijke stand wordt gedeeld. Bij de logicapuzzels hou je met een hint geen plaats in het dagklassement. Meedoen is vrijblijvend: maak een profiel als je wil, en zet het globale klassement uit op je profielscherm.",
+  "hof": "Hall of Fame",
+  "hof_global": "Wereldwijd",
+  "hof_alltime": "Aller tijden",
+  "hof_day": "Vandaag per dagpuzzel",
+  "hof_streak": "Langste reeks",
+  "hof_finished": "Afgewerkte dagpuzzels",
+  "hof_wins": "Dagoverwinningen",
+  "hof_which": "Welke dagpuzzel",
+  "hof_all": "Alle dagpuzzels",
+  "hof_now": "Je huidige reeks: {n}",
+  "hof_empty": "Nog niemand. Wees de eerste!",
+  "hof_locked": "Werk deze dagpuzzel af om het klassement te zien. Nu in het klassement: {n}.",
+  "hof_tries": "{n} beurten",
+  "hof_deleted": "Verwijderd",
+  "hof_why_hint": "Afgewerkt met een hint: telt voor je reeks, niet voor dit klassement.",
+  "hof_why_failed": "Vandaag niet opgelost, dus niet in dit klassement.",
+  "hof_why_late": "Afgewerkt na middernacht, dus niet in dit klassement.",
+  "hof_why_fast": "Te snel voor dit klassement. Het telt wel voor je reeks.",
+  "hof_guest": "Maak als je wil een gratis profiel om erin te staan",
+  "hof_off": "Je staat niet in het wereldwijde klassement. Wijzig dat op je profiel",
+  "hof_report": "Naam melden",
+  "hof_report_hint": "Welke naam, en wat is er mis mee? Enkel de maker ziet dit.",
+  "hof_send": "Versturen",
+  "hof_sent": "Bedankt, verstuurd.",
+  "hof_unsent": "Niet verstuurd. Controleer je verbinding en probeer opnieuw.",
+  "hof_rate": "Te veel meldingen. Probeer later opnieuw.",
   "meta_title": "ChiefToday — alle dagpuzzels van vandaag",
   "meta_desc": "Alle dagpuzzels van vandaag op één pagina: woordpuzzels, patience, hartenjagen en logica. Hou je reeks bij en deel je dag zonder spoilers."
  }
@@ -469,7 +577,16 @@ function streak(datas,day){
   if(n>0&&start!==null&&x<start)n=Math.max(n,own);
   return n;
 }
-function bestStreak(datas){let b=0;for(const d of datas)if(d&&Number.isInteger(d.best_streak))b=Math.max(b,d.best_streak);return b}
+function bestStreak(datas){
+  const done=new Set();let b=0;
+  for(const d of datas){
+    if(!d)continue;
+    if(Number.isInteger(d.best_streak))b=Math.max(b,d.best_streak);
+    if(Array.isArray(d.history))for(const h of d.history)if(h&&h.done)done.add(h.date);
+  }
+  for(const x of done){let n=1,y=prev(x);while(done.has(y)){n++;y=prev(y)}b=Math.max(b,n)}
+  return b;
+}
 
 function fetchStatus(src,opt){
   opt=opt||{};
@@ -651,5 +768,131 @@ paintChrome();render();loadAll();
 })();
 </script>
 <!-- PAGEJS:END -->
+<!-- HOFJS:START -->
+<script>
+(()=>{
+"use strict";
+if(PageLang.leaving())return;
+const API="/chiefke/api/hof",REPORT="/chiefletters/api/feedback",TIMEOUT=8000;
+const CATS=["streak","finished","wins"];
+const C=window.ChiefTodayCore,$=id=>document.getElementById(id);
+const T=(k,o)=>PageLang.t(k,o);
+const S={data:null,err:false,seq:0,board:"global",daily:"",open:{alltime:true},asked:0};
+const li=()=>PageLang.lang()==="nl"?1:0;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+const isOpen=()=>location.hash==="#hof";
+const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s)%60).padStart(2,"0");
+
+async function load(){
+  const seq=++S.seq,ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),TIMEOUT);let d=null,status=0;
+  try{
+    const r=await fetch(API+"?board="+encodeURIComponent(S.board)+(S.daily?"&daily="+encodeURIComponent(S.daily):""),
+      {credentials:"same-origin",cache:"no-store",signal:ctl.signal});
+    status=r.status;d=r.ok?await r.json():null;
+  }catch(e){d=null}
+  clearTimeout(timer);
+  if(seq!==S.seq)return;                                             // intussen een ander bord gekozen
+  if(!d&&S.board!=="global"&&(status===403||status===400)){S.board="global";return load()}      // geen lid (meer) van die groep
+  S.data=d;S.err=!d;render();
+}
+
+function value(d,r){
+  if(d.score==="time")return mmss(r.seconds);
+  if(d.score==="points")return T("pts",{n:r.score});
+  return T(d.unit==="moves"?"moves":"hof_tries",{n:r.score})+" · "+mmss(r.seconds);
+}
+function list(box,rank,fmt){
+  const ol=el("ol","hr");let last=0;
+  for(const r of rank.rows){
+    const row=el("li",r.me?"me":"");
+    if(r.rank>last+1&&last>=10)row.classList.add("gap");
+    last=r.rank;
+    row.append(el("span","hr-n",String(r.rank)),el("span","hr-e",r.emoji||"👤"),el("span","hr-w",r.name===null?T("hof_deleted"):r.name),el("span","hr-v",fmt(r)));
+    ol.appendChild(row);
+  }
+  box.appendChild(rank.rows.length?ol:el("p","hof-empty",T("hof_empty")));
+}
+function fold(id,title,body){
+  const d=el("details","hg");d.dataset.group=id;d.open=!!S.open[id];
+  d.appendChild(el("summary","",title));
+  const box=el("div","hg-body");body(box);d.appendChild(box);
+  d.addEventListener("toggle",()=>{S.open[id]=d.open});
+  return d;
+}
+const label=d=>d.name[li()]+(d.lang?" · "+d.lang.toUpperCase():"");
+function ordered(rows){const pl=C.puzzleLang(PageLang.lang());return rows.slice().sort((a,b)=>(a.lang&&a.lang!==pl?1:0)-(b.lang&&b.lang!==pl?1:0))}
+function allTime(box){
+  const d=S.data;
+  if(d.me)box.appendChild(el("p","hof-note",T("hof_now",{n:d.me.streak})));
+  for(const c of CATS){
+    const sec=el("section","hd");sec.dataset.cat=c;sec.appendChild(el("h3","",T("hof_"+c)));
+    if(c==="finished"){
+      const s=el("select");s.id="hof-daily";s.setAttribute("aria-label",T("hof_which"));
+      s.appendChild(new Option(T("hof_all"),""));
+      for(const x of ordered(d.dailies))s.appendChild(new Option(label(x),x.key));
+      s.value=S.daily;s.addEventListener("change",()=>{S.daily=s.value;load()});sec.appendChild(s);
+    }
+    list(sec,d.alltime[c],r=>String(r.value));box.appendChild(sec);
+  }
+}
+function daily(box,x){
+  const sec=el("section","hd");sec.dataset.daily=x.key;sec.appendChild(el("h3","",label(x)));
+  if(x.locked)sec.appendChild(el("p","hof-empty",T("hof_locked",{n:x.players})));
+  else{if(x.why)sec.appendChild(el("p","hof-note",T("hof_why_"+x.why)));list(sec,x,r=>value(x,r))}
+  box.appendChild(sec);
+}
+function render(){
+  const on=isOpen(),d=S.data,box=$("hof-body");
+  $("view-today").hidden=on;$("hof").hidden=!on;
+  for(const b of document.querySelectorAll("[data-tab]"))b.setAttribute("aria-pressed",String((b.dataset.tab==="hof")===on));
+  let m=document.querySelector('meta[name="robots"][data-hof]');
+  if(on&&!m){m=el("meta");m.name="robots";m.content="noindex";m.dataset.hof="";document.head.appendChild(m)}else if(!on&&m)m.remove();
+  if(!on)return;
+  $("hof-err").hidden=!S.err;$("hof-load").hidden=!!d||S.err;
+  const pills=$("hof-boards");pills.replaceChildren();box.replaceChildren();$("hof-guest").hidden=true;
+  if(!d)return;
+  if(d.boards.length>1)for(const b of d.boards){
+    const p=el("button","pill",b.id==="global"?T("hof_global"):b.name);p.type="button";p.dataset.board=b.id;p.setAttribute("aria-pressed",String(b.id===d.board));
+    p.addEventListener("click",()=>{S.board=b.id;for(const q of pills.children)q.setAttribute("aria-pressed",String(q===p));load()});pills.appendChild(p);
+  }
+  const g=$("hof-guest"),hiddenMe=d.me&&!d.me.shown&&d.board==="global";
+  if(d.page&&(!d.me||hiddenMe)){
+    const a=el("a","",T(hiddenMe?"hof_off":"hof_guest"));a.href=d.page+"?return="+encodeURIComponent(location.pathname);
+    g.replaceChildren(a);g.hidden=false;
+  }
+  box.appendChild(fold("alltime",T("hof_alltime"),allTime));
+  box.appendChild(el("h2","hof-h",T("hof_day")));
+  for(const grp of d.groups){
+    const rows=ordered(d.dailies.filter(x=>x.group===grp.id));
+    if(rows.length)box.appendChild(fold(grp.id,grp.title[li()],b=>rows.forEach(x=>daily(b,x))));
+  }
+}
+function show(){S.board="global";S.daily="";render();if(isOpen())load()}
+for(const b of document.querySelectorAll("[data-tab]"))b.addEventListener("click",()=>{
+  const want=b.dataset.tab==="hof"?"#hof":"";
+  if(want===location.hash)return;
+  history.replaceState(history.state,"",location.pathname+location.search+want);show();
+});
+$("hof-retry").addEventListener("click",()=>{S.err=false;render();load()});
+window.addEventListener("hashchange",show);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&isOpen())load()});
+
+$("hof-report").addEventListener("click",()=>{const f=$("hof-form");f.hidden=!f.hidden;S.asked=Date.now();$("hof-msg").textContent="";if(!f.hidden)$("hof-text").focus()});
+$("hof-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const text=$("hof-text").value.trim(),say=k=>{$("hof-msg").textContent=T(k)},b=$("hof-send");
+  if(!text||b.disabled)return;
+  b.disabled=true;
+  fetch(REPORT,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-Letters":"1"},signal:AbortSignal.timeout?AbortSignal.timeout(TIMEOUT):undefined,
+    body:JSON.stringify({text:"[Hall of Fame] "+text,t:Date.now()-S.asked,hp:$("hof-hp").value,ctx:{sub:"hof",lang:PageLang.lang()}})})
+    .then(r=>{if(r.ok){$("hof-text").value="";$("hof-form").hidden=true}say(r.ok?"hof_sent":r.status===429?"hof_rate":"hof_unsent")},()=>say("hof_unsent")).then(()=>{b.disabled=false});
+});
+
+window.ChiefHof={state:S,load,render};
+PageLang.on(render);
+show();
+})();
+</script>
+<!-- HOFJS:END -->
 </body>
 </html>

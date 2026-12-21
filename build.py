@@ -237,7 +237,8 @@ TODAY_PAGE = os.path.join(HERE, "today", "index.html")
 INLINE_SOURCES = {"HUBCSS": ("style", os.path.join(HERE, "src", "hub.css")),
                   "HUBJS": ("script", os.path.join(HERE, "src", "hub.js")),
                   "PAGECSS": ("style", os.path.join(HERE, "src", "today-page.css")),
-                  "PAGEJS": ("script", os.path.join(HERE, "src", "today-page.js"))}
+                  "PAGEJS": ("script", os.path.join(HERE, "src", "today-page.js")),
+                  "HOFJS": ("script", os.path.join(HERE, "src", "today-hof.js"))}
 HUB_TODAY_TIMEOUT_MS = 2500     # Today-blok op de hub: harde bovengrens per bron (ChiefToday zelf: 8 s)
 CONTINUE_MAX = 3
 CTA_MAX = 24     # [2026-12-09, ChiefPick] apps[].cta/cta_nl: eigen knoplabel op de volle kaart (zonder = geen regel)
@@ -1093,10 +1094,69 @@ def read_core():
         with open(TODAY_CORE, encoding="utf-8", newline="") as f:
             core = f.read()
     except OSError as e:
-        fail("today-core: %s" % e)
+        fail("today-core ontbreekt of is onleesbaar: %s" % e)
     if "</script" in core.lower() or "<!--" in core or not core.strip():
         fail("today-core: leeg, of bevat </script of <!-- (zou de markers breken)")
     return core.rstrip("\n")
+
+
+# [2026-12-21, profielen ronde 4c] GROUPS en SOURCES in src/today-core.js komen uit 21_CHIEFKE/chiefke/dailies.json (enige bron van de
+# dailies, ook voor de Hall of Fame in de dispatcher). build.py schrijft ze; --check = 1 (verouderd) en --target = exit 2 als ze afwijken.
+_DAILIES = {}
+CORE_TABLES_RE = re.compile(r"const GROUPS=\[\n.*?\n\];\nconst SOURCES=\[\n.*?\n\];", re.S)
+
+
+def load_dailies(path=None):
+    """dailies.json naast de mountmap (CHIEF_HUB_DAILIES: enkel tests). main_target geeft het pad naast --urlmap."""
+    if not _DAILIES:
+        path = os.environ.get("CHIEF_HUB_DAILIES") or path or os.path.join(CHANGELOG_BASE, "..", "21_CHIEFKE", "chiefke", "dailies.json")
+        try:
+            with open(path, encoding="utf-8") as f:
+                _DAILIES.update(json.load(f))
+        except (OSError, ValueError) as e:
+            fail("dailies %s ontbreekt of is onleesbaar: %s" % (path, e))
+    return _DAILIES
+
+
+def core_tables(data):
+    """GROUPS + SOURCES als JS, in de vorm die parse_core leest."""
+    def j(v):
+        return json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    try:
+        groups = ",\n".join("  {id:%s,thumb:%s,title:%s,desc:%s}" % tuple(j(g[k]) for k in ("id", "thumb", "title", "desc")) for g in data["groups"])
+        out = []
+        for s in data["sources"]:
+            rows = [d for d in data["dailies"] if d["source"] == s["id"]]
+            grp = {d["group"] for d in rows}
+            if len(grp) != 1:
+                fail("dailies: bron %s: alle dailies horen in precies één groep" % s["id"])
+            a, dyn, b = s["link"].partition("{id}")
+            link = ('id=>%s+id+%s' % (j(a), j(b))) if dyn else "()=>%s" % j(a)
+            head = [("id", s["id"]), ("group", grp.pop()), ("name", s.get("name")) if "name" in s else ("title", s["title"]), ("short", s["short"]),
+                    ("api", s["api"]), ("home", s["home"]), ("family", s["family"]), ("pl", s["pl"])] + ([("unit", s["unit"])] if "unit" in s else [])
+            items = ",\n          ".join(j([d["id"]] + d["name"] + d["desc"] + [d["thumb"]]) for d in rows)
+            out.append("  {%s,\n   items:[%s],link:%s}" % (",".join("%s:%s" % (k, j(v)) for k, v in head), items, link))
+    except (KeyError, TypeError) as e:
+        fail("dailies: veld ontbreekt of ongeldig: %r" % e)
+    return "const GROUPS=[\n%s\n];\nconst SOURCES=[\n%s\n];" % (groups, ",\n".join(out))
+
+
+def sync_core(core, data):
+    """src/today-core.js met de tabellen uit dailies.json."""
+    if len(CORE_TABLES_RE.findall(core)) != 1:
+        fail("today-core: GROUPS + SOURCES niet gevonden (vorm: const GROUPS=[ … ]; const SOURCES=[ … ];)")
+    return CORE_TABLES_RE.sub(lambda _m: core_tables(data), core, count=1)
+
+
+def render_daily_links(nl, indent):
+    """Lijst zonder JavaScript op ChiefToday: één link per product met een daily (naam uit apps.json)."""
+    names = {app_path(a): a["name"] for a in flat(load_apps())}
+    out = []
+    for path in daily_paths(ordered=True):
+        if path not in names:
+            fail("today-core: geen kaart in apps.json voor %s" % path)
+        out.append('<a href="%s" data-lang-product>%s</a>' % (html.escape(path), html.escape(names[path])))
+    return indent + '<p class="ns-links">%s</p>' % " · ".join(out)
 
 
 GROUP_LINE_RE = re.compile(r'\{id:"([a-z][a-z0-9-]*)",thumb:"([a-z][a-z0-9-]*)",title:\["([^"]+)","([^"]+)"\],desc:\["([^"]+)","([^"]+)"\]\}')
@@ -1163,14 +1223,14 @@ def parse_core(core=None):
 LINK_RE = re.compile(r'\blink:(?:id|\(\))=>((?:"[^"]*"|id)(?:\+(?:"[^"]*"|id))*)\}')
 
 
-def daily_paths(core=None):
-    """[2026-12-20, fase 2] {productpad} van elke daily in SOURCES (link per item, bv. id=>"/chief"+id+"/") = de tag daily."""
+def daily_paths(core=None, ordered=False):
+    """[2026-12-20, fase 2] {productpad} (ordered: [productpad] in de volgorde van SOURCES) van elke daily in SOURCES (link per item, bv. id=>"/chief"+id+"/") = de tag daily."""
     core = read_core() if core is None else core
     sources = parse_core(core)[1]
     links = LINK_RE.findall(core)
     if len(links) != len(sources):
         fail("today-core: link onleesbaar bij %d van de %d bronnen (vorm: link:id=>\"/chief\"+id+\"/\")" % (len(sources) - len(links), len(sources)))
-    out = set()
+    out, order = set(), []
     for src, expr in zip(sources, links):
         for it in src["items"]:
             url = "".join(it[0] if p == "id" else p.strip('"') for p in re.findall(r'"[^"]*"|id', expr))
@@ -1178,7 +1238,8 @@ def daily_paths(core=None):
             if not m:
                 fail("today-core: bron %s: link %r begint niet met /chief…/" % (src["id"], url))
             out.add(m.group(0))
-    return out
+            order += [m.group(0)] if m.group(0) not in order else []
+    return order if ordered else out
 
 
 # ---------------------------------------------------------------------- thumbs (2026-12-05)
@@ -1736,7 +1797,7 @@ def render_updates_page(cfg, data, footer, lang="en"):
 # zijn URL) die chiefke.lang zetten; ⌂ = de hub in de taal van de pagina ("/" of "/nl/", NL-hub 2026-12-05). Inventaris achter de tekst: 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md.
 LEGAL_SRC = os.path.join(HERE, "src", "legal")
 LEGAL_ORIGIN = "https://www.chiefke.com"
-LEGAL_UPDATED = ("2026-12-21", {"en": "Last updated: 21 December 2026", "nl": "Laatst bijgewerkt: 21 december 2026"})   # [profielen ronde 4b]
+LEGAL_UPDATED = ("2026-12-21", {"en": "Last updated: 21 December 2026", "nl": "Laatst bijgewerkt: 21 december 2026"})   # [profielen ronde 4c]
 LEGAL_DOCS = ("privacy", "terms")
 LEGAL_LANGS = ("en", "nl")
 LEGAL_META = {   # (h1 + og-titel, <title>, meta description ≤ META_MAX, in de taal van de pagina)
@@ -2551,7 +2612,9 @@ def build_own_page(cfg, data):
     if page == TODAY_PAGE:
         new = replace_block(new, "TODAYCORE", render_core, pnl)
         new = replace_block(new, "PAGECSS", render_inline("PAGECSS"), pnl)     # [2026-12-10] src/today-page.css
+        new = replace_block(new, "HOFJS", render_inline("HOFJS"), pnl)         # [2026-12-21, ronde 4c] src/today-hof.js
         new = replace_block(new, "PAGEJS", render_inline("PAGEJS"), pnl)       # [2026-12-10] src/today-page.js
+        new = replace_block(new, "DAILYLINKS", render_daily_links, pnl)        # [ronde 4c] lijst zonder JavaScript
         new = replace_block(new, "THUMBS", render_today_thumbs, pnl)   # [2026-12-07] beeld per item
     rel, langs = os.path.relpath(page, HERE), page_langs(cfg[4])
     if len(langs) == 1:
@@ -2572,7 +2635,10 @@ def build_own_page(cfg, data):
 
 
 def main_target(a):
+    load_dailies(os.path.join(os.path.dirname(os.path.abspath(a["urlmap"])), "dailies.json"))
     groups = load_apps()
+    if sync_core(read_core(), load_dailies()) != read_core():
+        fail("src/today-core.js wijkt af van dailies.json — run /usr/bin/python3 build.py en commit")
     origin, pairs, dirs = load_urlmap(a["urlmap"])
     _LANG_PATHS.clear()
     _LANG_PATHS.update(load_lang_paths(a["urlmap"]))
@@ -2598,6 +2664,11 @@ def main():
     if a["target"] is not None:
         return main_target(a)
     check = a["check"]
+    core = read_core()                                              # [ronde 4c] tabellen uit dailies.json, vóór al de rest
+    core_new = sync_core(core, load_dailies())
+    if core_new != core and not check:
+        write_atomic(TODAY_CORE, core_new + "\n")
+        print("rebuilt src/today-core.js (dailies.json)")
     daily_thumbs(check)                                             # [2026-12-07] kopie uit chiefletters (--check: vergelijken)
     groups = load_apps()
     apps = flat(groups)
@@ -2628,7 +2699,7 @@ def main():
             if "<!-- REFSTRIP:START -->" in text:                   # [2026-12-18] handgemaakte pagina's (qotd/): ?ref= weg
                 new = replace_block(new, "REFSTRIP", render_refstrip, "\r\n" if "\r\n" in text else "\n")
             todo.append((p, text, stamp(new)))
-    stale = [p for p, old, new in todo if old != new]
+    stale = [p for p, old, new in todo if old != new] + ([TODAY_CORE] if check and core_new != core else [])
     if not stale:
         print("index.html up-to-date (%d apps, %d sections, %d changelogs)" % (len(apps), len(groups), len(logs)))
         return 0

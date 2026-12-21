@@ -24,7 +24,7 @@ logboek van trage verzoeken bevat geen IP-adres en geen volledig adres, enkel de
 <p>Elk spel werkt als gast zonder dat er iets over jou bewaard wordt, en dat blijft zo. Als je wil, maak je een gratis
 profiel: één profiel voor alle spellen op chiefke.com, met een naam en een emoji. Geen e-mailadres, geen wachtwoord. Een
 bijnaam volstaat — kinderen en tieners hoeven hun echte naam niet te gebruiken. Voor een profiel bewaren we op onze server:
-de naam en emoji die je kiest, de groepen waartoe het hoort (voorlopig enkel de familiegroep), welke spelprofielen erbij
+de naam en emoji die je kiest, de groepen waartoe het hoort en je rol daarin, welke spelprofielen erbij
 horen, je scores, statistieken, bewaarde spellen en dagpuzzelgeschiedenis in de spellen, een hash van de willekeurige
 sleutel in de cookie <code>chiefke_id</code> met de dag (niet het uur) waarop dat toestel het laatst gebruikt is, en een hash
 van je herstelcode. De herstelcode tonen we één keer; opzoeken kunnen we ze niet: daarmee krijg je je profiel terug op een
@@ -35,6 +35,14 @@ hoogstens een uur lang.</p>
 400 dagen niet gebruikt wordt, vergeten we. Je verwijdert je profiel zelf wanneer je wil op het profielscherm ("Profiel
 verwijderen"): naam, emoji, herstelcode, groepen en toestellen zijn meteen weg, op elk toestel. Je scores blijven in de
 spellen staan, maar anoniem (onder de neutrale naam "Verwijderd"), zodat de uitslagen van de andere spelers kloppen.</p>
+<p>Groepen: met een profiel kan je eigen groepen maken en mensen uitnodigen. We bewaren de naam van de groep, wie ze maakte, de
+leden met hun rol en de datum waarop ze lid werden, en per uitnodigingslink een hash van de willekeurige sleutel in de link, wie
+hem maakte, de einddatum en hoe vaak hij gebruikt is; nooit de link zelf. Een link werkt 7 dagen en voor 10 mensen, en de eigenaar
+of een beheerder kan hem altijd intrekken. Enkel de leden van een groep zien haar naam en elkaars namen en emoji's; wie een
+uitnodigingslink opent, ziet de naam van de groep en het aantal leden, nooit wie dat zijn. De sleutel in een uitnodigingslink is
+het deel na de <code>#</code>: je browser stuurt dat niet mee met het adres, dus het staat niet in onze logs. Je verlaat een groep
+wanneer je wil (een eigenaar draagt ze eerst over), en de eigenaar of een beheerder kan een lid verwijderen. Vertrekt het laatste
+lid, of was jouw verwijderde profiel het laatste lid, dan worden de naam van de groep en haar uitnodigingen gewist.</p>
 <p>Familie: sommige functies zijn enkel voor onze familie (familierooms, het familieklassement en de statistieken van andere
 familieleden). Daarvoor is onze privé-uitnodigingscode nodig. Geef je die in op het profielscherm, dan wordt je profiel lid
 van de familiegroep en komt er een ondertekende markering in de cookie <code>chiefke_family</code>; de code zelf komt nooit

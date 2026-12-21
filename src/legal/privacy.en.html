@@ -25,7 +25,7 @@ address and no full address, only the route, the duration and the status (14 day
 <p>Every game works as a guest without anything stored about you, and that stays so. If you like, you can make a free
 profile: one profile for all games on chiefke.com, with a name and an emoji. No e-mail address, no password. A nickname is
 enough — children and teenagers don't need their real name. For a profile we store on our server: the name and emoji you
-choose, the groups it belongs to (for now only the family group), which game profiles belong to it, your scores, stats,
+choose, the groups it belongs to and your role in them, which game profiles belong to it, your scores, stats,
 saved games and daily-puzzle history inside the games, a hash of the random key in the <code>chiefke_id</code> cookie with
 the day (not the time) that device was last used, and a hash of your recovery code. We show the recovery code once and cannot
 look it up: with it you get your profile back on another device or after clearing your browser. No e-mail address, no IP
@@ -35,6 +35,14 @@ attempts with a pseudonymous hash of the IP address for at most an hour.</p>
 for 400 days is forgotten. You can delete your profile yourself at any time on the profile screen ("Delete profile"): name,
 emoji, recovery code, groups and devices are gone at once, on every device. Your scores stay in the games, but anonymous
 (under the neutral name "Verwijderd", Dutch for "deleted"), so the results of the other players stay correct.</p>
+<p>Groups: with a profile you can make your own groups and invite people. We store the group's name, who made it, its members
+with their role and joining date, and per invite link a hash of the link's random key, who made it, its end date and how often
+it was used; never the link itself. A link works for 7 days and for 10 people, and the owner or an admin can revoke it at any
+time. Only the members of a group see its name and each other's names and emojis; whoever opens an invite link sees the group's
+name and the number of members, never who they are. The key in an invite link is the part after the <code>#</code>: your browser
+does not send it along with the address, so it is not in our logs. You can leave a group at any time (an owner hands it over
+first), and the owner or an admin can remove a member. When the last member leaves, or your deleted profile was the last member,
+the group's name and its invites are deleted.</p>
 <p>Family: some features are only for our family (family rooms, the family ranking and the stats of other family members).
 They need our private invite code. Entering it on the profile screen makes your profile a member of the family group and
 puts a signed marker in the <code>chiefke_family</code> cookie; the code itself is never stored in a cookie.</p>

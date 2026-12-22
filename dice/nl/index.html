@@ -178,6 +178,8 @@ html.fopen .chief-footer{display:none} /* Chief-footer (chief-brand-sync) onder 
   padding:10px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 /* game chrome = the shared chief-gamebar.css only (UI ronde 4: wordmark tap area, flex-shrink, the sheet below the header via
    --chief-gamebar-h and the [extra] link-pill .chief-gamebar__pill all come from there; no local additions) */
+/* the wordmark is the page heading: h1.wm only holds the link and has no look of its own */
+.wm{display:flex;min-width:0;margin:0}
 .howto{margin:0;padding-left:1.2em}
 .howto li+li{margin-top:var(--chief-space-2)}
 .main{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:10px}
@@ -252,7 +254,7 @@ button:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
 @media (max-width:619px){
   .chief-gamebar{flex-wrap:wrap;row-gap:calc(var(--chief-space-2) / 2)}
   .chief-gamebar::after{content:"";order:8;flex:0 0 100%;height:0} /* line break before the pills (counts as a row: half the gap twice) */
-  .chief-gamebar .chief-wordmark{margin-right:auto}
+  .chief-gamebar .wm{margin-right:auto}
   .chief-gamebar__actions{display:contents}
   .chief-gamebar__pill{order:9;flex:1 1 0;min-width:0}
   .chief-gamebar__pill .chief-gamebar__label{display:inline}
@@ -301,7 +303,7 @@ button:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
 <body>
 <div class="screen">
 <header class="chief-gamebar" id="hdr">
-  <a class="chief-wordmark" href="/dice/nl/" data-lang-href="">Chief<span>Dice</span></a>
+  <h1 class="wm"><a class="chief-wordmark" href="/dice/nl/" data-lang-href="">Chief<span>Dice</span></a></h1>
   <div class="chief-gamebar__actions">
     <a class="chief-gamebar__pill" href="https://www.chiefke.com/chiefyatzy/" aria-label="Speel ChiefYatzy" data-i18n-aria="yatzy"><span class="chief-gamebar__label" data-i18n="yatzy">Speel ChiefYatzy</span><span class="chief-gamebar__icon" aria-hidden="true">🎲→</span></a>
     <a class="chief-gamebar__pill" id="to-pick" href="/pick/nl/" data-lang-to="/pick/" aria-label="Open ChiefPick" data-i18n-aria="pick"><span class="chief-gamebar__label" data-i18n="pick">Open ChiefPick</span><span class="chief-gamebar__icon" aria-hidden="true">🔢→</span></a>

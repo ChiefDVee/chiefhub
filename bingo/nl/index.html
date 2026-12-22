@@ -177,6 +177,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:var
   padding:16px max(16px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 /* game chrome = the shared chief-gamebar.css only (UI ronde 4: wordmark tap area, flex-shrink and the sheet below the header via
    --chief-gamebar-h come from there; no local additions) */
+/* the wordmark is the page heading: h1.wm only holds the link and has no look of its own */
+.wm{display:flex;min-width:0;margin:0}
 .howto{margin:0;padding-left:1.2em}
 .howto li+li{margin-top:var(--chief-space-2)}
 .chief-sheet h3{margin:var(--chief-space-4) 0 var(--chief-space-2);font-size:var(--chief-fs-sm);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
@@ -484,7 +486,7 @@ html.prv,html.prv body{overflow:hidden}
 </head>
 <body>
 <header class="chief-gamebar" id="hdr">
-  <a class="chief-wordmark" href="/bingo/nl/" data-lang-href="">Chief<span>Bingo</span></a>
+  <h1 class="wm"><a class="chief-wordmark" href="/bingo/nl/" data-lang-href="">Chief<span>Bingo</span></a></h1>
   <div class="chief-gamebar__actions">
     <div class="chief-lang" role="group" aria-label="Taal" data-i18n-aria="language"><button type="button" data-lang="en" aria-pressed="false" data-title="ChiefBingo — bingo caller for 75 or 90 balls">EN</button><button type="button" data-lang="nl" aria-pressed="true" data-title="ChiefBingo — bingo trekken met 75 of 90 ballen">NL</button></div>
     <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="Hoe werkt het" data-i18n-aria="howto" aria-haspopup="dialog" aria-controls="help" aria-expanded="false">?</button>

@@ -464,6 +464,8 @@
 <!-- JSONLD:END -->
 <link rel="stylesheet" href="assets/brand/chief-tokens.css">
 <link rel="stylesheet" href="assets/brand/chief-footer.css">
+<link rel="stylesheet" href="assets/chat/chat.css">
+<script src="assets/chat/chat.js" data-anchor="#hub-me" defer></script>
 <!-- HUBCSS:START -->
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -963,9 +965,9 @@
     <ol class="latest-list">
       <li><a class="latest-item" href="https://www.chiefke.com/chiefbingo/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Bingo</span> · Chief<span class="name-accent">Count</span> · Chief<span class="name-accent">Dice</span> · Chief<span class="name-accent">Pick</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-22">22 December 2026</time></span><span class="latest-text">This page opens more smoothly: dark from the first moment.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefbits/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Bits</span></span><span class="latest-kind">Fixed</span><time datetime="2026-12-22">22 December 2026</time></span><span class="latest-text">On phones, the last column is no longer cut off, not even in the big 10×10 grid.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefcode/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Code</span> · Chief<span class="name-accent">Daily</span> · Chief<span class="name-accent">Hearts</span> · Chief<span class="name-accent">Solitaire</span> · Chief<span class="name-accent">Today</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-22">22 December 2026</time></span><span class="latest-text">Fair rankings: if the solution of a daily was already shown on your device, a later result isn't ranked. It does count for your streak.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefjinx/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">JINX</span> · Chief<span class="name-accent">Kingen</span> · Chief<span class="name-accent">Pairs</span> · Chief<span class="name-accent">Rami</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-22">22 December 2026</time></span><span class="latest-text">The card table opens more smoothly: dark from the first moment.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefmahjong/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Mahjong</span> · Chief<span class="name-accent">Words</span> · Chief<span class="name-accent">Yatzy</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-22">22 December 2026</time></span><span class="latest-text">The game opens more smoothly: dark from the first moment.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefcode/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Code</span> · Chief<span class="name-accent">Daily</span> · Chief<span class="name-accent">Solitaire</span> · Chief<span class="name-accent">Today</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-22">22 December 2026</time></span><span class="latest-text">Fair rankings: if the solution of a daily was already shown on your device, a later result isn't ranked. It does count for your streak.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefhearts/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Hearts</span> · Chief<span class="name-accent">JINX</span> · Chief<span class="name-accent">Kingen</span> · Chief<span class="name-accent">Pairs</span> · Chief<span class="name-accent">Rami</span> · Chief<span class="name-accent">Words</span> · Chief<span class="name-accent">Yatzy</span></span><span class="latest-kind">New</span><time datetime="2026-12-22">22 December 2026</time></span><span class="latest-text">Chat with your group on every game page, and with everyone at the table in an online room.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefmahjong/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Mahjong</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-22">22 December 2026</time></span><span class="latest-text">The game opens more smoothly: dark from the first moment.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefsix/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Six</span> · Chief<span class="name-accent">Stars</span></span><span class="latest-kind">Fixed</span><time datetime="2026-12-22">22 December 2026</time></span><span class="latest-text">The last column of the grid is now as wide as the others on phones.</span></a></li>
     </ol>
   </section>
@@ -1303,6 +1305,8 @@ function profileButton(){
   if(!a||!window.fetch||typeof D.status!=="string"||D.status.charAt(0)!=="/"||D.status.charAt(1)==="/")return;
   fetch(D.status,{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
     if(!d||d.mode!=="on"||typeof d.page!=="string"||d.page.charAt(0)!=="/"||d.page.charAt(1)==="/")return;
+    const chat=()=>{if(window.ChiefChat)window.ChiefChat.me(d)};                 // [ronde 5] chatknop vóór het profiel (assets/chat/chat.js, defer:
+    if(window.ChiefChat)chat();else document.addEventListener("DOMContentLoaded",chat);      // kan na dit antwoord pas geladen zijn)
     a.href=d.page+"?return="+encodeURIComponent(location.pathname);
     if(d.profile&&d.profile.emoji)a.textContent=d.profile.emoji;
     if(d.profile&&d.profile.name){a.setAttribute("aria-label",d.profile.name);a.title=d.profile.name}

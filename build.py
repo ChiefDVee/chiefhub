@@ -1806,7 +1806,7 @@ def render_updates_page(cfg, data, footer, lang="en"):
 # zijn URL) die chiefke.lang zetten; ⌂ = de hub in de taal van de pagina ("/" of "/nl/", NL-hub 2026-12-05). Inventaris achter de tekst: 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md.
 LEGAL_SRC = os.path.join(HERE, "src", "legal")
 LEGAL_ORIGIN = "https://www.chiefke.com"
-LEGAL_UPDATED = ("2026-12-22", {"en": "Last updated: 22 December 2026", "nl": "Laatst bijgewerkt: 22 december 2026"})   # [ronde 4c: oplossing al getoond]
+LEGAL_UPDATED = ("2026-12-22", {"en": "Last updated: 22 December 2026", "nl": "Laatst bijgewerkt: 22 december 2026"})   # [ronde 5: chat]
 LEGAL_DOCS = ("privacy", "terms")
 LEGAL_LANGS = ("en", "nl")
 LEGAL_META = {   # (h1 + og-titel, <title>, meta description ≤ META_MAX, in de taal van de pagina)
@@ -2406,11 +2406,12 @@ REL_ATTR_RX = re.compile(r"""(\s(?:href|src)=")(?![a-zA-Z][a-zA-Z0-9+.-]*:|/|#|\
 
 def up_one(text):
     """Relatieve href/src (favicon.ico, assets/…, manifest.webmanifest) één map hoger voor nl/index.html; absolute paden,
-    #ankers, schema's (https:, mailto:, data:) en ../ blijven. Enkel in tags, nooit in scripttekst of JSON."""
+    #ankers, schema's (https:, mailto:, data:) en ../ blijven. Enkel in tags (ook <script src>), nooit in scripttekst of JSON."""
     out, pos = [], 0
     for m in SCRIPT_BLOCK_RX.finditer(text):
-        out.append(TAG_RX.sub(lambda t: REL_ATTR_RX.sub(r"\1../\2", t.group(0)), text[pos:m.start()]))
-        out.append(m.group(0))
+        body = text.index(">", m.start()) + 1
+        out.append(TAG_RX.sub(lambda t: REL_ATTR_RX.sub(r"\1../\2", t.group(0)), text[pos:body]))
+        out.append(text[body:m.end()])
         pos = m.end()
     out.append(TAG_RX.sub(lambda t: REL_ATTR_RX.sub(r"\1../\2", t.group(0)), text[pos:]))
     return "".join(out)

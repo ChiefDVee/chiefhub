@@ -58,6 +58,14 @@ lid, of was jouw verwijderde profiel het laatste lid, dan worden de naam van de 
 <p>Rooms, klassementen en statistieken van een groep zijn enkel voor die groep: de leden zien elkaars rooms, scores en
 statistieken in de spellen. Wie vertrekt of verwijderd wordt, ziet ze vanaf dat moment niet meer; de uitslagen van spellen die je al
 speelde, blijven bij de groep en bij je eigen profiel. Bij elke room, elk spel en elke uitslag bewaren we bij welke groep het hoort.</p>
+<p id="chat">Chat: je kan berichten schrijven in je groepen en aan de tafel van een online room, daar ook als gast. Er is geen open chat voor iedereen en er
+zijn geen privéberichten. We bewaren de tekst, het tijdstip en wie het schreef: je profiel, of bij een gast de naam aan tafel met een hash van de plaatssleutel.
+Groepsberichten zijn te lezen voor de leden van die groep, vanaf de dag waarop ze lid werden; ze worden na 30 dagen gewist, of vroeger als de groep verdwijnt.
+Roomberichten zijn te lezen voor de spelers met een plaats aan die tafel; ze worden gewist als de room verdwijnt. Je eigen berichten wis je wanneer je wil, en met je
+profiel gaan ook al zijn berichten weg. We bewaren ook wie je negeert, welke berichten de eigenaar, een beheerder of de host verborgen heeft, en tot waar je gelezen hebt. Tegen
+spam tellen we berichten met een gepseudonimiseerde hash van het IP-adres, hoogstens een uur lang.</p>
+<p>We lezen niet mee. Enkel als iemand een bericht meldt, krijgen we een kopie van dat bericht en de vijf berichten ervoor, met de namen, om de melding te
+beoordelen. Die kopie bewaren we 180 dagen, ook als het bericht zelf intussen gewist is.</p>
 <p>Familie: onze familie is een van die groepen. Daarvoor is onze privé-uitnodigingscode nodig. Geef je die in op het profielscherm, dan wordt je profiel lid
 van de familiegroep en komt er een ondertekende markering in de cookie <code>chiefke_family</code>; de code zelf komt nooit
 in een cookie.</p>
@@ -110,7 +118,7 @@ dezelfde cookie.</p>
 <p>Je browser bewaart ook wat gegevens op je toestel (localStorage), bijvoorbeeld je taal (<code>chiefke.lang</code>),
 de filter die je op de startpagina koos (<code>chiefke.hubfilter</code>, nooit verstuurd),
 de groep die je in een spel koos (<code>chief&lt;spel&gt;.group</code>, bijvoorbeeld <code>chiefhearts.group</code>: een willekeurig groepsnummer dat
-meegaat naar dat spel, zodat het de juiste groep toont),
+meegaat naar dat spel, zodat het de juiste groep toont), de chat die je het laatst opende (<code>chiefke.chattab</code>, een willekeurig groepsnummer dat meegaat zolang die chat openstaat),
 spelinstellingen (zoals het tempo van de tafel in Hearts en Kingen, <code>chiefhearts.tempo</code> en
 <code>chiefkingen.tempo</code>), of je de korte uitleg in ChiefCode al zag (<code>chiefcode.introSeen</code>, nooit verstuurd), of je een puzzelspel al eens opende
 (<code>chiefbits.seen</code>, <code>chiefstars.seen</code>, <code>chiefsix.seen</code> en <code>chiefcode.seen</code>: enkel een 1, zodat een eerste bezoek meteen een spel kan starten; nooit verstuurd), wanneer je de regel over onze Facebook-pagina na een dagpuzzel laatst zag
@@ -120,6 +128,8 @@ historiek in ChiefPick (<code>chiefpick.*</code>, nooit verstuurd; een bestand d
 20 rooms, en <code>chiefwords.nick</code>). Dat
 blijft op je toestel en wordt enkel naar ons gestuurd als het spel het nodig heeft (bijvoorbeeld om je plaats terug te
 nemen). De sitegegevens wissen in je browser haalt het weg.</p>
+<p>Een chatbericht dat je nog aan het typen bent of dat nog niet verstuurd raakte, blijft enkel in dit tabblad (sessionStorage, <code>chiefke.chat</code>), zodat je het
+nooit kwijt bent. Het is weg als je het tabblad sluit.</p>
 <p>Laadt een deel van een spelpagina niet, dan onthoudt de pagina in dit tabblad (sessionStorage, bijvoorbeeld
 <code>chieframi.deps</code>) dat ze al één keer herladen is, met de naam van het ontbrekende bestand. Dat gaat weg zodra de pagina
 volledig laadt of als je het tabblad sluit. De naam van dat bestand komt ook in ons foutenlogboek, zoals bij andere fouten.</p>

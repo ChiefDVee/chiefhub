@@ -144,6 +144,8 @@
 <link rel="stylesheet" href="/assets/updates/updates.css">
 <link rel="stylesheet" href="/assets/howto/howto.css">
 <script src="/assets/howto/howto.js" defer></script>
+<link rel="stylesheet" href="/assets/chat/chat.css">
+<script src="/assets/chat/chat.js" data-status="/chiefke/api/status" defer></script>
 <style>
 /* Layout: the first screen = game chrome (.chief-gamebar, ../assets/brand/chief-gamebar.css) + the tool (.app); the dice area
    takes what is left and JS sizes the dice to fit it. Portrait = one column, landscape (≥700 px wide) = dice left, controls right.
@@ -151,7 +153,7 @@
    Fonts = system font via the tokens, sizes only via var(--chief-fs-*) — exceptions, each by name in the guard (test_chiefhub_chrome.py):
    the HOLD badge (calc(var(--s) …), game piece that scales with the die) and the full-screen total (calc(var(--fs-s) …), the
    full-screen die size; full-screen projection view, CLAUDE.md: Uitzondering lettergrootte projectie).
-   Controls tap ≥ --chief-tap (44 px); dice are game pieces (exempt). Header: [Play ChiefYatzy] [Open ChiefPick] [EN|NL] [?] [⌂].
+   Controls tap ≥ --chief-tap (44 px); dice are game pieces (exempt). Header: [Play ChiefYatzy] [Open ChiefPick] [💬] [EN|NL] [?] [⌂].
    Languages (2026-12-16): /chiefdice/ = English, /chiefdice/nl/ = Dutch (dice/nl/index.html is GENERATED from this file by build.py,
    never edit it). Every text = a key in the #i18n JSON block below (data-i18n… in the markup, T() in the script); page-lang.js
    switches in place. Paths are absolute from the root: a relative path breaks once the address changes. */

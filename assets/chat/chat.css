@@ -1,0 +1,93 @@
+/* chat.css — chat in groepen en aan een online tafel (profielen ronde 5, 2026-12-22), hoort bij chat.js. Kopie per repo (zelfde inhoud), via
+   asset_url. Enkel var(--chief-*): kleuren, lettergroottes, radius; elke knop ≥ --chief-tap. Laden na chief-gamebar.css. */
+.chief-chat__btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-width: var(--chief-tap); min-height: var(--chief-tap); padding: 0; box-sizing: border-box;
+  border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill); background: var(--chief-surface);
+  color: var(--chief-text); font-family: var(--chief-font-body); font-size: var(--chief-fs-lg); line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+.chief-chat__btn[hidden], .chief-chat[hidden], .chief-chat [hidden] { display: none; }
+.chief-chat-nomark > .chief-wordmark, .chief-chat-nofull #btn-fullscreen { display: none; }
+.chief-chat__btn:hover, .chief-chat__btn:focus-visible, .chief-chat__btn[aria-expanded="true"] { border-color: var(--chief-accent); }
+.chief-chat__badge {
+  min-width: 1.5em; padding: 0 .35em; box-sizing: border-box; border-radius: var(--chief-radius-pill); background: var(--chief-accent); color: var(--chief-accent-ink);
+  font-size: var(--chief-fs-xs); font-weight: var(--chief-fw-heavy); line-height: 1.5; text-align: center;
+}
+.chief-chat__btn .chief-chat__badge { position: absolute; top: -4px; right: -4px; }
+
+.chief-chat {
+  position: fixed; right: 0; z-index: 78; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
+  background: var(--chief-surface); color: var(--chief-text); border: 1px solid var(--chief-accent);
+  font-family: var(--chief-font-body); font-size: var(--chief-fs-body); line-height: var(--chief-lh-body); text-align: left;
+}
+.chief-chat.is-sheet { left: 0; border-width: 1px 0 0; }
+.chief-chat.is-side { width: var(--chat-w); border-width: 0 0 0 1px; border-color: var(--chief-border); }
+@media (min-width: 640px) { .chief-chat.is-sheet { left: auto; width: min(420px, 100%); border-width: 1px 0 0 1px; } }
+/* naast het bord: de pagina wordt smaller, de kop blijft over de volle breedte (de knop verspringt niet) */
+.chief-chat-side body { padding-right: var(--chat-w); }
+.chief-chat-side .chief-gamebar { margin-right: calc(-1 * var(--chat-w)); }
+
+.chief-chat__head { display: flex; align-items: center; gap: var(--chief-space-2); flex: none; padding: var(--chief-space-1) max(var(--chief-space-2), env(safe-area-inset-right)) var(--chief-space-1) max(var(--chief-space-2), env(safe-area-inset-left)); border-bottom: 1px solid var(--chief-border); }
+.chief-chat__tabs { display: flex; gap: var(--chief-space-1); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.chief-chat__tabs::-webkit-scrollbar { display: none; }
+.chief-chat__tab, .chief-chat__x, .chief-chat__act, .chief-chat__send, .chief-chat__fresh {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--chief-space-2); flex: none; min-height: var(--chief-tap); min-width: var(--chief-tap);
+  padding: 0 var(--chief-space-3); box-sizing: border-box; border: 1px solid transparent; border-radius: var(--chief-radius-pill); background: transparent;
+  color: var(--chief-muted); font-family: inherit; font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); line-height: var(--chief-lh-tight); cursor: pointer; touch-action: manipulation;
+}
+.chief-chat__tabname { max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chief-chat__tab[aria-selected="true"] { color: var(--chief-accent); border-color: var(--chief-accent); }
+.chief-chat__x { padding: 0; font-size: var(--chief-fs-md); }
+.chief-chat__tab:hover, .chief-chat__x:hover, .chief-chat__act:hover { color: var(--chief-text); }
+.chief-chat button:focus-visible, .chief-chat__btn:focus-visible { outline: 2px solid var(--chief-accent); outline-offset: -2px; }
+
+.chief-chat__list {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: var(--chief-space-2) max(var(--chief-space-3), env(safe-area-inset-right)) var(--chief-space-3) max(var(--chief-space-3), env(safe-area-inset-left));
+}
+.chief-chat__list:focus { outline: none; }
+.chief-chat__day, .chief-chat__empty { margin: var(--chief-space-3) 0 var(--chief-space-2); color: var(--chief-muted); font-size: var(--chief-fs-sm); text-align: center; }
+.chief-chat__msg { display: flex; flex-direction: column; align-items: flex-start; margin-top: var(--chief-space-3); }
+.chief-chat__msg.is-same { margin-top: var(--chief-space-1); }
+.chief-chat__msg.is-me { align-items: flex-end; }
+.chief-chat__name { margin: 0 0 2px; font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); color: var(--chief-muted); }
+.chief-chat__guest { margin-left: var(--chief-space-2); padding: 0 var(--chief-space-2); border: 1px solid var(--chief-border-strong); border-radius: var(--chief-radius-pill); font-size: var(--chief-fs-xs); font-weight: normal; }
+.chief-chat__line { display: flex; align-items: center; gap: var(--chief-space-2); max-width: 100%; }
+.is-me > .chief-chat__line > .chief-chat__bubble { order: 1; }
+.chief-chat__bubble { min-width: 0; max-width: 32em; padding: var(--chief-space-2) var(--chief-space-3); border: 1px solid var(--chief-border); border-radius: var(--chief-radius); background: var(--chief-surface-2); }
+.is-me .chief-chat__bubble { background: var(--chief-accent-dim); border-color: var(--chief-accent); }
+.is-waiting .chief-chat__bubble { opacity: .7; }
+.chief-chat__body { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.chief-chat__time { margin-left: var(--chief-space-2); color: var(--chief-muted); font-size: var(--chief-fs-xs); white-space: nowrap; }
+.chief-chat__dots {
+  position: relative; flex: none; width: var(--chief-tap); height: var(--chief-tap); margin: calc(-1 * var(--chief-space-1)) calc(-1 * var(--chief-space-2)); padding: 0; border: 0; border-radius: var(--chief-radius-pill); background: transparent; color: var(--chief-muted);
+  font-family: inherit; font-size: var(--chief-fs-md); line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+.chief-chat__menu, .chief-chat__ignored { display: flex; flex-wrap: wrap; align-items: center; gap: var(--chief-space-2); margin-top: var(--chief-space-1); }
+.is-me > .chief-chat__menu { justify-content: flex-end; }
+.chief-chat__ignored { justify-content: space-between; color: var(--chief-muted); font-size: var(--chief-fs-sm); }
+.chief-chat__act { border-color: var(--chief-border-strong); color: var(--chief-text); overflow-wrap: anywhere; }
+.chief-chat__act.is-armed { border-color: var(--chief-err); background: var(--chief-err-dim); }
+.chief-chat__act:disabled { opacity: .5; }
+.chief-chat__more { display: flex; margin: 0 auto; }
+.chief-chat__state { margin: 2px 0 0; color: var(--chief-muted); font-size: var(--chief-fs-sm); }
+.chief-chat__state.is-err { color: var(--chief-err); }
+.chief-chat__fresh { align-self: center; margin-bottom: var(--chief-space-1); border-color: var(--chief-accent); color: var(--chief-accent); }
+.chief-chat__note { flex: none; margin: 0; padding: 0 var(--chief-space-3) var(--chief-space-1); color: var(--chief-muted); font-size: var(--chief-fs-sm); }
+.chief-chat__note:empty { display: none; }
+
+.chief-chat__form {
+  display: flex; align-items: flex-end; gap: var(--chief-space-2); flex: none; margin: 0; border-top: 1px solid var(--chief-border);
+  padding: var(--chief-space-2) max(var(--chief-space-2), env(safe-area-inset-right)) max(var(--chief-space-2), env(safe-area-inset-bottom)) max(var(--chief-space-2), env(safe-area-inset-left));
+}
+/* --chief-fs-md = 16 px: kleiner zoomt iOS in bij het typen */
+.chief-chat__text {
+  flex: 1; min-width: 0; min-height: var(--chief-tap); max-height: 132px; padding: 10px var(--chief-space-3); box-sizing: border-box; margin: 0; resize: none;
+  border: 1px solid var(--chief-border-strong); border-radius: var(--chief-radius); background: var(--chief-bg); color: var(--chief-text);
+  font-family: inherit; font-size: var(--chief-fs-md); line-height: 1.35;
+}
+.chief-chat__text:focus { outline: 2px solid var(--chief-accent); outline-offset: -1px; }
+.chief-chat__send { border-color: var(--chief-accent); background: var(--chief-accent); color: var(--chief-accent-ink); font-size: var(--chief-fs-btn); }
+/* gsm-landscape met toetsenbord: enkel lijst en tekstveld */
+.chief-chat.is-tight .chief-chat__head { display: none; }
+@media print { .chief-chat, .chief-chat__btn { display: none; } }

@@ -204,6 +204,8 @@ function profileButton(){
   if(!a||!window.fetch||typeof D.status!=="string"||D.status.charAt(0)!=="/"||D.status.charAt(1)==="/")return;
   fetch(D.status,{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
     if(!d||d.mode!=="on"||typeof d.page!=="string"||d.page.charAt(0)!=="/"||d.page.charAt(1)==="/")return;
+    const chat=()=>{if(window.ChiefChat)window.ChiefChat.me(d)};                 // [ronde 5] chatknop vóór het profiel (assets/chat/chat.js, defer:
+    if(window.ChiefChat)chat();else document.addEventListener("DOMContentLoaded",chat);      // kan na dit antwoord pas geladen zijn)
     a.href=d.page+"?return="+encodeURIComponent(location.pathname);
     if(d.profile&&d.profile.emoji)a.textContent=d.profile.emoji;
     if(d.profile&&d.profile.name){a.setAttribute("aria-label",d.profile.name);a.title=d.profile.name}

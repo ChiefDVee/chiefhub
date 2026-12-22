@@ -64,7 +64,8 @@ messages can be read by the players with a seat at that table; they are deleted 
 your profile all its messages go too. We also store whom you ignore, which messages the owner, an admin or the host has hidden, and up to where you have read. Against spam we
 count messages with a pseudonymous hash of the IP address for at most an hour.</p>
 <p>We do not read along. Only when somebody reports a message, we receive a copy of that message and the five messages before it, with the names, to judge the
-report. That copy is kept for 180 days, also if the message itself is deleted in the meantime.</p>
+report. That copy is kept for 180 days, also if the message itself is deleted in the meantime. The reported message itself, with the name and the group or game, is
+also e-mailed to us, so we can react faster; we keep that e-mail no longer than needed to handle the report.</p>
 <p>Family: our family is one of those groups. It needs our private invite code. Entering it on the profile screen makes your profile a member of the family group and
 puts a signed marker in the <code>chiefke_family</code> cookie; the code itself is never stored in a cookie.</p>
 <p>Guest games: the result of a finished guest game stays claimable for 15 minutes, then it is deleted. The summary of a
@@ -134,7 +135,7 @@ tab. We also log the name of that file, as with other errors.</p>
 <ul>
   <li><strong>PythonAnywhere</strong>: hosting of the site, the games and their data (servers in the EU).</li>
   <li><strong>Porkbun</strong>: domain names, DNS, forwarding of our old domain names and of mail to info@chiefke.com.</li>
-  <li><strong>Google (Gmail)</strong>: the mailbox that receives mail to info@chiefke.com.</li>
+  <li><strong>Google (Gmail)</strong>: the mailbox that receives mail to info@chiefke.com and our own e-mail about a reported chat message.</li>
   <li><strong>mempool.space</strong>: only on ChiefFees, see <a href="#chieffees">below</a>.</li>
 </ul>
 <p>No other parties: no analytics, no ad networks, no trackers, no social plugins, no external fonts or scripts. Links to

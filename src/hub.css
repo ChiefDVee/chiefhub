@@ -29,6 +29,16 @@
   /* EN|NL (NL-hub 2026-12-05): twee links, elke taal zijn eigen URL (/ en /nl/); stijl zoals .chief-lang (legal.css) */
   .top-in { flex-wrap: wrap; }
   .top-right { display: flex; align-items: center; gap: var(--chief-space-2); min-width: 0; }
+  /* melding (notice.json, P51): hub.js toont hem enkel als de knoppen al op een tweede rij staan; de kop wordt er nooit hoger door */
+  .hub-note { display: inline-flex; flex: none; align-items: center; min-height: var(--chief-tap); color: var(--chief-accent); text-decoration: none;
+    white-space: nowrap; font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
+  .hub-note:hover { text-decoration: underline; }
+  /* app op het beginscherm van een iPhone/iPad: iOS vervaagt de bovenrand (zelfde regel als chief-gamebar.css) */
+  @supports (-webkit-touch-callout: none) {
+    @media (display-mode: standalone) and (orientation: portrait), (display-mode: standalone) and (min-height: 521px) {
+      .top { border-top: var(--chief-space-5) solid var(--chief-bg); }
+    }
+  }
   .hub-me { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: var(--chief-tap); min-height: var(--chief-tap);
             border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill); text-decoration: none; font-size: var(--chief-fs-md); }
   .hub-me[hidden] { display: none; }

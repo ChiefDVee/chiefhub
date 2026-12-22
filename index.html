@@ -494,6 +494,14 @@
   .top-nav a:hover, .top-nav a:focus-visible { color: var(--chief-text); background: var(--chief-surface); }
   .top-in { flex-wrap: wrap; }
   .top-right { display: flex; align-items: center; gap: var(--chief-space-2); min-width: 0; }
+  .hub-note { display: inline-flex; flex: none; align-items: center; min-height: var(--chief-tap); color: var(--chief-accent); text-decoration: none;
+    white-space: nowrap; font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
+  .hub-note:hover { text-decoration: underline; }
+  @supports (-webkit-touch-callout: none) {
+    @media (display-mode: standalone) and (orientation: portrait), (display-mode: standalone) and (min-height: 521px) {
+      .top { border-top: var(--chief-space-5) solid var(--chief-bg); }
+    }
+  }
   .hub-me { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: var(--chief-tap); min-height: var(--chief-tap);
             border: 1px solid var(--chief-border); border-radius: var(--chief-radius-pill); text-decoration: none; font-size: var(--chief-fs-md); }
   .hub-me[hidden] { display: none; }
@@ -739,6 +747,7 @@
 <header class="top">
   <div class="wrap top-in">
     <a class="wordmark" href="/">chief<span>ke</span></a>
+    <a class="hub-note" id="hub-note" hidden data-until="2026-12-29" href="/chieftoday/updates/">New: chat with your group</a>
     <div class="top-right">
       <nav class="top-nav" aria-label="Hub"><a href="#today">Today</a><a href="#games">All games</a></nav>
       <a class="hub-me" id="hub-me" hidden aria-label="Profile" title="Profile">👤</a>
@@ -1314,7 +1323,23 @@ function profileButton(){
   }).catch(()=>{});
 }
 
-buildToday();paintToday();paintContinue();loadToday();profileButton();
+function notice(){
+  const a=$("hub-note"),now=new Date();
+  if(!a||[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-")>a.dataset.until)return;
+  const box=a.parentNode,mark=a.previousElementSibling,right=a.nextElementSibling;
+  const fit=()=>{
+    a.hidden=true;
+    const high=box.offsetHeight;
+    if(right.getBoundingClientRect().top<mark.getBoundingClientRect().bottom)return;
+    a.hidden=false;
+    if(box.offsetHeight>high||box.scrollWidth>box.clientWidth)a.hidden=true;
+  };
+  fit();
+  if(window.ResizeObserver){const ro=new ResizeObserver(fit);ro.observe(right);ro.observe(box)}
+  else window.addEventListener("resize",fit);
+}
+
+buildToday();paintToday();paintContinue();loadToday();profileButton();notice();
 })();
 </script>
 <!-- HUBJS:END -->

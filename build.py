@@ -141,6 +141,7 @@
 # Exit    : 0 = ok/up-to-date, 1 = --check: iets verouderd,
 #           2 = apps.json, markers, een changelog of de urlmap ongeldig/ontbrekend, of usage
 # ============================================================
+import datetime
 import hashlib
 import html
 import json
@@ -882,12 +883,54 @@ def render_lang_toggle(lang):
         % (HUB_PATH[l], l, l, l, ' aria-current="page"' if l == lang else "", l.upper()) for l in HUB_LANGS))
 
 
+NOTICE = os.path.join(HERE, "notice.json")
+NOTICE_MAX = 32                                                       # langer past niet naast het wordmark op een gsm
+NOTICE_PATH_RX = re.compile(r"/(?:[a-z0-9][a-z0-9-]*/)*(?:#[a-z][a-z0-9-]*)?")
+
+
+def load_notice():
+    """[2026-12-22, P51] Korte melding op de vrije lijn van de gsm-kop: notice.json = {"en", "nl", "path", "until"} (until = laatste dag, verplicht).
+    {} of twee lege teksten = geen melding (→ None). Verlopen is geen fout: hub.js toont hem dan niet meer, ook zonder nieuwe build."""
+    try:
+        with open(NOTICE, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError) as e:
+        fail("notice.json: %s" % e)
+    if not isinstance(d, dict) or set(d) - {"en", "nl", "path", "until"} or not all(isinstance(v, str) for v in d.values()):
+        fail("notice.json must be an object with only the texts en, nl, path, until")
+    texts = [d.get(k, "").strip() for k in HUB_LANGS]
+    if not any(texts):
+        return None
+    if not all(texts):
+        fail("notice.json: en and nl are both required (no English fallback)")
+    if max(len(x) for x in texts) > NOTICE_MAX:
+        fail("notice.json: text longer than %d chars" % NOTICE_MAX)
+    if not NOTICE_PATH_RX.fullmatch(d.get("path", "")):
+        fail("notice.json: path must be an internal path like /chieftoday/updates/: %r" % d.get("path"))
+    try:
+        ok = datetime.datetime.strptime(d.get("until", ""), "%Y-%m-%d").strftime("%Y-%m-%d") == d["until"]
+    except ValueError:
+        ok = False
+    if not ok:
+        fail("notice.json: until must be a date YYYY-MM-DD: %r" % d.get("until"))
+    return dict(d, en=texts[0], nl=texts[1])
+
+
+def render_notice(indent, lang):
+    d = load_notice()
+    if d is None:
+        return []
+    return [indent + '<a class="hub-note" id="hub-note" hidden data-until="%s" href="%s">%s</a>'
+            % (d["until"], html.escape(lang_url(d["path"], lang)), html.escape(d[lang], quote=False))]
+
+
 def render_header(nl, indent, lang="en"):
     """Kop: wordmark + ankers naar het Today-blok en de spelsecties + EN|NL (geen knoppen die niets doen)."""
     return nl.join([
         indent + '<header class="top">',
         indent + '  <div class="wrap top-in">',
         indent + '    <a class="wordmark" href="%s">chief<span>ke</span></a>' % HUB_PATH[lang],
+    ] + render_notice(indent + "    ", lang) + [
         indent + '    <div class="top-right">',
         indent + '      <nav class="top-nav" aria-label="%s"><a href="#today">%s</a><a href="#games">%s</a></nav>'
         % (html.escape(HUB_TEXTS[lang]["nav_label"]), T("nav_today", lang), T("nav_games", lang)),
@@ -2176,7 +2219,7 @@ def asset_stamper(files, prefix="/", origin="https://www.chiefke.com"):
 TARGETS = ("chiefke",)
 DEFAULT_URLMAP = os.path.join(HERE, "..", "21_CHIEFKE", "chiefke", "mounts.json")
 # niet in de doeluitvoer: repo-/buildbestanden, Pages-config, en wat de chiefke-app zelf serveert (robots, sitemap-index)
-TARGET_SKIP_FILES = {"CNAME", "README.md", "build.py", "chief_updates.py", "apps.json", "robots.txt", "sitemap.xml"}
+TARGET_SKIP_FILES = {"CNAME", "README.md", "build.py", "chief_updates.py", "apps.json", "notice.json", "robots.txt", "sitemap.xml"}
 TARGET_SKIP_DIRS = {".git", "__pycache__", "changelog", "src"}   # src/ = bron die build.py inlinet (today-core.js)
 TARGET_TEXT = (".html", ".js", ".css", ".json", ".xml", ".txt", ".webmanifest", ".svg")
 

@@ -270,7 +270,7 @@
     u.text.addEventListener("keydown", function (ev) {
       if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing && fine()) { ev.preventDefault(); submit(); }
     });
-    u.text.addEventListener("focus", function () { setTimeout(function () { place(); }, 50); });
+    ["focus", "blur"].forEach(function (k) { u.text.addEventListener(k, function () { [50, 350, 800].forEach(function (ms) { setTimeout(place, ms); }); }); });   // iOS meldt het toetsenbord soms laat
     u.list.addEventListener("scroll", function () { if (atBottom()) { u.fresh.hidden = true; } });
     // typen in de chat bedient nooit het spel (letters, pijltjes, Esc); de eigen luisteraars hierboven zitten dieper en krijgen het wel
     ["keydown", "keyup", "keypress"].forEach(function (k) {
@@ -333,6 +333,22 @@
   /* ------------------------------------------------------------ plaats: naast het bord waar dat past, anders een sheet onder de kop */
   function resized() { try { W.dispatchEvent(new Event("resize")); } catch (e) { /* oude browser: spel volgt bij de volgende render */ } }
   function wide() { return D.documentElement.scrollWidth > D.documentElement.clientWidth + 1; }
+  /* Sheet open = de pagina erachter staat vast (iOS schuift haar anders mee met het toetsenbord) en komt bij het sluiten exact terug. */
+  function lock(on) {
+    if (!!S.bar === on) { return; }
+    var root = D.documentElement;
+    if (on) {
+      S.bar = btn.closest("header") || btn.parentNode;
+      S.at = [W.pageXOffset, Math.max(0, W.pageYOffset)];
+      root.style.setProperty("--chat-y", -S.at[1] + "px");
+    }
+    root.classList.toggle("chief-chat-lock", on);
+    S.bar.classList.toggle("chief-chat-pin", on);
+    if (on) { return; }
+    S.bar.style.transform = "";
+    S.bar = null;
+    W.scrollTo(S.at[0], S.at[1]);
+  }
   function dock() {
     var w = D.documentElement.clientWidth, was = wide(), main = D.querySelector("main"), tall = main ? main.scrollHeight : 0;
     ui.root.style.setProperty("--chat-w", CFG.SIDE_PX + "px");
@@ -348,9 +364,11 @@
     }
     ui.root.classList.toggle("is-side", S.side);
     ui.root.classList.toggle("is-sheet", !S.side);
+    lock(!S.side);
     place();
   }
   function undock() {
+    lock(false);
     if (!S.side) { return; }
     S.side = false;
     D.documentElement.classList.remove("chief-chat-side");
@@ -360,15 +378,24 @@
   }
   function place() {
     if (!S.open) { return; }
-    var bar = btn.closest("header") || btn.parentNode, top = Math.max(0, Math.round(bar.getBoundingClientRect().bottom)), v = W.visualViewport, low = 0;
+    var v = W.visualViewport, high = D.documentElement.clientHeight || W.innerHeight, low = 0, seen = v ? Math.max(0, Math.round(v.offsetTop)) : 0;
+    var keys = !!v && high - v.height > 120, bar = btn.closest("header") || btn.parentNode;
+    if (S.bar) {                                                               // kop bovenaan het zichtbare deel; enkel het toetsenbord mag hem bedekken
+      if (!keys && W.pageYOffset) { W.scrollTo(0, 0); }                        // iOS laat de pagina na het toetsenbord soms verschoven staan
+      S.bar.style.transform = "";
+      var off = (keys || v && v.scale > 1.05 ? 0 : seen) - S.bar.getBoundingClientRect().top;
+      if (Math.abs(off) >= 0.5) { S.bar.style.transform = "translateY(" + off + "px)"; }
+    }
+    var top = Math.max(0, Math.round(bar.getBoundingClientRect().bottom));
     if (v) {                                                                   // iOS-toetsenbord verkleint enkel de visual viewport (zoals feedback.js)
-      low = Math.max(0, Math.round((D.documentElement.clientHeight || W.innerHeight) - v.height - v.offsetTop));
-      top = Math.max(top, Math.round(v.offsetTop));
+      low = Math.max(0, Math.round(high - v.height - v.offsetTop));
+      top = Math.max(top, seen);
       ui.root.classList.toggle("is-tight", v.height - (top - v.offsetTop) < 230);
     }
     var stick = atBottom();
     ui.root.style.top = top + "px";
-    ui.root.style.bottom = low + "px";
+    ui.root.style.bottom = S.side ? low + "px" : "0px";                        // sheet: vlak tot onderaan, ook achter het toetsenbord
+    ui.root.style.paddingBottom = S.side ? "" : low + "px";
     if (stick) { bottom(); }
   }
   function atBottom() { return ui.list.scrollHeight - ui.list.scrollTop - ui.list.clientHeight < NEAR; }

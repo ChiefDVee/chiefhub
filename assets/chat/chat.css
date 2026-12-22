@@ -21,14 +21,19 @@
   font-family: var(--chief-font-body); font-size: var(--chief-fs-body); line-height: var(--chief-lh-body); text-align: left;
 }
 .chief-chat.is-sheet { left: 0; border-width: 1px 0 0; }
+/* tot voorbij de onderrand egaal (iOS schuift het beeld achter toetsenbord en werkbalk); slepen naast de lijst beweegt de pagina niet */
+.chief-chat.is-sheet { box-shadow: 0 40vh 0 0 var(--chief-surface); touch-action: none; }
 .chief-chat.is-side { width: var(--chat-w); border-width: 0 0 0 1px; border-color: var(--chief-border); }
 @media (min-width: 640px) { .chief-chat.is-sheet { left: auto; width: min(420px, 100%); border-width: 1px 0 0 1px; } }
+/* sheet open: de pagina staat vast op haar plek (--chat-y, chat.js) en de kop blijft in beeld */
+html.chief-chat-lock body { position: fixed; top: var(--chat-y); left: 0; right: 0; }
+.chief-chat-pin { position: relative; z-index: 25; background: var(--chief-bg); touch-action: none; }
 /* naast het bord: de pagina wordt smaller, de kop blijft over de volle breedte (de knop verspringt niet) */
 .chief-chat-side body { padding-right: var(--chat-w); }
 .chief-chat-side .chief-gamebar { margin-right: calc(-1 * var(--chat-w)); }
 
 .chief-chat__head { display: flex; align-items: center; gap: var(--chief-space-2); flex: none; padding: var(--chief-space-1) max(var(--chief-space-2), env(safe-area-inset-right)) var(--chief-space-1) max(var(--chief-space-2), env(safe-area-inset-left)); border-bottom: 1px solid var(--chief-border); }
-.chief-chat__tabs { display: flex; gap: var(--chief-space-1); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.chief-chat__tabs { display: flex; gap: var(--chief-space-1); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
 .chief-chat__tabs::-webkit-scrollbar { display: none; }
 .chief-chat__tab, .chief-chat__x, .chief-chat__act, .chief-chat__send, .chief-chat__fresh {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--chief-space-2); flex: none; min-height: var(--chief-tap); min-width: var(--chief-tap);
@@ -42,7 +47,7 @@
 .chief-chat button:focus-visible, .chief-chat__btn:focus-visible { outline: 2px solid var(--chief-accent); outline-offset: -2px; }
 
 .chief-chat__list {
-  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
   padding: var(--chief-space-2) max(var(--chief-space-3), env(safe-area-inset-right)) var(--chief-space-3) max(var(--chief-space-3), env(safe-area-inset-left));
 }
 .chief-chat__list:focus { outline: none; }
@@ -82,7 +87,7 @@
 }
 /* --chief-fs-md = 16 px: kleiner zoomt iOS in bij het typen */
 .chief-chat__text {
-  flex: 1; min-width: 0; min-height: var(--chief-tap); max-height: 132px; padding: 10px var(--chief-space-3); box-sizing: border-box; margin: 0; resize: none;
+  flex: 1; min-width: 0; min-height: var(--chief-tap); max-height: 132px; padding: 10px var(--chief-space-3); box-sizing: border-box; margin: 0; resize: none; overscroll-behavior: contain; touch-action: pan-y;
   border: 1px solid var(--chief-border-strong); border-radius: var(--chief-radius); background: var(--chief-bg); color: var(--chief-text);
   font-family: inherit; font-size: var(--chief-fs-md); line-height: 1.35;
 }

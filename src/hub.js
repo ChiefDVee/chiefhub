@@ -213,5 +213,23 @@ function profileButton(){
   }).catch(()=>{});
 }
 
-buildToday();paintToday();paintContinue();loadToday();profileButton();
+/* ---- melding uit notice.json (2026-12-22, P51): enkel op de vrije lijn naast het wordmark, dus als de knoppen al op een tweede rij staan
+   (gsm met chatknop), tot en met data-until (datum van het toestel). Past hij daar niet, dan blijft hij weg. Niets bewaard. */
+function notice(){
+  const a=$("hub-note"),now=new Date();
+  if(!a||[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-")>a.dataset.until)return;
+  const box=a.parentNode,mark=a.previousElementSibling,right=a.nextElementSibling;
+  const fit=()=>{
+    a.hidden=true;
+    const high=box.offsetHeight;
+    if(right.getBoundingClientRect().top<mark.getBoundingClientRect().bottom)return;
+    a.hidden=false;
+    if(box.offsetHeight>high||box.scrollWidth>box.clientWidth)a.hidden=true;
+  };
+  fit();
+  if(window.ResizeObserver){const ro=new ResizeObserver(fit);ro.observe(right);ro.observe(box)}
+  else window.addEventListener("resize",fit);
+}
+
+buildToday();paintToday();paintContinue();loadToday();profileButton();notice();
 })();

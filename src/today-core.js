@@ -7,7 +7,7 @@
    streak, best_streak, history: [{date, done}], session, family}. Paden pad-relatief vanaf de root (doelpad /chief<naam>/
    op chiefke.com), same-origin: de cookie van de app (Path=/) gaat mee, geen externe request; zonder sessie maakt een app
    niets aan. pl = puzzeltaal meesturen (ChiefDaily). place (optioneel, ChiefHearts): plaats aan tafel. Optioneel per bron:
-   title [EN, NL] = koptekst zonder "Chief…", short [EN, NL] = naam in de deeltekst, unit "time" = score in seconden → m:ss, family null = geen Family-pill.
+   title [EN, NL] = koptekst zonder "Chief…", short [EN, NL] = naam in de deeltekst, unit "time" = score in seconden → m:ss, unit "signed" = punten met teken (ChiefKingen: +6, 0, −3; ook 0 en negatief zijn een score), family null = geen Family-pill.
    [2026-12-05] Optioneel per item: attempts + max_attempts (ChiefCode) → attemptsText "5/8" vóór de tijd ("5/8 · 2:14").
    [2026-12-05, hub Today-groepen] Verplicht per bron: group = id uit GROUPS (Today-blok van de hub = één kaart per groep,
    vaste volgorde = GROUPS). Items = [id, naam EN, naam NL, omschrijving EN, omschrijving NL, thumb] (omschrijving ≤ 30 tekens,
@@ -23,7 +23,7 @@ window.ChiefTodayCore=(function(){
 const GROUPS=[
   {id:"words",thumb:"words",title:["Word puzzles","Woordpuzzels"],desc:["Six small word puzzles","Zes kleine woordpuzzels"]},
   {id:"solitaire",thumb:"solitaire",title:["Solitaire","Solitaire"],desc:["Three daily deals, always solvable","Drie dagelijkse deals, altijd oplosbaar"]},
-  {id:"hearts",thumb:"hearts",title:["Hearts daily","Harten van de dag"],desc:["The same four deals for everyone","Dezelfde vier deals voor iedereen"]},
+  {id:"hearts",thumb:"hearts",title:["Hearts and Kingen","Harten en Kingen"],desc:["The same cards for everyone","Voor iedereen dezelfde kaarten"]},
   {id:"logic",thumb:"logic",title:["Logic puzzles","Logicapuzzels"],desc:["Three grids and a code to crack","Drie roosters en een code om te kraken"]}
 ];
 const SOURCES=[
@@ -39,7 +39,9 @@ const SOURCES=[
           ["freecell","FreeCell","FreeCell","Every card open, 4 free cells","Alles open, 4 vrije vakken","freecell"],
           ["spider","Spider","Spider","Build suits from King to Ace","Reeksen van heer tot aas","spider"]],link:()=>"/chiefsolitaire/"},
   {id:"hearts",group:"hearts",name:"ChiefHearts",short:["Hearts","Hearts"],api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
-   items:[["daily","Daily","Harten van de dag","Four deals vs three bots","Vier deals tegen drie bots","hearts"]],link:()=>"/chiefhearts/"},
+   items:[["daily","Hearts daily","Harten van de dag","Four deals vs three bots","Vier deals tegen drie bots","hearts"]],link:()=>"/chiefhearts/"},
+  {id:"kingen",group:"hearts",name:"ChiefKingen",short:["Kingen","Kingen"],api:"/chiefkingen/api/today-status",home:"/chiefkingen/",family:"/chiefkingen/family",pl:false,unit:"signed",
+   items:[["daily","Kingen of the day","Kingen van de dag","Three games, one score","Drie spellen, één score","kingen"]],link:()=>"/chiefkingen/?start=daily"},
   {id:"puzzle",group:"logic",title:["Logic puzzles","Logicapuzzels"],short:["Puzzles","Puzzels"],api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
    items:[["bits","ChiefBits","ChiefBits","0s and 1s, balanced lines","0 en 1, elke lijn in balans","bits"],
           ["stars","ChiefStars","ChiefStars","One star per row and region","Eén ster per rij en gebied","stars"],
@@ -55,10 +57,21 @@ function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))ret
    subpagina <naam>/ zoals /chiefdaily/guess/; query en #anker blijven), anders de URL ongewijzigd. Een pad zonder slash op het
    einde (stats, family) of dieper (roomlink, api) heeft geen taaladres. */
 const NL_PATHS=[];
+/* [2026-12-24] een spel met één adres dat niet Engels is (langs ["nl"]: ChiefKingen), ook ingevuld door build.py: in zijn eigen
+   taal de URL zelf, vanaf een pagina in een andere taal lang=<taal> erbij. Zelfde regel als lang_url in build.py. */
+const OWN_LANG={};
+const addLang=(u,lang)=>u.replace(/^([^#]*)/,b=>b+(b.indexOf("?")<0?"?":"&")+"lang="+lang);
 function langPath(u,lang){
   const m=/^(\/chief[a-z0-9]+\/)((?:(?!nl\/)[a-z]+\/)?(?:[?#].*)?)$/.exec(u);
+  if(m&&OWN_LANG[m[1]])return OWN_LANG[m[1]]===lang?u:addLang(u,lang);
   return lang==="nl"&&m&&NL_PATHS.includes(m[1])?m[1]+"nl/"+m[2]:u;
 }
+/* de hub: zoals langPath, maar in het Nederlands krijgt ook een product zonder NL-adres lang=nl mee */
+function langLink(u,lang){
+  const to=langPath(u,lang),own=/^\/chief[a-z0-9]+\//.exec(u);
+  return lang==="nl"&&to===u&&!(own&&OWN_LANG[own[0]])?addLang(u,lang):to;
+}
+const signed=n=>n>0?"+"+n:n<0?"−"+(-n):"0";
 /* link naar één puzzel (ChiefDaily met ?pl=<puzzeltaal>) */
 function itemLink(src,id,pl){return src.link(id)+(src.pl?"?pl="+pl:"")}
 
@@ -133,5 +146,5 @@ function thumbSvg(key,cls){
   const use=document.createElementNS(SVGNS,"use");use.setAttribute("href","#th-"+key);svg.appendChild(use);return svg;
 }
 
-return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,langPath,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus,attemptsText,groupItems,thumbSvg};
+return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,langPath,langLink,signed,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus,attemptsText,groupItems,thumbSvg};
 })();

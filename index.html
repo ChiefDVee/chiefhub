@@ -266,7 +266,7 @@
         "@type": "SoftwareApplication",
         "name": "ChiefKingen",
         "url": "https://www.chiefke.com/chiefkingen/",
-        "description": "The Flemish card game for four: six deals where you dodge tricks, hearts, queens or the king of hearts, then four trump deals. Or Double Kingen: twenty deals, and the dealer picks the game. Highest total wins. Against bots, pass-and-play or online with friends.",
+        "description": "The Flemish card game for four: six deals where you dodge tricks, hearts, queens or the king of hearts, then four trump deals. Or Double Kingen: twenty deals, and the dealer picks the game. And every day a short daily with the same cards for everyone. Highest total wins. Against bots, pass-and-play or online with friends.",
         "applicationCategory": "GameApplication",
         "operatingSystem": "Web",
         "offers": {
@@ -895,12 +895,12 @@
             <ul class="points"><li>Three bots (Easy to Hard), pass-and-play, or online: share a link</li></ul>
           </a>
         </li>
-        <li class="card-item" data-tags="bots together">
+        <li class="card-item" data-tags="daily bots together">
           <a class="card" href="https://www.chiefke.com/chiefkingen/?lang=en" rel="noopener">
             <svg class="card-thumb" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-kingen"/></svg>
             <div class="card-top"><h3>Chief<span class="name-accent">Kingen</span></h3><span class="tag">Card game</span></div>
-            <p class="card-short">Flemish classic, with Double Kingen too</p>
-            <p class="card-desc">The Flemish card game for four: six deals where you dodge tricks, hearts, queens or the king of hearts, then four trump deals. Or Double Kingen: twenty deals, and the dealer picks the game. Highest total wins. Against bots, pass-and-play or online with friends.</p>
+            <p class="card-short">Flemish classic, or Double Kingen</p>
+            <p class="card-desc">The Flemish card game for four: six deals where you dodge tricks, hearts, queens or the king of hearts, then four trump deals. Or Double Kingen: twenty deals, and the dealer picks the game. And every day a short daily with the same cards for everyone. Highest total wins. Against bots, pass-and-play or online with friends.</p>
             <ul class="points"><li>Three bots (Easy to Hard), pass-and-play, or online: share a link</li></ul>
           </a>
         </li>
@@ -972,7 +972,7 @@
   <section class="latest" id="latest" aria-labelledby="latest-title">
     <h2 class="section-title" id="latest-title">Latest updates</h2>
     <ol class="latest-list">
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefkingen/updates/?lang=en"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Kingen</span></span><span class="latest-kind">New</span><time datetime="2026-12-23">23 December 2026</time></span><span class="latest-text">New: Double Kingen. Twenty deals, and the dealer picks the game every time. Against bots, on one device or online.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefkingen/updates/?lang=en"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Kingen</span></span><span class="latest-kind">New</span><time datetime="2026-12-23">23 December 2026</time></span><span class="latest-text">New: Kingen of the day. Three games a day, with the same cards for everyone. Compare your score and share it.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefbingo/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Bingo</span> · Chief<span class="name-accent">Count</span> · Chief<span class="name-accent">Dice</span> · Chief<span class="name-accent">Pick</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-22">22 December 2026</time></span><span class="latest-text">This page opens more smoothly: dark from the first moment.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefbits/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Bits</span></span><span class="latest-kind">Fixed</span><time datetime="2026-12-22">22 December 2026</time></span><span class="latest-text">On phones, the last column is no longer cut off, not even in the big 10×10 grid.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefcode/updates/"><span class="latest-meta"><span class="latest-game">Chief<span class="name-accent">Code</span> · Chief<span class="name-accent">Daily</span> · Chief<span class="name-accent">Solitaire</span> · Chief<span class="name-accent">Today</span></span><span class="latest-kind">Improved</span><time datetime="2026-12-22">22 December 2026</time></span><span class="latest-text">Fair rankings: if the solution of a daily was already shown on your device, a later result isn't ranked. It does count for your streak.</span></a></li>
@@ -1034,7 +1034,7 @@ window.ChiefTodayCore=(function(){
 const GROUPS=[
   {id:"words",thumb:"words",title:["Word puzzles","Woordpuzzels"],desc:["Six small word puzzles","Zes kleine woordpuzzels"]},
   {id:"solitaire",thumb:"solitaire",title:["Solitaire","Solitaire"],desc:["Three daily deals, always solvable","Drie dagelijkse deals, altijd oplosbaar"]},
-  {id:"hearts",thumb:"hearts",title:["Hearts daily","Harten van de dag"],desc:["The same four deals for everyone","Dezelfde vier deals voor iedereen"]},
+  {id:"hearts",thumb:"hearts",title:["Hearts and Kingen","Harten en Kingen"],desc:["The same cards for everyone","Voor iedereen dezelfde kaarten"]},
   {id:"logic",thumb:"logic",title:["Logic puzzles","Logicapuzzels"],desc:["Three grids and a code to crack","Drie roosters en een code om te kraken"]}
 ];
 const SOURCES=[
@@ -1050,7 +1050,9 @@ const SOURCES=[
           ["freecell","FreeCell","FreeCell","Every card open, 4 free cells","Alles open, 4 vrije vakken","freecell"],
           ["spider","Spider","Spider","Build suits from King to Ace","Reeksen van heer tot aas","spider"]],link:()=>"/chiefsolitaire/"},
   {id:"hearts",group:"hearts",name:"ChiefHearts",short:["Hearts","Hearts"],api:"/chiefhearts/api/today-status",home:"/chiefhearts/",family:"/chiefhearts/family",pl:false,
-   items:[["daily","Daily","Harten van de dag","Four deals vs three bots","Vier deals tegen drie bots","hearts"]],link:()=>"/chiefhearts/"},
+   items:[["daily","Hearts daily","Harten van de dag","Four deals vs three bots","Vier deals tegen drie bots","hearts"]],link:()=>"/chiefhearts/"},
+  {id:"kingen",group:"hearts",name:"ChiefKingen",short:["Kingen","Kingen"],api:"/chiefkingen/api/today-status",home:"/chiefkingen/",family:"/chiefkingen/family",pl:false,unit:"signed",
+   items:[["daily","Kingen of the day","Kingen van de dag","Three games, one score","Drie spellen, één score","kingen"]],link:()=>"/chiefkingen/?start=daily"},
   {id:"puzzle",group:"logic",title:["Logic puzzles","Logicapuzzels"],short:["Puzzles","Puzzels"],api:"/chiefpuzzle/api/today-status",home:"/#puzzles",family:null,pl:false,unit:"time",
    items:[["bits","ChiefBits","ChiefBits","0s and 1s, balanced lines","0 en 1, elke lijn in balans","bits"],
           ["stars","ChiefStars","ChiefStars","One star per row and region","Eén ster per rij en gebied","stars"],
@@ -1061,10 +1063,18 @@ const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
 function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
 const NL_PATHS=["/chiefpairs/","/chieframi/","/chiefmahjong/","/chiefsolitaire/","/chiefhearts/","/chiefwords/","/chiefdaily/","/chiefbits/","/chiefstars/","/chiefsix/","/chiefcode/","/chiefyatzy/","/chiefjinx/","/chiefmix/","/chiefdca/","/chiefdice/","/chiefbingo/","/chieftoday/","/chiefpick/","/chieffees/"];
+const OWN_LANG={"/chiefkingen/":"nl"};
+const addLang=(u,lang)=>u.replace(/^([^#]*)/,b=>b+(b.indexOf("?")<0?"?":"&")+"lang="+lang);
 function langPath(u,lang){
   const m=/^(\/chief[a-z0-9]+\/)((?:(?!nl\/)[a-z]+\/)?(?:[?#].*)?)$/.exec(u);
+  if(m&&OWN_LANG[m[1]])return OWN_LANG[m[1]]===lang?u:addLang(u,lang);
   return lang==="nl"&&m&&NL_PATHS.includes(m[1])?m[1]+"nl/"+m[2]:u;
 }
+function langLink(u,lang){
+  const to=langPath(u,lang),own=/^\/chief[a-z0-9]+\//.exec(u);
+  return lang==="nl"&&to===u&&!(own&&OWN_LANG[own[0]])?addLang(u,lang):to;
+}
+const signed=n=>n>0?"+"+n:n<0?"−"+(-n):"0";
 function itemLink(src,id,pl){return src.link(id)+(src.pl?"?pl="+pl:"")}
 
 function brussels(){
@@ -1127,7 +1137,7 @@ function thumbSvg(key,cls){
   const use=document.createElementNS(SVGNS,"use");use.setAttribute("href","#th-"+key);svg.appendChild(use);return svg;
 }
 
-return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,langPath,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus,attemptsText,groupItems,thumbSvg};
+return {GROUPS,SOURCES,DAYS,okLang,puzzleLang,langPath,langLink,signed,itemLink,brussels,prev,dayOf,streak,bestStreak,fetchStatus,attemptsText,groupItems,thumbSvg};
 })();
 </script>
 <!-- TODAYCORE:END -->
@@ -1223,11 +1233,12 @@ function paintContinue(){
 
 const S={data:{},seq:0,t0:0,ms:null,open:null};
 const uiLang=document.documentElement.lang==="nl"?"nl":"en",LI=uiLang==="nl"?1:0;
-const L=u=>!LI?u:C.langPath(u,"nl")!==u?C.langPath(u,"nl"):u.replace(/^([^#]*?)(#.*)?$/,(m,b,h)=>b+(b.indexOf("?")<0?"?":"&")+"lang=nl"+(h||""));
+const L=u=>C.langLink(u,uiLang);
 function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function scoreText(it,src){
   if(!it||it.status!=="solved")return "";
   if(src.unit==="time"){if(typeof it.score==="number"){const att=C.attemptsText(it);return (att?att+" · ":"")+mmss(it.score)}return ""}   // ChiefCode: "5/8 · 2:14"
+  if(src.unit==="signed")return typeof it.score==="number"?fmt(T.today_pts,{n:C.signed(it.score)}):"";                        // ChiefKingen: ook 0 en negatief
   if(typeof it.score==="number"&&it.score>0)return fmt(T.today_pts,{n:it.score});
   return "";
 }

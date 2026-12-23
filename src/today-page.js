@@ -48,10 +48,11 @@ function scoreText(it,src){
     if(it.status!=="solved"||typeof it.score!=="number")return "";
     const att=C.attemptsText(it);return (att?att+" · ":"")+mmss(it.score);
   }
-  if(Number.isInteger(it.place)&&it.place>=1&&typeof it.score==="number"){      // plaats aan tafel (lager = beter)
-    const pl=it.place<=4?T("place_"+it.place):"";return T("pts",it.score)+(pl?" · "+pl:"");
+  const num=n=>src&&src.unit==="signed"?C.signed(n):n;          // ChiefKingen: +6, 0, −3 (hoger = beter)
+  if(Number.isInteger(it.place)&&it.place>=1&&typeof it.score==="number"){      // plaats aan tafel
+    const pl=it.place<=4?T("place_"+it.place):"";return T("pts",num(it.score))+(pl?" · "+pl:"");
   }
-  if(typeof it.score==="number"&&it.score>0)return T("pts",it.score);
+  if(typeof it.score==="number"&&(it.score>0||(src&&src.unit==="signed"&&it.status==="solved")))return T("pts",num(it.score));
   if(it.status!=="not_started"&&typeof it.moves==="number"&&it.moves>0)return T("moves",it.moves);
   return "";
 }

@@ -1637,15 +1637,20 @@ def strip_css(src):
 
 
 CORE_LANG_SLOT = "const NL_PATHS=[];"
+CORE_OWN_SLOT = "const OWN_LANG={};"
 
 
 def stripped_core():
     """src/today-core.js zoals hij in de pagina's staat: zonder commentaar (de byte-identiek-check vergelijkt hiermee).
-    [2026-12-16] NL_PATHS = de producten met een eigen NL-adres, ingevuld uit langs in mounts.json (geen lijst in src/)."""
+    [2026-12-16] NL_PATHS = de producten met een eigen NL-adres, ingevuld uit langs in mounts.json (geen lijst in src/).
+    [2026-12-24] OWN_LANG idem: de spellen met één adres in een andere taal dan Engels."""
     core = strip_js(read_core()).rstrip("\n")
-    if core.count(CORE_LANG_SLOT) != 1:
-        fail("today-core: verwacht precies één regel %s" % CORE_LANG_SLOT)
-    return core.replace(CORE_LANG_SLOT, "const NL_PATHS=%s;" % json.dumps(lang_paths("nl"), separators=(",", ":")))
+    nl_paths = lang_paths("nl")                                      # laadt ook _OWN_LANG
+    for slot, value in ((CORE_LANG_SLOT, nl_paths), (CORE_OWN_SLOT, _OWN_LANG)):
+        if core.count(slot) != 1:
+            fail("today-core: verwacht precies één regel %s" % slot)
+        core = core.replace(slot, "%s%s;" % (slot[:-3], json.dumps(value, separators=(",", ":"))))
+    return core
 
 
 def render_core(nl, indent):

@@ -107,13 +107,14 @@ function paintContinue(){
 const S={data:{},seq:0,t0:0,ms:null,open:null};
 /* [2026-12-05, NL-hub] taal = die van de pagina (/ = en, /nl/ = nl; <html lang> van build.py), niet localStorage: LANGBOOT
    heeft de bezoeker al naar de juiste URL gestuurd. LI = index in de [EN, NL]-paren van today-core; links naar een spel op
-   /nl/ gaan naar het NL-adres van dat product (C.langPath) of krijgen lang=nl (zoals de kaarten van build.py: lang_url). */
+   /nl/ gaan naar het NL-adres van dat product (C.langLink) of krijgen lang=nl (zoals de kaarten van build.py: lang_url). */
 const uiLang=document.documentElement.lang==="nl"?"nl":"en",LI=uiLang==="nl"?1:0;
-const L=u=>!LI?u:C.langPath(u,"nl")!==u?C.langPath(u,"nl"):u.replace(/^([^#]*?)(#.*)?$/,(m,b,h)=>b+(b.indexOf("?")<0?"?":"&")+"lang=nl"+(h||""));
+const L=u=>C.langLink(u,uiLang);
 function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function scoreText(it,src){
   if(!it||it.status!=="solved")return "";
   if(src.unit==="time"){if(typeof it.score==="number"){const att=C.attemptsText(it);return (att?att+" · ":"")+mmss(it.score)}return ""}   // ChiefCode: "5/8 · 2:14"
+  if(src.unit==="signed")return typeof it.score==="number"?fmt(T.today_pts,{n:C.signed(it.score)}):"";                        // ChiefKingen: ook 0 en negatief
   if(typeof it.score==="number"&&it.score>0)return fmt(T.today_pts,{n:it.score});
   return "";
 }

@@ -306,8 +306,8 @@
     {
       "name": "ChiefKingen",
       "section": "cards",
-      "short": "Flemish classic, with Double Kingen too",
-      "short_nl": "Vlaamse klassieker, ook als Dubbelkingen",
+      "short": "Flemish classic, or Double Kingen",
+      "short_nl": "Vlaamse klassieker, of Dubbelkingen",
       "thumb": "kingen",
       "url": "https://www.chiefke.com/chiefkingen/",
       "tag": "Card game",
@@ -317,8 +317,8 @@
         "together"
       ],
       "category": "GameApplication",
-      "desc": "The Flemish card game for four: six deals where you dodge tricks, hearts, queens or the king of hearts, then four trump deals. Or Double Kingen: twenty deals, and the dealer picks the game. Highest total wins. Against bots, pass-and-play or online with friends.",
-      "desc_nl": "Het Vlaamse kaartspel voor vier: zes spellen waarin je slagen, harten, vrouwen of de hartenheer ontwijkt, daarna vier troefspellen. Of Dubbelkingen: twintig deals, en de deler kiest het spel. Het hoogste totaal wint. Tegen bots, om beurten op één toestel of online met vrienden.",
+      "desc": "The Flemish card game for four: six deals where you dodge tricks, hearts, queens or the king of hearts, then four trump deals. Or Double Kingen: twenty deals, and the dealer picks the game. And every day a short daily with the same cards for everyone. Highest total wins. Against bots, pass-and-play or online with friends.",
+      "desc_nl": "Het Vlaamse kaartspel voor vier: zes spellen waarin je slagen, harten, vrouwen of de hartenheer ontwijkt, daarna vier troefspellen. Of Dubbelkingen: twintig deals, en de deler kiest het spel. En elke dag een Kingen van de dag, voor iedereen met dezelfde kaarten. Het hoogste totaal wint. Tegen bots, om beurten op één toestel of online met vrienden.",
       "points": [
         "Three bots (Easy to Hard), pass-and-play, or online: share a link",
         "Kingen: ten deals in a fixed order. Double Kingen: twenty, the dealer picks",

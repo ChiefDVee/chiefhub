@@ -32,7 +32,7 @@ async function load(){
 /* ---- tekenen */
 function value(d,r){
   if(d.score==="time")return mmss(r.seconds);
-  if(d.score==="points")return T("pts",{n:r.score});
+  if(d.score==="points")return T("pts",{n:d.unit==="signed"?C.signed(r.score):r.score});
   return T(d.unit==="moves"?"moves":"hof_tries",{n:r.score})+" · "+mmss(r.seconds);
 }
 function list(box,rank,fmt){

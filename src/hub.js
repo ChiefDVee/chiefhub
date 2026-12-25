@@ -155,7 +155,7 @@ function itemState(src,id){
   const d=S.data[src.id];if(!d)return {st:"none",it:null};
   const it=d.items.find(o=>o&&o.id===id)||null;
   if(it&&it.ready===false)return {st:"soon",it};
-  return {st:it&&it.status==="solved"?"done":it&&it.status==="given_up"?"gave":"play",it};   // [2026-12-25] opgegeven = nooit "Speel" (telt niet als klaar)
+  return {st:it&&it.status==="solved"?"done":it&&it.status==="given_up"?"gave":it&&it.status==="failed"?"failed":"play",it};   // [2026-12-25] opgegeven of verloren = nooit "Speel" (telt niet als klaar)
 }
 function paintToday(){
   const pl=C.puzzleLang(uiLang);
@@ -169,7 +169,7 @@ function paintToday(){
         if(st==="soon"){r.row.removeAttribute("href");r.row.setAttribute("aria-disabled","true")}
         else{r.row.href=L(C.itemLink(r.src,r.item[0],pl));r.row.removeAttribute("aria-disabled")}
         r.chip.className="chip chip--"+(st==="none"?"play":st);
-        r.chip.textContent=st==="soon"?T.today_soon:st==="gave"?T.today_gave_up:(st==="done"?fmt(T.today_row_done,{x:scoreText(it,r.src)||T.today_done}):T.today_play);
+        r.chip.textContent=st==="soon"?T.today_soon:st==="gave"?T.today_gave_up:st==="failed"?T.today_failed:(st==="done"?fmt(T.today_row_done,{x:scoreText(it,r.src)||T.today_done}):T.today_play);
       }
     }else{const {src,item}=x.items[0];x.card.href=L(C.itemLink(src,item[0],pl))}
     const all=loaded&&m>0&&n===m;

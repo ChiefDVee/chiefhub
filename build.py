@@ -269,7 +269,8 @@ HUB_TEXT = {
     "today_title": "Today's puzzles",
     "today_open": "Open Today →",
     "today_play": "Play",
-    "today_gave_up": "Given up",             # [2026-12-25] zelfde stand als "Gave up" op ChiefToday
+    "today_gave_up": "Gave up",              # [2026-12-25] zelfde woorden als op ChiefToday
+    "today_failed": "Failed",
     "today_done": "Done",
     "today_soon": "Soon",
     "today_pts": "{n} pts",
@@ -323,6 +324,7 @@ HUB_TEXT_NL = {
     "today_open": "Open Vandaag →",
     "today_play": "Speel",
     "today_gave_up": "Opgegeven",
+    "today_failed": "Mislukt",
     "today_done": "Klaar",
     "today_soon": "Binnenkort",
     "today_pts": "{n} ptn",

@@ -3,6 +3,18 @@
   "launched": "2026-11-28",
   "entries": [
     {
+      "date": "2026-12-25",
+      "kind": "new",
+      "en": "New home page: pick friends, solo or today's puzzles. All games are now in one place.",
+      "nl": "Nieuwe startpagina: kies met vrienden, alleen of de puzzels van vandaag. Alle spellen staan nu bij elkaar."
+    },
+    {
+      "date": "2026-12-25",
+      "kind": "improved",
+      "en": "You can now invite someone to your group straight from the home page.",
+      "nl": "Iemand uitnodigen voor je groep kan nu rechtstreeks vanaf de startpagina."
+    },
+    {
       "date": "2026-12-22",
       "kind": "improved",
       "en": "Fair rankings: if the solution of a daily was already shown on your device, a later result isn't ranked. It does count for your streak.",

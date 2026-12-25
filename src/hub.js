@@ -1,236 +1,191 @@
-/* Hub v2 fase 1 (2026-11-30): Play now (willekeurig uit apps.json play_now), Today-blok (window.ChiefTodayCore = dezelfde
-   bron als ChiefToday, src/today-core.js), Continue (whitelist uit apps.json: key + regex, de waarde wordt nooit getoond).
-   Data + teksten = #hub-data (build.py). Enkel DOM-API's + textContent, localStorage altijd in try/catch, geen spinner:
-   een bron die faalt of de time-out haalt, laat zijn groepkaart zonder voortgang en zijn rijen op "Play" staan. */
+/* Hub (2026-12-25): vier schermen in één pagina (home, #friends, #solo, #help). De teksten en links staan in de HTML (build.py); dit script doet
+   enkel de schermwissel, "Verras me", de dagstand, 👤 en de groepskaart. Data en teksten voor het script = #hub-data (build.py).
+   Enkel DOM-API's + textContent; localStorage altijd in try/catch. Het script in <head> (LANGBOOT) zette al data-view en data-who op <html>. */
 (()=>{
 "use strict";
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id),root=document.documentElement,all=s=>[...document.querySelectorAll(s)];
+const wide=matchMedia("(min-width: 1040px)"),back=root.dataset.who==="back";
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+try{localStorage.removeItem("chiefke.hubfilter")}catch(e){}                     // sleutel van de vroegere filterknoppen
+/* #today = de knop bovenaan; voor wie al speelde staat daar de kaart met de dagstand */
+if(back){$("today").removeAttribute("id");$("today-card").id="today"}
 
-/* ---- Rails + filterchips (2026-12-20, fase 2). Staat vóór #hub-data: de rails werken ook als de rest faalt. html.js en
-   data-filter staan al op <html> (LANGBOOT-blok, vóór de eerste render); het verbergen zelf doet hub.css op data-tags. */
-const FILTER="chiefke.hubfilter";
-function rails(){
-  const root=document.documentElement,still=matchMedia("(prefers-reduced-motion: reduce)");
-  const chips=[...document.querySelectorAll(".filter-chip")];
-  const list=[...document.querySelectorAll(".apps-section")].map(sec=>({sec,ul:sec.querySelector(".grid"),all:sec.querySelector(".rail-all"),
-    n:sec.querySelector(".rail-n"),btns:[...sec.querySelectorAll(".rail-btn")],cards:[...sec.querySelectorAll(".card-item")]}));
-  const shown=(r,f)=>r.cards.filter(c=>f==="all"||c.dataset.tags.split(" ").includes(f));
-  /* ‹ › weg als alles past of de rail open is; aan een uiteinde aria-disabled (geen disabled: de focus blijft staan).
-     "All N" (2026-12-20, P45) volgt dezelfde meting: enkel als er kaarten buiten beeld zitten, of als de rail open is (om te sluiten). */
-  function arrows(r){
-    const max=r.ul.scrollWidth-r.ul.clientWidth,open=r.ul.classList.contains("is-open"),off=open||max<=1;
-    r.all.hidden=!open&&max<=1;
-    for(const b of r.btns){b.hidden=off;b.setAttribute("aria-disabled",(b.dataset.dir==="1"?r.ul.scrollLeft>=max-1:r.ul.scrollLeft<=1)?"true":"false")}
+/* ---- Schermen. Gewone links naar #friends, #solo en #help, dus Terug van de browser werkt. homeY = waar de bezoeker op de startpagina stond,
+   history.state.hub = hoeveel schermen er op deze pagina voor dit scherm open waren (dan is "Terug" een echte stap terug, anders een nieuwe stap
+   naar de startpagina). Het staat bij de stap zelf: de terugknop van de browser en herladen tellen zo vanzelf mee.
+   data-go = het adres dat meteen start: pas in href als het scherm opengaat, zodat robots geen spellen starten. */
+const VIEWS=["friends","solo","help"];
+let homeY=0,depth=0;
+const anchor=()=>location.hash.slice(1);
+const now=()=>VIEWS.includes(anchor())?anchor():"home";
+function show(focus){
+  const v=now(),old=root.dataset.view;
+  root.dataset.view=v;
+  for(const a of all('a[href^="#"]')){
+    const to=a.getAttribute("href").slice(1);
+    if(to===v)a.setAttribute("aria-current","true");else if(VIEWS.includes(to))a.removeAttribute("aria-current");
   }
-  function paint(f){
-    root.dataset.filter=f;
-    for(const c of chips)c.setAttribute("aria-pressed",c.dataset.filter===f?"true":"false");
-    for(const r of list){r.n.textContent=String(shown(r,f).length);r.ul.scrollLeft=0;arrows(r)}
+  for(const a of all(".view--"+v+" [data-go]"))a.setAttribute("href",a.dataset.go);
+  if(v===old)return;
+  if(v==="home"){
+    const at=anchor()&&$(anchor());
+    if(at)at.scrollIntoView();else scrollTo(0,homeY);
+    return;
   }
-  for(const c of chips)c.addEventListener("click",()=>{lsSet(FILTER,c.dataset.filter);paint(c.dataset.filter)});
-  for(const r of list){
-    r.all.addEventListener("click",()=>{r.all.setAttribute("aria-expanded",r.ul.classList.toggle("is-open")?"true":"false");arrows(r)});
-    for(const b of r.btns)b.addEventListener("click",()=>{
-      const c=shown(r,root.dataset.filter)[0];
-      r.ul.scrollBy({left:Number(b.dataset.dir)*(c.offsetWidth+parseFloat(getComputedStyle(r.ul).columnGap)),behavior:still.matches?"auto":"smooth"});
-    });
-    r.ul.addEventListener("scroll",()=>arrows(r),{passive:true});
-  }
-  if(window.ResizeObserver){const ro=new ResizeObserver(es=>{for(const e of es)arrows(list.find(r=>r.ul===e.target))});for(const r of list)ro.observe(r.ul)}
-  else window.addEventListener("resize",()=>list.forEach(arrows));
-  paint(root.dataset.filter||"all");
-  const on=chips.find(c=>c.getAttribute("aria-pressed")==="true"),box=$("filters");      // bewaarde chip in beeld in de chiprij
-  if(on)box.scrollLeft=on.offsetLeft+on.offsetWidth-box.offsetLeft-box.clientWidth+16;
+  const h=document.querySelector(".view--"+v+" .view-title");
+  if(!wide.matches||h.getBoundingClientRect().top<0)scrollTo(0,0);
+  if(focus)h.focus({preventScroll:true});
 }
-rails();
+function step(){                                                                  // een nieuwe stap heeft nog geen telling, een oude wel
+  const s=history.state;
+  if(s&&Number.isInteger(s.hub))depth=s.hub;
+  else{depth++;history.replaceState({hub:depth},"")}
+}
+function home(){history.pushState({hub:0},"",location.pathname+location.search);depth=0;show(true)}
+addEventListener("scroll",()=>{if(root.dataset.view==="home"&&now()==="home")homeY=scrollY},{passive:true});
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a");
+  if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;
+  if(a.hasAttribute("data-home")||a.hasAttribute("data-back")){
+    e.preventDefault();
+    if(now()==="home")scrollTo(0,0);
+    else if(a.hasAttribute("data-back")&&!wide.matches&&depth>0)history.back();
+    else home();
+  }
+});
+addEventListener("hashchange",()=>{step();show(true)});                                   // niet op popstate: dan zet de browser de focus nadien terug op de pagina
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented&&now()==="help")home()});
+/* het nieuws staat op een breed scherm open (de drie eerste, hub.css), op een gsm dicht */
+function news(){$("latest").open=wide.matches||anchor()==="latest";$("latest").firstElementChild.tabIndex=wide.matches?-1:0}
+wide.addEventListener("change",news);
+news();
+depth=-1;step();
+show(false);
 
 let D=null;
 try{D=JSON.parse($("hub-data").textContent)}catch(e){return}
 const C=window.ChiefTodayCore,T=D.t;
 const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!==undefined?String(o[k]):m);
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
-function nameNode(name){
-  const f=document.createDocumentFragment();
-  if(name.indexOf("Chief")===0&&name.length>5){f.appendChild(document.createTextNode("Chief"));f.appendChild(el("span","name-accent",name.slice(5)))}
-  else f.appendChild(document.createTextNode(name));
-  return f;
-}
-function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
-/* ---- Play now: willekeurig (crypto.getRandomValues) uit de apps met play_now; zonder JS = de eerste (href van build.py).
-   Nooit twee keer na elkaar hetzelfde spel (2026-11-30): de laatste keuze staat in chiefhub.playnow_last (try/catch; zonder
-   storage enkel in het geheugen van deze pagina) en valt uit de trekking. Na een tik meteen een nieuwe keuze (na de
-   navigatie: setTimeout, zodat de tik zelf naar het getoonde doel gaat), ook bij terugkeren via bfcache (pageshow). */
+/* ---- Verras me: bij elke tik een willekeurig spel (crypto.getRandomValues) uit de apps met play_now, nooit twee keer na elkaar hetzelfde
+   (chiefhub.playnow_last; zonder opslag enkel in het geheugen van deze pagina). In de HTML staat de landing van het eerste spel. */
 const LAST="chiefhub.playnow_last";
-let lastMem=null,pick=null;
+let lastMem=null;
 function rnd(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return 0}}
 function choose(){
-  const all=D.play_now,last=lsGet(LAST)||lastMem;
-  const pool=all.length>1?all.filter(p=>p.name!==last):all;
-  const from=pool.length?pool:all;
-  return from.length?from[rnd(from.length)]:null;
+  const last=lsGet(LAST)||lastMem,pool=D.play_now.filter(p=>p.name!==last),from=pool.length?pool:D.play_now;
+  return from[rnd(from.length)];
 }
-function setPick(){pick=choose();if(pick){const b=$("play-now");b.setAttribute("href",pick.url);b.dataset.game=pick.name}}
-setPick();
-$("play-now").addEventListener("click",()=>{if(pick){lastMem=pick.name;lsSet(LAST,pick.name)}setTimeout(setPick,0)});
-window.addEventListener("pageshow",e=>{if(e.persisted)setPick()});
+function surprise(e){
+  const a=e.target.closest("[data-random]");
+  if(!a||e.button>1)return;
+  const p=choose();
+  lastMem=p.name;lsSet(LAST,p.name);
+  a.setAttribute("href",p.url);
+}
+document.addEventListener("click",surprise);
+document.addEventListener("auxclick",surprise);
 
-/* ---- Continue: enkel whitelisted keys, max continue_max, zonder lopend spel = rij weg */
-function running(){
-  const out=[];
-  for(const c of D.continue){
-    if(out.length>=D.continue_max)break;
-    let re=null;try{re=new RegExp(c.pattern)}catch(e){continue}
-    const v=lsGet(c.key);
-    if(typeof v==="string"&&re.test(v))out.push(c);
+/* ---- Puzzels van vandaag, enkel voor wie al speelde: "Elke dag N nieuwe" tot elke bron geantwoord heeft (time-out D.timeout per bron), daarna de
+   echte stand op dezelfde plaats en in dezelfde hoogte. Enkel opgelost telt als klaar; antwoordt een bron niet, dan verandert er niets. */
+const S={seq:0,done:null,ms:null,status:"wait"};
+const ui=root.lang==="nl"?"nl":"en";
+function loadToday(){
+  if(!back)return;
+  const seq=++S.seq,t0=Date.now(),pl=C.puzzleLang(ui);
+  Promise.all(C.SOURCES.map(s=>C.fetchStatus(s,{timeout:D.timeout,pl}))).then(ds=>{
+    if(seq!==S.seq)return;
+    S.ms=Date.now()-t0;
+    if(ds.some(d=>!d))return;
+    let k=0,m=0;
+    C.SOURCES.forEach((s,i)=>{for(const item of s.items){
+      const it=ds[i].items.find(o=>o&&o.id===item[0]);
+      if(it&&it.ready===false)continue;
+      m++;
+      if(it&&it.status==="solved")k++;
+    }});
+    const days=C.streak(ds,C.dayOf(ds));
+    S.done=[k,m];
+    $("today-bar").style.width=(m?100*k/m:0)+"%";
+    $("today-count").textContent=!k?T.today_new:k===m?fmt(T.today_all,{m}):fmt(T.today_done,{k,m});
+    $("today-streak").textContent=days>1?fmt(T.today_streak,{n:days}):days===1?T.today_streak1:"";
+  });
+}
+
+/* ---- 👤 en de groep. Eén GET naar de status van de dispatcher (zelfde origin); enkel met een profiel ook de groepen. Drie standen onder de tegels van
+   "Met vrienden": geen profiel (staat in de HTML), een profiel zonder groep, in een groep. Mislukt een aanvraag, dan blijft de stand zonder profiel. */
+const inner=u=>typeof u==="string"&&u.charAt(0)==="/"&&u.charAt(1)!=="/";
+function getJson(url){
+  const ctl=typeof AbortController==="function"?new AbortController():null,t=setTimeout(()=>ctl&&ctl.abort(),8000);
+  return fetch(url,{credentials:"same-origin",cache:"no-store",signal:ctl?ctl.signal:undefined}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{clearTimeout(t);return d});
+}
+function pill(tag,text,href){const e=el(tag,"pill-link",text);if(href)e.setAttribute("href",href);else e.type="button";return e}
+/* de kanalen van de chat komen pas na haar eerste antwoord binnen: tot dan (hoogstens 4 s) wacht de tik */
+function openChat(){
+  const c=window.ChiefChat,t0=Date.now();
+  if(!c)return;
+  c.tick();
+  (function go(){
+    const s=c.state();
+    if(s.open)return;
+    if(s.channels.length)c.open();else if(Date.now()-t0<4000)setTimeout(go,150);
+  })();
+}
+function groupCard(groups,page,chat){
+  const out=[],talk=()=>{const b=pill("button",T.grp_chat);b.addEventListener("click",openChat);return b};
+  for(const g of groups){
+    const head=el("div","card-head"),row=el("div","pill-row"),name=g.kind==="family"?T.grp_family:g.name;
+    head.append(document.querySelector(".choice--friends .icon").cloneNode(true),el("b","",name),
+      el("span","muted small",g.members===1?T.grp_member1:fmt(T.grp_members,{n:g.members})));
+    if(chat&&groups.length===1)row.append(talk());
+    if(g.role==="owner"||g.role==="admin"){
+      const a=pill("a",T.grp_invite,page+"#invite-"+encodeURIComponent(g.id));
+      if(groups.length>1)a.setAttribute("aria-label",T.grp_invite+": "+name);
+      row.append(a);
+    }
+    out.push(head);
+    if(row.firstChild)out.push(row);
   }
+  if(chat&&groups.length>1){const row=el("div","pill-row is-apart");row.append(talk());out.push(row)}
   return out;
 }
-function paintContinue(){
-  const list=running();
-  $("continue-list").replaceChildren(...list.map(c=>{
-    const a=el("a","pill-link");a.href=c.url;a.dataset.game=c.name;
-    a.appendChild(nameNode(c.name));
-    const sep=el("span","pill-sep"," · ");sep.setAttribute("aria-hidden","true");a.appendChild(sep);
-    a.appendChild(el("span","pill-short",T.continue_label));
-    const li=el("li");li.appendChild(a);return li;
-  }));
-  $("continue").hidden=!list.length;
-}
-
-/* ---- Today (2026-12-05): één kaart per groep (C.GROUPS, vaste volgorde; items via C.groupItems = SOURCES-volgorde).
-   Kaart = beeld (sprite #th-<thumb>) + titel + omschrijving + "N of M done"/"Done ✓" (enkel als alle bronnen van de groep
-   binnen zijn). Meerdere items = <button aria-expanded> die inline rijen openklapt (max. één groep open); één item = link.
-   DOM één keer opgebouwd (buildToday), statussen in place bijgewerkt (paintToday): open/focus blijven staan bij nieuwe data.
-   Status per bron parallel, time-out D.timeout per bron; faalt een bron → kaart zonder voortgang, rijen op "Play". */
-const S={data:{},seq:0,t0:0,ms:null,open:null};
-/* [2026-12-05, NL-hub] taal = die van de pagina (/ = en, /nl/ = nl; <html lang> van build.py), niet localStorage: LANGBOOT
-   heeft de bezoeker al naar de juiste URL gestuurd. LI = index in de [EN, NL]-paren van today-core; links naar een spel op
-   /nl/ gaan naar het NL-adres van dat product (C.langLink) of krijgen lang=nl (zoals de kaarten van build.py: lang_url). */
-const uiLang=document.documentElement.lang==="nl"?"nl":"en",LI=uiLang==="nl"?1:0;
-const L=u=>C.langLink(u,uiLang);
-function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
-function scoreText(it,src){
-  if(!it||it.status!=="solved")return "";
-  if(src.unit==="time"){if(typeof it.score==="number"){const att=C.attemptsText(it);return (att?att+" · ":"")+mmss(it.score)}return ""}   // ChiefCode: "5/8 · 2:14"
-  if(src.unit==="signed")return typeof it.score==="number"?fmt(T.today_pts,{n:C.signed(it.score)}):"";                        // ChiefKingen: ook 0 en negatief
-  if(typeof it.score==="number"&&it.score>0)return fmt(T.today_pts,{n:it.score});
-  return "";
-}
-const G=C.GROUPS.map(g=>({g,items:C.groupItems(g.id),li:null,card:null,prog:null,rows:[],list:null}));
-function setOpen(id){
-  S.open=id;
-  for(const x of G){if(!x.list)continue;const on=x.g.id===id;x.list.hidden=!on;x.card.setAttribute("aria-expanded",on?"true":"false");x.li.classList.toggle("is-open",on)}
-}
-function buildToday(){
-  const lis=[];
-  for(const x of G){
-    const li=el("li","tg");li.dataset.group=x.g.id;li.dataset.status="none";
-    const multi=x.items.length>1;
-    const card=multi?el("button","tg-card"):el("a","tg-card");
-    if(multi){card.type="button";card.id="tg-btn-"+x.g.id;card.setAttribute("aria-expanded","false");card.setAttribute("aria-controls","tg-rows-"+x.g.id)}
-    card.appendChild(C.thumbSvg(x.g.thumb,"tg-thumb"));
-    const txt=el("span","tg-text");txt.appendChild(el("span","tg-title",x.g.title[LI]));txt.appendChild(el("span","tg-desc",x.g.desc[LI]));
-    const prog=el("span","tg-prog");txt.appendChild(prog);card.appendChild(txt);
-    const side=multi?el("span","tg-chev"):el("span","tg-go","→");side.setAttribute("aria-hidden","true");card.appendChild(side);
-    li.appendChild(card);
-    if(multi){
-      const ul=el("ul","tg-rows");ul.id="tg-rows-"+x.g.id;ul.hidden=true;
-      for(const {src,item} of x.items){
-        const row=el("a","tg-row");row.dataset.src=src.id;row.dataset.item=item[0];row.dataset.status="none";
-        row.appendChild(C.thumbSvg(item[5],"tg-row-thumb"));          // [2026-12-07] beeld per rij
-        const rt=el("span","tg-row-text");rt.appendChild(el("span","tg-row-name",item[1+LI]));rt.appendChild(el("span","tg-row-desc",item[3+LI]));
-        const chip=el("span","chip chip--play",T.today_play);row.appendChild(rt);row.appendChild(chip);
-        const rli=el("li");rli.appendChild(row);ul.appendChild(rli);x.rows.push({src,item,row,chip});
+function account(){
+  const me=$("hub-me"),card=$("friends-card");
+  if(!window.fetch||!inner(D.status))return;
+  getJson(D.status).then(d=>{
+    if(!d){S.status="none";return}                                                // geen antwoord = de stand zonder profiel
+    if(d.mode!=="on"||!inner(d.page)){me.classList.add("is-off");card.classList.add("is-off");S.status="off";return}
+    const chat=()=>{if(window.ChiefChat)window.ChiefChat.me(d)};                 // assets/chat/chat.js is defer: kan na dit antwoord pas geladen zijn
+    if(window.ChiefChat)chat();else document.addEventListener("DOMContentLoaded",chat);
+    const page=d.page+"?return="+encodeURIComponent(location.pathname);
+    me.href=$("grp-go").href=page;
+    S.status="none";
+    if(!d.profile)return;
+    if(d.profile.emoji)me.textContent=d.profile.emoji;
+    if(d.profile.name){me.setAttribute("aria-label",d.profile.name);me.title=d.profile.name}
+    getJson(D.status.replace(/status$/,"profiles")).then(p=>{
+      if(!p||!Array.isArray(p.groups))return;
+      const groups=p.groups.slice(0,D.groups_max);
+      if(!groups.length){
+        $("grp-text").textContent=T.grp_text_profile;
+        $("grp-go").textContent=T.grp_new;$("grp-go").href=page+"#new-group";
+        S.status="profile";
+        return;
       }
-      li.appendChild(ul);x.list=ul;
-      card.addEventListener("click",()=>setOpen(S.open===x.g.id?null:x.g.id));
-    }
-    x.li=li;x.card=card;x.prog=prog;lis.push(li);
-  }
-  $("today-groups").replaceChildren(...lis);
-}
-function itemState(src,id){
-  const d=S.data[src.id];if(!d)return {st:"none",it:null};
-  const it=d.items.find(o=>o&&o.id===id)||null;
-  if(it&&it.ready===false)return {st:"soon",it};
-  return {st:it&&it.status==="solved"?"done":it&&it.status==="given_up"?"gave":it&&it.status==="failed"?"failed":"play",it};   // [2026-12-25] opgegeven of verloren = nooit "Speel" (telt niet als klaar)
-}
-function paintToday(){
-  const pl=C.puzzleLang(uiLang);
-  for(const x of G){
-    let n=0,m=0;const loaded=x.items.every(({src})=>!!S.data[src.id]);
-    for(const {src,item} of x.items){const {st}=itemState(src,item[0]);if(st!=="soon"){m++;if(st==="done")n++}}
-    if(x.rows.length){
-      for(const r of x.rows){
-        const {st,it}=itemState(r.src,r.item[0]);
-        r.row.dataset.status=st;r.row.classList.toggle("tg-row--soon",st==="soon");
-        if(st==="soon"){r.row.removeAttribute("href");r.row.setAttribute("aria-disabled","true")}
-        else{r.row.href=L(C.itemLink(r.src,r.item[0],pl));r.row.removeAttribute("aria-disabled")}
-        r.chip.className="chip chip--"+(st==="none"?"play":st);
-        r.chip.textContent=st==="soon"?T.today_soon:st==="gave"?T.today_gave_up:st==="failed"?T.today_failed:(st==="done"?fmt(T.today_row_done,{x:scoreText(it,r.src)||T.today_done}):T.today_play);
-      }
-    }else{const {src,item}=x.items[0];x.card.href=L(C.itemLink(src,item[0],pl))}
-    const all=loaded&&m>0&&n===m;
-    x.li.dataset.status=loaded?(all?"done":"play"):"none";
-    x.prog.textContent=loaded&&m>0?(all?T.today_all_done:fmt(T.today_sum,{n,m})):"";
-  }
-  const datas=C.SOURCES.map(s=>S.data[s.id]).filter(Boolean);
-  const k=datas.length?C.streak(datas,C.dayOf(datas)):0;
-  $("today-streak").textContent=k>0?fmt(k===1&&T.today_streak1?T.today_streak1:T.today_streak,{n:k}):"";
-}
-function loadToday(){
-  const seq=++S.seq,pl=C.puzzleLang(uiLang);let left=C.SOURCES.length;
-  S.t0=Date.now();S.ms=null;
-  for(const src of C.SOURCES){
-    C.fetchStatus(src,{timeout:D.timeout,pl}).then(d=>{
-      if(seq!==S.seq)return;
-      if(d)S.data[src.id]=d;
-      paintToday();
-      if(--left===0)S.ms=Date.now()-S.t0;
+      card.replaceChildren(...groupCard(groups,page,!!d.chat));
+      $("group-card").replaceChildren(...groupCard(groups,page,!!d.chat));
+      $("group").hidden=false;
+      $("no-account").className="muted";$("no-account").textContent=T.group_only;
+      S.status="group";
     });
-  }
+  });
 }
 
-/* terug uit de bfcache = verse status en Continue (er kan intussen gespeeld zijn) */
-window.addEventListener("pageshow",e=>{if(e.persisted){paintContinue();loadToday()}});
-/* test/console-hook (headless-check) */
-window.ChiefHub={state:()=>({ms:S.ms,loaded:Object.keys(S.data),open:S.open,playNow:pick,continue:running().map(c=>c.name)}),loadToday,paintContinue};
-
-/* ---- 👤 (profielen ronde 3): enkel in stand "on". Eén GET naar de status van de dispatcher (zelfde origin, geen query, niets
-   bewaard); faalt hij of is de stand iets anders, dan blijft de knop verborgen. Emoji van het actieve profiel via textContent. */
-function profileButton(){
-  const a=$("hub-me");
-  if(!a||!window.fetch||typeof D.status!=="string"||D.status.charAt(0)!=="/"||D.status.charAt(1)==="/")return;
-  fetch(D.status,{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
-    if(!d||d.mode!=="on"||typeof d.page!=="string"||d.page.charAt(0)!=="/"||d.page.charAt(1)==="/")return;
-    const chat=()=>{if(window.ChiefChat)window.ChiefChat.me(d)};                 // [ronde 5] chatknop vóór het profiel (assets/chat/chat.js, defer:
-    if(window.ChiefChat)chat();else document.addEventListener("DOMContentLoaded",chat);      // kan na dit antwoord pas geladen zijn)
-    a.href=d.page+"?return="+encodeURIComponent(location.pathname);
-    if(d.profile&&d.profile.emoji)a.textContent=d.profile.emoji;
-    if(d.profile&&d.profile.name){a.setAttribute("aria-label",d.profile.name);a.title=d.profile.name}
-    a.hidden=false;
-  }).catch(()=>{});
-}
-
-/* ---- melding uit notice.json (2026-12-22, P51): enkel op de vrije lijn naast het wordmark, dus als de knoppen al op een tweede rij staan
-   (gsm met chatknop), tot en met data-until (datum van het toestel). Past hij daar niet, dan blijft hij weg. Niets bewaard. */
-function notice(){
-  const a=$("hub-note"),now=new Date();
-  if(!a||[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-")>a.dataset.until)return;
-  const box=a.parentNode,mark=a.previousElementSibling,right=a.nextElementSibling;
-  const fit=()=>{
-    a.hidden=true;
-    const high=box.offsetHeight;
-    if(right.getBoundingClientRect().top<mark.getBoundingClientRect().bottom)return;
-    a.hidden=false;
-    if(box.offsetHeight>high||box.scrollWidth>box.clientWidth)a.hidden=true;
-  };
-  fit();
-  if(window.ResizeObserver){const ro=new ResizeObserver(fit);ro.observe(right);ro.observe(box)}
-  else window.addEventListener("resize",fit);
-}
-
-buildToday();paintToday();paintContinue();loadToday();profileButton();notice();
+/* terug uit de bfcache = verse stand (er kan intussen gespeeld zijn) */
+addEventListener("pageshow",e=>{if(e.persisted){window.ChiefHubRunning();loadToday()}});
+/* test- en consolehaak (headless-check) */
+window.ChiefHub={state:()=>({view:root.dataset.view,who:root.dataset.who,running:window.ChiefHubRunning(),done:S.done,ms:S.ms,status:S.status}),choose,loadToday};
+loadToday();account();
 })();

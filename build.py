@@ -9,7 +9,7 @@
 # APOCALYPSE WARNING: Apocalypse alert if misconfigured.
 # © Devriendt Chief – Private Internal Tool
 #
-# Genereert de app-kaarten (per sectie: <section> + <h2> + grid) en de JSON-LD in index.html uit apps.json,
+# Genereert de tegels en de JSON-LD in index.html uit apps.json,
 # tussen <!-- APPS:START -->/<!-- APPS:END --> en
 # <!-- JSONLD:START -->/<!-- JSONLD:END -->, en meta/og/twitter-description (één vaste tekst, max 155,
 # niet uit apps.json) tussen <!-- META:START -->/<!-- META:END -->. Statische HTML zodat
@@ -50,14 +50,18 @@
 # /chief<naam>/ herschreven. "legacy"-producten (draaien nog op hun oude domein) houden in de doelbuild hun oude URL
 # (kaart, getoonde host, Latest updates, JSON-LD) — zo linkt de hub niet naar een 302 en klapt hij in ronde D vanzelf
 # om (status → live + deploy = sitebuild). Status ontbreekt of ongeldig = exit 2. Pages-uitvoer ongewijzigd.
-# [2026-11-30, hub v2 fase 1] Voordeur boven de spelsecties: kop (HEADER: wordmark + ankers Today/All games), FRONT
-# (hero met Play now + Today's puzzles, Today-blok, Continue-rij), ALSO (compacte rij "Also by Chief"), HUBDATA (inline
-# JSON voor de hub-JS: play_now-lijst, Continue-whitelist, UI-teksten) en TODAYCORE (src/today-core.js byte-identiek in
-# index.html én today/index.html = de enige bron van de dailies). Alle hubteksten in HUB_TEXT (één dict, voorbereiding
-# NL-hub /nl/). apps.json-uitbreidingen (optioneel): sections[].compact (true → niet als kaartgrid maar als pill in ALSO;
-# blijft in JSON-LD), apps[].play_now ("/chief…"-pad dat een gast meteen in een spel zet, enige toegelaten query = ?start=1
-# [2026-11-30]; ongeldig → exit 2, geen enkele → exit 2), apps[].continue_key + continue_pattern (localStorage-key van een lopend spel op dezelfde origin + regex op de
-# waarde; de waarde wordt nooit getoond). Latest updates: LATEST_N = 6 (2026-12-15), onder de spelsecties.
+# [2026-12-25, nieuwe hub] Eén pagina met vier schermen: de startpagina, #friends, #solo en #help (VIEWS, zelfde ankers in EN en NL). Blokken:
+# HEADER (wordmark · 👤 · EN|NL · ?), FRONT (links: vraag + drie knoppen, of voor wie al speelde melding, Verder spelen, dagstand, groep),
+# APPS (de vier schermen: tegels per groep, "Met vrienden" in drie stappen, "Alleen", zes antwoorden), LATEST, FOLLOW, ALSO, WHAT, WHY,
+# HUBDATA (inline JSON voor de hub-JS) en TODAYCORE (src/today-core.js, byte-identiek met today/index.html). LANGBOOT zet vóór de eerste render
+# het scherm en de stand op <html> (view_boot_js); src/hub-running.js toont Verder spelen direct na zijn rijen. Teksten: HUB_TEXT + HUB_TEXT_NL.
+# apps.json per app: section, name, url, short, tag, desc, points; plain (gewone naam) op elke kaart behalve ChiefToday; op een tegel ook line
+# (≤ LINE_MAX), group (together|solo|table), solo (cards|puzzles|tiles, enkel together + solo), players + play_online (enkel together); "tile": false =
+# enkel JSON-LD en sitemap (ChiefToday); alles met tekst ook als *_nl. Een tegel = elke kaart buiten een compacte sectie (sections[].compact: naam in
+# "Ook van Chief", blijft in JSON-LD). Volgorde: TILE_ORDER en SOLO_ORDER. together = exact guest_online (chief_social_extra.json, als die lokaal
+# bestaat). Optioneel: play_now ("/chief…"-pad dat een gast meteen laat spelen, enige query ?start=1; voedt "Verras me"), continue_key +
+# continue_pattern (localStorage-sleutel van een lopend spel + regex op de waarde, die nooit getoond wordt). Elke afwijking → exit 2 (check_tiles).
+# In de HTML linkt alles naar de landing; ?start=… staat enkel in data-go en in #hub-data (robots starten geen spel).
 # [2026-12-01 og-cachebust] Elke og:image, og:image:secure_url, twitter:image en JSON-LD "image" in elke HTML van de hub
 # krijgt ?v=<eerste 10 hex van de sha256 van het beeld> (zelfde schema als chief_assets.file_version / asset_url() van de
 # Flask-sites): crawlers (Facebook, X, LinkedIn, Slack) cachen een beeld per URL, een vervangen beeld onder dezelfde
@@ -66,20 +70,11 @@
 # bewaakt de hash (beeld gewijzigd = stale). Doelmodus: target_files stempelt elk HTML-bestand vóór de URL-herschrijving.
 # og_versioner() is ook de stempel van de fees-uitvoer in 21_CHIEFKE/chiefke/sitebuild.py (geen tweede implementatie).
 # Beeld ontbreekt of host onbekend → exit 2.
-# [2026-12-05, hub Today-groepen + beeld] Today-blok = 4 groepkaarten (GROUPS + group per bron in src/today-core.js; build.py
-# leest beide tabellen en faalt bij een bron zonder/met onbekende group, een lege groep, een item zonder omschrijving of een te
-# lange tekst: parse_core). Thumbs = src/thumbs/<sleutel>.svg (handgemaakt, ChiefTiles/ChiefCards-stijl, kleuren enkel
-# var(--chief-*), geen hex/<text>/href/id/externe URL, ≤ THUMB_MAX per stuk): build.py zet de gebruikte thumbs als
-# <symbol id="th-<sleutel>"> in één verborgen sprite tussen <!-- THUMBS:START -->/<!-- THUMBS:END --> (≤ THUMBS_TOTAL_MAX);
-# elk beeld = <svg …><use href="#th-<sleutel>"/></svg> (aria-hidden). Gebruikers: de groepkaarten (hub-JS), het hero-mozaïek
-# (HERO_MOSAIC) en de spelkaarten met apps[].thumb (onbekende sleutel → exit 2). Spelkaarten tonen voortaan
-# enkel de eerste bullet (points blijven volledig in apps.json voor chief-social/JSON-LD). --check bewaakt sprite + kaarten.
-# [2026-12-05, hub thumbs rest] thumb is verplicht voor elke kaart in een niet-compacte sectie (de spelkaarten): ontbreekt
-# hij, of verwijst hij naar een onbestaand src/thumbs/<sleutel>.svg → exit 2 (ook met --check), zodat een nieuw spel hem
-# nooit vergeet. Een spelkaart zonder beeld bestaat niet meer; compacte secties (pill-rij "Also by Chief") tonen geen thumb.
-# [2026-12-05, eigen beeld Daily + Yatzy] elke spelkaart heeft een eigen thumb: twee spelkaarten met dezelfde thumb →
-# exit 2 (ook --check; thumb_duplicates). Today-groepen en het hero-mozaïek mogen beelden hergebruiken.
-# Sprite-budget THUMBS_TOTAL_MAX 40 → 50 KB.
+# [2026-12-05, beelden] src/thumbs/<sleutel>.svg (handgemaakt, ChiefTiles/ChiefCards-stijl, kleuren enkel var(--chief-*), geen
+# hex/<text>/href/id/externe URL, ≤ THUMB_MAX per stuk) en src/steps/ (de drie tekeningen van "Met vrienden", zelfde controle): build.py zet wat de
+# pagina gebruikt als <symbol id="th-<sleutel>"> in één verborgen sprite (THUMBS-markers, ≤ THUMBS_TOTAL_MAX; herhaalde style-attributen → gedeelde
+# klassen, share_styles); elk beeld = <svg …><use href="#th-<sleutel>"/></svg> (aria-hidden). Elke tegel heeft verplicht een eigen beeld:
+# geen, een onbekend of een dubbel beeld → exit 2 (thumb_duplicates). De groepen en omschrijvingen in src/today-core.js dienen ChiefToday (parse_core).
 # [2026-12-05, privacy] Centrale privacyverklaring + gebruiksvoorwaarden: privacy/, terms/, nl/privacy/, nl/terms/
 # (index.html) uit src/legal/<doc>.<en|nl>.html (LEGAL_* hieronder; canonical + hreflang en/nl/x-default absoluut op
 # https://www.chiefke.com, footerblok van chief-brand-sync blijft staan). --check bewaakt ze mee; ontbrekend fragment → exit 2.
@@ -87,35 +82,32 @@
 # (NL) uit DEZELFDE bron (index.html = template: elk gegenereerd blok in de taal van de pagina, relatieve paden ../, footer
 # van chief-brand-sync blijft). Eén NL-bron: kaart- en sectieteksten in apps.json (short_nl, tag_nl, desc_nl, points_nl per
 # app, title_nl per sectie; verplicht, ontbreekt er één → exit 2, ook met --check: nooit een stille EN-fallback op /nl/);
-# alle UI-teksten van de voordeur in HUB_TEXT_NL (zelfde sleutels als HUB_TEXT, anders exit 2); Today-groepen/-items uit
+# alle UI-teksten in HUB_TEXT_NL (zelfde sleutels als HUB_TEXT, anders exit 2); Today-groepen/-items uit
 # src/today-core.js ([EN, NL]); Latest updates = de nl-zin uit de changelogs. chief-social leest de NL-sectiekoppen uit
 # apps.json (title_nl), niet meer uit een eigen config. Nieuwe blokken: LANGBOOT (taalscript vóór de eerste render: EN-pagina
 # met geldige ?lang=nl → /nl/ (vangnet; de dispatcher geeft al een 301), ?lang=en → chiefke.lang=en, geen ?lang= en
 # chiefke.lang "nl" → location.replace("/nl/"…); NL-pagina schrijft chiefke.lang=nl; EN|NL-toggle wisselt van URL met hash
 # en schrijft chiefke.lang, nooit Accept-Language), HEAD (title, canonical naar zichzelf, hreflang en/nl/x-default,
-# og:url/og:title/twitter:title, og:locale) en WHY. Spelkaarten, Play now, Continue, Latest en Open Today op /nl/ krijgen
-# lang=nl (tot fase 2: NL-landings per spel); JSON-LD op /nl/ = NL-omschrijvingen + inLanguage "nl". Manifest blijft één
+# og:url/og:title/twitter:title, og:locale) en WHY. Links naar een spel op /nl/ gaan naar zijn NL-adres, anders met lang=nl (lang_url); JSON-LD op /nl/ = NL-omschrijvingen + inLanguage "nl". Manifest blijft één
 # (scope /, start_url /: de redirect regelt de taal). ⌂ en wordmark op /nl/privacy/ en /nl/terms/ → /nl/.
 # [2026-12-07, beeld per Today-rij] elk item in SOURCES (src/today-core.js) heeft verplicht een thumb-sleutel (6e veld):
-# src/thumbs/<sleutel>.svg (hergebruik van een spelkaart-thumb) of src/thumbs/today/<sleutel>.svg (enkel voor rijen). Zonder
+# src/thumbs/<sleutel>.svg (hergebruik van het beeld van een tegel) of src/thumbs/today/<sleutel>.svg (enkel voor rijen). Zonder
 # sleutel of zonder bestand → exit 2 (ook --check). src/thumbs/today/daily-<kind>.svg = byte-identieke kopie van
 # 20_CHIEFLETTERS/chiefletters/web/static/daily/thumbs/<kind>.svg (enige bron, nooit met de hand): een gewone build kopieert
 # ze als de bron lokaal bestaat, --check vergelijkt ze dan (verschil → exit 2); --target leest enkel de kopieën (op PA
 # mag een nieuwere chiefletters de hub-build niet breken). today/index.html heeft een eigen sprite (THUMBS-markers,
 # enkel de item-thumbs). Sprite-budget THUMBS_TOTAL_MAX 50 → 72 KB.
 # [2026-12-09, ChiefPick] pick/ = statische hub-site zoals dice/today (eigen pagina in CHANGELOGS, tweetalig via BILINGUAL).
-# apps.json kent een optioneel knoplabel per kaart: cta + cta_nl (samen, ≤ CTA_MAX tekens; één zonder de ander → exit 2,
-# ook --check); met cta toont de volle kaart dat label onderaan (zonder cta: niets; de host-regel is weg sinds 2026-12-20).
 # [2026-12-10, geen dev-commentaar] De inline CSS/JS van de gegenereerde pagina's komt uit src/ en wordt in de UITVOER
 # ontdaan van commentaar (strip_js/strip_css; bronbestanden blijven ongemoeid): TODAYCORE (src/today-core.js), HUBCSS +
-# HUBJS (src/hub.css, src/hub.js → index.html + nl/index.html), PAGECSS + PAGEJS (src/today-page.css/.js → today/).
+# HUBJS (src/hub.css, src/hub.js en src/hub-running.js → index.html + nl/index.html), PAGECSS + PAGEJS (src/today-page.css/.js → today/).
 # Gestript: /* … */ buiten strings/regex/template literals (/*! … */ blijft) en // enkel als volledige regel (nooit // midden
 # in een regel). De today-core-check vergelijkt met de gestripte bron (zelfde functie). Guard: tests/test_hub_no_dev_comments.py.
-# [2026-12-15, volglinks] FOLLOW-blok tussen Latest updates en Also by Chief: drie kaartjes naar de Chiefke-kanalen (Facebook,
-# YouTube, TikTok; URL's in FOLLOW, teksten in HUB_TEXT/HUB_TEXT_NL follow_*). Enkel gewone <a href>, geen embeds, widgets,
+# [2026-12-15, volglinks] FOLLOW-blok: drie links naar de Chiefke-kanalen (Facebook,
+# YouTube, TikTok; FOLLOW). Enkel gewone <a href>, geen embeds, widgets,
 # logo's of parameters in de URL ("No tracking" moet waar blijven). ALSO_EXTERNAL = externe pills achteraan in "Also by Chief"
-# (nu enkel THE INVISIBLE SYSTEM): bewust NIET in apps.json (dat voedt chief-social, hub-post en JSON-LD). Ontbrekend
-# (NL-)veld, geen https:// of een query in een van beide tabellen → exit 2, ook met --check (check_links).
+# (nu enkel THE INVISIBLE SYSTEM): bewust NIET in apps.json (dat voedt chief-social, hub-post en JSON-LD). Geen naam,
+# geen https:// of een query in een van beide tabellen → exit 2, ook met --check (check_links).
 # [2026-12-16, NL-adres van een statische pagina] Een sites-regel met "langs": ["en", "nl"] in mounts.json (dice, bingo, pick, today) →
 # build.py maakt naast <map>/index.html (EN, de bron, met de hand bewerkt) ook <map>/nl/index.html en <map>/nl/updates/index.html
 # (volledig gegenereerd, nooit met de hand). Eén tekstbron per pagina: <script type="application/json" id="i18n">{"en": {…},
@@ -125,15 +117,9 @@
 # sleutels of {plaatshouders} in één taal, een lege tekst, een onbekende sleutel in de markup of in T("…"), geen meta_title of
 # meta_desc, of langs zonder i18n-blok (en omgekeerd) → exit 2 met de sleutel. Nieuwe pagina (Pick, Today) → stappen in
 # 06_NOTES/SCRIPTS/CHIEFS_CHIEFHUB_COMMAND.md.
-# [2026-12-20, hub v2 fase 2] Elke spelsectie = rail met compacte kaarten (beeld, naam, tag, short); "All N" klapt ter plaatse
-# open naar de volle kaarten (desc + één bullet + cta). Eén kaart in de HTML, hub.css kiest de vorm; zonder JS = volle kaarten.
-# Geen host-regel meer. apps[].tags (verplicht per spelkaart, vaste set TAGS) = filterchips: daily afgeleid uit SOURCES,
-# together = exact guest_online (chief_social_extra.json, als die lokaal bestaat); apps[].in_rails false = enkel JSON-LD
-# (ChiefToday). Keuze in localStorage chiefke.hubfilter. Elke overtreding → exit 2 (set_tags, check_texts). Sprite: herhaalde
-# style-attributen → gedeelde klassen (share_styles).
-# [2026-12-20, P45] short/short_nl van een spelkaart zegt wat het spel eigen maakt en begint nooit met het woord van de eigen tag
-# (check_short → exit 2). Latest updates: zelfde datum + zelfde tekst in de taal van de pagina = één kaartje met alle spelnamen,
-# pas daarna LATEST_N (latest_entries). "All N" start hidden: hub.js toont hem enkel als de rail overloopt. Volgblok: ≤ 520 px pills.
+# [2026-12-20, P45] short/short_nl zegt wat het spel eigen maakt en begint nooit met het woord van de eigen tag
+# (check_short → exit 2). Latest updates: zelfde datum + zelfde tekst in de taal van de pagina = één nieuwtje met alle spelnamen,
+# pas daarna LATEST_N (latest_entries).
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -181,9 +167,9 @@ META_DESCRIPTION = ("Free card, word, dice and logic games plus daily puzzles in
 # NL-tegenhanger: meta/og/twitter-description van /nl/ (NL-hub, 2026-12-05)
 META_DESCRIPTION_NL = ("Gratis kaart-, woord-, dobbel- en logicaspellen plus dagpuzzels in je browser. "
                        "Geen app store, geen account.")
+NAME_PREFIX = "Chief"
 META_DESC = {"en": META_DESCRIPTION, "nl": META_DESCRIPTION_NL}
 META_MAX = 155
-NAME_PREFIX = "Chief"  # kaarttitel: NAME_PREFIX + <span class="name-accent">rest</span>
 # [2026-11-26] Changelogs: (id, spelnaam, pad t.o.v. 14_CHIEFHUB, updates-URL, eigen pagina op chiefke.com of None).
 # Eén config voor alle paden; tie-break bij gelijke datum in "Latest updates" = spelnaam (niet deze volgorde).
 CHANGELOGS = (
@@ -242,142 +228,252 @@ INLINE_SOURCES = {"HUBCSS": ("style", os.path.join(HERE, "src", "hub.css")),
                   "HOFJS": ("script", os.path.join(HERE, "src", "today-hof.js"))}
 HUB_TODAY_TIMEOUT_MS = 2500     # Today-blok op de hub: harde bovengrens per bron (ChiefToday zelf: 8 s)
 CONTINUE_MAX = 3
-CTA_MAX = 24     # [2026-12-09, ChiefPick] apps[].cta/cta_nl: eigen knoplabel op de volle kaart (zonder = geen regel)
-# [2026-12-20, hub v2 fase 2] vaste set tags = de filterchips, in chipvolgorde. daily = afgeleid uit today-core SOURCES (nooit in
-# apps.json); together = exact guest_online (check_together). Chiplabel = HUB_TEXT["filter_<tag>"], filterregel = src/hub.css.
-TAGS = ("daily", "quick", "bots", "together")
-TAGS_DERIVED = ("daily",)
-TODAY_PATH = "/chieftoday/"      # ChiefToday = alle dailies samen: krijgt daily mee zodra in_rails weg is
+# [2026-12-25] De tegels. Volgorde op één plek: TILE_ORDER (startpagina en "Met vrienden") en SOLO_ORDER (scherm Alleen); een spel in apps.json dat
+# hier ontbreekt (of omgekeerd) = exit 2. Een spel dat enkel Nederlands is (langs ["nl"] in mounts.json) staat op de Engelse hub als laatste van zijn groep.
+GROUPS = ("together", "solo", "table")       # apps[].group; together = exact guest_online (check_together)
+SOLO = ("cards", "puzzles", "tiles")         # apps[].solo
+TILE_ORDER = {
+    "together": ("ChiefKingen", "ChiefHearts", "ChiefRami", "ChiefJINX", "ChiefYatzy", "ChiefWords", "ChiefPairs"),
+    "solo": ("ChiefSolitaire", "ChiefMahjong", "ChiefDaily", "ChiefBits", "ChiefStars", "ChiefSix", "ChiefCode"),
+    "table": ("ChiefDice", "ChiefBingo", "ChiefPick"),
+}
+SOLO_ORDER = {
+    "cards": ("ChiefSolitaire", "ChiefKingen", "ChiefHearts", "ChiefRami", "ChiefJINX", "ChiefPairs"),
+    "puzzles": ("ChiefDaily", "ChiefBits", "ChiefStars", "ChiefSix", "ChiefCode"),
+    "tiles": ("ChiefMahjong", "ChiefYatzy", "ChiefWords"),
+}
+GROUP_ID = {"together": "together", "solo": "alone", "table": "table"}       # id van de groep op de startpagina (#solo is het scherm)
+OLD_ANCHORS = {"together": ("cards", "words", "board"), "solo": ("puzzles",), "table": ("dice",)}      # ankers van de vroegere secties (redirects)
+VIEWS = ("friends", "solo", "help")          # de schermen naast de startpagina = ankers, gelijk in beide talen
+LINE_MAX = 17                                # tekens van line/line_nl: past op één lijn van een tegel
+TILE_FIELDS = ("line", "line_nl", "group", "solo", "players", "play_online")
+GONE_FIELDS = ("tags", "in_rails", "cta", "cta_nl")
+GROUPS_MAX = 3                               # groepen op de groepskaart
+TODAY_PATH = "/chieftoday/"      # ChiefToday = alle dailies samen: de enige app zonder tegel buiten de compacte secties ("tile": false)
 GUEST_ONLINE_REL = "../00_SCRIPTS/engines/chief_social_extra.json"     # bron van guest_online, relatief aan CHANGELOG_BASE
-FILTER_KEY = "chiefke.hubfilter"
+RUNNING_SRC = os.path.join(HERE, "src", "hub-running.js")              # Verder spelen: inline direct na de rijen
 # [2026-11-30, play now random] enige toegelaten query = "?start=1" (directe start op de spellanding), aan het einde
 PLAY_NOW_RE = re.compile(r"^/chief[a-z0-9-]+/[A-Za-z0-9/_.=&-]*(\?start=1)?$")
 CONTINUE_KEY_RE = re.compile(r"^chief[a-z0-9]+\.[a-z0-9_]+$")
 CONTINUE_KEY_DENY = re.compile(r"family|code|token|profile|nick|room|dev|session|auth", re.I)
 CONTINUE_PATTERN_RE = re.compile(r"^\^\[[A-Za-z0-9-]+\]\{\d{1,2},\d{1,2}\}\$$")   # bv. ^[a-z0-9]{6,32}$ (JS + Python)
-# Alle zichtbare hubteksten van de voordeur op één plek (EN; NL-hub /nl/ = later een tweede dict met dezelfde sleutels).
-# Hero = marketingtekst: enkel wat een gast kan, geen familie-functies, geen merknamen (marketing-guard + --check chiefhub).
+# Alle zichtbare hubteksten op één plek, letterlijk uit de goedgekeurde schets (2026-12-25); {n} = het aantal dagpuzzels (dailies.json, build.py),
+# andere {plaatshouders} vult build.py (spelers) of hub.js in. Enkel wat een gast kan, "online" enkel bij de spellen in guest_online, geen merknamen.
+# group_only = de enige plaats die zegt dat een lid nu altijd een groepstafel maakt.
 HUB_TEXT = {
-    "nav_label": "Hub",
-    "nav_today": "Today",
-    "nav_games": "All games",
-    "hero_line1": "Free browser games.",
-    "hero_line2": "No account needed. No tracking.",
-    "hero_lead": "Logic puzzles, card games, word games and dice. Tap and play on phone, tablet or desktop.",
-    "hero_play": "Play now",
-    "hero_today": "Today's puzzles",
-    "today_title": "Today's puzzles",
-    "today_open": "Open Today →",
-    "today_play": "Play",
-    "today_gave_up": "Gave up",              # [2026-12-25] zelfde woorden als op ChiefToday
-    "today_failed": "Failed",
-    "today_done": "Done",
-    "today_soon": "Soon",
-    "today_pts": "{n} pts",
-    "today_sum": "{n} of {m} done",          # [2026-12-05] voortgang per groepkaart (niet meer in de kop)
-    "today_all_done": "Done ✓",              # [2026-12-05] groepkaart: alles van de groep af
-    "today_row_done": "✓ {x}",               # [2026-12-05] opengeklapte rij: afgewerkt (+ score of "Done")
-    "today_streak": "{n}-day streak",        # kop van het blok, enkel bij > 0
-    "today_streak1": "{n}-day streak",       # [2026-12-05] enkelvoud (NL: "1 dag op rij")
-    "continue_title": "Continue",
-    "continue_label": "Game in progress",
-    "filter_label": "Filter games",          # [2026-12-20, fase 2] chips boven de rails: filter_all + filter_<tag> per TAGS
-    "filter_all": "All",
-    "filter_daily": "Daily",
-    "filter_quick": "Quick",
-    "filter_bots": "vs bots",
-    "filter_together": "Play together",
-    "rail_all": "All {n}",
-    "rail_prev": "Scroll back",
-    "rail_next": "Scroll forward",
-    "also_title": "Also by Chief",
-    "latest_title": "Latest updates",        # [2026-12-05, NL-hub] was vast in render_latest
-    "follow_title": "Follow Chiefke",        # [2026-12-15] blok FOLLOW
-    "follow_facebook": "Daily puzzles to solve and news about the games. In Dutch.",
-    "follow_youtube": "A how-to video for almost every game, plus short puzzle videos.",
-    "follow_tiktok": "The daily puzzles in short videos and pictures.",
-    "follow_facebook_short": "Daily puzzles, in Dutch",      # [2026-12-20, P45] pill op een smal scherm (≤ 520 px), ±4 woorden
-    "follow_youtube_short": "How-to and puzzle videos",
-    "follow_tiktok_short": "Daily puzzle videos",
+    "me_label": "Your profile",
     "lang_label": "Language",
-    "me_label": "Profile",
-    "why_title": "Why these exist",          # [2026-12-05, NL-hub] was statische tekst in index.html
-    "why_p1": "Everyone I know — me included — was going mad from the ads. Pop-ups, banners, \"watch this video to continue\", "
-              "\"create an account first\". Just to roll some dice or play a game of cards.",
-    "why_p2": "So I built my own. Some started as games for my daughter, some as tools I needed myself. I put them online because "
-              "sooner or later everybody runs into ad rage, so you might as well use them too.",
-    "why_p3": "No ads. No required account. No trackers. Only the data needed to make things work — there's nothing here worth harvesting "
-              "anyway. Free, and they stay free. That's the whole business model.",
+    "help_label": "How does it work?",
+    "hero_line1": "Free games.",
+    "hero_line2": "No account needed.",
+    "hero_lead": "Cards, words, dice and puzzles. Right in your browser.",
+    "how_title": "How do you want to play?",
+    "friends": "With friends",
+    "friends_sub": "Send a link, play and chat together",
+    "solo": "Solo",
+    "solo_sub": "Against bots, start right away",
+    "today": "Today's puzzles",
+    "today_new": "{n} new ones every day",
+    "pick_title": "Or pick a game yourself",
+    "all_title": "All games",
+    "g_together": "Together or against bots",
+    "g_together_sub": "All of them online too, with table chat",
+    "g_solo": "On your own",
+    "g_solo_sub": "New puzzles every day, or free play",
+    "g_table": "Around the table",
+    "g_table_sub": "Handy when you're sitting together",
+    "w_friends": "With friends?",
+    "w_friends_sub": "Open a room and send the link. They only type their name.",
+    "w_today_sub": "{n} new ones every day, the same for everyone.",
+    "random": "No idea? Surprise me",
+    "random_sub": "We pick a game and you start right away.",
+    "random_short": "Surprise me",
+    "random_short_sub": "No idea? We pick.",
+    "back": "Back",
+    "close": "Close",
+    "friends_lead": "Everyone on their own phone, tablet or computer.",
+    "step1": "Pick a game",
+    "step1_sub": "Type your name and open a room.",
+    "step2": "Send the link",
+    "step2_sub": "They tap it and type their name. That's all.",
+    "step3": "Play and chat together",
+    "step3_sub": "Not enough people? Add bots.",
+    "no_account": "Nobody needs an account.",
+    "group_only": "You play with your group: only its members can join your table. Invite anyone who isn't in it yet.",
+    "which": "Which game?",
+    "one_device": "Sitting together?",
+    "one_device_sub": "Most games also work on one device, taking turns.",
+    "players": "{a} players",
+    "players_range": "{a} to {b} players",
+    "grp_title": "Do you play together often?",
+    "grp_text": "With a free profile you can make a group. Your tables and results stay, and you can chat between games too. A name is enough, and it's optional.",
+    "grp_text_profile": "Make a group and invite them with a link. Your tables and results stay, and you can chat between games too.",
+    "grp_profile": "Make a profile",
+    "grp_new": "Make a group",
+    "grp_what": "What is a group?",
+    "grp_members": "{n} members",
+    "grp_member1": "1 member",
+    "grp_family": "Family",
+    "grp_chat": "Chat",
+    "grp_invite": "Invite someone",
+    "solo_lead": "Pick a game and start. No other people needed.",
+    "s_cards": "Cards",
+    "s_cards_sub": "Solitaire on your own, the rest against bots",
+    "s_puzzles": "Puzzles",
+    "s_puzzles_sub": "New every day, or free play",
+    "s_tiles": "Tiles and letters",
+    "s_tiles_sub": "On your own or against bots",
+    "t_today": "Today",
+    "t_today_sub": "{n} new puzzles",
+    "bots_note": "Too strong or too weak? In every game you choose how good the bots are.",
+    "help_lead": "Six questions, six short answers",
+    "q1": "Does it cost anything?",
+    "a1": "No. No ads, no subscription, nothing to install.",
+    "q2": "Do I need an account?",
+    "a2": "No. You can play right away, also together with friends. If you want to keep your results, there is a free profile: a name is enough, no email or password.",
+    "q3": "How do I play with friends?",
+    "a3": "Tap With friends, pick a game and send the link. They tap it, type their name and sit at your table.",
+    "q4": "Can we chat too?",
+    "a4": "Yes. Every online table has 💬. In a group you can chat even when nobody is playing.",
+    "q5": "What is a group?",
+    "a5": "The people you always play with. Your tables, results and chat are in one place. You invite someone with a link.",
+    "q6": "I don't know the rules",
+    "a6": "Every game has its own ? with the rules, and usually a short video too.",
+    "help_friends": "Play with friends",
+    "help_solo": "Play solo",
+    "help_all": "Show all games",
+    "again_title": "Continue playing",
+    "again_go": "Continue",
+    "today_done": "{k} of {m} done",
+    "today_all": "All {m} done ✓",
+    "today_streak": "{n} days in a row",
+    "today_streak1": "1 day in a row",
+    "new_title": "Start something new",
+    "latest_title": "Latest news",
+    "follow_title": "Follow Chiefke",
+    "also_title": "Also by Chief",
+    "what_title": "What is what? Every game in short",
+    "why_title": "Why these exist",
+    "why_p1": "Everyone I know — me included — was going mad from the ads. Pop-ups, banners, \"watch this video to continue\", \"create an account first\". Just to roll some dice or play a game of cards.",
+    "why_p2": "So I built my own. Some started as games for my daughter, some as tools I needed myself. I put them online because sooner or later everybody runs into ad rage, so you might as well use them too.",
+    "why_p3": "No ads. No required account. No trackers. Only the data needed to make things work — there's nothing here worth harvesting anyway. Free, and they stay free. That's the whole business model.",
 }
-# [2026-12-05, NL-hub /nl/] NL-tegenhangers = de enige NL-bron voor de UI-teksten van de voordeur; zelfde sleutels als HUB_TEXT
-# (anders exit 2). Kaart- en sectieteksten: apps.json (*_nl, title_nl). Marketing-guard + familiecode-regel gelden ook hier.
+# [2026-12-05, NL-hub /nl/] De enige NL-bron voor de UI-teksten; zelfde sleutels als HUB_TEXT (anders exit 2). Tegel- en sectieteksten: apps.json (*_nl).
 HUB_TEXT_NL = {
-    "nav_label": "Hub",
-    "nav_today": "Vandaag",
-    "nav_games": "Alle spellen",
-    "hero_line1": "Gratis browserspellen.",
-    "hero_line2": "Geen account nodig. Geen tracking.",
-    "hero_lead": "Logicapuzzels, kaartspellen, woordspellen en dobbelstenen. Tik en speel op je gsm, tablet of computer.",
-    "hero_play": "Speel nu",
-    "hero_today": "Puzzels van vandaag",
-    "today_title": "Puzzels van vandaag",
-    "today_open": "Open Vandaag →",
-    "today_play": "Speel",
-    "today_gave_up": "Opgegeven",
-    "today_failed": "Mislukt",
-    "today_done": "Klaar",
-    "today_soon": "Binnenkort",
-    "today_pts": "{n} ptn",
-    "today_sum": "{n} van {m} klaar",
-    "today_all_done": "Klaar ✓",
-    "today_row_done": "✓ {x}",
-    "today_streak": "{n} dagen op rij",
-    "today_streak1": "{n} dag op rij",
-    "continue_title": "Verder spelen",
-    "continue_label": "Spel bezig",
-    "filter_label": "Spellen filteren",
-    "filter_all": "Alles",
-    "filter_daily": "Dagelijks",
-    "filter_quick": "Snel",
-    "filter_bots": "Tegen bots",
-    "filter_together": "Samen spelen",
-    "rail_all": "Alle {n}",
-    "rail_prev": "Terug schuiven",
-    "rail_next": "Verder schuiven",
-    "also_title": "Ook van Chief",
-    "latest_title": "Laatste updates",
-    "follow_title": "Volg Chiefke",
-    "follow_facebook": "Elke dag puzzels om mee te doen en nieuws over de spellen.",
-    "follow_youtube": "Een uitlegvideo voor bijna elk spel, plus korte puzzelvideo's.",
-    "follow_tiktok": "De dagpuzzels in korte video's en beelden.",
-    "follow_facebook_short": "Elke dag puzzels",
-    "follow_youtube_short": "Uitleg- en puzzelvideo's",
-    "follow_tiktok_short": "Dagpuzzels in video's",
+    "me_label": "Jouw profiel",
     "lang_label": "Taal",
-    "me_label": "Profiel",
+    "help_label": "Hoe werkt het?",
+    "hero_line1": "Gratis spelletjes.",
+    "hero_line2": "Geen account nodig.",
+    "hero_lead": "Kaarten, woorden, dobbelstenen en puzzels. Meteen in je browser.",
+    "how_title": "Hoe wil je spelen?",
+    "friends": "Met vrienden",
+    "friends_sub": "Stuur een link, speel en chat samen",
+    "solo": "Alleen",
+    "solo_sub": "Tegen bots, je begint meteen",
+    "today": "Puzzels van vandaag",
+    "today_new": "Elke dag {n} nieuwe",
+    "pick_title": "Of kies zelf een spel",
+    "all_title": "Alle spellen",
+    "g_together": "Samen of tegen bots",
+    "g_together_sub": "Allemaal ook online, met chat aan tafel",
+    "g_solo": "Op je eentje",
+    "g_solo_sub": "Elke dag nieuwe puzzels, of vrij spelen",
+    "g_table": "Voor aan tafel",
+    "g_table_sub": "Handig als jullie samen zitten",
+    "w_friends": "Met vrienden?",
+    "w_friends_sub": "Open een kamer en stuur de link door. Zij typen enkel hun naam.",
+    "w_today_sub": "Elke dag {n} nieuwe, voor iedereen dezelfde.",
+    "random": "Geen idee? Verras me",
+    "random_sub": "We kiezen een spel en je begint meteen.",
+    "random_short": "Verras me",
+    "random_short_sub": "Geen idee? Wij kiezen.",
+    "back": "Terug",
+    "close": "Sluiten",
+    "friends_lead": "Ieder op zijn eigen gsm, tablet of computer.",
+    "step1": "Kies een spel",
+    "step1_sub": "Typ je naam en open een kamer.",
+    "step2": "Stuur de link",
+    "step2_sub": "Zij tikken erop en typen hun naam. Meer is het niet.",
+    "step3": "Speel en chat samen",
+    "step3_sub": "Te weinig volk? Zet er bots bij.",
+    "no_account": "Niemand heeft een account nodig.",
+    "group_only": "Jij speelt met je groep: enkel de leden kunnen aan je tafel. Nodig wie er nog niet bij is eerst uit.",
+    "which": "Welk spel?",
+    "one_device": "Zit je samen?",
+    "one_device_sub": "De meeste spellen gaan ook op één toestel, om beurten.",
+    "players": "{a} spelers",
+    "players_range": "{a} tot {b} spelers",
+    "grp_title": "Spelen jullie vaker samen?",
+    "grp_text": "Met een gratis profiel maak je een groep. Dan blijven jullie tafels en uitslagen staan en chatten jullie ook tussendoor. Een naam volstaat, en het moet niet.",
+    "grp_text_profile": "Maak een groep en nodig hen uit met een link. Dan blijven jullie tafels en uitslagen staan en chatten jullie ook tussendoor.",
+    "grp_profile": "Maak een profiel",
+    "grp_new": "Maak een groep",
+    "grp_what": "Wat is een groep?",
+    "grp_members": "{n} leden",
+    "grp_member1": "1 lid",
+    "grp_family": "Familie",
+    "grp_chat": "Chat",
+    "grp_invite": "Nodig iemand uit",
+    "solo_lead": "Kies een spel en begin. Andere mensen zijn niet nodig.",
+    "s_cards": "Kaarten",
+    "s_cards_sub": "Patience op je eentje, de rest tegen bots",
+    "s_puzzles": "Puzzels",
+    "s_puzzles_sub": "Elke dag nieuw, of vrij spelen",
+    "s_tiles": "Stenen en letters",
+    "s_tiles_sub": "Op je eentje of tegen bots",
+    "t_today": "Vandaag",
+    "t_today_sub": "{n} nieuwe puzzels",
+    "bots_note": "Te sterk of te slap? Bij elk spel kies je zelf hoe goed de bots zijn.",
+    "help_lead": "Zes vragen, zes korte antwoorden",
+    "q1": "Kost het iets?",
+    "a1": "Nee. Geen reclame, geen abonnement, niets te installeren.",
+    "q2": "Heb ik een account nodig?",
+    "a2": "Nee. Je speelt meteen, ook samen met vrienden. Wil je je uitslagen bewaren, dan is er een gratis profiel: een naam volstaat, zonder e‑mail of wachtwoord.",
+    "q3": "Hoe speel ik met vrienden?",
+    "a3": "Tik op Met vrienden, kies een spel en stuur de link door. Zij tikken erop, typen hun naam en zitten aan je tafel.",
+    "q4": "Kunnen we ook chatten?",
+    "a4": "Ja. Aan elke online tafel staat 💬. In een groep chat je ook als er niemand speelt.",
+    "q5": "Wat is een groep?",
+    "a5": "Je vaste speelmaten. Jullie tafels, uitslagen en chat staan bij elkaar. Je nodigt iemand uit met een link.",
+    "q6": "Ik ken de regels niet",
+    "a6": "Elk spel heeft zijn eigen ? met de regels, en meestal ook een korte video.",
+    "help_friends": "Speel met vrienden",
+    "help_solo": "Speel alleen",
+    "help_all": "Toon alle spellen",
+    "again_title": "Verder spelen",
+    "again_go": "Verder",
+    "today_done": "{k} van {m} klaar",
+    "today_all": "Alle {m} klaar ✓",
+    "today_streak": "{n} dagen op rij",
+    "today_streak1": "1 dag op rij",
+    "new_title": "Iets nieuws beginnen",
+    "latest_title": "Laatste nieuwtjes",
+    "follow_title": "Volg Chiefke",
+    "also_title": "Ook van Chief",
+    "what_title": "Wat is wat? Elk spel in het kort",
     "why_title": "Waarom deze spellen bestaan",
-    "why_p1": "Iedereen die ik ken, ikzelf incluis, werd gek van de advertenties. Pop-ups, banners, \"bekijk deze video om verder "
-              "te gaan\", \"maak eerst een account aan\". Gewoon om wat dobbelstenen te gooien of een spelletje kaart te spelen.",
-    "why_p2": "Dus maakte ik ze zelf. Sommige begonnen als spelletjes voor mijn dochter, andere als tools die ik zelf nodig had. "
-              "Ik zette ze online, want vroeg of laat krijgt iedereen er genoeg van, dus gebruik ze gerust ook.",
-    "why_p3": "Geen advertenties. Geen verplicht account. Geen trackers. Enkel de gegevens die nodig zijn om alles te laten werken — "
-              "er valt hier toch niets te rapen. Gratis, en dat blijft zo. Dat is het hele verdienmodel.",
+    "why_p1": "Iedereen die ik ken, ikzelf incluis, werd gek van de advertenties. Pop-ups, banners, \"bekijk deze video om verder te gaan\", \"maak eerst een account aan\". Gewoon om wat dobbelstenen te gooien of een spelletje kaart te spelen.",
+    "why_p2": "Dus maakte ik ze zelf. Sommige begonnen als spelletjes voor mijn dochter, andere als tools die ik zelf nodig had. Ik zette ze online, want vroeg of laat krijgt iedereen er genoeg van, dus gebruik ze gerust ook.",
+    "why_p3": "Geen advertenties. Geen verplicht account. Geen trackers. Enkel de gegevens die nodig zijn om alles te laten werken — er valt hier toch niets te rapen. Gratis, en dat blijft zo. Dat is het hele verdienmodel.",
 }
 HUB_TEXTS = {"en": HUB_TEXT, "nl": HUB_TEXT_NL}
-# [2026-12-15] Chiefke-kanalen in het blok FOLLOW: (naam, URL, HUB_TEXT-sleutel). Zelfde URL's als de volgrij in de footer (brand-sync).
+# teksten die hub.js zelf nodig heeft (#hub-data); al de rest staat in de HTML
+JS_TEXTS = ("today_new", "today_done", "today_all", "today_streak", "today_streak1", "group_only", "grp_text_profile", "grp_new", "grp_members",
+            "grp_member1", "grp_family", "grp_chat", "grp_invite")
+# [2026-12-15] Chiefke-kanalen onderaan: (naam, URL). Zelfde URL's als de volgrij in de footer (brand-sync).
 FOLLOW = (
-    ("Facebook", "https://www.facebook.com/playchiefgames", "follow_facebook"),
-    ("YouTube", "https://www.youtube.com/@playchiefgames", "follow_youtube"),
-    ("TikTok", "https://www.tiktok.com/@playchiefgames", "follow_tiktok"),
+    ("Facebook", "https://www.facebook.com/playchiefgames"),
+    ("YouTube", "https://www.youtube.com/@playchiefgames"),
+    ("TikTok", "https://www.tiktok.com/@playchiefgames"),
 )
-# [2026-12-15] externe pills achteraan in de rij "Also by Chief", nooit in apps.json; alle velden verplicht (geen EN-fallback)
+# [2026-12-15] externe pills achteraan in de rij "Ook van Chief", nooit in apps.json
 ALSO_EXTERNAL = (
-    {"name": "The Invisible System", "url": "https://www.youtube.com/@invisiblesystemai",
-     "short": "AI explained, weekly (in Dutch)", "short_nl": "AI-duiding, elke maandag nieuw"},
+    {"name": "The Invisible System", "url": "https://www.youtube.com/@invisiblesystemai"},
 )
 PLAIN_HTTPS_RE = re.compile(r"^https://[a-z0-9.-]+/[^?#\s]*$")     # gewone link: https, geen query of anker
-# [2026-12-05] hero-mozaïek = zes mini-beelden uit de thumbs-set (was tekstglyphs 01 ★ 6 A ♠ ⚄); decoratief, enkel ≥ 800 px
-HERO_MOSAIC = ("bits", "stars", "code", "words", "solitaire", "dice")
+STEPS_DIR = os.path.join(HERE, "src", "steps")           # [2026-12-25] de drie tekeningen van "Met vrienden", zelfde controle als de spelbeelden
+STEPS = ("step-pick", "step-link", "step-play")
 THUMBS_DIR = os.path.join(HERE, "src", "thumbs")
 THUMB_MAX = 6 * 1024              # bytes per bronbestand
 ROW_THUMBS_DIR = os.path.join(THUMBS_DIR, "today")       # [2026-12-07] beelden die enkel een Today-rij gebruikt
@@ -390,8 +486,17 @@ THUMB_HEAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s">' % THUMB_VIE
 DAILY_THUMB_HEAD = '<svg viewBox="%s">' % THUMB_VIEWBOX   # chiefletters-vorm: geen xmlns, kleuren als attribuut (CSP daar)
 GROUP_DESC_MAX = 40
 ITEM_DESC_MAX = 30
-PLAY_SVG = ('<svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">'
-            '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>')
+ICONS = {   # lijniconen, viewBox 24×24
+    "friends": '<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c.6-3.9 3.2-6 6.5-6s5.9 2.1 6.5 6"/><path d="M16.2 4.7a3.6 3.6 0 0 1 0 6.6"/>'
+               '<path d="M18.2 14.5c1.9.9 3 2.8 3.3 5.5"/>',
+    "solo": '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.7-4.3 3.6-6.5 7.5-6.5s6.8 2.2 7.5 6.5"/>',
+    "today": '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4"/><path d="M8.6 14.9l2.3 2.2 4.5-4.4"/>',
+    "go": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "back": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    "close": '<path d="M6 6l12 12M18 6L6 18"/>',
+    "check": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    "down": '<path d="M6 9l6 6 6-6"/>',
+}
 # basis voor de relatieve CHANGELOGS-paden; CHIEF_HUB_CHANGELOG_BASE enkel voor tests (build op een kopie in 05_TMP)
 CHANGELOG_BASE = os.environ.get("CHIEF_HUB_CHANGELOG_BASE") or HERE
 FOOTER_RE = re.compile(r"<!-- CHIEF-FOOTER:START -->.*?<!-- CHIEF-FOOTER:END -->", re.S)
@@ -462,8 +567,8 @@ def load_apps():
     thumbs = load_thumbs()
     compact_ids = {sec["id"] for sec in sections if sec.get("compact")}
     for i, app in enumerate(apps):
-        if app["section"] not in compact_ids and not app.get("thumb"):
-            fail("apps.json apps[%d] (%s): game card in section %r needs a thumb (src/thumbs/<key>.svg; known: %s)"
+        if is_tile(app, compact_ids) and not app.get("thumb"):
+            fail("apps.json apps[%d] (%s): tile in section %r needs a thumb (src/thumbs/<key>.svg; known: %s)"
                  % (i, app["name"], app["section"], ", ".join(sorted(thumbs))))
         if "thumb" in app and app["thumb"] not in thumbs:
             fail("apps.json apps[%d] (%s) thumb %r: no src/thumbs/<key>.svg (known: %s)" % (i, app["name"], app["thumb"], ", ".join(sorted(thumbs))))
@@ -471,12 +576,12 @@ def load_apps():
     if dup:
         fail("apps.json: game cards share a thumb (each game card needs its own src/thumbs/<key>.svg): %s"
              % "; ".join("%s → %s" % (k, ", ".join(v)) for k, v in sorted(dup.items())))
-    set_tags(apps, compact_ids)
+    check_tiles(apps, compact_ids)
     for i, app in enumerate(apps):
         if app["section"] not in compact_ids:
             check_short(i, app)
     if not any(a.get("play_now") for a in apps):
-        fail("apps.json: no app with play_now (Play now needs at least one direct-start path)")
+        fail("apps.json: no app with play_now (\"Surprise me\" needs at least one direct-start path)")
     groups = [(sec, [a for a in apps if a["section"] == sec["id"]]) for sec in sections]
     return [(sec, grp) for sec, grp in groups if grp]
 
@@ -486,38 +591,64 @@ def app_path(app):
     return re.sub(r"^https://[^/]+", "", app["url"])
 
 
-def set_tags(apps, compact_ids):
-    """[2026-12-20, fase 2] Valideert tags + in_rails en zet app["all_tags"] = tags uit apps.json + de afgeleide, in TAGS-volgorde.
-    Spelkaart: tags verplicht (mag []), in_rails optioneel (false = niet in de rails, wel in JSON-LD). Fout → exit 2."""
-    daily = daily_paths()
+def is_tile(app, compact_ids):
+    return app["section"] not in compact_ids and app.get("tile", True)
+
+
+def text_ok(v, longest=None):
+    return isinstance(v, str) and bool(v.strip()) and v == v.strip() and (longest is None or len(v) <= longest)
+
+
+def check_tiles(apps, compact_ids):
+    """[2026-12-25] De velden van een tegel (plain, line, group, solo, players, play_online) + de volgorde in TILE_ORDER en SOLO_ORDER. Fout → exit 2."""
     for i, app in enumerate(apps):
-        where = "apps.json apps[%d] (%s)" % (i, app["name"])
-        if app["section"] in compact_ids:
-            for k in ("tags", "in_rails"):
-                if k in app:
-                    fail("%s %s: only for game cards, not in a compact section" % (where, k))
+        where, path, group = "apps.json apps[%d] (%s)" % (i, app["name"]), app_path(app), app.get("group")
+        gone = [k for k in GONE_FIELDS if k in app]
+        if gone:
+            fail("%s field(s) that no longer exist: %s" % (where, ", ".join(gone)))
+        if "tile" in app and (app["tile"] is not False or path != TODAY_PATH):
+            fail('%s "tile": only false, and only for ChiefToday' % where)
+        if app.get("tile", True):
+            for k in ("plain", "plain_nl"):
+                if not text_ok(app.get(k)):
+                    fail("%s needs %s: the everyday name (NL-hub /nl/: no English fallback)" % (where, k))
+        if not is_tile(app, compact_ids):
+            extra = [k for k in TILE_FIELDS if k in app]
+            if extra:
+                fail("%s %s: only on a tile" % (where, ", ".join(extra)))
             continue
-        if "in_rails" in app and not isinstance(app["in_rails"], bool):
-            fail("%s in_rails must be true/false" % where)
-        tags = app.get("tags")
-        if not isinstance(tags, list):
-            fail("%s needs tags: a list from %s (may be empty)" % (where, "/".join(t for t in TAGS if t not in TAGS_DERIVED)))
-        for t in tags:
-            if t in TAGS_DERIVED:
-                fail("%s tag %r is derived from src/today-core.js SOURCES, never in apps.json" % (where, t))
-            if t not in TAGS:
-                fail("%s unknown tag %r (known: %s)" % (where, t, ", ".join(TAGS)))
-        if len(set(tags)) != len(tags):
-            fail("%s duplicate tag" % where)
-        app["all_tags"] = [t for t in TAGS if t in tags or (t == "daily" and app_path(app) in daily | {TODAY_PATH})]
-    rails = [a for a in apps if a["section"] not in compact_ids and in_rails(a)]
-    lost = sorted(daily - {app_path(a) for a in rails})
+        for k in ("line", "line_nl"):
+            if not text_ok(app.get(k), LINE_MAX):
+                fail("%s needs %s: what you do, max %d characters" % (where, k, LINE_MAX))
+        if group not in GROUPS:
+            fail("%s group %r (known: %s)" % (where, group, ", ".join(GROUPS)))
+        if group == "table":
+            if "solo" in app:
+                fail("%s solo: not in group table" % where)
+        elif app.get("solo") not in SOLO:
+            fail("%s solo %r (known: %s): the place on the Solo screen" % (where, app.get("solo"), ", ".join(SOLO)))
+        if group == "together":
+            p = app.get("players")
+            if not (isinstance(p, list) and len(p) == 2 and all(type(n) is int for n in p) and 2 <= p[0] <= p[1]):
+                fail("%s players %r: [min, max] of an online room" % (where, p))
+            for k, want in (("play_online", path + "?start=online"), ("play_now", path + "?start=1")):
+                if app.get(k) != want:
+                    fail("%s %s %r: must be %s" % (where, k, app.get(k), want))
+        else:
+            extra = [k for k in ("players", "play_online") if k in app]
+            if extra:
+                fail("%s %s: only in group together" % (where, ", ".join(extra)))
+    tiles = [a for a in apps if is_tile(a, compact_ids)]
+    for what, order, key in (("TILE_ORDER", TILE_ORDER, "group"), ("SOLO_ORDER", SOLO_ORDER, "solo")):
+        for g, names in order.items():
+            have = [a["name"] for a in tiles if a.get(key) == g]
+            if sorted(have) != sorted(names):
+                fail("%s[%r] in build.py differs from apps.json (missing: %s; extra: %s)"
+                     % (what, g, ", ".join(sorted(set(have) - set(names))) or "-", ", ".join(sorted(set(names) - set(have))) or "-"))
+    lost = sorted(daily_paths() - {app_path(a) for a in tiles})
     if lost:
-        fail("tag daily: no game card in the rails for today-core SOURCES path(s) %s" % ", ".join(lost))
-    for t in TAGS:
-        if not any(t in a["all_tags"] for a in rails):
-            fail("tag %r: no game card in the rails has it (empty filter chip)" % t)
-    check_together(apps)
+        fail("no tile for the daily path(s) of today-core SOURCES: %s" % ", ".join(lost))
+    check_together(tiles)
 
 
 def first_word(text):
@@ -526,19 +657,15 @@ def first_word(text):
 
 
 def check_short(i, app):
-    """[2026-12-20, P45] De tag staat al op de kaart: short/short_nl mag niet met het eerste woord van tag/tag_nl beginnen (exit 2)."""
+    """[2026-12-20, P45] short/short_nl mag niet met het eerste woord van tag/tag_nl beginnen (exit 2): chief-social zet ze naast elkaar."""
     for k, t in (("short", "tag"), ("short_nl", "tag_nl")):
         if first_word(app[k]) == first_word(app[t]):
             fail("apps.json apps[%d] (%s) %s %r starts with its own tag word (%s %r): say what makes the game special"
                  % (i, app["name"], k, app[k], t, app[t]))
 
 
-def in_rails(app):
-    return app.get("in_rails", True)
-
-
-def check_together(apps):
-    """together = exact guest_online (chief_social_extra.json, toolbox). Bron niet lokaal (PA, losse clone) → geen vergelijking."""
+def check_together(tiles):
+    """group together = exact guest_online (chief_social_extra.json, toolbox). Bron niet lokaal (PA, losse clone) → geen vergelijking."""
     path = os.path.normpath(os.path.join(CHANGELOG_BASE, GUEST_ONLINE_REL))
     if not os.path.isfile(path):
         return
@@ -547,15 +674,15 @@ def check_together(apps):
             guest = set(json.load(f)["guest_online"])
     except (OSError, ValueError, KeyError, TypeError) as e:
         fail("guest_online (%s): %s" % (path, e))
-    have = {a["name"].lower() for a in apps if "together" in a.get("tags", [])}
+    have = {a["name"].lower() for a in tiles if a["group"] == "together"}
     if have != guest:
-        fail("tag together differs from guest_online (missing: %s; extra: %s)"
+        fail("group together differs from guest_online (missing: %s; extra: %s)"
              % (", ".join(sorted(guest - have)) or "-", ", ".join(sorted(have - guest)) or "-"))
 
 
 def thumb_duplicates(apps, compact_ids):
-    """[2026-12-05] {thumb: [namen]} voor elke thumb die op ≥ 2 spelkaarten (niet-compacte secties) staat. Today-groepen
-    en het hero-mozaïek mogen beelden hergebruiken; deze guard geldt enkel voor de spelkaarten in apps.json."""
+    """[2026-12-05] {thumb: [namen]} voor elke thumb dat bij ≥ 2 apps buiten de compacte secties staat. Enkel voor
+    apps.json: de rijen van ChiefToday mogen het beeld van een tegel hergebruiken."""
     seen = {}
     for app in apps:
         if app["section"] not in compact_ids and app.get("thumb"):
@@ -570,12 +697,6 @@ def check_hub_fields(i, app):
         p = app["play_now"]
         if not isinstance(p, str) or not PLAY_NOW_RE.match(p) or "//" in p or "target" in p.lower():
             fail("%s play_now %r: path on chiefke.com starting with /chief…/, no host, no target, only query ?start=1" % (where, p))
-    # [2026-12-09, ChiefPick] optioneel knoplabel op de kaart: cta + cta_nl samen (enkel op de volle kaart)
-    if ("cta" in app) != ("cta_nl" in app):
-        fail("%s cta and cta_nl go together (NL-hub /nl/: no English fallback)" % where)
-    for k in ("cta", "cta_nl"):
-        if k in app and (not isinstance(app[k], str) or not app[k].strip() or len(app[k]) > CTA_MAX):
-            fail("%s %s: non-empty text, max %d characters" % (where, k, CTA_MAX))
     has_key, has_pat = "continue_key" in app, "continue_pattern" in app
     if has_key != has_pat:
         fail("%s continue_key and continue_pattern go together" % where)
@@ -585,12 +706,6 @@ def check_hub_fields(i, app):
             fail("%s continue_key %r: chief<game>.<name>, never a family/code/token/profile key" % (where, k))
         if not isinstance(pat, str) or not CONTINUE_PATTERN_RE.match(pat):
             fail("%s continue_pattern %r: form ^[chars]{min,max}$" % (where, pat))
-
-
-def grid_groups(groups):
-    """Secties die als rail/kaartgrid gerenderd worden (niet compact), zonder de kaarten met in_rails false; leeg = weg."""
-    rows = [(sec, [a for a in grp if in_rails(a)]) for sec, grp in groups if not sec.get("compact")]
-    return [(sec, grp) for sec, grp in rows if grp]
 
 
 def compact_apps(groups):
@@ -666,31 +781,23 @@ def check_texts():
     if a != b:
         fail("HUB_TEXT_NL: sleutels verschillen van HUB_TEXT (ontbreekt: %s; extra: %s)"
              % (", ".join(sorted(a - b)) or "-", ", ".join(sorted(b - a)) or "-"))
-    css = read_inline("HUBCSS")
-    for t in ("all",) + TAGS:                                       # [fase 2] elke chip heeft een label en een filterregel
-        if "filter_" + t not in HUB_TEXT:
-            fail("HUB_TEXT: filter_%s ontbreekt (chip van TAGS)" % t)
-        if t != "all" and '[data-filter="%s"] [data-tags]:not([data-tags~="%s"])' % (t, t) not in css:
-            fail("src/hub.css: filterregel voor tag %r ontbreekt" % t)
+    ph = lambda v: sorted(re.findall(r"\{(\w+)\}", v))
+    for k in sorted(a):                                             # [2026-12-25] zelfde plaatshouders in beide talen, geen lege tekst
+        if not text_ok(HUB_TEXT[k]) or not text_ok(HUB_TEXT_NL[k]) or ph(HUB_TEXT[k]) != ph(HUB_TEXT_NL[k]):
+            fail("HUB_TEXT %s: lege tekst of andere {plaatshouders} in EN en NL" % k)
     for lang in HUB_LANGS:
-        if HUB_TEXTS[lang]["rail_all"].count("{n}") != 1:
-            fail("rail_all (%s): precies één {n} verwacht" % lang)
         if len(META_DESC[lang]) > META_MAX:
             fail("meta description %s is %d chars (max %d)" % (lang, len(META_DESC[lang]), META_MAX))
 
 
 def check_links():
     """[2026-12-15] FOLLOW + ALSO_EXTERNAL: elk veld ingevuld (EN én NL), URL = gewone https-link zonder query → anders exit 2."""
-    for name, url, key in FOLLOW:
+    for name, url in FOLLOW:
         if not PLAIN_HTTPS_RE.match(url):
             fail("FOLLOW %s: url must be a plain https:// link without query: %r" % (name, url))
-        for k in (key, key + "_short"):
-            if k not in HUB_TEXT:
-                fail("FOLLOW %s: unknown HUB_TEXT key %r" % (name, k))
     for i, row in enumerate(ALSO_EXTERNAL):
-        missing = [k for k in ("name", "url", "short", "short_nl") if not isinstance(row.get(k), str) or not row[k].strip()]
-        if missing:
-            fail("ALSO_EXTERNAL[%d] missing: %s (NL-hub /nl/: no English fallback)" % (i, ", ".join(missing)))
+        if not text_ok(row.get("name")):
+            fail("ALSO_EXTERNAL[%d] missing: name" % i)
         if not PLAIN_HTTPS_RE.match(row["url"]):
             fail("ALSO_EXTERNAL[%d] (%s): url must be a plain https:// link without query: %r" % (i, row["name"], row["url"]))
 
@@ -706,15 +813,6 @@ def render_meta(nl, indent, lang="en"):
     ])
 
 
-def render_name(name):
-    """Kaarttitel: "Chief" in --chief-text, rest in --chief-accent (zoals het wordmark).
-    Enkel voor de zichtbare kaarttitel (h3 sinds 2026-11-20; h2 = sectiekop); JSON-LD, meta en title blijven de platte naam."""
-    e = lambda s: html.escape(s, quote=False)
-    if name.startswith(NAME_PREFIX) and len(name) > len(NAME_PREFIX):
-        return e(NAME_PREFIX) + '<span class="name-accent">%s</span>' % e(name[len(NAME_PREFIX):])
-    return e(name)
-
-
 def unprefixed(apps):
     return [a["name"] for a in apps if not (a["name"].startswith(NAME_PREFIX) and len(a["name"]) > len(NAME_PREFIX))]
 
@@ -722,54 +820,6 @@ def unprefixed(apps):
 def tr(obj, key, lang):
     """Veld in de taal van de pagina: EN = key, NL = key_nl (verplicht, load_apps)."""
     return obj[key] if lang == "en" else obj[key + "_" + lang]
-
-
-def render_filters(nl, indent, lang="en"):
-    """[2026-12-20, fase 2] Chiprij boven de rails (zonder JS verborgen); de actieve chip zet hub.js uit <html data-filter>."""
-    chips = "".join('<button type="button" class="filter-chip" data-filter="%s" aria-pressed="%s">%s</button>'
-                    % (t, "true" if t == "all" else "false", T("filter_" + t, lang)) for t in ("all",) + TAGS)
-    return indent + '<div class="filters" id="filters" role="group" aria-label="%s">%s</div>' % (
-        html.escape(HUB_TEXTS[lang]["filter_label"]), chips)
-
-
-def render_cards(groups, nl, indent, lang="en"):
-    """Per sectie een rail. Eén kaart in de HTML met alles erin; hub.css toont er met JS de compacte vorm van (beeld, naam, tag,
-    short) en in een opengeklapte rail of zonder JS de volle (desc, bullet, cta)."""
-    e = lambda s: html.escape(s, quote=False)  # text nodes
-    a = html.escape                             # attributes
-    out = [render_filters(nl, indent, lang)]
-    for sec, apps in groups:
-        sid = a(sec["id"])
-        tags = [t for t in TAGS if any(t in app["all_tags"] for app in apps)]
-        arrows = "".join('<button type="button" class="rail-btn" data-dir="%s" aria-controls="%s-list" aria-label="%s" hidden>%s</button>'
-                         % (d, sid, a(HUB_TEXTS[lang][k]), g) for d, k, g in (("-1", "rail_prev", "‹"), ("1", "rail_next", "›")))
-        count = T("rail_all", lang).replace("{n}", '<span class="rail-n">%d</span>' % len(apps))
-        out += [
-            indent + '<section class="apps-section" id="%s" aria-labelledby="%s-title" data-tags="%s">' % (sid, sid, " ".join(tags)),
-            indent + '  <div class="rail-head"><h2 class="section-title" id="%s-title">%s</h2><div class="rail-ctl">%s'
-                     '<button type="button" class="rail-all" aria-expanded="false" aria-controls="%s-list" aria-describedby="%s-title" hidden>'
-                     '<span>%s</span><span class="rail-arrow" aria-hidden="true">→</span></button></div></div>'
-            % (sid, e(tr(sec, "title", lang)), arrows, sid, sid, count),
-            indent + '  <ul class="grid" id="%s-list">' % sid,
-        ]
-        i2 = indent + "    "
-        for app in apps:
-            pts = "<li>%s</li>" % e(tr(app, "points", lang)[0])     # [2026-12-05] max. één bullet zichtbaar (de eerste)
-            short = tr(app, "short", lang)
-            out += [
-                i2 + '<li class="card-item" data-tags="%s">' % " ".join(app["all_tags"]),
-                i2 + '  <a class="card" href="%s" rel="noopener">' % a(lang_url(app["url"], lang)),
-                i2 + "    " + thumb_svg(app["thumb"], "card-thumb"),   # verplicht (load_apps), geen terugval meer
-                i2 + '    <div class="card-top"><h3>%s</h3><span class="tag">%s</span></div>' % (render_name(app["name"]), e(tr(app, "tag", lang))),
-                i2 + '    <p class="card-short">%s</p>' % e(short[:1].upper() + short[1:]),
-                i2 + '    <p class="card-desc">%s</p>' % e(tr(app, "desc", lang)),
-                i2 + '    <ul class="points">%s</ul>' % pts,
-            ]
-            if app.get("cta"):
-                out.append(i2 + '    <span class="card-cta">%s</span>' % e(tr(app, "cta", lang)))
-            out += [i2 + "  </a>", i2 + "</li>"]
-        out += [indent + "  </ul>", indent + "</section>"]
-    return nl.join(out)
 
 
 # [2026-12-01] Officiële profielen van chiefke.com voor zoekmachines: enkel als sameAs in een Organization-blok (JSON-LD,
@@ -859,25 +909,28 @@ def latest_entries(logs, lang="en", n=LATEST_N):
     return list(merged.values())[:n]
 
 
-def render_latest(logs, nl, indent, lang="en"):
-    e = lambda s: html.escape(s, quote=False)
-    a = html.escape
-    out = [indent + '<section class="latest" id="latest" aria-labelledby="latest-title">',
-           indent + '  <h2 class="section-title" id="latest-title">%s</h2>' % T("latest_title", lang),
-           indent + '  <ol class="latest-list">']
-    for cfgs, ent in latest_entries(logs, lang):
-        names = " · ".join(render_name(cfg[1]) for cfg in cfgs)
-        out += [indent + '    <li><a class="latest-item" href="%s"><span class="latest-meta"><span class="latest-game">%s</span>'
-                         '<span class="latest-kind">%s</span><time datetime="%s">%s</time></span><span class="latest-text">%s</span></a></li>'
-                % (a(lang_url(cfgs[0][3], lang)), names, e(chief_updates.KIND_LABEL[ent["kind"]][lang]), a(ent["date"]),
-                   e(chief_updates.fmt_date(ent["date"], lang)), e(ent[lang].strip()))]
-    out += [indent + "  </ol>", indent + "</section>"]
-    return nl.join(out)
-
-
-# ---------------------------------------------------------------------- hub v2 fase 1: voordeur (2026-11-30)
+# ---------------------------------------------------------------------- de pagina: vier schermen (2026-12-25)
 def T(key, lang="en"):
-    return html.escape(HUB_TEXTS[lang][key], quote=False)
+    """Zichtbare tekst uit HUB_TEXT; {n} = het aantal dagpuzzels (dailies.json)."""
+    return html.escape(HUB_TEXTS[lang][key].replace("{n}", str(daily_count())), quote=False)
+
+
+def A(key, lang="en"):
+    """Dezelfde tekst als attribuutwaarde."""
+    return html.escape(HUB_TEXTS[lang][key], quote=True)
+
+
+def daily_count():
+    """Aantal dagpuzzels = het aantal regels in dailies.json (enige bron)."""
+    rows = load_dailies().get("dailies")
+    if not isinstance(rows, list) or not rows:
+        fail("dailies.json: dailies ontbreekt of is leeg")
+    return len(rows)
+
+
+def icon(name, size, cls="icon"):
+    """Lijnicoon (decoratief); lijn, dikte en kleur in hub.css (.icon)."""
+    return '<svg class="%s" viewBox="0 0 24 24" width="%d" height="%d" aria-hidden="true">%s</svg>' % (cls, size, size, ICONS[name])
 
 
 def render_lang_toggle(lang):
@@ -924,25 +977,22 @@ def render_notice(indent, lang):
     d = load_notice()
     if d is None:
         return []
-    return [indent + '<a class="hub-note" id="hub-note" hidden data-until="%s" href="%s">%s</a>'
-            % (d["until"], html.escape(lang_url(d["path"], lang)), html.escape(d[lang], quote=False))]
+    return [indent + '<a class="hub-note" id="hub-note" href="%s">%s</a>'
+            % (html.escape(lang_url(d["path"], lang)), html.escape(d[lang], quote=False))]
 
 
 def render_header(nl, indent, lang="en"):
-    """Kop: wordmark + ankers naar het Today-blok en de spelsecties + EN|NL (geen knoppen die niets doen)."""
+    """Kop: wordmark · 💬 (chat.js zet hem vóór #hub-me) · 👤 · EN|NL · ?. De plaats van 👤 ligt vast vanaf de eerste render: een gewone link naar het
+    profielscherm; hub.js vult emoji, naam en ?return= in en maakt hem onzichtbaar als de server geen profielen heeft."""
     return nl.join([
         indent + '<header class="top">',
         indent + '  <div class="wrap top-in">',
-        indent + '    <a class="wordmark" href="%s">chief<span>ke</span></a>' % HUB_PATH[lang],
-    ] + render_notice(indent + "    ", lang) + [
+        indent + '    <a class="wordmark" href="%s" data-home>chief<span>ke</span></a>' % HUB_PATH[lang],
         indent + '    <div class="top-right">',
-        indent + '      <nav class="top-nav" aria-label="%s"><a href="#today">%s</a><a href="#games">%s</a></nav>'
-        % (html.escape(HUB_TEXTS[lang]["nav_label"]), T("nav_today", lang), T("nav_games", lang)),
-        # [profielen ronde 3] 👤 naar het gedeelde profielscherm: verborgen; hub.js toont hem enkel als /chiefke/api/status
-        # stand "on" meldt (href = de pagina uit dat antwoord + ?return=). Zonder JS, lokaal of in family/off: nooit zichtbaar.
-        indent + '      <a class="hub-me" id="hub-me" hidden aria-label="%s" title="%s">👤</a>'
-        % (html.escape(HUB_TEXTS[lang]["me_label"]), html.escape(HUB_TEXTS[lang]["me_label"])),
+        indent + '      <a class="hub-me" id="hub-me" href="%s" aria-label="%s" title="%s">👤</a>' % (profile_path(), A("me_label", lang), A("me_label", lang)),
         indent + "      " + render_lang_toggle(lang),
+        indent + '      <a class="hub-help" href="#help" aria-label="%s" title="%s"><span aria-hidden="true">?</span> '
+                 '<span class="hub-help-text" aria-hidden="true">%s</span></a>' % (A("help_label", lang), A("help_label", lang), T("help_label", lang)),
         indent + "    </div>",
         indent + "  </div>",
         indent + "</header>",
@@ -979,17 +1029,22 @@ def ref_strip_js():
     return one
 
 
-def rail_boot_js(section_ids):
-    """[2026-12-20, fase 2] Vóór de eerste render op <html>: class js (rails i.p.v. het raster) + data-filter (bewaarde chip), zodat
-    er niets verschuift. Een #anker naar een spelsectie (redirect van /chiefshuffle/ enz.) toont altijd alles."""
-    return ('(function(){var d=document.documentElement,v=null;d.classList.add("js");'
-            'try{v=localStorage.getItem("%s")}catch(e){}'
-            'if(!/^(?:%s)$/.test(v)||/^#(?:%s)$/.test(location.hash))v="all";d.setAttribute("data-filter",v)})();'
-            % (FILTER_KEY, "|".join(TAGS), "|".join(section_ids)))
+def view_boot_js(apps):
+    """[2026-12-25] Vóór de eerste render op <html>, zodat er niets verspringt: class js, data-view (scherm uit het #anker), data-who (back = er staat een
+    localStorage-sleutel chief<spel>.… van een spel uit together of solo op dit toestel; enkel de namen worden gelezen, niets bewaard of verstuurd) en
+    data-note (de melding uit notice.json is nog geldig, datum van het toestel)."""
+    names = "|".join(app_path(a).strip("/")[len("chief"):] for g in ("together", "solo") for a in tiles_of(apps, g, "nl"))
+    note, js = load_notice(), ""
+    if note:
+        js = ('var t=new Date();if([t.getFullYear(),("0"+(t.getMonth()+1)).slice(-2),("0"+t.getDate()).slice(-2)].join("-")<="%s")'
+              'd.setAttribute("data-note","");' % note["until"])
+    return ('(function(){var d=document.documentElement,w="new",i,m=/^#(%s)$/.exec(location.hash);d.classList.add("js");'
+            'd.setAttribute("data-view",m?m[1]:"home");try{for(i=0;i<localStorage.length;i++)if(/^chief(%s)\\./.test(localStorage.key(i)))'
+            '{w="back";break}}catch(e){}d.setAttribute("data-who",w);%s})();' % ("|".join(VIEWS), names, js))
 
 
-def render_langboot(nl, indent, lang="en", section_ids=()):
-    return indent + "<script>%s%s%s</script>" % (ref_strip_js(), LANGBOOT_JS[lang], rail_boot_js(section_ids))
+def render_langboot(nl, indent, lang="en", apps=()):
+    return indent + "<script>%s%s%s</script>" % (ref_strip_js(), LANGBOOT_JS[lang], view_boot_js(apps))
 
 
 def render_refstrip(nl, indent):
@@ -1015,117 +1070,249 @@ def render_head(nl, indent, lang="en"):
     return nl.join(indent + l for l in lines)
 
 
-def render_why(nl, indent, lang="en"):
-    """Blok "Why these exist" (was statische tekst in index.html; EN byte-identiek)."""
-    return nl.join([
-        indent + '<section class="why" aria-labelledby="why-title">',
-        indent + '  <h2 id="why-title">%s</h2>' % T("why_title", lang),
-    ] + [indent + "  <p>%s</p>" % T("why_p%d" % i, lang) for i in (1, 2, 3)] + [indent + "</section>"])
+def today_url(lang):
+    return html.escape(lang_url("https://www.chiefke.com" + TODAY_PATH, lang))
 
 
-def play_now_list(apps):
-    """[(naam, pad)] van de apps met play_now, apps.json-volgorde; de eerste = no-JS-href van Play now."""
-    return [(a["name"], a["play_now"]) for a in apps if a.get("play_now")]
+def render_choice(key, href, sub, lang, extra=""):
+    return ('<a class="choice choice--%s%s" href="%s">%s<span class="choice-text"><span class="choice-name">%s</span> <span class="choice-sub">%s</span></span>%s</a>'
+            % (key, extra, href, icon(key, 30), T(key, lang), T(sub, lang), icon("go", 20, "icon choice-go")))
+
+
+def render_continue(apps, lang):
+    """Eén verborgen rij per app met continue_key (volgorde = die van de tegels); src/hub-running.js toont er hoogstens CONTINUE_MAX."""
+    rows = [app for g in GROUPS for app in tiles_of(apps, g, lang) if app.get("continue_key")]
+    return "".join('<li data-key="%s" data-re="%s" data-game="%s" hidden><a class="again-row" href="%s">%s <b>%s</b> <span>%s</span>%s</a></li>'
+                   % (html.escape(app["continue_key"]), html.escape(app["continue_pattern"]), html.escape(app["name"]),
+                      html.escape(lang_url(app["url"], lang)), thumb_svg(app["thumb"], "again-img"), html.escape(tr(app, "plain", lang), quote=False),
+                      T("again_go", lang), icon("go", 20)) for app in rows)
 
 
 def render_front(apps, nl, indent, lang="en"):
-    """Hero (Play now + Today's puzzles + mozaïek), Today-blok (tegels door de hub-JS) en Continue-rij (verborgen)."""
-    first = lang_url(play_now_list(apps)[0][1], lang)
-    a = html.escape
-    mosaic = "".join("<li>%s</li>" % thumb_svg(k, "mosaic-thumb") for k in HERO_MOSAIC)
-    return nl.join([
-        indent + '<section class="hero" aria-labelledby="hero-title">',
-        indent + '  <div class="hero-text">',
-        indent + '    <h1 id="hero-title"><span class="hero-l1">%s</span> <span class="hero-l2">%s</span></h1>'
-        % (T("hero_line1", lang), T("hero_line2", lang)),
-        indent + '    <p class="hero-lead">%s</p>' % T("hero_lead", lang),
-        indent + '    <div class="hero-actions">',
-        indent + '      <a class="btn-play" id="play-now" href="%s">%s<span>%s</span></a>' % (a(first), PLAY_SVG, T("hero_play", lang)),
-        indent + '      <a class="btn-ghost" href="#today">%s</a>' % T("hero_today", lang),
-        indent + "    </div>",
-        indent + "  </div>",
-        indent + '  <ul class="hero-mosaic" aria-hidden="true">%s</ul>' % mosaic,
-        indent + "</section>",
-        indent + '<section class="block today" id="today" aria-labelledby="today-title">',
-        indent + '  <div class="block-head"><h2 class="section-title" id="today-title">%s</h2>'
-                 '<p class="today-streak" id="today-streak" aria-live="polite"></p></div>' % T("today_title", lang),
-        indent + '  <ul class="today-groups" id="today-groups"></ul>',
-        indent + '  <p class="block-more"><a class="more-link" href="%s">%s</a></p>'
-        % (a(lang_url("https://www.chiefke.com/chieftoday/", lang)), T("today_open", lang)),
-        indent + "</section>",
-        indent + '<section class="block continue" id="continue" aria-labelledby="continue-title" hidden>',
-        indent + '  <h2 class="section-title" id="continue-title">%s</h2>' % T("continue_title", lang),
-        indent + '  <ul class="pill-row" id="continue-list"></ul>',
-        indent + "</section>",
+    """Linkerkolom (op een gsm de bovenkant van de startpagina): voor een nieuwe bezoeker kop + drie knoppen, voor wie al speelde de melding,
+    Verder spelen, de dagstand, zijn groep en "Iets nieuws beginnen". Welke stand geldt, zet LANGBOOT vóór de eerste render op <html>."""
+    first = html.escape(lang_url(landing_of_random(apps), lang))
+    i = indent + "  "
+    return nl.join([indent + '<div class="side">'] + render_notice(i, lang) + [
+        i + '<section class="hero">',
+        i + '  <h1><span>%s</span> <span class="hero-l2">%s</span></h1>' % (T("hero_line1", lang), T("hero_line2", lang)),
+        i + '  <p class="hero-lead">%s</p>' % T("hero_lead", lang),
+        i + "</section>",
+        i + '<section class="again" id="continue">',
+        i + '  <h2 class="again-title">%s</h2>' % T("again_title", lang),
+        i + '  <ul class="stack again-list" id="continue-list" data-max="%d">%s</ul>' % (CONTINUE_MAX, render_continue(apps, lang)),
+        i + "</section>",
+        i + "<script>%s</script>" % strip_js(read_text(RUNNING_SRC)).strip().replace("\n", nl),
+        i + '<section class="again" id="today-card">',
+        i + '  <a class="card" href="%s"><span class="card-head">%s <b>%s</b>%s</span><span class="bar" aria-hidden="true"><i id="today-bar"></i></span>'
+            '<span class="card-foot"><span id="today-count">%s</span> <span id="today-streak"></span></span></a>'
+        % (today_url(lang), icon("today", 26), T("today", lang), icon("go", 20), T("today_new", lang)),
+        i + "</section>",
+        i + '<section class="again" id="group" hidden><div class="card" id="group-card"></div></section>',
+        i + '<section class="stack" id="how">',
+        i + '  <h2 class="section-title t-new">%s</h2>' % T("how_title", lang),
+        i + '  <h2 class="section-title t-back">%s</h2>' % T("new_title", lang),
+        i + '  <div class="choices">',
+        i + "    " + render_choice("friends", "#friends", "friends_sub", lang, " is-hot"),
+        i + "    " + render_choice("solo", "#solo", "solo_sub", lang),
+        i + "    " + render_choice("today", today_url(lang), "today_new", lang).replace('<a class="', '<a id="today" class="', 1),
+        i + "  </div>",
+        i + '  <div class="new-pills"><div class="pill-row"><a class="pill-link is-hot" href="#friends">%s</a> <a class="pill-link" href="#solo">%s</a> '
+            '<a class="pill-link" href="%s" data-random>%s</a></div></div>' % (T("friends", lang), T("solo", lang), first, T("random_short", lang)),
+        i + "</section>",
+        indent + "</div>",
     ])
 
 
-def render_follow(nl, indent, lang="en"):
-    """[2026-12-15] Blok "Follow Chiefke": één kaartje per kanaal, de hele kaart is de link (extern, gewoon <a href>).
-    [2026-12-20, P45] Smal scherm: hub.css maakt er een pill van met de korte tekst (<sleutel>_short) i.p.v. de zin."""
-    out = [indent + '<section class="block follow" id="follow" aria-labelledby="follow-title">',
-           indent + '  <h2 class="section-title" id="follow-title">%s</h2>' % T("follow_title", lang),
-           indent + '  <ul class="follow-list">']
-    for name, url, key in FOLLOW:
-        out.append(indent + '    <li><a class="follow-item" href="%s" target="_blank" rel="noopener"><span class="follow-name">%s</span>'
-                            '<span class="follow-text">%s</span><span class="follow-short"><span aria-hidden="true"> · </span>%s</span></a></li>'
-                   % (html.escape(url), html.escape(name, quote=False), T(key, lang), T(key + "_short", lang)))
-    out += [indent + "  </ul>", indent + "</section>"]
+def tiles_of(apps, group, lang):
+    """De tegels van één groep in de volgorde van TILE_ORDER; een spel dat enkel in een andere taal bestaat (langs ["nl"]) komt achteraan."""
+    lang_paths("nl")                                                   # laadt de mountmap (ook _OWN_LANG)
+    by = {a["name"]: a for a in apps}
+    rows = [by[n] for n in TILE_ORDER[group]]
+    return sorted(rows, key=lambda a: _OWN_LANG.get(app_path(a), lang) != lang)      # stabiel: enkel dat spel verhuist
+
+
+def landing_of_random(apps):
+    """Landing van het eerste spel met play_now: "Verras me" zonder JavaScript (met JavaScript kiest hub.js)."""
+    return next(a["url"] for g in GROUPS for a in tiles_of(apps, g, "en") if a.get("play_now"))
+
+
+def players_text(app, lang):
+    a, b = app["players"]
+    return T("players" if a == b else "players_range", lang).replace("{a}", str(a)).replace("{b}", str(b))
+
+
+def render_tile(app, how, lang):
+    """how = home (landing), friends (data-go = play_online) of solo (data-go = play_now als dat rechtstreeks start). href = altijd de landing."""
+    go = app.get("play_online") if how == "friends" else app.get("play_now") if how == "solo" and app.get("play_now", "").endswith("?start=1") else None
+    line = players_text(app, lang) if how == "friends" else html.escape(tr(app, "line", lang), quote=False)
+    return ('<li><a class="tile" href="%s"%s>%s<span class="tile-name">%s</span> <span class="tile-line">%s</span></a></li>'
+            % (html.escape(lang_url(app["url"], lang)), ' data-go="%s"' % html.escape(lang_url(go, lang)) if go else "",
+               thumb_svg(app["thumb"], "tile-img"), html.escape(tr(app, "plain", lang), quote=False), line))
+
+
+def text_tile(cls, title, text, lang, href=None, extra="", attr=""):
+    """Tegel zonder beeld: een link, of zonder href een gewone mededeling."""
+    tag, note = ("a", "") if href else ("div", " tile--note")
+    return '<li class="%s"><%s class="tile tile--text%s%s"%s%s><b>%s</b> <span>%s</span></%s></li>' % (
+        cls, tag, note, extra, ' href="%s"' % href if href else "", attr, T(title, lang), T(text, lang), tag)
+
+
+def render_group(nl, i, title, tiles, lang, sub=None, gid=None, anchors=(), h="h3", cls="group-title"):
+    """Kop + tegels. anchors = oude ankers van de vroegere secties (redirects van /chiefshuffle/ enz.), plaats zonder ruimte."""
+    return [i + '<div class="group"%s>%s<div class="group-head"><%s class="%s">%s</%s>%s</div>'
+            % (' id="%s"' % gid if gid else "", "".join('<span class="at" id="%s"></span>' % x for x in anchors), h, cls, T(title, lang), h,
+               ' <p class="muted small">%s</p>' % T(sub, lang) if sub else ""),
+            i + '  <ul class="tiles">'] + [i + "    " + t for t in tiles] + [i + "  </ul>", i + "</div>"]
+
+
+def render_back(lang, cls="back"):
+    """"Terug" op een gsm, "Alle spellen" op een breed scherm (hub.css kiest)."""
+    return '<a class="%s" href="%s" data-back>%s<span class="small-view">%s</span> <span class="wide-view">%s</span></a>' % (
+        cls, HUB_PATH[lang], icon("back", 18), T("back", lang), T("all_title", lang))
+
+
+def render_step(i, n, lang):
+    return i + '<li class="step">%s<div><h3><b>%d</b> %s</h3><p>%s</p></div></li>' % (
+        thumb_svg(STEPS[n - 1], "step-img"), n, T("step%d" % n, lang), T("step%d_sub" % n, lang))
+
+
+def render_views(apps, nl, indent, lang="en"):
+    """Rechterkolom: de vier schermen. LANGBOOT en hub.js tonen er één (html[data-view]); zonder JavaScript staan ze onder elkaar."""
+    by, i, i2 = {a["name"]: a for a in apps}, indent + "  ", indent + "    "
+    first = html.escape(lang_url(landing_of_random(apps), lang))
+    home = {g: [render_tile(a, "home", lang) for a in tiles_of(apps, g, lang)] for g in GROUPS}
+    solo = {s: [render_tile(by[n], "solo", lang) for n in SOLO_ORDER[s]] for s in SOLO}
+    home["together"].append(text_tile("is-wide not-wide", "w_friends", "w_friends_sub", lang, "#friends", " tile--hot"))
+    home["solo"].append(text_tile("is-wide not-wide", "today", "w_today_sub", lang, today_url(lang)))
+    home["table"].append(text_tile("is-wide-2 is-wide-4 only-mid-up", "random", "random_sub", lang, first, "", " data-random"))
+    solo["cards"].append(text_tile("is-narrow only-wide", "random_short", "random_short_sub", lang, first, " tile--hot", " data-random"))
+    solo["puzzles"].append(text_tile("is-narrow is-row", "t_today", "t_today_sub", lang, today_url(lang)))
+    out = [indent + '<div class="panel">',
+           i + '<section class="view view--home" id="games">',
+           i2 + '<h2 class="section-title pick-title"><span class="t-new">%s</span><span class="t-back">%s</span></h2>' % (T("pick_title", lang), T("all_title", lang))]
+    for g in GROUPS:
+        out += render_group(nl, i2, "g_" + g, home[g], lang, "g_%s_sub" % g, GROUP_ID[g], OLD_ANCHORS[g])
+    out += [i + "</section>",
+            i + '<section class="view view--friends" id="friends">',
+            i2 + '<div class="view-top">%s' % render_back(lang),
+            i2 + '  <div class="view-head"><h2 class="view-title" tabindex="-1">%s</h2><p class="muted">%s</p></div></div>' % (T("friends", lang), T("friends_lead", lang)),
+            i2 + '<ol class="steps">'] + [render_step(i2 + "  ", n, lang) for n in (1, 2, 3)] + [
+            i2 + "</ol>",
+            i2 + '<p class="check" id="no-account">%s<span>%s</span></p>' % (icon("check", 22), T("no_account", lang))]
+    out += render_group(nl, i2, "which", [render_tile(a, "friends", lang) for a in tiles_of(apps, "together", lang)]
+                        + [text_tile("is-wide not-wide", "one_device", "one_device_sub", lang)], lang, h="h2", cls="section-title")
+    out += [i2 + '<section class="card" id="friends-card"><div><h2>%s</h2><p class="muted small" id="grp-text">%s</p></div><div class="pill-row">'
+                 '<a class="pill-link" id="grp-go" href="%s">%s</a> <a class="text-link" href="#help">%s</a></div></section>'
+            % (T("grp_title", lang), T("grp_text", lang), profile_path(), T("grp_profile", lang), T("grp_what", lang)),
+            i + "</section>",
+            i + '<section class="view view--solo" id="solo">',
+            i2 + '<div class="view-top">%s' % render_back(lang),
+            i2 + '  <div class="view-head"><h2 class="view-title" tabindex="-1">%s</h2><p class="muted">%s</p></div></div>' % (T("solo", lang), T("solo_lead", lang)),
+            i2 + '<a class="btn-random" href="%s" data-random><span>%s</span>%s</a>' % (first, T("random", lang), icon("go", 20))]
+    for s in SOLO:
+        out += render_group(nl, i2, "s_" + s, solo[s], lang, "s_%s_sub" % s)
+    out += [i2 + '<p class="muted small">%s</p>' % T("bots_note", lang),
+            i + "</section>",
+            i + '<section class="view view--help" id="help">',
+            i2 + '<div class="view-top">%s<a class="close small-view" href="%s" data-back aria-label="%s" title="%s">%s</a>'
+            % (render_back(lang, "back wide-view"), HUB_PATH[lang], A("close", lang), A("close", lang), icon("close", 18)),
+            i2 + '  <div class="view-head"><h2 class="view-title" tabindex="-1">%s</h2><p class="muted wide-view">%s</p></div></div>' % (T("help_label", lang), T("help_lead", lang)),
+            i2 + '<div class="faq">']
+    out += [i2 + "  <div><h3>%s</h3><p>%s</p></div>" % (T("q%d" % n, lang), T("a%d" % n, lang)) for n in range(1, 7)]
+    out += [i2 + "</div>",
+            i2 + '<div class="pill-row"><a class="pill-link is-hot" href="#friends">%s</a> <a class="pill-link" href="#solo">%s</a> '
+                 '<a class="pill-link wide-view" href="%s" data-home>%s</a></div>' % (T("help_friends", lang), T("help_solo", lang), HUB_PATH[lang], T("help_all", lang)),
+            i + "</section>",
+            indent + "</div>"]
     return nl.join(out)
+
+
+def render_fold(nl, indent, fid, title, body, lang, cls="", opened=False):
+    """Uitklapblok onderaan (<details>): werkt ook zonder JavaScript."""
+    return nl.join([indent + '<details class="fold%s" id="%s"%s><summary><h2>%s</h2>%s</summary>' % (cls, fid, " open" if opened else "", T(title, lang), icon("down", 18))]
+                   + [indent + "  " + b for b in body] + [indent + "</details>"])
+
+
+def render_latest(logs, nl, indent, lang="en"):
+    """De zes nieuwtjes: in de HTML open (breed scherm, zonder JavaScript), hub.js klapt het blok op een gsm dicht. Breed: enkel de eerste drie (hub.css)."""
+    e, a = lambda s: html.escape(s, quote=False), html.escape
+    rows = []
+    for cfgs, ent in latest_entries(logs, lang):
+        rows.append('  <li><a class="latest-item" href="%s"><b>%s</b> <time datetime="%s">%s</time> <span>%s</span></a></li>'
+                    % (a(lang_url(cfgs[0][3], lang)), " · ".join(e(cfg[1]) for cfg in cfgs), a(ent["date"]), e(chief_updates.fmt_date(ent["date"], lang)),
+                       e(ent[lang].strip())))
+    return render_fold(nl, indent, "latest", "latest_title", ['<ol class="fold-body">'] + rows + ["</ol>"], lang, " fold--news", True)
+
+
+def render_what(apps, nl, indent, lang="en"):
+    """"Wat is wat?": elke tegel met gewone naam, Chief-naam en desc (ook de tekst voor zoekmachines)."""
+    e = lambda s: html.escape(s, quote=False)
+    rows = ['  <li><a href="%s"><b>%s (%s)</b> %s</a></li>' % (html.escape(lang_url(a["url"], lang)), e(tr(a, "plain", lang)), e(a["name"]), e(tr(a, "desc", lang)))
+            for g in GROUPS for a in tiles_of(apps, g, lang)]
+    return render_fold(nl, indent, "what", "what_title", ['<ul class="fold-body">'] + rows + ["</ul>"], lang)
+
+
+def render_why(nl, indent, lang="en"):
+    """Blok "Waarom deze spellen bestaan"."""
+    return render_fold(nl, indent, "why", "why_title", ['<div class="fold-body">'] + ["  <p>%s</p>" % T("why_p%d" % n, lang) for n in (1, 2, 3)] + ["</div>"], lang)
+
+
+def play_now_list(apps):
+    """[(naam, pad)] van de apps met play_now ("Verras me")."""
+    return [(a["name"], a["play_now"]) for a in apps if a.get("play_now")]
+
+
+def render_pills(nl, indent, sid, title, rows, lang):
+    """Rij met enkel namen. rows = [(naam, URL, extern)]."""
+    return nl.join([indent + '<section id="%s"><h2>%s</h2>' % (sid, T(title, lang)), indent + '  <ul class="pill-row">']
+                   + [indent + '    <li><a class="pill-link" href="%s"%s>%s</a></li>'
+                      % (html.escape(url), ' target="_blank" rel="noopener"' if ext else "", html.escape(name, quote=False)) for name, url, ext in rows]
+                   + [indent + "  </ul>", indent + "</section>"])
+
+
+def render_follow(nl, indent, lang="en"):
+    """[2026-12-15] De Chiefke-kanalen: gewone externe links."""
+    return render_pills(nl, indent, "follow", "follow_title", [(n, u, True) for n, u in FOLLOW], lang)
 
 
 def render_also(apps, nl, indent, lang="en"):
-    """Compacte rij "Also by Chief": pill-link per app (naam + short), geen kaart; leeg = niets. Achteraan de externe
-    pills uit ALSO_EXTERNAL (2026-12-15)."""
-    if not apps and not ALSO_EXTERNAL:
-        return indent + "<!-- geen compacte secties -->"
-    e = lambda s: html.escape(s, quote=False)
-    out = [indent + '<section class="block also" id="also" aria-labelledby="also-title">',
-           indent + '  <h2 class="section-title" id="also-title">%s</h2>' % T("also_title", lang),
-           indent + '  <ul class="pill-row">']
+    """"Ook van Chief": de gewone naam van elke app in een compacte sectie, daarna ALSO_EXTERNAL."""
+    rows = []
     for app in apps:
         # [2026-12-17, ronde 3c] een tool met een adres in die taal (langs in mounts.json) → rechtstreeks; Count en QOTD blijven Engels
         path = app["url"].replace("https://www.chiefke.com", "", 1)
-        url = lang_url(app["url"], lang) if lang != "en" and path in lang_paths(lang) else app["url"]
-        out.append(indent + '    <li><a class="pill-link" href="%s">%s<span class="pill-sep" aria-hidden="true"> · </span>'
-                            '<span class="pill-short">%s</span></a></li>' % (html.escape(url), render_name(app["name"]),
-                                                                              e(tr(app, "short", lang))))
-    for row in ALSO_EXTERNAL:
-        out.append(indent + '    <li><a class="pill-link" href="%s" target="_blank" rel="noopener">%s<span class="pill-sep" aria-hidden="true"> · </span>'
-                            '<span class="pill-short">%s</span></a></li>' % (html.escape(row["url"]), e(row["name"]), e(tr(row, "short", lang))))
-    out += [indent + "  </ul>", indent + "</section>"]
-    return nl.join(out)
-
-
-def site_url(url, origin):
-    """Doelmodus: link binnen de site pad-relatief (zoals link_relativizer voor href doet); Pages: ongewijzigd."""
-    if origin and (url == origin or url.startswith(origin + "/")):
-        return url[len(origin):] or "/"
-    return url
+        rows.append((tr(app, "plain", lang), lang_url(app["url"], lang) if lang != "en" and path in lang_paths(lang) else app["url"], False))
+    return render_pills(nl, indent, "also", "also_title", rows + [(r["name"], r["url"], True) for r in ALSO_EXTERNAL], lang)
 
 
 def hub_data(apps, origin=None, lang="en"):
-    """Inline JSON voor de hub-JS: play_now, Continue-whitelist (key + regex, nooit een waarde), teksten, time-out.
+    """Inline JSON voor de hub-JS: "Verras me", de teksten die het script zelf nodig heeft, time-out en statuspad.
     [2026-12-05, NL-hub] /nl/: URL's via lang_url (NL-adres of lang=nl), teksten uit HUB_TEXT_NL; de taal van de pagina = <html lang>."""
+    texts = {k: HUB_TEXTS[lang][k] for k in JS_TEXTS}
+    texts["today_new"] = texts["today_new"].replace("{n}", str(daily_count()))
     out = {
         "play_now": [{"name": n, "url": lang_url(p, lang)} for n, p in play_now_list(apps)],
-        "continue": [{"name": a["name"], "url": lang_url(site_url(a["url"], origin), lang), "key": a["continue_key"],
-                      "pattern": a["continue_pattern"]}
-                     for a in apps if a.get("continue_key")],
-        "continue_max": CONTINUE_MAX,
         "timeout": HUB_TODAY_TIMEOUT_MS,
-        "t": {k: v for k, v in HUB_TEXTS[lang].items() if k.startswith(("today_", "continue_"))},
+        "groups_max": GROUPS_MAX,
+        "t": texts,
     }
-    status = dispatcher_status_path()         # [profielen ronde 3] 👤 enkel in stand "on" (hub.js profileButton)
-    if status:
-        out["status"] = status
+    prefix = dispatcher_prefix()              # [profielen ronde 3] enkel in stand "on" een emoji op 👤 en de groepskaart (hub.js account)
+    if prefix:
+        out["status"] = prefix + "/api/status"
     return out
 
 
-def dispatcher_status_path():
-    """[profielen ronde 3] Statuspad van de dispatcher (dispatcher_prefix uit de mountmap, enige bron) voor de 👤 in de kop.
-    Geen mountmap naast de hub (een kopie van build.py in een testsandbox) = geen pad: de 👤 blijft dan altijd verborgen;
-    test_chiefhub_profile_button.py eist het pad in de echte index.html. Mountmap zonder geldige prefix = exit 2."""
+def profile_path():
+    """Adres van het profielscherm in de HTML: exact het pad, zonder query (de dispatch-check telt enkel dat niet als lek). Geen mountmap
+    (testkopie) = het gewone pad."""
+    return (dispatcher_prefix() or "/chiefke") + "/profile/"
+
+
+def dispatcher_prefix():
+    """[profielen ronde 3] dispatcher_prefix uit de mountmap (enige bron) voor 👤, de groepskaart en de links naar het profielscherm.
+    Geen mountmap naast de hub (een kopie van build.py in een testsandbox) = None: dan vraagt de hub niets op.
+    Mountmap zonder geldige prefix = exit 2."""
     base = os.environ.get("CHIEF_HUB_CHANGELOG_BASE")   # tests op een kopie: de echte hub → de echte mountmap (read-only)
     path = os.path.join(base, "..", "21_CHIEFKE", "chiefke", "mounts.json") if base else DEFAULT_URLMAP
     if not os.path.exists(path):
@@ -1137,7 +1324,7 @@ def dispatcher_status_path():
         fail("mountmap %s: dispatcher_prefix ontbreekt (%s)" % (path, exc))
     if not (isinstance(prefix, str) and prefix.startswith("/") and not prefix.startswith("//") and not prefix.endswith("/")):
         fail("mountmap: ongeldige dispatcher_prefix %r" % (prefix,))
-    return prefix + "/api/status"
+    return prefix
 
 
 def render_hubdata(apps, origin, nl, indent, lang="en"):
@@ -1323,7 +1510,7 @@ def read_thumbs(folder):
 
 
 def load_thumbs():
-    """src/thumbs/*.svg: spelkaarten, Today-groepen, mozaïek (en Today-rijen die een spelkaart-thumb hergebruiken)."""
+    """src/thumbs/*.svg: de tegels (en rijen van ChiefToday die het beeld van een tegel hergebruiken)."""
     global _THUMBS
     if _THUMBS is None:
         _THUMBS = read_thumbs(THUMBS_DIR)
@@ -1412,16 +1599,14 @@ def item_thumbs(sources):
     return {it[5] for s in sources for it in s["items"]}
 
 
-def used_thumbs(apps, groups, sources):
-    """Gebruikte sleutels op de hub in vaste volgorde (sorted): groepen, Today-rijen, mozaïek, kaarten."""
-    return sorted({g["thumb"] for g in groups} | item_thumbs(sources) | set(HERO_MOSAIC)
-                  | {a["thumb"] for a in apps if a.get("thumb") and in_rails(a)})
+def used_thumbs(apps):
+    """Gebruikte sleutels op de hub in vaste volgorde (sorted): de tegels en de drie stappen."""
+    return sorted({a["thumb"] for a in apps if a.get("group")} | set(STEPS))
 
 
 def render_thumbs(apps, nl, indent):
     """Sprite van de hub (EN + NL)."""
-    groups, sources = parse_core()
-    return render_sprite(used_thumbs(apps, groups, sources), nl, indent)
+    return render_sprite(used_thumbs(apps), nl, indent, dict(load_thumbs(), **read_thumbs(STEPS_DIR)))
 
 
 def render_today_thumbs(nl, indent):
@@ -1442,9 +1627,9 @@ def share_styles(bodies):
     return out, "".join(".%s{%s}" % (n, st) for st, n in names.items())
 
 
-def render_sprite(keys, nl, indent):
+def render_sprite(keys, nl, indent, thumbs=None):
     """Eén verborgen sprite met een <symbol> per gebruikte thumb (enkel deze pagina; ≤ THUMBS_TOTAL_MAX)."""
-    thumbs = load_row_thumbs()
+    thumbs = thumbs or load_row_thumbs()
     missing = [k for k in keys if k not in thumbs]
     if missing:
         fail("thumbs ontbreken: %s" % ", ".join(missing))
@@ -2427,20 +2612,21 @@ def parse_args(argv):
 
 def build_index(src, groups, logs, origin=None, lang="en"):
     """index.html (lang en) of nl/index.html (lang nl, zie build_index_nl): alle gegenereerde blokken in de taal van de pagina
-    (kaarten enkel voor niet-compacte secties; JSON-LD = alle apps)."""
+    (tegels enkel voor niet-compacte secties; JSON-LD = alle apps)."""
     apps = flat(groups)
     nl = "\r\n" if "\r\n" in src else "\n"
     check_texts()                                                    # [2026-12-05] NL-teksten compleet, anders exit 2
     check_links()                                                    # [2026-12-15] FOLLOW + ALSO_EXTERNAL geldig, anders exit 2
     parse_core()                                                     # [2026-12-05] groepen geldig, anders exit 2
-    out = replace_block(src, "LANGBOOT", lambda n, i: render_langboot(n, i, lang, [sec["id"] for sec, _g in grid_groups(groups)]), nl)
+    out = replace_block(src, "LANGBOOT", lambda n, i: render_langboot(n, i, lang, apps), nl)
     out = replace_block(out, "HEAD", lambda n, i: render_head(n, i, lang), nl)
     out = replace_block(out, "THUMBS", lambda n, i: render_thumbs(apps, n, i), nl)
     out = replace_block(out, "HEADER", lambda n, i: render_header(n, i, lang), nl)
     out = replace_block(out, "FRONT", lambda n, i: render_front(apps, n, i, lang), nl)
-    out = replace_block(out, "APPS", lambda n, i: render_cards(grid_groups(groups), n, i, lang), nl)
+    out = replace_block(out, "APPS", lambda n, i: render_views(apps, n, i, lang), nl)
     out = replace_block(out, "FOLLOW", lambda n, i: render_follow(n, i, lang), nl)
     out = replace_block(out, "ALSO", lambda n, i: render_also(compact_apps(groups), n, i, lang), nl)
+    out = replace_block(out, "WHAT", lambda n, i: render_what(apps, n, i, lang), nl)
     out = replace_block(out, "WHY", lambda n, i: render_why(n, i, lang), nl)
     out = replace_block(out, "JSONLD", lambda n, i: render_jsonld(apps, n, i, lang), nl)
     out = replace_block(out, "META", lambda n, i: render_meta(n, i, lang), nl)

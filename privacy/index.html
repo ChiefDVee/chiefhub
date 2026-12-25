@@ -47,7 +47,7 @@
 
 <main class="legal">
 <h1>Privacy statement</h1>
-<p class="legal-updated"><time datetime="2026-12-23">Last updated: 23 December 2026</time></p>
+<p class="legal-updated"><time datetime="2026-12-25">Last updated: 25 December 2026</time></p>
 <p class="legal-lead">chiefke.com is a set of free browser games and tools. No account needed, no ads, no analytics, no tracking.
 We only process what the games need to work, and we never sell or share it.</p>
 
@@ -77,7 +77,7 @@ saved games and daily-puzzle history inside the games, a hash of the random key 
 the day (not the time) that device was last used, and a hash of your recovery code. We show the recovery code once and cannot
 look it up: with it you get your profile back on another device or after clearing your browser. No e-mail address, no IP
 address and no browser type are stored with a profile or device, and nothing is tracked; against guessing and spam we count
-attempts with a pseudonymous hash of the IP address for at most an hour.</p>
+attempts with a pseudonymous hash of the IP address for at most an hour, and for a wrong invite code at most a day.</p>
 <p>Retention and deleting: a profile that is not used for 24 months is deleted automatically, and a device that is not used
 for 400 days is forgotten. You can delete your profile yourself at any time on the profile screen ("Delete profile"): name,
 emoji, recovery code, groups and devices are gone at once, on every device. Your scores stay in the games, but anonymous
@@ -99,10 +99,11 @@ it was used; never the link itself. A link works for 7 days and for 10 people, a
 time. Only the members of a group see its name and each other's names and emojis; whoever opens an invite link sees the group's
 name and the number of members, never who they are. The key in an invite link is the part after the <code>#</code>: your browser
 does not send it along with the address, so it is not in our logs. You can leave a group at any time (an owner hands it over
-first), and the owner or an admin can remove a member. When the last member leaves, or your deleted profile was the last member,
+first), and the owner or an admin can remove a member. We then remember that profile and the devices it is on, so it does not
+come back by itself. That is gone once an admin lets the person back in, or when the group disappears. When the last member leaves, or your deleted profile was the last member,
 the group's name and its invites are deleted.</p>
 <p>Rooms, rankings and stats of a group are only for that group: its members see each other's rooms, scores and stats in the
-games. Someone who leaves or is removed no longer sees them from that moment on; the results of games you already played stay
+games. That includes games you played alone or against bots. Someone who leaves or is removed no longer sees them from that moment on; the results of games you already played stay
 with the group and with your own profile. With each room, game and result we store which group it belongs to.</p>
 <p id="chat">Chat: you can write messages in your groups and at the table of an online room, there also as a guest. There is no open chat for everyone and there
 are no private messages. We store the text, the time and who wrote it: your profile, or for a guest the name at the table with a hash of the seat key. Group
@@ -129,7 +130,7 @@ after 60 minutes and a finished game after 24 hours. If the host ends the game, 
 app version, page address), your browser type, a pseudonymous hash of your IP address (to stop spam) and, only with a
 profile, your profile name. If a game hits an error in your browser, it sends a short technical error report (error message,
 file and line, the same context). Reports are kept 180 days, error reports 30 days. Counters against spam with a hashed IP
-address are deleted after 1 hour (24 hours in the logic puzzles). Never sent: the invite code, room links, tokens, cookies or
+address are deleted after 1 hour. Never sent: the invite code, room links, tokens, cookies or
 hidden game state.</p>
 
 <h3>Backups</h3>

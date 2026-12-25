@@ -269,6 +269,7 @@ HUB_TEXT = {
     "today_title": "Today's puzzles",
     "today_open": "Open Today →",
     "today_play": "Play",
+    "today_gave_up": "Given up",             # [2026-12-25] zelfde stand als "Gave up" op ChiefToday
     "today_done": "Done",
     "today_soon": "Soon",
     "today_pts": "{n} pts",
@@ -321,6 +322,7 @@ HUB_TEXT_NL = {
     "today_title": "Puzzels van vandaag",
     "today_open": "Open Vandaag →",
     "today_play": "Speel",
+    "today_gave_up": "Opgegeven",
     "today_done": "Klaar",
     "today_soon": "Binnenkort",
     "today_pts": "{n} ptn",
@@ -1854,7 +1856,7 @@ def render_updates_page(cfg, data, footer, lang="en"):
 # zijn URL) die chiefke.lang zetten; ⌂ = de hub in de taal van de pagina ("/" of "/nl/", NL-hub 2026-12-05). Inventaris achter de tekst: 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md.
 LEGAL_SRC = os.path.join(HERE, "src", "legal")
 LEGAL_ORIGIN = "https://www.chiefke.com"
-LEGAL_UPDATED = ("2026-12-23", {"en": "Last updated: 23 December 2026", "nl": "Laatst bijgewerkt: 23 december 2026"})   # [reservekopieën]
+LEGAL_UPDATED = ("2026-12-25", {"en": "Last updated: 25 December 2026", "nl": "Laatst bijgewerkt: 25 december 2026"})   # [groepen: verwijderd blijft verwijderd]
 LEGAL_DOCS = ("privacy", "terms")
 LEGAL_LANGS = ("en", "nl")
 LEGAL_META = {   # (h1 + og-titel, <title>, meta description ≤ META_MAX, in de taal van de pagina)

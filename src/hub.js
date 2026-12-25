@@ -7,9 +7,25 @@ const $=id=>document.getElementById(id),root=document.documentElement,all=s=>[..
 const wide=matchMedia("(min-width: 1040px)"),back=root.dataset.who==="back";
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 try{localStorage.removeItem("chiefke.hubfilter")}catch(e){}                     // sleutel van de vroegere filterknoppen
 /* #today = de knop bovenaan; voor wie al speelde staat daar de kaart met de dagstand */
 if(back){$("today").removeAttribute("id");$("today-card").id="today"}
+
+/* ---- Plaats voor de groepskaart. chiefhub.group_h = hoe hoog ze de vorige keer was (enkel een getal, in px); het script in <head> hield die plaats
+   al vrij met een lege kaart (data-group). in = gevuld en gemeten, enkel als ze zichtbaar is; anders gaat de kaart weg, en zonder groep ook de sleutel. */
+const GROUP_H="chiefhub.group_h";
+let grouped=false;
+function keepGroupH(){const h=Math.round($("group-card").getBoundingClientRect().height);if(grouped&&h)lsSet(GROUP_H,h)}
+function groupIn(nodes){
+  $("group-card").replaceChildren(...nodes);
+  root.style.removeProperty("--hub-group-h");root.dataset.group="";
+  grouped=true;keepGroupH();
+}
+function groupOut(forget){
+  root.style.removeProperty("--hub-group-h");delete root.dataset.group;
+  if(forget)lsDel(GROUP_H);
+}
 
 /* ---- Schermen. Gewone links naar #friends, #solo en #help, dus Terug van de browser werkt. homeY = waar de bezoeker op de startpagina stond,
    history.state.hub = hoeveel schermen er op deze pagina voor dit scherm open waren (dan is "Terug" een echte stap terug, anders een nieuwe stap
@@ -29,6 +45,7 @@ function show(focus){
   for(const a of all(".view--"+v+" [data-go]"))a.setAttribute("href",a.dataset.go);
   if(v===old)return;
   if(v==="home"){
+    keepGroupH();
     const at=anchor()&&$(anchor());
     if(at)at.scrollIntoView();else scrollTo(0,homeY);
     return;
@@ -64,7 +81,7 @@ depth=-1;step();
 show(false);
 
 let D=null;
-try{D=JSON.parse($("hub-data").textContent)}catch(e){return}
+try{D=JSON.parse($("hub-data").textContent)}catch(e){groupOut();return}
 const C=window.ChiefTodayCore,T=D.t;
 const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!==undefined?String(o[k]):m);
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
@@ -153,30 +170,30 @@ function groupCard(groups,page,chat){
 }
 function account(){
   const me=$("hub-me"),card=$("friends-card");
-  if(!window.fetch||!inner(D.status))return;
+  if(!window.fetch||!inner(D.status)){groupOut();return}
   getJson(D.status).then(d=>{
-    if(!d){S.status="none";return}                                                // geen antwoord = de stand zonder profiel
-    if(d.mode!=="on"||!inner(d.page)){me.classList.add("is-off");card.classList.add("is-off");S.status="off";return}
+    if(!d){groupOut();S.status="none";return}                                                // geen antwoord = de stand zonder profiel
+    if(d.mode!=="on"||!inner(d.page)){me.classList.add("is-off");card.classList.add("is-off");groupOut(true);S.status="off";return}
     const chat=()=>{if(window.ChiefChat)window.ChiefChat.me(d)};                 // assets/chat/chat.js is defer: kan na dit antwoord pas geladen zijn
     if(window.ChiefChat)chat();else document.addEventListener("DOMContentLoaded",chat);
     const page=d.page+"?return="+encodeURIComponent(location.pathname);
     me.href=$("grp-go").href=page;
     S.status="none";
-    if(!d.profile)return;
+    if(!d.profile){groupOut(true);return}
     if(d.profile.emoji)me.textContent=d.profile.emoji;
     if(d.profile.name){me.setAttribute("aria-label",d.profile.name);me.title=d.profile.name}
     getJson(D.status.replace(/status$/,"profiles")).then(p=>{
-      if(!p||!Array.isArray(p.groups))return;
+      if(!p||!Array.isArray(p.groups)){groupOut();return}
       const groups=p.groups.slice(0,D.groups_max);
       if(!groups.length){
+        groupOut(true);
         $("grp-text").textContent=T.grp_text_profile;
         $("grp-go").textContent=T.grp_new;$("grp-go").href=page+"#new-group";
         S.status="profile";
         return;
       }
       card.replaceChildren(...groupCard(groups,page,!!d.chat));
-      $("group-card").replaceChildren(...groupCard(groups,page,!!d.chat));
-      $("group").hidden=false;
+      groupIn(groupCard(groups,page,!!d.chat));
       $("no-account").className="muted";$("no-account").textContent=T.group_only;
       S.status="group";
     });

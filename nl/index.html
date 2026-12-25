@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- taal (NL-hub 2026-12-05): LANGBOOT vóór CSS en eerste render, HEAD = title/canonical/hreflang/og per taal; build.py -->
 <!-- LANGBOOT:START -->
-<script>(function (W) { try { var L = W.location, s = L.search; if (!/[?&]ref(=|&|$)/.test(s)) { return; } var q = s.replace(/^\?/, "").split("&").filter(function (p) { return p && !/^ref(=|$)/.test(p); }); W.history.replaceState(W.history.state, "", L.pathname + (q.length ? "?" + q.join("&") : "") + L.hash); } catch (e) {  } })(window);(function(){var K="chiefke.lang";function s(v){try{localStorage.setItem(K,v)}catch(e){}}document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest(".hub-lang a[data-lang]"):null;if(!a)return;s(a.getAttribute("data-lang"));if(location.hash){e.preventDefault();location.href=a.getAttribute("href")+location.hash}});s("nl")})();(function(){var d=document.documentElement,w="new",i,m=/^#(friends|solo|help)$/.exec(location.hash);d.classList.add("js");d.setAttribute("data-view",m?m[1]:"home");try{for(i=0;i<localStorage.length;i++)if(/^chief(kingen|hearts|rami|jinx|yatzy|words|pairs|solitaire|mahjong|daily|bits|stars|six|code)\./.test(localStorage.key(i))){w="back";break}}catch(e){}d.setAttribute("data-who",w);var t=new Date();if([t.getFullYear(),("0"+(t.getMonth()+1)).slice(-2),("0"+t.getDate()).slice(-2)].join("-")<="2026-12-29")d.setAttribute("data-note","");})();</script>
+<script>(function (W) { try { var L = W.location, s = L.search; if (!/[?&]ref(=|&|$)/.test(s)) { return; } var q = s.replace(/^\?/, "").split("&").filter(function (p) { return p && !/^ref(=|$)/.test(p); }); W.history.replaceState(W.history.state, "", L.pathname + (q.length ? "?" + q.join("&") : "") + L.hash); } catch (e) {  } })(window);(function(){var K="chiefke.lang";function s(v){try{localStorage.setItem(K,v)}catch(e){}}document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest(".hub-lang a[data-lang]"):null;if(!a)return;s(a.getAttribute("data-lang"));if(location.hash){e.preventDefault();location.href=a.getAttribute("href")+location.hash}});s("nl")})();(function(){var d=document.documentElement,w="new",i,m=/^#(friends|solo|help)$/.exec(location.hash);d.classList.add("js");d.setAttribute("data-view",m?m[1]:"home");try{for(i=0;i<localStorage.length;i++)if(/^chief(kingen|hearts|rami|jinx|yatzy|words|pairs|solitaire|mahjong|daily|bits|stars|six|code)\./.test(localStorage.key(i))){w="back";break}i=localStorage.getItem("chiefhub.group_h");if(w==="back"&&/^[1-9][0-9]{1,2}$/.test(i)){d.style.setProperty("--hub-group-h",i+"px");d.setAttribute("data-group","")}}catch(e){}d.setAttribute("data-who",w);var t=new Date();if([t.getFullYear(),("0"+(t.getMonth()+1)).slice(-2),("0"+t.getDate()).slice(-2)].join("-")<="2026-12-29")d.setAttribute("data-note","");})();</script>
 <!-- LANGBOOT:END -->
 <!-- HEAD:START -->
 <title>Chiefke — gratis spellen &amp; dagpuzzels</title>
@@ -517,6 +517,8 @@
   .js[data-view="home"] .view--home, .js[data-view="friends"] .view--friends, .js[data-view="solo"] .view--solo, .js[data-view="help"] .view--help { display: flex; }
   .js[data-who="back"] .again, .js[data-who="back"] .new-pills { display: flex; }
   .js[data-who="back"][data-note] .hub-note { display: flex; }
+  .js:not([data-group]) #group { display: none; }
+  #group-card { min-height: var(--hub-group-h, 0); }
   .js[data-who="back"] .choices, .js:not([data-who="back"]) .t-back, .js[data-who="back"] .t-new { display: none; }
   html:not(.js) .t-back { display: none; }
   .js[data-who="back"] .hero { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -775,7 +777,7 @@
     <section class="again" id="today-card">
       <a class="card" href="https://www.chiefke.com/chieftoday/nl/"><span class="card-head"><svg class="icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4"/><path d="M8.6 14.9l2.3 2.2 4.5-4.4"/></svg> <b>Puzzels van vandaag</b><svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="bar" aria-hidden="true"><i id="today-bar"></i></span><span class="card-foot"><span id="today-count">Elke dag 15 nieuwe</span> <span id="today-streak"></span></span></a>
     </section>
-    <section class="again" id="group" hidden><div class="card" id="group-card"></div></section>
+    <section class="again" id="group"><div class="card" id="group-card"></div></section>
     <section class="stack" id="how">
       <h2 class="section-title t-new">Hoe wil je spelen?</h2>
       <h2 class="section-title t-back">Iets nieuws beginnen</h2>
@@ -1103,8 +1105,22 @@ const $=id=>document.getElementById(id),root=document.documentElement,all=s=>[..
 const wide=matchMedia("(min-width: 1040px)"),back=root.dataset.who==="back";
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 try{localStorage.removeItem("chiefke.hubfilter")}catch(e){}                     // sleutel van de vroegere filterknoppen
 if(back){$("today").removeAttribute("id");$("today-card").id="today"}
+
+const GROUP_H="chiefhub.group_h";
+let grouped=false;
+function keepGroupH(){const h=Math.round($("group-card").getBoundingClientRect().height);if(grouped&&h)lsSet(GROUP_H,h)}
+function groupIn(nodes){
+  $("group-card").replaceChildren(...nodes);
+  root.style.removeProperty("--hub-group-h");root.dataset.group="";
+  grouped=true;keepGroupH();
+}
+function groupOut(forget){
+  root.style.removeProperty("--hub-group-h");delete root.dataset.group;
+  if(forget)lsDel(GROUP_H);
+}
 
 const VIEWS=["friends","solo","help"];
 let homeY=0,depth=0;
@@ -1120,6 +1136,7 @@ function show(focus){
   for(const a of all(".view--"+v+" [data-go]"))a.setAttribute("href",a.dataset.go);
   if(v===old)return;
   if(v==="home"){
+    keepGroupH();
     const at=anchor()&&$(anchor());
     if(at)at.scrollIntoView();else scrollTo(0,homeY);
     return;
@@ -1154,7 +1171,7 @@ depth=-1;step();
 show(false);
 
 let D=null;
-try{D=JSON.parse($("hub-data").textContent)}catch(e){return}
+try{D=JSON.parse($("hub-data").textContent)}catch(e){groupOut();return}
 const C=window.ChiefTodayCore,T=D.t;
 const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!==undefined?String(o[k]):m);
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
@@ -1236,30 +1253,30 @@ function groupCard(groups,page,chat){
 }
 function account(){
   const me=$("hub-me"),card=$("friends-card");
-  if(!window.fetch||!inner(D.status))return;
+  if(!window.fetch||!inner(D.status)){groupOut();return}
   getJson(D.status).then(d=>{
-    if(!d){S.status="none";return}                                                // geen antwoord = de stand zonder profiel
-    if(d.mode!=="on"||!inner(d.page)){me.classList.add("is-off");card.classList.add("is-off");S.status="off";return}
+    if(!d){groupOut();S.status="none";return}                                                // geen antwoord = de stand zonder profiel
+    if(d.mode!=="on"||!inner(d.page)){me.classList.add("is-off");card.classList.add("is-off");groupOut(true);S.status="off";return}
     const chat=()=>{if(window.ChiefChat)window.ChiefChat.me(d)};                 // assets/chat/chat.js is defer: kan na dit antwoord pas geladen zijn
     if(window.ChiefChat)chat();else document.addEventListener("DOMContentLoaded",chat);
     const page=d.page+"?return="+encodeURIComponent(location.pathname);
     me.href=$("grp-go").href=page;
     S.status="none";
-    if(!d.profile)return;
+    if(!d.profile){groupOut(true);return}
     if(d.profile.emoji)me.textContent=d.profile.emoji;
     if(d.profile.name){me.setAttribute("aria-label",d.profile.name);me.title=d.profile.name}
     getJson(D.status.replace(/status$/,"profiles")).then(p=>{
-      if(!p||!Array.isArray(p.groups))return;
+      if(!p||!Array.isArray(p.groups)){groupOut();return}
       const groups=p.groups.slice(0,D.groups_max);
       if(!groups.length){
+        groupOut(true);
         $("grp-text").textContent=T.grp_text_profile;
         $("grp-go").textContent=T.grp_new;$("grp-go").href=page+"#new-group";
         S.status="profile";
         return;
       }
       card.replaceChildren(...groupCard(groups,page,!!d.chat));
-      $("group-card").replaceChildren(...groupCard(groups,page,!!d.chat));
-      $("group").hidden=false;
+      groupIn(groupCard(groups,page,!!d.chat));
       $("no-account").className="muted";$("no-account").textContent=T.group_only;
       S.status="group";
     });

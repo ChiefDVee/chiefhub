@@ -167,6 +167,8 @@ there is no cookie banner. Cookies are first-party, HttpOnly where possible, Sam
 <p>Names can start with <code>__Host-</code> or <code>__Secure-</code>: a browser security prefix, same cookie.</p>
 <p>The home page looks on your device whether you played a game before, so it can show your running games and today's puzzles first.
 That is never sent anywhere.</p>
+<p>If your profile is in a group, your device remembers how tall your group's card on the start page is (<code>chiefhub.group_h</code>: only a number,
+never sent anywhere), so the page doesn't jump.</p>
 <p>Your browser also stores some data on your device (localStorage), for example your language (<code>chiefke.lang</code>),
 the group you picked in a game (<code>chief&lt;game&gt;.group</code>, for example <code>chiefhearts.group</code>: a random group number, sent along
 to that game so it shows the right group), the chat you opened last (<code>chiefke.chattab</code>, a random group number, sent along while that chat is open),

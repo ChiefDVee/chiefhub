@@ -54,6 +54,8 @@
   .js[data-view="home"] .view--home, .js[data-view="friends"] .view--friends, .js[data-view="solo"] .view--solo, .js[data-view="help"] .view--help { display: flex; }
   .js[data-who="back"] .again, .js[data-who="back"] .new-pills { display: flex; }
   .js[data-who="back"][data-note] .hub-note { display: flex; }
+  .js:not([data-group]) #group { display: none; }                       /* groepskaart: data-group = er is er een, of er was er een bij het vorige bezoek */
+  #group-card { min-height: var(--hub-group-h, 0); }                    /* tot het antwoord er is, even hoog als toen (LANGBOOT) */
   .js[data-who="back"] .choices, .js:not([data-who="back"]) .t-back, .js[data-who="back"] .t-new { display: none; }
   html:not(.js) .t-back { display: none; }
   .js[data-who="back"] .hero { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

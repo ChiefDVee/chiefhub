@@ -1031,8 +1031,9 @@ def ref_strip_js():
 
 def view_boot_js(apps):
     """[2026-12-25] Vóór de eerste render op <html>, zodat er niets verspringt: class js, data-view (scherm uit het #anker), data-who (back = er staat een
-    localStorage-sleutel chief<spel>.… van een spel uit together of solo op dit toestel; enkel de namen worden gelezen, niets bewaard of verstuurd) en
-    data-note (de melding uit notice.json is nog geldig, datum van het toestel)."""
+    localStorage-sleutel chief<spel>.… van een spel uit together of solo op dit toestel; enkel de namen worden gelezen, niets bewaard of verstuurd),
+    data-note (de melding uit notice.json is nog geldig, datum van het toestel) en, voor wie al speelde, data-group + --hub-group-h: de hoogte van de
+    groepskaart bij het vorige bezoek (chiefhub.group_h, enkel een getal in px; hub.js schrijft het), zodat die plaats al vrij is."""
     names = "|".join(app_path(a).strip("/")[len("chief"):] for g in ("together", "solo") for a in tiles_of(apps, g, "nl"))
     note, js = load_notice(), ""
     if note:
@@ -1040,7 +1041,8 @@ def view_boot_js(apps):
               'd.setAttribute("data-note","");' % note["until"])
     return ('(function(){var d=document.documentElement,w="new",i,m=/^#(%s)$/.exec(location.hash);d.classList.add("js");'
             'd.setAttribute("data-view",m?m[1]:"home");try{for(i=0;i<localStorage.length;i++)if(/^chief(%s)\\./.test(localStorage.key(i)))'
-            '{w="back";break}}catch(e){}d.setAttribute("data-who",w);%s})();' % ("|".join(VIEWS), names, js))
+            '{w="back";break}i=localStorage.getItem("chiefhub.group_h");if(w==="back"&&/^[1-9][0-9]{1,2}$/.test(i)){'
+            'd.style.setProperty("--hub-group-h",i+"px");d.setAttribute("data-group","")}}catch(e){}d.setAttribute("data-who",w);%s})();' % ("|".join(VIEWS), names, js))
 
 
 def render_langboot(nl, indent, lang="en", apps=()):
@@ -1108,7 +1110,7 @@ def render_front(apps, nl, indent, lang="en"):
             '<span class="card-foot"><span id="today-count">%s</span> <span id="today-streak"></span></span></a>'
         % (today_url(lang), icon("today", 26), T("today", lang), icon("go", 20), T("today_new", lang)),
         i + "</section>",
-        i + '<section class="again" id="group" hidden><div class="card" id="group-card"></div></section>',
+        i + '<section class="again" id="group"><div class="card" id="group-card"></div></section>',
         i + '<section class="stack" id="how">',
         i + '  <h2 class="section-title t-new">%s</h2>' % T("how_title", lang),
         i + '  <h2 class="section-title t-back">%s</h2>' % T("new_title", lang),

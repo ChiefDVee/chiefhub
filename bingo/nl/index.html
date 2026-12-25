@@ -350,7 +350,7 @@ details.pl summary .rm{flex:none;margin:-10px 0;white-space:nowrap}
 .mini .mg span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:4px;font:700 var(--chief-fs-xs) var(--body);background:var(--paper);color:var(--muted);font-variant-numeric:tabular-nums}
 .mini .mg .h{aspect-ratio:auto;background:none;color:var(--hit);font:var(--chief-fw-heavy) var(--chief-fs-xs) var(--display)}
 .mini .mg .on{background:var(--hit);color:var(--dauber-ink)}
-/* Bonus marker (CB.bonus): small "×N" top-right (≈22 % of the cell) + double inner border, no fill.
+/* Bonus marker (rules().bonus): small "×N" top-right (≈22 % of the cell) + double inner border, no fill.
    Same design on print sheets, mini cards and the winner overlay; the drawn/winning styles stay visible underneath. */
 .bx{position:relative}
 .bx::before{content:"";position:absolute;inset:var(--bxi,3px);border:var(--bxw,4px) double var(--bxc,var(--chief-accent));border-radius:inherit;pointer-events:none}
@@ -404,6 +404,38 @@ html.wopen,html.wopen body{overflow:hidden}
 .toasts{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 16px}
 .toast{background:var(--hit);color:var(--dauber-ink);font-weight:800;border-radius:999px;padding:10px 18px;box-shadow:0 6px 24px color-mix(in srgb,var(--chief-bg) 50%,transparent);max-width:100%;text-align:center;animation:pop .35s ease-out}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
+/* Rules sheet (2026-12-25, #rules): the shared .chief-sheet; choice, double numbers, patterns + points, drawing grid */
+.rseg{display:flex;width:100%;border-radius:24px}
+.rseg button{flex:1 1 auto;min-width:0;padding:6px 10px}
+.rnum{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--chief-tap),1fr));gap:4px;margin-top:8px}
+.rnum button,.rgrid button,.rrow .rsw,.rrow .red,.radd{min-width:var(--chief-tap);min-height:var(--chief-tap);border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);
+  font:700 var(--chief-fs-sm) var(--body);cursor:pointer;padding:0;font-variant-numeric:tabular-nums;touch-action:manipulation}
+.rnum button[aria-pressed="true"],.rgrid button[aria-pressed="true"],.rrow .rsw[aria-pressed="true"]{background:var(--hit);border-color:var(--hit);color:var(--dauber-ink)}
+.rnum button:disabled{opacity:.4;cursor:default}
+.rcount{margin:8px 0 0;color:var(--muted);font-weight:600;font-size:var(--chief-fs-sm)}
+.rrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rrow .rsw{flex:none;width:3.6em}
+.rrow .rnm{flex:1;min-width:0;font-weight:600;line-height:var(--chief-lh-tight);overflow-wrap:anywhere}
+.rrow.off .rnm,.rrow.off .ric{opacity:.55}
+.rrow .rpt{flex:none;width:4.4em;text-align:right}
+.rrow .ract{flex:1 1 100%;display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.rrow .red{padding:0 14px}
+.rrow .perr{flex:1 1 100%}
+.ric{flex:none;display:grid;grid-template-columns:repeat(5,5px);grid-auto-rows:5px;gap:1px}
+.ric i{background:var(--chief-border-strong)}
+.ric i.a{background:var(--hit)}
+.rin{min-height:var(--chief-tap);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:600 var(--chief-fs-md) var(--body);min-width:0;width:100%}
+.rin:focus-visible{outline:3px solid var(--hit);outline-offset:1px}
+.rdraw{display:flex;flex-direction:column;gap:12px}
+.rgrid{display:grid;grid-template-columns:repeat(5,minmax(var(--chief-tap),1fr));gap:4px;width:100%;max-width:300px}
+.rgrid button,.rgrid span{aspect-ratio:1}
+.rgrid span{display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--hit);color:var(--dauber-ink);font-size:var(--chief-fs-xl)}
+.rfld{display:grid;grid-template-columns:minmax(0,1fr) 6em;gap:8px}
+.rfld label{display:flex;flex-direction:column;gap:4px;font:600 var(--chief-fs-xs) var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.radd{width:100%;border:0;background:var(--hit);color:var(--dauber-ink);font:800 var(--chief-fs-md) var(--body);padding:12px}
+.rnotes:not(:empty){margin-top:var(--chief-space-4);padding:10px 12px;border-radius:12px;background:var(--hit-soft)}
+.rnotes p{margin:0;font-size:var(--chief-fs-sm)}
+.rnotes p+p{margin-top:8px}
 /* Print cards: setup + A4 print view — 2×2 cards + points legend per sheet, sizes in mm, mirrors the toolbox PDF (chief-bingo generate) */
 .tools button.wide{grid-column:1/-1}
 html.prv,html.prv body{overflow:hidden}
@@ -468,6 +500,12 @@ html.prv,html.prv body{overflow:hidden}
 .lg.nl>div{gap:.7mm}
 .lg.nl .lp{margin-top:auto}
 .lg .lp{font-size:4.6mm;line-height:1;color:var(--acc)}
+/* My rules: up to 12 patterns with names of 20 characters, so 6 columns, two rows, icon on the left */
+.lg.two{grid-template-columns:repeat(6,minmax(0,1fr));gap:1.4mm 2mm}
+.lg.two>div{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;column-gap:1.4mm;row-gap:.4mm;align-items:center;justify-items:start}
+.lg.two .ic{grid-row:1/3;grid-template-columns:repeat(5,1.6mm);grid-auto-rows:1.6mm;gap:.3mm}
+.lg.two .ll{font-size:2.4mm;text-align:left;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.lg.two .lp{font-size:3.4mm;margin:0}
 .lb{margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:.8mm}
 .lb b{font-weight:400;font-size:3.6mm;line-height:1;color:var(--text);text-align:center;white-space:nowrap;overflow:hidden}
 .lb small{align-self:flex-end;font:500 2.1mm "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--sub);white-space:nowrap}
@@ -532,6 +570,7 @@ html.prv,html.prv body{overflow:hidden}
       <button class="arm-cancel" id="resetCancel" type="button" hidden data-i18n="cancel">Annuleren</button>
       <button class="copy" id="copy" type="button" title="Kopieer de getrokken ballen in volgorde" data-i18n-title="copy_title" data-i18n="copy">Kopieer getallen</button>
       <button class="wide" id="print" type="button" title="Maak nieuwe Chief Bingo-kaarten: A4, 4 per pagina" data-i18n-title="print_title" data-i18n="print">Kaarten printen</button>
+      <button class="wide" id="rulesBtn" type="button" aria-haspopup="dialog" aria-controls="rules" data-i18n="rules_title">Spelregels</button>
     </div>
   </section>
 
@@ -572,6 +611,7 @@ html.prv,html.prv body{overflow:hidden}
   <li data-i18n="how4">Volledig scherm toont de bal in het groot. Tik om te trekken; tik op ✕ of druk op Escape om te sluiten.</li>
   <li data-i18n="how5">Eigen kaarten (75 ballen): voeg elke speler toe met de kaartnummers op zijn Chief Bingo-kaarten. Scorebord en patronen volgen elke bal.</li>
   <li data-i18n="how6">Kaarten printen maakt nieuwe A4-kaarten, 4 per pagina, die je met Eigen kaarten kan laten tellen.</li>
+  <li data-i18n="how7">Spelregels: kies zelf de punten, de patronen en de dubbele nummers, of teken je eigen patroon.</li>
 </ul>
 <h3 data-i18n="points_own">Punten (Eigen kaarten)</h3>
 <ul class="howto" data-cb="patterns"></ul>
@@ -584,8 +624,35 @@ html.prv,html.prv body{overflow:hidden}
     <div id="help-body"></div>
     <!-- UPDLINK:START -->
     <a id="upd-link" class="chief-upd-link" href="/bingo/nl/updates/" data-lang-href="updates/"><span data-l="en">What&#39;s new</span><span data-l="nl">Wat is er nieuw</span></a>
-    <script src="/assets/updates/updates.js" data-game="bingo" data-latest="2026-12-22" defer></script>
+    <script src="/assets/updates/updates.js" data-game="bingo" data-latest="2026-12-26" defer></script>
     <!-- UPDLINK:END -->
+  </div>
+</div>
+<!-- Rules (2026-12-25): the shared sheet. Everything in it is filled in by renderRules() from CB and the choice on this device. -->
+<div id="rules" class="chief-sheet" hidden>
+  <div class="chief-sheet__box" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="chief-sheet__head"><h2 id="rules-title" data-i18n="rules_title">Spelregels</h2><button id="btn-rules-close" class="chief-gamebar__btn" type="button" aria-label="Sluiten" data-i18n-aria="close">✕</button></div>
+    <div class="seg rseg" role="group" aria-label="Spelregels" data-i18n-aria="rules_title"><button id="rChief" type="button" data-i18n="rules_chief">Regels van Chief</button><button id="rMine" type="button" data-i18n="rules_mine">Eigen regels</button></div>
+    <div id="rRead"><h3 data-i18n="points_own">Punten (Eigen kaarten)</h3><ul class="howto" id="rReadList"></ul><p class="howto-bonus" id="rReadText"></p></div>
+    <div id="rEdit" hidden>
+      <h3 data-i18n="r_double">Nummers die dubbel tellen</h3>
+      <div class="seg rseg" role="group" aria-label="Nummers die dubbel tellen" data-i18n-aria="r_double"><button id="rdNone" type="button" data-i18n="r_none">Geen</button><button id="rdChief" type="button"></button><button id="rdOwn" type="button" data-i18n="r_choose">Zelf kiezen</button></div>
+      <div id="rNums" hidden><p class="rcount" id="rCount" role="status"></p><div class="rnum" id="rNum"></div></div>
+      <h3 data-i18n="r_patterns">Patronen en punten</h3>
+      <div id="rPats"></div>
+      <h3 data-i18n="r_draw">Teken je eigen patroon</h3>
+      <div class="rdraw">
+        <p class="pnote" data-i18n="r_draw_note">Tik de vakjes aan die vol moeten zijn. De ster in het midden telt altijd mee.</p>
+        <div class="rgrid" id="rGrid"></div>
+        <div class="rfld"><label><span data-i18n="name">Naam</span><input class="rin" id="rName" maxlength="20" autocomplete="off"></label><label><span data-i18n="points">Punten</span><input class="rin" id="rPts" inputmode="numeric" maxlength="3" autocomplete="off"></label></div>
+        <button class="pw" id="rTurn" type="button" aria-pressed="false"><span data-i18n="r_turned">Telt ook als het gedraaid is</span><b id="rTurnState" data-i18n="off">Uit</b></button>
+        <p class="perr" id="rErr" role="alert"></p>
+        <button class="radd" id="rAdd" type="button" data-i18n="r_add">Patroon toevoegen</button>
+      </div>
+      <h3 data-i18n="r_tie">Meerdere winnaars op dezelfde bal</h3>
+      <div class="seg rseg" role="group" aria-label="Meerdere winnaars op dezelfde bal" data-i18n-aria="r_tie"><button id="rtBoth" type="button" data-i18n="r_all">Iedereen alle punten</button><button id="rtSplit" type="button" data-i18n="r_share">Punten delen</button></div>
+    </div>
+    <div class="rnotes" id="rNotes"></div>
   </div>
 </div>
 <!-- CHIEF-FOOTER:START -->
@@ -801,7 +868,36 @@ html.prv,html.prv body{overflow:hidden}
   "how_pat": "{x}: {n} pt",
   "rule_once": "Each pattern scores once per game, for the first card(s) to complete it",
   "rule_split": "; on a tie the winners split the points. ",
-  "rule_both": "; on a tie every winning card gets the full points. "
+  "rule_both": "; on a tie every winning card gets the full points. ",
+  "how7": "Rules: choose the points, the patterns and the double numbers yourself, or draw your own pattern.",
+  "rules_title": "Rules",
+  "rules_btn": "Rules: {x}",
+  "rules_chief": "Chief's rules",
+  "rules_mine": "My rules",
+  "r_double": "Numbers that count double",
+  "r_none": "None",
+  "r_choose": "Choose",
+  "r_count": "{n} of 10",
+  "r_patterns": "Patterns and points",
+  "r_draw": "Draw your own pattern",
+  "r_draw_note": "Tap the squares that must be filled. The star in the middle always counts.",
+  "r_turned": "Also counts when turned",
+  "r_tie": "Several winners on the same ball",
+  "r_all": "Everyone gets all points",
+  "r_share": "Share the points",
+  "r_running": "This game keeps the rules it started with. The new rules start with New game.",
+  "r_bought": "Points and patterns only count with Own cards.",
+  "r_printed": "Cards you already printed still show the old points and ×2 numbers. The screen scores by the rules you choose here.",
+  "r_min": "Keep at least one pattern.",
+  "r_max": "Max 12 patterns.",
+  "r_same": "That is already {x}.",
+  "r_add": "Add pattern",
+  "r_edit": "Edit",
+  "r_done": "Done",
+  "r_square": "Tap at least one square.",
+  "r_name": "There is already a pattern called {x}.",
+  "r_cell": "Row {r}, column {c}",
+  "r_points": "Points: {x}"
 }, "nl": {
   "meta_title": "Bingo trekken online, 75 of 90 ballen | ChiefBingo",
   "meta_desc": "ChiefBingo: gratis bingotrekker voor 75 of 90 ballen. Automatisch trekken, nummers hardop, volledig scherm en printbare A4-kaarten. Zonder account.",
@@ -949,7 +1045,36 @@ html.prv,html.prv body{overflow:hidden}
   "how_pat": "{x}: {n} ptn",
   "rule_once": "Elk patroon telt één keer per spel, voor de eerste kaart die het volledig heeft",
   "rule_split": "; bij gelijkspel delen de winnaars de punten. ",
-  "rule_both": "; bij gelijkspel krijgt elke winnende kaart alle punten. "
+  "rule_both": "; bij gelijkspel krijgt elke winnende kaart alle punten. ",
+  "how7": "Spelregels: kies zelf de punten, de patronen en de dubbele nummers, of teken je eigen patroon.",
+  "rules_title": "Spelregels",
+  "rules_btn": "Spelregels: {x}",
+  "rules_chief": "Regels van Chief",
+  "rules_mine": "Eigen regels",
+  "r_double": "Nummers die dubbel tellen",
+  "r_none": "Geen",
+  "r_choose": "Zelf kiezen",
+  "r_count": "{n} van 10",
+  "r_patterns": "Patronen en punten",
+  "r_draw": "Teken je eigen patroon",
+  "r_draw_note": "Tik de vakjes aan die vol moeten zijn. De ster in het midden telt altijd mee.",
+  "r_turned": "Telt ook als het gedraaid is",
+  "r_tie": "Meerdere winnaars op dezelfde bal",
+  "r_all": "Iedereen alle punten",
+  "r_share": "Punten delen",
+  "r_running": "Dit spel houdt de regels waarmee het begon. De nieuwe regels gelden vanaf Nieuw spel.",
+  "r_bought": "Punten en patronen tellen enkel met Eigen kaarten.",
+  "r_printed": "Kaarten die je al geprint hebt, tonen nog de oude punten en ×2-nummers. Het scherm telt met de regels die je hier kiest.",
+  "r_min": "Minstens één patroon moet aan blijven.",
+  "r_max": "Hoogstens 12 patronen.",
+  "r_same": "Dat is al {x}.",
+  "r_add": "Patroon toevoegen",
+  "r_edit": "Aanpassen",
+  "r_done": "Klaar",
+  "r_square": "Tik minstens één vakje aan.",
+  "r_name": "Er is al een patroon met de naam {x}.",
+  "r_cell": "Rij {r}, kolom {c}",
+  "r_points": "Punten: {x}"
 }}
 </script>
 <script>
@@ -961,7 +1086,7 @@ const MSG={};
 function msg(id,fn){MSG[id]=fn||null;$(id).textContent=fn?fn():""}
 const KEY="chief-bingo-v1";
 const STEPS=[3,5,8,10,15,20,30,45,60];
-let S={mode:75,order:[],idx:0,voice:false,interval:10,startedAt:null,endedAt:null,hist:10,pauseWin:true,winOpen:null};
+let S={mode:75,order:[],idx:0,voice:false,interval:10,startedAt:null,endedAt:null,hist:10,pauseWin:true,winOpen:null,rules:null};
 const HIST=[10,5,0];
 let rmArm=null, auto=false, wasAuto=false, due=0, timer=null, raf=0, annWait=false, annT=null, winPause=false;
 
@@ -971,7 +1096,7 @@ function letter(n){return S.mode===75?"BINGO"[Math.floor((n-1)/15)]:""}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.order)&&s.order.length===s.mode)S=Object.assign(S,s)}catch(e){}
   if(!STEPS.includes(S.interval))S.interval=10;if(!HIST.includes(S.hist))S.hist=10;
-  if(typeof S.pauseWin!=="boolean")S.pauseWin=true;if(!Number.isInteger(S.winOpen)||S.winOpen<1||S.winOpen>S.idx)S.winOpen=null}
+  if(typeof S.pauseWin!=="boolean")S.pauseWin=true;if(!Number.isInteger(S.winOpen)||S.winOpen<1||S.winOpen>S.idx)S.winOpen=null;S.rules=S.idx>0?cleanLocked(S.rules):null}
 const $=id=>document.getElementById(id);
 const drawn=()=>S.order.slice(0,S.idx);
 const done=()=>S.idx>=S.mode;
@@ -982,7 +1107,7 @@ const done=()=>S.idx>=S.mode;
    letter + number, wordmark pill; "m" = middle (history): rings + letter + number; "s" = small (board): ring + number.
    opts.px = rendered width in screen px (scale-aware: every stroke ≥ 1 screen px, lattice step = max(viewBox step, 6 screen px),
    ≥ 3 lines per direction; no wordmark below 72 px, no lattice below 48 px); opts.mode = 75|90 (default S.mode); opts.idle =
-   plate text of an empty big ball. Bonus balls (CB.bonus, 75 only) get the ×CB.mult badge on "l" and "m".
+   plate text of an empty big ball. Bonus balls (rules().bonus, 75 only) get the ×CB.mult badge on "l" and "m".
    Only numbers, letters and constants end up in the string (escaped); colours via CSS classes (var(--chief-*)). */
 const BALL={face:1,lat:.7,latStep:6.8,minGapPx:6,minLines:3,ring:3.2,dim:1.6,plate:1.4,rLat:39,wmMin:72,latMin:48};
 const f2=v=>String(Math.round(v*100)/100);
@@ -1000,7 +1125,7 @@ function ballLattice(cx,cy,r,px){
 function ballSVG(num,size,opts){
   const o=opts||{},px=o.px>0?o.px:({l:240,m:40,s:48}[size]||48),u=100/px,mode=o.mode||S.mode;
   const n=Number.isInteger(num)&&num>0?num:0,L=n&&mode===75?"BINGO"[Math.floor((n-1)/15)]:"";
-  const bonus=!!n&&mode===75&&CB.bonus.includes(n),sw=v=>f2(Math.max(v,u));
+  const bonus=!!n&&mode===75&&isBonus(n),sw=v=>f2(Math.max(v,u));
   /* text y = visual centre (dominant-baseline:central); sizes only in the CSS classes */
   const badge=(x,y,r,cls)=>`<circle class="b-bx" cx="${x}" cy="${y}" r="${r}" stroke-width="${sw(1.2)}"/>`
     +`<text class="${cls}" x="${x}" y="${y}">×${escX(fmtPts(CB.mult))}</text>`;
@@ -1118,7 +1243,7 @@ function roll(prev){
 [Z.main.ball,Z.main.drum].forEach(e=>e.addEventListener("click",()=>{if(ROLL.on)endRoll()}));
 window.ChiefBingoBalls=Object.freeze({ballSVG,drumSVG,rolling:()=>ROLL.on,T:T_SPIN+T_ROLL,T_CALL});   /* pure renderers + state, for the tests */
 
-function newGame(mode){endRoll(false);stopAuto();sqClear();S.mode=mode;S.order=shuffle(mode);S.idx=0;S.winOpen=null;S.startedAt=null;S.endedAt=null;save();buildGrid();render(false)}
+function newGame(mode){endRoll(false);stopAuto();sqClear();S.mode=mode;S.order=shuffle(mode);S.idx=0;S.winOpen=null;S.startedAt=null;S.endedAt=null;S.rules=null;save();buildGrid();render(false)}
 
 function buildGrid(){
   const g=$("grid");g.innerHTML="";g.dataset.k="";
@@ -1164,6 +1289,7 @@ function render(anim){
   $("bar").hidden=!auto;$("fBar").hidden=!auto;
   $("fStatus").textContent=done()?T("all_drawn"):(!auto&&wasAuto&&S.idx?T("paused"):"");
   showWait();
+  $("rulesBtn").hidden=S.mode!==75;$("rulesBtn").textContent=T("rules_btn",{x:T(RC.use==="mine"?"rules_mine":"rules_chief")});
   renderPlayers();
   tickClock();
 }
@@ -1251,6 +1377,7 @@ function drawOne(){
   if(done())return;
   endRoll();   /* a running roll jumps to its end state first (never a queue) */
   if(!S.startedAt)S.startedAt=Date.now();
+  if(!S.idx)S.rules=RC.use==="mine"?chosen():"chief";   /* the rules are fixed from the first ball on */
   S.idx++;
   if(done()){S.endedAt=Date.now();stopAuto()}
   annWait=false;clearTimeout(annT);annT=null;winPause=false;
@@ -1298,6 +1425,7 @@ $("fClose").onclick=e=>{e.stopPropagation();closeFocus()};
 $("fHist").onclick=e=>{e.stopPropagation();S.hist=HIST[(HIST.indexOf(S.hist)+1)%HIST.length];save();render(false)};
 document.addEventListener("keydown",e=>{
   if(!$("help").hidden){if(e.key==="Escape"){e.preventDefault();closeHelp()}return}
+  if(!$("rules").hidden){if(e.key==="Escape"){e.preventDefault();closeRules()}return}
   if(!$("prSetup").hidden||!$("prView").hidden){if(e.key==="Escape"){e.preventDefault();prCloseAll()}return}
   if(!$("win").hidden){if(e.key==="Escape"||e.key===" "||e.key==="Enter"){e.preventDefault();closeWin()}return}
   if(e.key==="Escape"&&!$("focus").hidden){closeFocus();return}
@@ -1309,7 +1437,7 @@ $("draw").onclick=()=>{if(!auto)wasAuto=false;drawOne()};
 $("auto").onclick=()=>auto?stopAuto():startAuto();
 $("iMinus").onclick=()=>{const i=STEPS.indexOf(S.interval);if(i>0){S.interval=STEPS[i-1];save();render(false);if(auto)schedule()}};
 $("iPlus").onclick=()=>{const i=STEPS.indexOf(S.interval);if(i<STEPS.length-1){S.interval=STEPS[i+1];save();render(false);if(auto)schedule()}};
-$("undo").onclick=()=>{if(S.idx>0){endRoll(false);stopAuto();sqClear();S.idx--;S.endedAt=null;if(!S.idx)S.startedAt=null;if(S.winOpen&&S.winOpen>S.idx)S.winOpen=null;save();render(false)}};
+$("undo").onclick=()=>{if(S.idx>0){endRoll(false);stopAuto();sqClear();S.idx--;S.endedAt=null;if(!S.idx){S.startedAt=null;S.rules=null}if(S.winOpen&&S.winOpen>S.idx)S.winOpen=null;save();render(false)}};
 $("pauseWin").onclick=()=>{S.pauseWin=!S.pauseWin;save();render(false)};
 $("voice").onclick=()=>{S.voice=!S.voice;save();if(!S.voice)sqClear();render(false);if(S.voice&&S.idx)speak(S.order[S.idx-1])};
 window.addEventListener("pagehide",sqClear);
@@ -1359,7 +1487,8 @@ $("resetCancel").onclick=disarm;
    Scoring is always recomputed from S.order/S.idx, so undo, reload and new game stay correct. */
 const PKEY="chief-bingo-players-v1";
 /* Rules (salt, points, pattern order, labels, bonus balls): generated from the toolbox 15_BINGO/config.json by
-   `chief-bingo.command sync-web` — never edit the block below by hand. Every consumer reads CB. */
+   `chief-bingo.command sync-web` — never edit the block below by hand. The game reads them through rules() (Chief's rules or the
+   player's own, see below); only the salt and the multiplier are read from CB directly. */
 /* BINGO_CONFIG_BEGIN */
 /* generated by chief-bingo.command sync-web from 15_BINGO/config.json — never edit by hand */
 const CB=Object.freeze({salt:"chiefbingo-7f94793c3690cd51",mult:2,tie:"both",bonus:Object.freeze([7, 28, 31, 58, 67]),patterns:Object.freeze([
@@ -1371,16 +1500,97 @@ const CB=Object.freeze({salt:"chiefbingo-7f94793c3690cd51",mult:2,tie:"both",bon
   Object.freeze({key:"cross",label:"Cross (X)",label_nl:"Kruis (X)",points:75}),
   Object.freeze({key:"plus",label:"Plus (+)",label_nl:"Plus (+)",points:75}),
   Object.freeze({key:"full",label:"Full card",label_nl:"Volle kaart",points:125})
+]),extra:Object.freeze([
+  Object.freeze({"key": "diag", "label": "Diagonal line", "label_nl": "Schuine lijn", "points": 25, "turned": true, "rows": ["x....", ".x...", "..x..", "...x.", "....x"]}),
+  Object.freeze({"key": "stamp", "label": "Postage stamp", "label_nl": "Postzegel (hoek)", "points": 25, "turned": true, "rows": ["xx...", "xx...", ".....", ".....", "....."]}),
+  Object.freeze({"key": "frame", "label": "Outer frame", "label_nl": "Buitenrand", "points": 100, "turned": false, "rows": ["xxxxx", "x...x", "x...x", "x...x", "xxxxx"]})
 ])});
 /* BINGO_CONFIG_END */
-const isBonus=b=>CB.bonus.includes(b);
-/* bonus rule for the print legend, built from CB.bonus + CB.mult (EN = toolbox bonus_line) */
-function bonusLine(){return T("bonus_line",{x:fmtPts(CB.mult),list:CB.bonus.map(ballLabel).join(", ")})}
-/* pattern name in the language of the page: labels + labels_nl of 15_BINGO/config.json, both in CB */
+/* Patterns: one form for all of them. A pattern = a list of masks of 25 squares (bit r*5+c); it is complete when every square of at
+   least one mask is filled. row and col have 5 masks, Chief's other six one, a pattern that also counts when turned up to 4.
+   The free centre is always filled, so it never matters whether a mask holds it. */
+const R5=[0,1,2,3,4],bit=(r,c)=>1<<(r*5+c),MID=bit(2,2),ALL=(1<<25)-1;
+const maskOf=ok=>{let m=0;R5.forEach(r=>R5.forEach(c=>{if(ok(r,c))m|=bit(r,c)}));return m};
+const turn=m=>maskOf((r,c)=>m&bit(4-c,r));                                                    /* a quarter turn */
+const turns=m=>{const out=[];for(let k=0;k<4;k++,m=turn(m))if(!out.includes(m))out.push(m);return out};
+const edge=i=>i===0||i===4;
+const SHAPES={row:R5.map(i=>maskOf(r=>r===i)),col:R5.map(i=>maskOf((r,c)=>c===i)),outer:[maskOf((r,c)=>edge(c))],topbottom:[maskOf(r=>edge(r))],
+  corners:[maskOf((r,c)=>edge(r)&&edge(c))],cross:[maskOf((r,c)=>r===c||r+c===4)],plus:[maskOf((r,c)=>r===2||c===2)],full:[ALL]};
+const marksOf=(g,set)=>maskOf((r,c)=>g[r][c]===0||set.has(g[r][c]));
+const hitOf=(p,mk)=>p.masks.reduce((h,m)=>(mk&m)===m?h|m:h,0);                                /* all complete masks together, 0 = not complete */
+const iconOf=p=>{const m=p.masks[p.key==="row"||p.key==="col"?1:0];return Array.from({length:25},(_,i)=>el("i",{cls:m>>i&1?"a":""}))};
+/* Rules (2026-12-25): Chief's rules (CB) are the default; whoever wants to, plays by their own. RC = the choice on this device
+   (chiefbingo.rules): use + mine {double, nums, tie, pats {key: {on, points}}, own [{key, name, points, turned, cells, on}]}.
+   chosen() = that choice in the form of CB, with masks. rules() = the rules that apply now: with 0 balls the choice, from ball 1 on
+   the copy in S.rules ("chief" = no copy needed). Print takes chosen() at Create cards and keeps it in the batch. */
+const RKEY="chiefbingo.rules",PAT_MAX=12,NUM_MAX=10,NAME_MAX=20,PTS_MAX=999,PTS_NEW=50;
+const BASE=[...CB.patterns.map(p=>({key:p.key,label:p.label,label_nl:p.label_nl,points:p.points,masks:SHAPES[p.key],on:true})),
+  ...CB.extra.map(p=>{const m=maskOf((r,c)=>p.rows[r][c]==="x");return {key:p.key,label:p.label,label_nl:p.label_nl,points:p.points,masks:p.turned?turns(m):[m],on:false}})];
+const CHIEF=Object.freeze({mine:false,mult:CB.mult,tie:CB.tie,bonus:CB.bonus,patterns:BASE.filter(p=>p.on)});
+let RC={use:"chief",mine:null},chosenR=null;
+const isPts=v=>Number.isInteger(v)&&v>=1&&v<=PTS_MAX,isMask=v=>Number.isInteger(v)&&v>0&&v<=ALL;
+const cleanNums=a=>(Array.isArray(a)?a:[]).filter((n,i,l)=>Number.isInteger(n)&&n>=1&&n<=75&&l.indexOf(n)===i);
+const cleanName=v=>String(v).trim().replace(/\s+/g," ");
+const ownPat=o=>({key:o.key,label:o.name,label_nl:o.name,points:o.points,masks:o.turned?turns(o.cells):[o.cells],on:o.on,own:true});
+const patList=m=>[...BASE.map(p=>({...p,...m.pats[p.key]})),...m.own.map(ownPat)];            /* Chief's 8, the extra ones, the player's own */
+function patSet(m,key,v){Object.assign(m.pats[key]||m.own.find(o=>o.key===key),v)}
+function chosen(){
+  if(!chosenR){const m=RC.mine;
+    chosenR=RC.use!=="mine"?CHIEF:{mine:true,mult:CB.mult,tie:m.tie,bonus:m.double==="chief"?[...CB.bonus]:m.double==="own"?[...m.nums]:[],
+      patterns:patList(m).filter(p=>p.on).map(p=>({key:p.key,label:p.label,label_nl:p.label_nl,points:p.points,masks:p.masks}))}}
+  return chosenR;
+}
+function rules(){return !S.idx?chosen():S.rules&&S.rules!=="chief"?S.rules:CHIEF}
+/* why an own pattern cannot be saved (a message), or null */
+function ownProblem(d,m){
+  if(!d.name||d.name.length>NAME_MAX)return ()=>T("e_name");
+  const sig=p=>p.masks.map(x=>x&~MID).sort((a,b)=>a-b).join(),rest=patList(m).filter(p=>p.key!==d.key),low=d.name.toLowerCase();
+  if(rest.some(p=>p.label.toLowerCase()===low||p.label_nl.toLowerCase()===low))return ()=>T("r_name",{x:d.name});
+  if(!(d.cells&~MID))return ()=>T("r_square");
+  const me=sig(ownPat(d)),same=rest.find(p=>sig(p)===me);
+  return same?()=>T("r_same",{x:lab(same)}):null;
+}
+/* anything (localStorage) → valid own rules: an invalid part falls back to Chief's or is left out, the rest stays */
+function cleanMine(x){
+  const o=v=>v&&typeof v==="object"?v:{};x=o(x);
+  const m={double:["none","chief","own"].includes(x.double)?x.double:"chief",nums:cleanNums(x.nums).slice(0,NUM_MAX),
+    tie:["both","split"].includes(x.tie)?x.tie:CB.tie,pats:{},own:[]};
+  BASE.forEach(p=>{const q=o(o(x.pats)[p.key]);m.pats[p.key]={on:typeof q.on==="boolean"?q.on:p.on,points:isPts(q.points)?q.points:p.points}});
+  (Array.isArray(x.own)?x.own:[]).forEach(v=>{const q=o(v);
+    if(m.own.length>=PAT_MAX||typeof q.key!=="string"||!/^own-[a-z0-9]{1,30}$/.test(q.key)||m.own.some(k=>k.key===q.key)
+      ||typeof q.name!=="string"||!isPts(q.points)||!isMask(q.cells))return;
+    const d={key:q.key,name:cleanName(q.name),points:q.points,turned:q.turned===true,cells:q.cells|MID,on:q.on===true};
+    if(!ownProblem(d,m))m.own.push(d)});
+  let n=0;patList(m).forEach(p=>{if(p.on&&++n>PAT_MAX)patSet(m,p.key,{on:false})});
+  if(!n)BASE.forEach(p=>{m.pats[p.key].on=p.on});
+  return m;
+}
+/* the rules saved with a running game; missing (an older save) or damaged = Chief's rules */
+function cleanLocked(x){
+  try{
+    const pats=x.patterns.map(p=>({key:p.key,label:p.label,label_nl:p.label_nl,points:p.points,masks:p.masks})),text=v=>typeof v==="string"&&!!v.trim()&&v.length<=60;
+    if(["both","split"].includes(x.tie)&&Array.isArray(x.bonus)&&cleanNums(x.bonus).length===x.bonus.length&&pats.length>=1&&pats.length<=PAT_MAX
+      &&pats.every((p,i)=>/^[a-z0-9-]{1,40}$/.test(p.key)&&pats.findIndex(q=>q.key===p.key)===i&&text(p.label)&&text(p.label_nl)
+        &&Number.isFinite(p.points)&&p.points>=0&&Array.isArray(p.masks)&&p.masks.length>=1&&p.masks.length<=5&&p.masks.every(isMask)))
+      return {mine:true,mult:CB.mult,tie:x.tie,bonus:x.bonus,patterns:pats};
+  }catch(e){}
+  return "chief";
+}
+function rload(){
+  try{const x=JSON.parse(localStorage.getItem(RKEY));
+    if(x&&typeof x==="object"){if(x.mine&&typeof x.mine==="object")RC.mine=cleanMine(x.mine);if(x.use==="mine"&&RC.mine)RC.use="mine"}
+  }catch(e){}
+}
+function rsave(){try{localStorage.setItem(RKEY,JSON.stringify(RC))}catch(e){}}
+window.ChiefBingoRules=Object.freeze({rules,chosen,hitOf,base:()=>BASE});   /* read only, for the tests */
+const isBonus=(b,R)=>(R||rules()).bonus.includes(b);
+/* bonus rule for the print legend, built from the rules' numbers + CB.mult (EN = toolbox bonus_line) */
+function bonusLine(R){return T("bonus_line",{x:fmtPts(CB.mult),list:R.bonus.map(ballLabel).join(", ")})}
+/* pattern name in the language of the page: labels + labels_nl of 15_BINGO/config.json, both in CB; an own pattern has one name */
 const lab=p=>PageLang.lang()==="nl"?p.label_nl:p.label;
 const bonusTag=b=>T("bonus_tag",{x:fmtPts(CB.mult),b:ballLabel(b)});
 /* class + data for the ×N marker on a card cell holding a bonus number */
-const bxProps=v=>v&&isBonus(v)?{"data-x":fmtPts(CB.mult),"data-bonus":"1"}:{};
+const bxProps=(v,R)=>v&&isBonus(v,R)?{"data-x":fmtPts(CB.mult),"data-bonus":"1"}:{};
 const VECTORS=[
 ["CB-20261107-0001", "8,23,39,48,75,15,30,33,60,64,4,25,0,56,71,3,28,42,50,70,10,22,31,53,65"],
 ["CB-20261107-0002", "9,22,38,53,74,1,20,34,51,68,10,19,0,60,71,3,24,43,48,72,14,18,31,58,63"],
@@ -1504,29 +1714,18 @@ async function ensureGrids(){
   }catch(e){selftest=false}
   building=false;renderPlayers();
 }
-const PAT={
-  row:m=>m.some(r=>r.every(Boolean)),
-  col:m=>[0,1,2,3,4].some(c=>m.every(r=>r[c])),
-  outer:m=>m.every(r=>r[0]&&r[4]),
-  topbottom:m=>m[0].every(Boolean)&&m[4].every(Boolean),
-  corners:m=>m[0][0]&&m[0][4]&&m[4][0]&&m[4][4],
-  cross:m=>[0,1,2,3,4].every(i=>m[i][i]&&m[i][4-i]),
-  plus:m=>m[2].every(Boolean)&&m.every(r=>r[2]),
-  full:m=>m.every(r=>r.every(Boolean))
-};
-const marksOf=(g,set)=>g.map(r=>r.map(v=>v===0||set.has(v)));
-/* Each pattern once per game, to the first card(s) completing it; ties = everyone full points (CB.tie);
-   completing ball in CB.bonus = ×CB.mult (one completing ball, no stacking) */
+/* Each pattern once per game, to the first card(s) completing it; ties = everyone full points or shared
+   (rules().tie); completing ball in rules().bonus = ×CB.mult (one completing ball, no stacking) */
 function score(calls){
   const cards=[];P.players.forEach(p=>p.cards.forEach(id=>cards.push({id,pid:p.id,g:grids.get(id)})));
-  const awards={},set=new Set();let open=CB.patterns.slice();
+  const R=rules(),awards={},set=new Set();let open=R.patterns.slice();
   calls.forEach((ball,ix)=>{
     set.add(ball);if(!open.length)return;
     const mk=cards.map(c=>marksOf(c.g,set));
     open=open.filter(p=>{
-      const w=cards.filter((c,k)=>PAT[p.key](mk[k]));if(!w.length)return true;
-      const bonus=isBonus(ball),pts=p.points*(bonus?CB.mult:1);
-      awards[p.key]={winners:w.map(c=>({id:c.id,pid:c.pid})),call:ix+1,ball,bonus,points:pts,each:CB.tie==="split"?pts/w.length:pts};
+      const w=cards.filter((c,k)=>hitOf(p,mk[k]));if(!w.length)return true;
+      const bonus=isBonus(ball,R),pts=p.points*(bonus?CB.mult:1);
+      awards[p.key]={winners:w.map(c=>({id:c.id,pid:c.pid})),call:ix+1,ball,bonus,points:pts,each:R.tie==="split"?pts/w.length:pts};
       return false;
     });
   });
@@ -1560,29 +1759,19 @@ function announce(p,a){
 /* Winner overlay: one panel per (player, card, pattern) completed by ball #S.winOpen.
    Open until dismissed (survives reload); undo of that ball, New game or Bought cards close it.
    A tap on it only closes it — it never draws or resumes (it sits above the caller view, so #focus never sees the click). */
-const PATCELLS={
-  row:m=>m.map(r=>{const f=r.every(Boolean);return r.map(()=>f)}),
-  col:m=>{const cs=[0,1,2,3,4].map(c=>m.every(r=>r[c]));return m.map(r=>r.map((_,c)=>cs[c]))},
-  outer:m=>m.map(r=>r.map((_,c)=>c===0||c===4)),
-  topbottom:m=>m.map((r,i)=>r.map(()=>i===0||i===4)),
-  corners:m=>m.map((r,i)=>r.map((_,c)=>(i===0||i===4)&&(c===0||c===4))),
-  cross:m=>m.map((r,i)=>r.map((_,c)=>c===i||c===4-i)),
-  plus:m=>m.map((r,i)=>r.map((_,c)=>i===2||c===2)),
-  full:m=>m.map(r=>r.map(()=>true))
-};
 function hideWin(){const o=$("win");o.hidden=true;o.dataset.key="";document.documentElement.classList.remove("wopen")}
 function closeWin(){S.winOpen=null;save();hideWin()}
 function renderWin(sc){
   const at=S.winOpen,o=$("win");
-  const pats=at?CB.patterns.filter(p=>{const a=sc.awards[p.key];return a&&a.call===at}):[];
+  const pats=at?rules().patterns.filter(p=>{const a=sc.awards[p.key];return a&&a.call===at}):[];
   if(!pats.length){if(at){S.winOpen=null;save()}hideWin();return}
   const key=at+"|"+pats.map(p=>p.key+":"+sc.awards[p.key].winners.map(w=>w.id).join(",")).join(";");
   if(!o.hidden&&o.dataset.key===key)return;
   const set=new Set(S.order.slice(0,at)),panels=[];
   pats.forEach(p=>{const a=sc.awards[p.key];a.winners.forEach(w=>{
     const pl=P.players.find(x=>x.id===w.pid),g=grids.get(w.id);if(!pl||!g)return;
-    const mk=marksOf(g,set),hl=PATCELLS[p.key](mk),cells=[..."BINGO"].map(L=>el("span",{cls:"h",text:L}));
-    g.forEach((r,i)=>r.forEach((v,c)=>cells.push(el("span",{...bxProps(v),cls:(v===0?"free ":"")+(hl[i][c]?"wc":mk[i][c]?"on":"")+(v&&isBonus(v)?" bx":""),
+    const mk=marksOf(g,set),hl=hitOf(p,mk),cells=[..."BINGO"].map(L=>el("span",{cls:"h",text:L}));
+    g.forEach((r,i)=>r.forEach((v,c)=>cells.push(el("span",{...bxProps(v),cls:(v===0?"free ":"")+(hl&bit(i,c)?"wc":mk&bit(i,c)?"on":"")+(v&&isBonus(v)?" bx":""),
       text:v===0?T("free"):String(v),"data-r":String(i),"data-c":String(c)}))));
     const meta=[el("span",{cls:"wpts",text:"+"+T("pts",{n:fmtPts(a.each)})}),a.bonus?el("span",{cls:"wbon",text:bonusTag(a.ball)}):null,
       el("span",{cls:"wball",text:T("ball_at",{b:ballLabel(a.ball),n:a.call})})];
@@ -1630,7 +1819,7 @@ function renderPlayers(){
   $("pBody").hidden=!P.players.length;
   const calls=drawn(),called=new Set(calls),sc=score(calls);
   if(scoredIdx>=0&&S.idx===scoredIdx+1){
-    const won=CB.patterns.filter(p=>{const a=sc.awards[p.key];return a&&a.call===S.idx});
+    const won=rules().patterns.filter(p=>{const a=sc.awards[p.key];return a&&a.call===S.idx});
     won.forEach(p=>announce(p,sc.awards[p.key]));
     if(won.length){S.winOpen=S.idx;save();winPause=S.pauseWin}
   }
@@ -1648,7 +1837,7 @@ function renderPlayers(){
   /* pattern table */
   $("pPat").replaceChildren(el("table",{cls:"t"},[
     el("thead",null,[el("tr",null,[el("th",{text:T("pattern")}),el("th",{text:T("winners")}),el("th",{cls:"n",text:T("ball_no")}),el("th",{text:T("ball")}),el("th",{cls:"n",text:T("points")})])]),
-    el("tbody",null,CB.patterns.map(p=>{
+    el("tbody",null,rules().patterns.map(p=>{
       const a=sc.awards[p.key];
       if(!a)return el("tr",{"data-key":p.key,"data-points":"0"},[el("td",{text:lab(p)}),el("td",{cls:"dim",text:"—"}),el("td",{cls:"n dim",text:"—"}),el("td",{cls:"dim",text:"—"}),el("td",{cls:"n dim",text:String(p.points)})]);
       const who=a.winners.map(w=>el("div",null,[nameOf(w.pid)+" ",el("small",{text:w.id.slice(-4)})]));
@@ -1734,21 +1923,19 @@ function starEl(){
   const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"polygon");
   s.setAttribute("viewBox","-1.05 -1.05 2.1 2.1");s.setAttribute("aria-label",T("free_star"));p.setAttribute("points",STAR);s.appendChild(p);return s;
 }
-/* legend icons = toolbox pattern_icon() */
-const ICON={row:(r,c)=>r===1,col:(r,c)=>c===1,outer:(r,c)=>c===0||c===4,topbottom:r=>r===0||r===4,corners:(r,c)=>(r===0||r===4)&&(c===0||c===4),
-  cross:(r,c)=>r===c||r+c===4,plus:(r,c)=>r===2||c===2,full:()=>true};
+/* legend icons (iconOf) = toolbox pattern_icon(); the rules are those of the batch, not of the game on screen */
 function sheetEl(b,pg,no){
-  const cards=pg.cards.map(c=>{
-    const cells=[];c.g.forEach(row=>row.forEach(v=>cells.push(v===0?el("span",{cls:"fr"},[starEl()]):el("span",{...bxProps(v),cls:isBonus(v)?"bx":"",text:String(v)}))));
+  const R=b.rules,cards=pg.cards.map(c=>{
+    const cells=[];c.g.forEach(row=>row.forEach(v=>cells.push(v===0?el("span",{cls:"fr"},[starEl()]):el("span",{...bxProps(v,R),cls:isBonus(v,R)?"bx":"",text:String(v)}))));
     return el("div",{cls:"pc","data-card":c.id},[el("div",{cls:"pt",text:b.title}),el("div",{cls:"ph"},[..."BINGO"].map(L=>el("span",{text:L}))),
       el("div",{cls:"pg"},cells),
       el("div",{cls:"pf"},[el("span",{cls:"pid",text:c.id}),pg.name?el("span",{cls:"pnm",text:pg.name}):el("span",{cls:"pnl"},[T("name_line"),el("i")])])]);
   });
   const leg=el("div",{cls:"leg"},[el("h4",{text:T("points_h")}),
-    el("div",{cls:PageLang.lang()==="nl"?"lg nl":"lg",style:`--np:${CB.patterns.length}`},CB.patterns.map(p=>el("div",{"data-key":p.key},[
-      el("span",{cls:"ic"},Array.from({length:25},(_,i)=>el("i",{cls:ICON[p.key](Math.floor(i/5),i%5)?"a":""}))),
+    el("div",{cls:R.mine?"lg two":PageLang.lang()==="nl"?"lg nl":"lg",style:`--np:${R.patterns.length}`},R.patterns.map(p=>el("div",{"data-key":p.key},[
+      el("span",{cls:"ic"},iconOf(p)),
       el("span",{cls:"ll",text:lab(p)}),el("span",{cls:"lp",text:T("pts",{n:fmtPts(p.points)})})]))),
-    el("div",{cls:"lb"},[el("b",{text:bonusLine()}),el("small",{text:T("sheet_foot",{set:b.set,n:no,m:b.pages.length})})])]);
+    el("div",{cls:"lb"},[R.bonus.length?el("b",{text:bonusLine(R)}):null,el("small",{text:T("sheet_foot",{set:b.set,n:no,m:b.pages.length})})])]);
   return el("section",{cls:"sheet th-"+b.theme,"data-page":String(no),"data-name":pg.name},[...cards,leg]);
 }
 /* shrink the title / name until it fits its box (same idea as _fit_size in the toolbox) */
@@ -1756,6 +1943,11 @@ function fitText(root){
   root.querySelectorAll(".pt,.pnm,.lb b").forEach(e=>{
     let mm=e.classList.contains("pt")?5:e.tagName==="B"?3.6:3.5,n=0;e.style.fontSize=mm+"mm";
     while(e.scrollWidth>e.clientWidth+.5&&mm>1.8&&n++<60){mm-=.2;e.style.fontSize=mm.toFixed(2)+"mm"}
+  });
+  /* My rules: a pattern name that needs more than its two lines */
+  root.querySelectorAll(".lg.two .ll").forEach(e=>{
+    let mm=2.4;e.style.fontSize="";
+    while(e.scrollHeight>e.clientHeight+1&&mm>1.7){mm-=.1;e.style.fontSize=mm.toFixed(2)+"mm"}
   });
 }
 function prZoom(){const w=$("prSheets").clientWidth-32;$("prSheets").style.setProperty("--z",String(Math.min(1,Math.max(.2,w/(210*96/25.4)))))}
@@ -1773,6 +1965,7 @@ function prCloseAll(){
   if(prDocTitle){document.title=prDocTitle;prDocTitle=""}
 }
 async function makeBatch(names,anon,title,theme){
+  const R=chosen();   /* the choice at this moment, kept for the whole batch */
   const used=new Set(PR.sets);P.players.forEach(p=>p.cards.forEach(c=>used.add(c.split("-")[1])));
   const set=newWSet(used),pages=[...names.map(n=>({name:n})),...Array.from({length:anon},()=>({name:""}))],seen=new Set();
   let serial=1;
@@ -1784,7 +1977,7 @@ async function makeBatch(names,anon,title,theme){
       seen.add(k);pg.cards.push({id,g});
     }
   }
-  return {set,title,theme,pages};
+  return {set,title,theme,pages,rules:R};
 }
 /* info line + sheets of the current batch, in the language of the page */
 function paintBatch(){
@@ -1854,26 +2047,142 @@ $("prAdd").onclick=()=>prAddRun(false);
 $("prAskYes").onclick=()=>prAddRun(true);
 $("prAskNo").onclick=()=>{$("prAsk").hidden=true};
 /* How to play (Games UI ronde 3): ?-sheet below the header. Content = clone of #howto-src (one source) + patterns, points,
-   tie rule and bonus balls from CB (= 15_BINGO/config.json via sync-web, same as the scoreboard and the print legend).
+   tie rule and bonus balls from rules(): Chief's (CB = 15_BINGO/config.json via sync-web) or the player's own, same as the scoreboard.
    Closes with ✕, Escape, a tap beside it and ⌂ (first tap only closes the sheet, the next one leaves for the hub; the game stays saved); focus back on ?. */
 function renderHowto(){
   const frag=$("howto-src").content.cloneNode(true);
-  frag.querySelector('[data-cb="patterns"]').replaceChildren(...CB.patterns.map(p=>el("li",{"data-key":p.key,text:T("how_pat",{x:lab(p),n:fmtPts(p.points)})})));
-  frag.querySelector('[data-cb="rules"]').textContent=T("rule_once")+T(CB.tie==="split"?"rule_split":"rule_both")+bonusLine()+".";
+  fillRules(frag.querySelector('[data-cb="patterns"]'),frag.querySelector('[data-cb="rules"]'),rules());
   $("help-body").replaceChildren(frag);
+}
+function fillRules(ul,p,R){
+  ul.replaceChildren(...R.patterns.map(p=>el("li",{"data-key":p.key,text:T("how_pat",{x:lab(p),n:fmtPts(p.points)})})));
+  p.textContent=(T("rule_once")+T(R.tie==="split"?"rule_split":"rule_both")+(R.bonus.length?bonusLine(R)+".":"")).trim();
 }
 /* --chief-gamebar-h = bottom of the header: the shared chief-gamebar.css puts the sheet there (UI ronde 4; was a local sheet top) */
 function placeHelp(){document.body.style.setProperty("--chief-gamebar-h",Math.max(0,Math.ceil($("hdr").getBoundingClientRect().bottom))+"px")}
-function openHelp(){placeHelp();$("help").hidden=false;$("btn-help").setAttribute("aria-expanded","true");try{$("btn-help-close").focus({preventScroll:true})}catch(e){}}
+function openHelp(){closeRules(true);renderHowto();placeHelp();$("help").hidden=false;$("btn-help").setAttribute("aria-expanded","true");try{$("btn-help-close").focus({preventScroll:true})}catch(e){}}
 function closeHelp(){if($("help").hidden)return;$("help").hidden=true;$("btn-help").setAttribute("aria-expanded","false");try{$("btn-help").focus({preventScroll:true})}catch(e){}}
 $("btn-help").onclick=()=>$("help").hidden?openHelp():closeHelp();
 $("btn-help-close").onclick=closeHelp;
 $("help").addEventListener("click",e=>{if(e.target===$("help"))closeHelp()});
 $("btn-home").addEventListener("click",e=>{if(!$("help").hidden){e.preventDefault();closeHelp()}});
-window.addEventListener("resize",()=>{if(!$("help").hidden)placeHelp()});
-window.addEventListener("scroll",()=>{if(!$("help").hidden)placeHelp()},{passive:true});
+const sheetOpen=()=>!$("help").hidden||!$("rules").hidden;
+window.addEventListener("resize",()=>{if(sheetOpen())placeHelp()});
+window.addEventListener("scroll",()=>{if(sheetOpen())placeHelp()},{passive:true});
 if(window.ResizeObserver)try{new ResizeObserver(placeHelp).observe($("hdr"))}catch(e){}
-renderHowto();
+/* Rules sheet: Chief's rules (a list to read) or My rules (editor). Every change is saved at once, there is no Save button; a running
+   game keeps its own copy (S.rules). Closes like the ?-sheet. Opening pauses auto; the page behind it is inert, so no key in the
+   sheet can draw a ball. ED = the drawing grid: a new pattern (key null) or one being edited (each valid change is saved at once).
+   Names come from the player: textContent only. */
+const ED={key:null,name:"",points:PTS_NEW,turned:false,cells:MID,err:null};
+let rMsg=null,patArm=null,rBack=0;   /* rMsg = {key, fn}: message at one pattern row; patArm = armed Remove */
+function commit(){chosenR=null;rsave();render(false)}
+function disarmPat(){if(!patArm)return;clearTimeout(patArm.t);patArm=null;renderRules()}
+function edReset(){Object.assign(ED,{key:null,name:"",points:PTS_NEW,turned:false,cells:MID,err:null});$("rName").value="";$("rPts").value=String(ED.points)}
+const parsePts=v=>{const t=String(v).trim(),n=/^\d{1,3}$/.test(t)?+t:0;return isPts(n)?n:null};
+const onCount=()=>patList(RC.mine).filter(p=>p.on).length;
+/* rebuild a part of the sheet without losing the focus (same data-f) or a value that is being typed */
+function keepFocus(box,paint){
+  const a=document.activeElement,f=a&&box.contains(a)?a.dataset.f:"",v=f&&a.tagName==="INPUT"?a.value:null;
+  paint();
+  const n=f?[...box.querySelectorAll("[data-f]")].find(e=>e.dataset.f===f):null;
+  if(n){if(v!==null)n.value=v;try{n.focus({preventScroll:true})}catch(e){}}
+}
+function patRow(p){
+  const name=lab(p),sw=el("button",{cls:"rsw",type:"button",text:T(p.on?"on":"off"),"data-f":"on:"+p.key});
+  sw.setAttribute("aria-pressed",p.on);sw.setAttribute("aria-label",name);
+  sw.onclick=()=>{
+    const no=p.on?(onCount()<=1?"r_min":""):(onCount()>=PAT_MAX?"r_max":"");
+    rMsg=no?{key:p.key,fn:()=>T(no)}:null;
+    if(!no){patSet(RC.mine,p.key,{on:!p.on});commit()}
+    renderRules();
+  };
+  const pts=el("input",{cls:"rin rpt",inputMode:"numeric",maxLength:3,autocomplete:"off",value:String(p.points),"data-f":"pts:"+p.key});
+  pts.setAttribute("aria-label",T("r_points",{x:name}));
+  /* no rebuild here: this runs on blur, just before the click on another button */
+  pts.onchange=()=>{const n=parsePts(pts.value);if(n!==null&&n!==p.points){p.points=n;patSet(RC.mine,p.key,{points:n});if(ED.key===p.key){ED.points=n;$("rPts").value=String(n)}commit()}pts.value=String(p.points)};
+  const kids=[sw,el("span",{cls:"ric"},iconOf(p)),el("span",{cls:"rnm",text:name}),pts];
+  if(p.own){
+    const on=!!patArm&&patArm.key===p.key,ed=el("button",{cls:"red",type:"button",text:T("r_edit"),"data-f":"ed:"+p.key});
+    ed.onclick=()=>{const o=RC.mine.own.find(q=>q.key===p.key);Object.assign(ED,{key:o.key,name:o.name,points:o.points,turned:o.turned,cells:o.cells,err:null});
+      $("rName").value=o.name;$("rPts").value=String(o.points);renderRules();$("rGrid").scrollIntoView({block:"center"})};
+    const rm=el("button",{cls:"rm chief-btn--danger-small"+(on?" chief-btn--confirming":""),type:"button",text:T(on?"ask_remove":"remove"),"data-f":"rm:"+p.key});
+    rm.onclick=()=>{
+      const go=!!patArm&&patArm.key===p.key;if(patArm){clearTimeout(patArm.t);patArm=null}
+      const last=p.on&&onCount()<=1;rMsg=last?{key:p.key,fn:()=>T("r_min")}:null;
+      if(!last&&!go)patArm={key:p.key,t:setTimeout(disarmPat,ARM_MS)};
+      if(!last&&go){RC.mine.own=RC.mine.own.filter(q=>q.key!==p.key);if(ED.key===p.key)edReset();commit()}
+      renderRules();
+    };
+    kids.push(el("div",{cls:"ract"},[ed,rm]));
+  }
+  if(rMsg&&rMsg.key===p.key){const m=el("p",{cls:"perr",text:rMsg.fn()});m.setAttribute("role","alert");kids.push(m)}
+  return el("div",{cls:"rrow"+(p.on?"":" off"),"data-key":p.key},kids);
+}
+function renderRules(){
+  if($("rules").hidden)return;
+  const mine=RC.use==="mine",m=RC.mine,press=(id,on)=>$(id).setAttribute("aria-pressed",on);
+  press("rChief",!mine);press("rMine",mine);$("rRead").hidden=mine;$("rEdit").hidden=!mine;
+  fillRules($("rReadList"),$("rReadText"),CHIEF);
+  if(mine){
+    press("rdNone",m.double==="none");press("rdChief",m.double==="chief");press("rdOwn",m.double==="own");
+    $("rdChief").textContent=CB.bonus.join(", ");$("rNums").hidden=m.double!=="own";$("rCount").textContent=T("r_count",{n:m.nums.length});
+    $("rNum").querySelectorAll("button").forEach(b=>{const on=m.nums.includes(+b.textContent);b.setAttribute("aria-pressed",on);b.disabled=!on&&m.nums.length>=NUM_MAX});
+    keepFocus($("rPats"),()=>$("rPats").replaceChildren(...patList(m).map(patRow)));
+    $("rGrid").querySelectorAll("button").forEach(b=>{const i=+b.dataset.i;b.setAttribute("aria-pressed",!!(ED.cells>>i&1));
+      b.setAttribute("aria-label",T("r_cell",{r:Math.floor(i/5)+1,c:i%5+1}))});
+    press("rTurn",ED.turned);$("rTurnState").textContent=T(ED.turned?"on":"off");
+    $("rErr").textContent=ED.err?ED.err():"";$("rAdd").textContent=T(ED.key?"r_done":"r_add");
+    press("rtBoth",m.tie!=="split");press("rtSplit",m.tie==="split");
+  }
+  $("rNotes").replaceChildren(...[S.idx>0&&T("r_running"),!P.own&&T("r_bought"),(PR.lastW||PR.sets.length||P.players.length)&&T("r_printed")]
+    .filter(Boolean).map(t=>el("p",{text:t})));
+}
+function openRules(){
+  closeHelp();stopAuto();disarm();rBack=window.scrollY;window.scrollTo(0,0);   /* the bar with EN|NL and ⌂ stays in reach above the sheet */
+  $("rules").hidden=false;document.querySelector(".wrap").inert=true;placeHelp();renderRules();$("rules").scrollTop=0;
+  try{$("btn-rules-close").focus({preventScroll:true})}catch(e){}
+}
+function closeRules(stay){   /* stay = the ?-sheet takes over: keep the bar on screen */
+  if($("rules").hidden)return;
+  if($("rules").contains(document.activeElement))document.activeElement.blur();   /* a value that is still being typed counts */
+  if(patArm){clearTimeout(patArm.t);patArm=null}
+  rMsg=null;$("rules").hidden=true;document.querySelector(".wrap").inert=false;if(stay!==true)window.scrollTo(0,rBack);
+  try{$("rulesBtn").focus({preventScroll:true})}catch(e){}
+}
+function ruleUse(use){if(use==="mine"&&!RC.mine)RC.mine=cleanMine({});RC.use=use;commit();renderRules()}
+function ruleSet(v){Object.assign(RC.mine,v);commit();renderRules()}
+function edDraft(){const o=RC.mine.own.find(q=>q.key===ED.key);
+  return {key:ED.key||"own-"+uid(),name:cleanName(ED.name),points:ED.points,turned:ED.turned,cells:ED.cells,on:o?o.on:onCount()<PAT_MAX}}
+function edChange(v){
+  Object.assign(ED,v,{err:null});
+  if(ED.key){const d=edDraft();ED.err=ownProblem(d,RC.mine);if(!ED.err){RC.mine.own=RC.mine.own.map(o=>o.key===d.key?d:o);commit()}}
+  renderRules();
+}
+for(let n=1;n<=75;n++){const b=el("button",{type:"button",text:String(n)});
+  b.onclick=()=>{const l=RC.mine.nums;ruleSet({nums:l.includes(n)?l.filter(x=>x!==n):l.length<NUM_MAX?[...l,n].sort((a,z)=>a-z):l})};$("rNum").appendChild(b)}
+for(let i=0;i<25;i++){
+  if(MID>>i&1){$("rGrid").appendChild(el("span",{text:"★"}));continue}
+  const b=el("button",{type:"button","data-i":String(i)});b.onclick=()=>edChange({cells:ED.cells^(1<<i)});$("rGrid").appendChild(b);
+}
+$("rPts").value=String(ED.points);
+$("rulesBtn").onclick=openRules;$("btn-rules-close").onclick=()=>closeRules();
+$("rules").addEventListener("click",e=>{if(e.target===$("rules"))closeRules()});
+$("btn-home").addEventListener("click",e=>{if(!$("rules").hidden){e.preventDefault();closeRules()}});
+$("rChief").onclick=()=>ruleUse("chief");$("rMine").onclick=()=>ruleUse("mine");
+$("rdNone").onclick=()=>ruleSet({double:"none"});$("rdChief").onclick=()=>ruleSet({double:"chief"});$("rdOwn").onclick=()=>ruleSet({double:"own"});
+$("rtBoth").onclick=()=>ruleSet({tie:"both"});$("rtSplit").onclick=()=>ruleSet({tie:"split"});
+$("rName").oninput=()=>edChange({name:$("rName").value});
+$("rPts").oninput=()=>{const n=parsePts($("rPts").value);if(n!==null)edChange({points:n})};
+$("rPts").onchange=()=>{$("rPts").value=String(ED.points)};
+$("rTurn").onclick=()=>edChange({turned:!ED.turned});
+$("rAdd").onclick=()=>{
+  if(ED.key){edReset();renderRules();return}
+  const d=edDraft();ED.err=RC.mine.own.length>=PAT_MAX?()=>T("r_max"):ownProblem(d,RC.mine);
+  if(!ED.err){RC.mine.own.push(d);rMsg=d.on?null:{key:d.key,fn:()=>T("r_max")};edReset();commit()}
+  renderRules();
+};
+rload();
 $("cOwn").onclick=()=>{if(S.mode!==75)return;P.own=true;psave();render(false)};
 $("cBought").onclick=()=>{P.own=false;psave();if(S.winOpen){S.winOpen=null;save()}render(false)};
 prload();pload();$("pSet").value=P.set;setNote();if(loadMsg)msg("pErr",loadMsg);
@@ -1883,7 +2192,7 @@ prload();pload();$("pSet").value=P.set;setNote();if(loadMsg)msg("pErr",loadMsg);
 PageLang.on(()=>{
   copyDone();if(armed)paintArm(armed.id,true);
   for(const id in MSG)if(MSG[id])$(id).textContent=MSG[id]();
-  setNote();renderHowto();
+  setNote();renderHowto();renderRules();
   $("win").dataset.key="";   /* an open winner overlay is built again, in the new language */
   render(false);
   if(batch){paintBatch();if(prDocTitle){prDocTitle=document.title;document.title=T("pdf_title",{set:batch.set})}if(!$("prView").hidden)fitText($("prSheets"))}
@@ -1893,7 +2202,7 @@ PageLang.on(()=>{
 if("speechSynthesis" in window)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{try{speechSynthesis.getVoices()}catch(e){}}}catch(e){}
 load();
 if(!S.order.length)S.order=shuffle(S.mode);
-buildGrid();render(false);
+renderHowto();buildGrid();render(false);
 setInterval(tickClock,500);
 })();
 </script>

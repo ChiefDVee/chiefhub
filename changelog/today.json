@@ -4,6 +4,12 @@
   "entries": [
     {
       "date": "2026-12-25",
+      "kind": "improved",
+      "en": "Your group on the home page now shows if a room is open, so you can join right away.",
+      "nl": "Je groep op de startpagina toont nu of er een kamer open staat. Je doet meteen mee."
+    },
+    {
+      "date": "2026-12-25",
       "kind": "new",
       "en": "New home page: pick friends, solo or today's puzzles. All games are now in one place.",
       "nl": "Nieuwe startpagina: kies met vrienden, alleen of de puzzels van vandaag. Alle spellen staan nu bij elkaar."

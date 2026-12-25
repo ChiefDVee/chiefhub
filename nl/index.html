@@ -596,6 +596,12 @@
 
   .js[data-who="back"] #no-account { min-height: calc(2 * var(--chief-lh-body) * var(--chief-fs-md)); }
   @media (max-width: 374px) { .js[data-who="back"] #no-account { min-height: calc(3 * var(--chief-lh-body) * var(--chief-fs-md)); } }
+  .room-line { display: flex; align-items: center; gap: var(--chief-space-3); height: var(--chief-tap); font-size: var(--chief-fs-sm); }
+  .room-line > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .room-line > a { flex: none; }
+  .room-list { display: grid; gap: var(--chief-space-2); }
+  .room-list .room-line { height: auto; min-height: var(--chief-tap); }
+  .room-list .room-line > span { white-space: normal; overflow-wrap: anywhere; }
   .pill-row.is-apart { border-top: 1px solid var(--chief-border); padding-top: var(--chief-space-3); }
   .again { flex-direction: column; gap: 10px; }
   .hub-note { align-items: center; min-height: var(--chief-tap); margin-bottom: calc(-1 * var(--chief-space-3)); color: var(--chief-accent); font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
@@ -905,9 +911,9 @@
   <!-- LATEST:START -->
   <details class="fold fold--news" id="latest" open><summary><h2>Laatste nieuwtjes</h2><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
     <ol class="fold-body">
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefhearts/nl/updates/"><b>ChiefHearts · ChiefJINX · ChiefKingen · ChiefPairs · ChiefRami · ChiefWords · ChiefYatzy</b> <time datetime="2026-12-25">25 december 2026</time> <span>Is de host weg uit de groep, dan wordt de volgende speler host. De tafel blijft niet meer hangen.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefhearts/nl/updates/"><b>ChiefHearts · ChiefJINX · ChiefKingen · ChiefPairs · ChiefRami · ChiefWords · ChiefYatzy</b> <time datetime="2026-12-25">25 december 2026</time> <span>Wie de link van je kamer krijgt, speelt mee met enkel een naam, ook als je met een groep speelt.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefmahjong/nl/updates/"><b>ChiefMahjong</b> <time datetime="2026-12-25">25 december 2026</time> <span>In de wachtkamer gaat een tik op een knop niet meer verloren.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chieftoday/nl/updates/"><b>ChiefToday</b> <time datetime="2026-12-25">25 december 2026</time> <span>Nieuwe startpagina: kies met vrienden, alleen of de puzzels van vandaag. Alle spellen staan nu bij elkaar.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chieftoday/nl/updates/"><b>ChiefToday</b> <time datetime="2026-12-25">25 december 2026</time> <span>Je groep op de startpagina toont nu of er een kamer open staat. Je doet meteen mee.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefbingo/nl/updates/"><b>ChiefBingo · ChiefCount · ChiefDice · ChiefPick</b> <time datetime="2026-12-22">22 december 2026</time> <span>Deze pagina opent vloeiender: donker vanaf het eerste moment.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefbits/nl/updates/"><b>ChiefBits</b> <time datetime="2026-12-22">22 december 2026</time> <span>Op een gsm is de laatste kolom niet meer afgesneden, ook niet in het grote 10×10-rooster.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefcode/nl/updates/"><b>ChiefCode · ChiefDaily · ChiefSolitaire</b> <time datetime="2026-12-22">22 december 2026</time> <span>Eerlijk klassement: was de oplossing van een daily al te zien op je toestel, dan telt een latere uitslag niet voor het klassement, wel voor je streak.</span></a></li>
@@ -981,7 +987,7 @@
 <!-- CHIEF-FOOTER:END -->
 
 <!-- HUBDATA:START -->
-<script type="application/json" id="hub-data">{"groups_max": 3, "play_now": [{"name": "ChiefBits", "url": "/chiefbits/nl/?start=1"}, {"name": "ChiefStars", "url": "/chiefstars/nl/?start=1"}, {"name": "ChiefSix", "url": "/chiefsix/nl/?start=1"}, {"name": "ChiefCode", "url": "/chiefcode/nl/?start=1"}, {"name": "ChiefWords", "url": "/chiefwords/nl/?start=1"}, {"name": "ChiefDaily", "url": "/chiefdaily/nl/guess/"}, {"name": "ChiefPairs", "url": "/chiefpairs/nl/?start=1"}, {"name": "ChiefRami", "url": "/chieframi/nl/?start=1"}, {"name": "ChiefMahjong", "url": "/chiefmahjong/nl/?start=1"}, {"name": "ChiefSolitaire", "url": "/chiefsolitaire/nl/?start=1"}, {"name": "ChiefHearts", "url": "/chiefhearts/nl/?start=1"}, {"name": "ChiefKingen", "url": "/chiefkingen/?start=1"}, {"name": "ChiefJINX", "url": "/chiefjinx/nl/?start=1"}, {"name": "ChiefYatzy", "url": "/chiefyatzy/nl/?start=1"}], "status": "/chiefke/api/status", "t": {"group_only": "Jij speelt met je groep: enkel de leden kunnen aan je tafel. Nodig wie er nog niet bij is eerst uit.", "grp_chat": "Chat", "grp_family": "Familie", "grp_invite": "Nodig iemand uit", "grp_member1": "1 lid", "grp_members": "{n} leden", "grp_new": "Maak een groep", "grp_text_profile": "Maak een groep en nodig hen uit met een link. Dan blijven jullie tafels en uitslagen staan en chatten jullie ook tussendoor.", "today_all": "Alle {m} klaar ✓", "today_done": "{k} van {m} klaar", "today_new": "Elke dag 15 nieuwe", "today_streak": "{n} dagen op rij", "today_streak1": "1 dag op rij"}, "timeout": 2500}</script>
+<script type="application/json" id="hub-data">{"games": {"/chiefdaily/": "Woordpuzzels", "/chiefhearts/": "Hartenjagen", "/chiefjinx/": "JINX", "/chiefkingen/": "Kingen", "/chiefmahjong/": "Mahjong", "/chiefpairs/": "Kaartparen", "/chieframi/": "Rami", "/chiefsolitaire/": "Patience", "/chiefwords/": "Woorden", "/chiefyatzy/": "Yatzy"}, "groups_max": 3, "play_now": [{"name": "ChiefBits", "url": "/chiefbits/nl/?start=1"}, {"name": "ChiefStars", "url": "/chiefstars/nl/?start=1"}, {"name": "ChiefSix", "url": "/chiefsix/nl/?start=1"}, {"name": "ChiefCode", "url": "/chiefcode/nl/?start=1"}, {"name": "ChiefWords", "url": "/chiefwords/nl/?start=1"}, {"name": "ChiefDaily", "url": "/chiefdaily/nl/guess/"}, {"name": "ChiefPairs", "url": "/chiefpairs/nl/?start=1"}, {"name": "ChiefRami", "url": "/chieframi/nl/?start=1"}, {"name": "ChiefMahjong", "url": "/chiefmahjong/nl/?start=1"}, {"name": "ChiefSolitaire", "url": "/chiefsolitaire/nl/?start=1"}, {"name": "ChiefHearts", "url": "/chiefhearts/nl/?start=1"}, {"name": "ChiefKingen", "url": "/chiefkingen/?start=1"}, {"name": "ChiefJINX", "url": "/chiefjinx/nl/?start=1"}, {"name": "ChiefYatzy", "url": "/chiefyatzy/nl/?start=1"}], "rooms": ["/chiefjinx/api/open-rooms", "/chiefyatzy/api/open-rooms", "/chiefshuffle/api/open-rooms", "/chiefwords/api/open-rooms"], "status": "/chiefke/api/status", "t": {"group_only": "Jij speelt met je groep. Wie er nog niet bij is, tikt op je link en typt enkel een naam.", "grp_chat": "Chat", "grp_family": "Familie", "grp_invite": "Nodig iemand uit", "grp_member1": "1 lid", "grp_members": "{n} leden", "grp_new": "Maak een groep", "grp_text_profile": "Maak een groep en nodig hen uit met een link. Dan blijven jullie tafels en uitslagen staan en chatten jullie ook tussendoor.", "rooms_join": "Doe mee", "rooms_line": "{game} · {host} wacht · {n} vrij", "rooms_none": "Nu geen kamer open", "rooms_title": "Open kamers in {group}", "today_all": "Alle {m} klaar ✓", "today_done": "{k} van {m} klaar", "today_new": "Elke dag 15 nieuwe", "today_streak": "{n} dagen op rij", "today_streak1": "1 dag op rij"}, "timeout": 2500}</script>
 <!-- HUBDATA:END -->
 <!-- TODAYCORE:START -->
 <script>
@@ -1251,6 +1257,38 @@ function groupCard(groups,page,chat){
   if(chat&&groups.length>1){const row=el("div","pill-row is-apart");row.append(talk());out.push(row)}
   return out;
 }
+const R={line:null,list:null,last:[],seq:0,sig:"",groups:[]};
+const gameOf=r=>D.games[String(r.path).split("r/")[0]];
+function roomRow(r){
+  const row=el("div","room-line"),a=pill("a",T.rooms_join,r.path),name=gameOf(r);
+  a.setAttribute("aria-label",T.rooms_join+": "+name+", "+r.host);
+  row.append(el("span","",fmt(T.rooms_line,{game:name,host:r.host,n:r.free})),a);
+  return row;
+}
+function drawRooms(){
+  const rows=R.last.flatMap(x=>x||[]).filter(r=>r&&inner(r.path)&&gameOf(r)).sort((a,b)=>b.created-a.created).slice(0,10);
+  const known=R.last.some(x=>x),sig=JSON.stringify([known,rows]);
+  if(sig===R.sig)return;                                                         // niets nieuws: de knop onder een vinger blijft staan
+  R.sig=sig;
+  const none=()=>{const e=el("div","room-line muted");e.append(el("span","",known?T.rooms_none:""));return e};
+  const first=rows.length?roomRow(rows[0]):none();
+  R.line.replaceWith(first);R.line=first;
+  const out=[];
+  for(const g of R.groups){
+    const mine=rows.filter(r=>r.group===g.id);
+    if(mine.length)out.push(el("h3","",fmt(T.rooms_title,{group:g.kind==="family"?T.grp_family:g.name})),...mine.map(roomRow));
+  }
+  R.list.replaceChildren(...(out.length?out:[none()]));
+}
+function loadRooms(){
+  if(!R.line)return;
+  const seq=++R.seq;
+  Promise.all(D.rooms.map(getJson)).then(ds=>{
+    if(seq!==R.seq)return;
+    R.last=ds.map((d,i)=>d&&Array.isArray(d.rooms)?d.rooms:R.last[i]||null);
+    drawRooms();
+  });
+}
 function account(){
   const me=$("hub-me"),card=$("friends-card");
   if(!window.fetch||!inner(D.status)){groupOut();return}
@@ -1275,8 +1313,14 @@ function account(){
         S.status="profile";
         return;
       }
-      card.replaceChildren(...groupCard(groups,page,!!d.chat));
-      groupIn(groupCard(groups,page,!!d.chat));
+      const home=groupCard(groups,page,!!d.chat),all=groupCard(groups,page,!!d.chat);
+      if(D.rooms.length){
+        R.groups=p.groups;R.line=el("div","room-line");R.list=el("div","room-list");
+        home.push(R.line);all.push(R.list);
+      }
+      card.replaceChildren(...all);
+      groupIn(home);
+      loadRooms();
       $("no-account").className="muted";$("no-account").textContent=T.group_only;
       S.status="group";
     });
@@ -1284,6 +1328,7 @@ function account(){
 }
 
 addEventListener("pageshow",e=>{if(e.persisted){window.ChiefHubRunning();loadToday()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadRooms()});
 window.ChiefHub={state:()=>({view:root.dataset.view,who:root.dataset.who,running:window.ChiefHubRunning(),done:S.done,ms:S.ms,status:S.status}),choose,loadToday};
 loadToday();account();
 })();

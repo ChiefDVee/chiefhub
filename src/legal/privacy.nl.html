@@ -50,20 +50,27 @@ buiten het klassement staat.</p>
 <p>Groepen: met een profiel kan je eigen groepen maken en mensen uitnodigen. We bewaren de naam van de groep, wie ze maakte, de
 leden met hun rol en de datum waarop ze lid werden, en per uitnodigingslink een hash van de willekeurige sleutel in de link, wie
 hem maakte, de einddatum en hoe vaak hij gebruikt is; nooit de link zelf. Een link werkt 7 dagen en voor 10 mensen, en de eigenaar
-of een beheerder kan hem altijd intrekken. Enkel de leden van een groep zien haar naam en elkaars namen en emoji's; wie een
-uitnodigingslink opent, ziet de naam van de groep en het aantal leden, nooit wie dat zijn. De sleutel in een uitnodigingslink is
+of een beheerder kan hem altijd intrekken. Enkel de leden van een groep zien haar naam, haar ledenlijst en
+elkaars namen en emoji's daarin; wie een uitnodigingslink opent, ziet de naam van de groep en het aantal leden, nooit wie dat zijn.
+Wie als gast aan een tafel van een groep zit, ziet de namen en emoji's van wie aan die ene tafel zit, niet de naam van de groep. De sleutel in een uitnodigingslink is
 het deel na de <code>#</code>: je browser stuurt dat niet mee met het adres, dus het staat niet in onze logs. Je verlaat een groep
 wanneer je wil (een eigenaar draagt ze eerst over), en de eigenaar of een beheerder kan een lid verwijderen. We onthouden dan dat
 profiel en de toestellen waarop het staat, zodat het niet vanzelf terugkomt. Dat verdwijnt als een beheerder de persoon weer
 toelaat of als de groep verdwijnt. Vertrekt het laatste
 lid, of was jouw verwijderde profiel het laatste lid, dan worden de naam van de groep en haar uitnodigingen gewist.</p>
-<p>Rooms, klassementen en statistieken van een groep zijn enkel voor die groep: de leden zien elkaars rooms, scores en
-statistieken in de spellen. Dat geldt ook voor spellen die je alleen of tegen bots speelde. Wie vertrekt of verwijderd wordt, ziet ze vanaf dat moment niet meer; de uitslagen van spellen die je al
-speelde, blijven bij de groep en bij je eigen profiel. Bij elke room, elk spel en elke uitslag bewaren we bij welke groep het hoort.</p>
-<p id="chat">Chat: je kan berichten schrijven in je groepen en aan de tafel van een online room, daar ook als gast. Er is geen open chat voor iedereen en er
+<p>Gasten aan een tafel van een groep: wie de link van een kamer krijgt, kan met een naam meespelen, tenzij de host dat uitzet. We bewaren
+dan de naam die de gast intikt en een hash van zijn plaatssleutel, zolang de kamer of het spel bestaat en daarna nog 7 dagen in het
+eindoverzicht. In de uitslagen en statistieken van de groep staat hij als "Guest 1", nooit met die naam. Een eigenaar of beheerder aan
+de tafel kan een gast uitnodigen in de groep. We bewaren dan voor welke plaats dat was, wie uitnodigde, een hash van de sleutel en, zodra
+de gast lid is, welk profiel het werd. Zo'n uitnodiging werkt één keer en 24 uur, en wordt daarna gewist. Pas met die uitnodiging ziet
+de gast de naam van de groep.</p>
+<p>Kamers, klassementen en statistieken van een groep zijn voor die groep: de leden zien elkaars kamers, scores en
+statistieken in de spellen. Een gast ziet enkel de ene tafel waar hij aan zit, en leest daar de chat van die tafel. Dat geldt ook voor spellen die je alleen of tegen bots speelde. Wie vertrekt of verwijderd wordt, ziet ze vanaf dat moment niet meer; de uitslagen van spellen die je al
+speelde, blijven bij de groep en bij je eigen profiel. Bij elke kamer, elk spel en elke uitslag bewaren we bij welke groep het hoort.</p>
+<p id="chat">Chat: je kan berichten schrijven in je groepen en aan de tafel van een online kamer, daar ook als gast. Er is geen open chat voor iedereen en er
 zijn geen privéberichten. We bewaren de tekst, het tijdstip en wie het schreef: je profiel, of bij een gast de naam aan tafel met een hash van de plaatssleutel.
 Groepsberichten zijn te lezen voor de leden van die groep, vanaf de dag waarop ze lid werden; ze worden na 30 dagen gewist, of vroeger als de groep verdwijnt.
-Roomberichten zijn te lezen voor de spelers met een plaats aan die tafel; ze worden gewist als de room verdwijnt. Je eigen berichten wis je wanneer je wil, en met je
+Berichten aan een tafel zijn te lezen voor de spelers met een plaats aan die tafel, ook voor een gast aan de tafel van een groep; ze worden gewist als de kamer verdwijnt. Je eigen berichten wis je wanneer je wil, en met je
 profiel gaan ook al zijn berichten weg. We bewaren ook wie je negeert, welke berichten de eigenaar, een beheerder of de host verborgen heeft, en tot waar je gelezen hebt. Tegen
 spam tellen we berichten met een gepseudonimiseerde hash van het IP-adres, hoogstens een uur lang.</p>
 <p>We lezen niet mee. Enkel als iemand een bericht meldt, krijgen we een kopie van dat bericht en de vijf berichten ervoor, met de namen, om de melding te
@@ -73,9 +80,9 @@ naar ons gemaild, zodat we sneller kunnen reageren; die mail bewaren we niet lan
 van de familiegroep en komt er een ondertekende markering in de cookie <code>chiefke_family</code>; de code zelf komt nooit
 in een cookie.</p>
 <p>Gastspellen: de uitslag van een afgewerkt gastspel blijft 15 minuten op te halen en wordt daarna gewist. Het eindoverzicht
-van een afgelopen spel of room blijft 7 dagen beschikbaar voor de spelers ervan. Dagpuzzel-voortgang van een gast die 400
+van een afgelopen spel of kamer blijft 7 dagen beschikbaar voor de spelers ervan. Dagpuzzel-voortgang van een gast die 400
 dagen niet veranderde, wordt gewist.</p>
-<p>Online rooms als gast: we bewaren de bijnaam die je intikt en een hash van de willekeurige plaatssleutel die je
+<p>Online kamers als gast: we bewaren de bijnaam die je intikt en een hash van de willekeurige plaatssleutel die je
 browser bijhoudt, zodat enkel jij je plaats kan terugnemen. In ChiefYatzy verdwijnt een wachtkamer na 60 minuten en een spel
 na 2 uur zonder zet; enkel het eindoverzicht van een spel dat de host beëindigde, blijft nog 7 dagen. ChiefWords speel je vaak
 traag: een online spel (de namen, het bord en de zetten) bewaren we daar tot 7 dagen na de laatste zet; een wachtkamer
@@ -87,7 +94,7 @@ schermgrootte, appversie, pagina-adres), je browsertype, een gepseudonimiseerde 
 met een profiel, je profielnaam. Loopt een spel in je browser op een fout, dan stuurt het een korte technische
 foutmelding (foutboodschap, bestand en regel, dezelfde context). Meldingen worden 180 dagen bewaard, foutmeldingen 30 dagen.
 Tellers tegen spam met een gehasht IP-adres worden na 1 uur gewist. Nooit verstuurd: de
-uitnodigingscode, roomlinks, tokens, cookies of verborgen spelinformatie.</p>
+uitnodigingscode, kamerlinks, tokens, cookies of verborgen spelinformatie.</p>
 
 <h3>Reservekopieën</h3>
 <p>Eén keer per dag kopiëren we de databases van de site naar de computer van de beheerder, voor als er op de server iets
@@ -137,7 +144,7 @@ spelinstellingen (zoals het tempo van de tafel in Hearts en Kingen, <code>chiefh
 (<code>chiefke.follow</code>: een datum, of <code>off</code> zodra je hem verbergt of aantikt; nooit verstuurd), een lopend spel, Bingo-kaarten, je laatste worpen in Dice, je lijsten, tombola, formaten en
 historiek in ChiefPick (<code>chiefpick.*</code>, nooit verstuurd; een bestand dat je in een lijst van ChiefPick laadt, wordt enkel op je toestel gelezen en nooit verstuurd), QOTD-favorieten, en de plaatssleutel en bijnaam voor online rooms
 (zoals <code>chiefyatzy.tokens</code> en <code>chiefyatzy.nick</code>, of <code>chiefwords.tokens</code>, voor hoogstens
-20 rooms, en <code>chiefwords.nick</code>). Dat
+20 kamers, en <code>chiefwords.nick</code>). Dat
 blijft op je toestel en wordt enkel naar ons gestuurd als het spel het nodig heeft (bijvoorbeeld om je plaats terug te
 nemen). De sitegegevens wissen in je browser haalt het weg.</p>
 <p>Een chatbericht dat je nog aan het typen bent of dat nog niet verstuurd raakte, blijft enkel in dit tabblad (sessionStorage, <code>chiefke.chat</code>), zodat je het

@@ -139,6 +139,13 @@
   /* wie al speelde kan in een groep zitten: hou meteen plaats voor de langere tekst (group_only), dan verspringen de tegels niet */
   .js[data-who="back"] #no-account { min-height: calc(2 * var(--chief-lh-body) * var(--chief-fs-md)); }
   @media (max-width: 374px) { .js[data-who="back"] #no-account { min-height: calc(3 * var(--chief-lh-body) * var(--chief-fs-md)); } }
+  /* open kamers van de groep: op de startpagina één regel met een vaste hoogte (de kaart blijft even hoog, met of zonder kamer) */
+  .room-line { display: flex; align-items: center; gap: var(--chief-space-3); height: var(--chief-tap); font-size: var(--chief-fs-sm); }
+  .room-line > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .room-line > a { flex: none; }
+  .room-list { display: grid; gap: var(--chief-space-2); }
+  .room-list .room-line { height: auto; min-height: var(--chief-tap); }
+  .room-list .room-line > span { white-space: normal; overflow-wrap: anywhere; }
   .pill-row.is-apart { border-top: 1px solid var(--chief-border); padding-top: var(--chief-space-3); }
   .again { flex-direction: column; gap: 10px; }
   .hub-note { align-items: center; min-height: var(--chief-tap); margin-bottom: calc(-1 * var(--chief-space-3)); color: var(--chief-accent); font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }

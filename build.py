@@ -259,7 +259,7 @@ CONTINUE_KEY_DENY = re.compile(r"family|code|token|profile|nick|room|dev|session
 CONTINUE_PATTERN_RE = re.compile(r"^\^\[[A-Za-z0-9-]+\]\{\d{1,2},\d{1,2}\}\$$")   # bv. ^[a-z0-9]{6,32}$ (JS + Python)
 # Alle zichtbare hubteksten op één plek, letterlijk uit de goedgekeurde schets (2026-12-25); {n} = het aantal dagpuzzels (dailies.json, build.py),
 # andere {plaatshouders} vult build.py (spelers) of hub.js in. Enkel wat een gast kan, "online" enkel bij de spellen in guest_online, geen merknamen.
-# group_only = de enige plaats die zegt dat een lid nu altijd een groepstafel maakt.
+# group_only = de enige plaats die zegt dat een lid nu altijd een groepstafel maakt (met gasten via de link). rooms_* = open kamers van mijn groepen.
 HUB_TEXT = {
     "me_label": "Your profile",
     "lang_label": "Language",
@@ -299,7 +299,7 @@ HUB_TEXT = {
     "step3": "Play and chat together",
     "step3_sub": "Not enough people? Add bots.",
     "no_account": "Nobody needs an account.",
-    "group_only": "You play with your group: only its members can join your table. Invite anyone who isn't in it yet.",
+    "group_only": "You play with your group. Anyone who isn't in it yet taps your link and just types a name.",
     "which": "Which game?",
     "one_device": "Sitting together?",
     "one_device_sub": "Most games also work on one device, taking turns.",
@@ -316,6 +316,10 @@ HUB_TEXT = {
     "grp_family": "Family",
     "grp_chat": "Chat",
     "grp_invite": "Invite someone",
+    "rooms_none": "No open room right now",
+    "rooms_title": "Open rooms in {group}",
+    "rooms_line": "{game} · {host} is waiting · {n} free",
+    "rooms_join": "Join",
     "solo_lead": "Pick a game and start. No other people needed.",
     "s_cards": "Cards",
     "s_cards_sub": "Solitaire on your own, the rest against bots",
@@ -398,7 +402,7 @@ HUB_TEXT_NL = {
     "step3": "Speel en chat samen",
     "step3_sub": "Te weinig volk? Zet er bots bij.",
     "no_account": "Niemand heeft een account nodig.",
-    "group_only": "Jij speelt met je groep: enkel de leden kunnen aan je tafel. Nodig wie er nog niet bij is eerst uit.",
+    "group_only": "Jij speelt met je groep. Wie er nog niet bij is, tikt op je link en typt enkel een naam.",
     "which": "Welk spel?",
     "one_device": "Zit je samen?",
     "one_device_sub": "De meeste spellen gaan ook op één toestel, om beurten.",
@@ -415,6 +419,10 @@ HUB_TEXT_NL = {
     "grp_family": "Familie",
     "grp_chat": "Chat",
     "grp_invite": "Nodig iemand uit",
+    "rooms_none": "Nu geen kamer open",
+    "rooms_title": "Open kamers in {group}",
+    "rooms_line": "{game} · {host} wacht · {n} vrij",
+    "rooms_join": "Doe mee",
     "solo_lead": "Kies een spel en begin. Andere mensen zijn niet nodig.",
     "s_cards": "Kaarten",
     "s_cards_sub": "Patience op je eentje, de rest tegen bots",
@@ -460,7 +468,7 @@ HUB_TEXT_NL = {
 HUB_TEXTS = {"en": HUB_TEXT, "nl": HUB_TEXT_NL}
 # teksten die hub.js zelf nodig heeft (#hub-data); al de rest staat in de HTML
 JS_TEXTS = ("today_new", "today_done", "today_all", "today_streak", "today_streak1", "group_only", "grp_text_profile", "grp_new", "grp_members",
-            "grp_member1", "grp_family", "grp_chat", "grp_invite")
+            "grp_member1", "grp_family", "grp_chat", "grp_invite", "rooms_none", "rooms_title", "rooms_line", "rooms_join")
 # [2026-12-15] Chiefke-kanalen onderaan: (naam, URL). Zelfde URL's als de volgrij in de footer (brand-sync).
 FOLLOW = (
     ("Facebook", "https://www.facebook.com/playchiefgames"),
@@ -1302,7 +1310,17 @@ def hub_data(apps, origin=None, lang="en"):
     prefix = dispatcher_prefix()              # [profielen ronde 3] enkel in stand "on" een emoji op 👤 en de groepskaart (hub.js account)
     if prefix:
         out["status"] = prefix + "/api/status"
+        out["rooms"], out["games"] = open_rooms(apps, lang)
     return out
+
+
+def open_rooms(apps, lang):
+    """[2026-12-25] ([API-adres per app], {pad van het spel: gewone naam}) voor de open kamers in de groepskaart. Welke apps dat zijn, staat enkel in
+    de mountmap (apps.<app>.open_rooms). Groepen uit = niets."""
+    cfg = urlmap()
+    keys = {k: a["open_rooms"] for k, a in cfg.get("apps", {}).items() if a.get("open_rooms")} if cfg.get("groups") == "on" else {}
+    paths = {p["path"] for p in cfg.get("products", []) if p["app"] in keys}
+    return list(keys.values()), {app_path(a): tr(a, "plain", lang) for a in apps if app_path(a) in paths}
 
 
 def profile_path():
@@ -1311,19 +1329,27 @@ def profile_path():
     return (dispatcher_prefix() or "/chiefke") + "/profile/"
 
 
-def dispatcher_prefix():
-    """[profielen ronde 3] dispatcher_prefix uit de mountmap (enige bron) voor 👤, de groepskaart en de links naar het profielscherm.
-    Geen mountmap naast de hub (een kopie van build.py in een testsandbox) = None: dan vraagt de hub niets op.
-    Mountmap zonder geldige prefix = exit 2."""
+def urlmap():
+    """De mountmap van de chiefke-app, of None zonder mountmap naast de hub (een kopie van build.py in een testsandbox)."""
     base = os.environ.get("CHIEF_HUB_CHANGELOG_BASE")   # tests op een kopie: de echte hub → de echte mountmap (read-only)
     path = os.path.join(base, "..", "21_CHIEFKE", "chiefke", "mounts.json") if base else DEFAULT_URLMAP
     if not os.path.exists(path):
         return None
     try:
         with open(path, encoding="utf-8") as f:
-            prefix = json.load(f)["dispatcher_prefix"]
-    except (OSError, ValueError, KeyError) as exc:
-        fail("mountmap %s: dispatcher_prefix ontbreekt (%s)" % (path, exc))
+            return json.load(f)
+    except (OSError, ValueError) as exc:
+        fail("mountmap %s onleesbaar (%s)" % (path, exc))
+
+
+def dispatcher_prefix():
+    """[profielen ronde 3] dispatcher_prefix uit de mountmap (enige bron) voor 👤, de groepskaart en de links naar het profielscherm.
+    Geen mountmap naast de hub (een kopie van build.py in een testsandbox) = None: dan vraagt de hub niets op.
+    Mountmap zonder geldige prefix = exit 2."""
+    cfg = urlmap()
+    if cfg is None:
+        return None
+    prefix = cfg.get("dispatcher_prefix")
     if not (isinstance(prefix, str) and prefix.startswith("/") and not prefix.startswith("//") and not prefix.endswith("/")):
         fail("mountmap: ongeldige dispatcher_prefix %r" % (prefix,))
     return prefix
@@ -2045,7 +2071,7 @@ def render_updates_page(cfg, data, footer, lang="en"):
 # zijn URL) die chiefke.lang zetten; ⌂ = de hub in de taal van de pagina ("/" of "/nl/", NL-hub 2026-12-05). Inventaris achter de tekst: 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md.
 LEGAL_SRC = os.path.join(HERE, "src", "legal")
 LEGAL_ORIGIN = "https://www.chiefke.com"
-LEGAL_UPDATED = ("2026-12-25", {"en": "Last updated: 25 December 2026", "nl": "Laatst bijgewerkt: 25 december 2026"})   # [groepen: verwijderd blijft verwijderd]
+LEGAL_UPDATED = ("2026-12-25", {"en": "Last updated: 25 December 2026", "nl": "Laatst bijgewerkt: 25 december 2026"})   # [gasten aan een tafel van een groep]
 LEGAL_DOCS = ("privacy", "terms")
 LEGAL_LANGS = ("en", "nl")
 LEGAL_META = {   # (h1 + og-titel, <title>, meta description ≤ META_MAX, in de taal van de pagina)

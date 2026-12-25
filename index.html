@@ -595,6 +595,12 @@
 
   .js[data-who="back"] #no-account { min-height: calc(2 * var(--chief-lh-body) * var(--chief-fs-md)); }
   @media (max-width: 374px) { .js[data-who="back"] #no-account { min-height: calc(3 * var(--chief-lh-body) * var(--chief-fs-md)); } }
+  .room-line { display: flex; align-items: center; gap: var(--chief-space-3); height: var(--chief-tap); font-size: var(--chief-fs-sm); }
+  .room-line > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .room-line > a { flex: none; }
+  .room-list { display: grid; gap: var(--chief-space-2); }
+  .room-list .room-line { height: auto; min-height: var(--chief-tap); }
+  .room-list .room-line > span { white-space: normal; overflow-wrap: anywhere; }
   .pill-row.is-apart { border-top: 1px solid var(--chief-border); padding-top: var(--chief-space-3); }
   .again { flex-direction: column; gap: 10px; }
   .hub-note { align-items: center; min-height: var(--chief-tap); margin-bottom: calc(-1 * var(--chief-space-3)); color: var(--chief-accent); font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
@@ -904,9 +910,9 @@
   <!-- LATEST:START -->
   <details class="fold fold--news" id="latest" open><summary><h2>Latest news</h2><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
     <ol class="fold-body">
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefhearts/updates/"><b>ChiefHearts · ChiefJINX · ChiefKingen · ChiefPairs · ChiefRami · ChiefWords · ChiefYatzy</b> <time datetime="2026-12-25">25 December 2026</time> <span>If the host is no longer in the group, the next player becomes host. The table no longer gets stuck.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefhearts/updates/"><b>ChiefHearts · ChiefJINX · ChiefKingen · ChiefPairs · ChiefRami · ChiefWords · ChiefYatzy</b> <time datetime="2026-12-25">25 December 2026</time> <span>Anyone who gets your room link can join with just a name, even when you play with a group.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefmahjong/updates/"><b>ChiefMahjong</b> <time datetime="2026-12-25">25 December 2026</time> <span>In the waiting room, a tap on a button no longer gets lost.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chieftoday/updates/"><b>ChiefToday</b> <time datetime="2026-12-25">25 December 2026</time> <span>New home page: pick friends, solo or today's puzzles. All games are now in one place.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chieftoday/updates/"><b>ChiefToday</b> <time datetime="2026-12-25">25 December 2026</time> <span>Your group on the home page now shows if a room is open, so you can join right away.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefbingo/updates/"><b>ChiefBingo · ChiefCount · ChiefDice · ChiefPick</b> <time datetime="2026-12-22">22 December 2026</time> <span>This page opens more smoothly: dark from the first moment.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefbits/updates/"><b>ChiefBits</b> <time datetime="2026-12-22">22 December 2026</time> <span>On phones, the last column is no longer cut off, not even in the big 10×10 grid.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefcode/updates/"><b>ChiefCode · ChiefDaily · ChiefSolitaire</b> <time datetime="2026-12-22">22 December 2026</time> <span>Fair rankings: if the solution of a daily was already shown on your device, a later result isn't ranked. It does count for your streak.</span></a></li>
@@ -980,7 +986,7 @@
 <!-- CHIEF-FOOTER:END -->
 
 <!-- HUBDATA:START -->
-<script type="application/json" id="hub-data">{"groups_max": 3, "play_now": [{"name": "ChiefBits", "url": "/chiefbits/?start=1"}, {"name": "ChiefStars", "url": "/chiefstars/?start=1"}, {"name": "ChiefSix", "url": "/chiefsix/?start=1"}, {"name": "ChiefCode", "url": "/chiefcode/?start=1"}, {"name": "ChiefWords", "url": "/chiefwords/?start=1"}, {"name": "ChiefDaily", "url": "/chiefdaily/guess/"}, {"name": "ChiefPairs", "url": "/chiefpairs/?start=1"}, {"name": "ChiefRami", "url": "/chieframi/?start=1"}, {"name": "ChiefMahjong", "url": "/chiefmahjong/?start=1"}, {"name": "ChiefSolitaire", "url": "/chiefsolitaire/?start=1"}, {"name": "ChiefHearts", "url": "/chiefhearts/?start=1"}, {"name": "ChiefKingen", "url": "/chiefkingen/?start=1&lang=en"}, {"name": "ChiefJINX", "url": "/chiefjinx/?start=1"}, {"name": "ChiefYatzy", "url": "/chiefyatzy/?start=1"}], "status": "/chiefke/api/status", "t": {"group_only": "You play with your group: only its members can join your table. Invite anyone who isn't in it yet.", "grp_chat": "Chat", "grp_family": "Family", "grp_invite": "Invite someone", "grp_member1": "1 member", "grp_members": "{n} members", "grp_new": "Make a group", "grp_text_profile": "Make a group and invite them with a link. Your tables and results stay, and you can chat between games too.", "today_all": "All {m} done ✓", "today_done": "{k} of {m} done", "today_new": "15 new ones every day", "today_streak": "{n} days in a row", "today_streak1": "1 day in a row"}, "timeout": 2500}</script>
+<script type="application/json" id="hub-data">{"games": {"/chiefdaily/": "Word puzzles", "/chiefhearts/": "Hearts", "/chiefjinx/": "JINX", "/chiefkingen/": "Kingen", "/chiefmahjong/": "Mahjong", "/chiefpairs/": "Pairs", "/chieframi/": "Rummy", "/chiefsolitaire/": "Solitaire", "/chiefwords/": "Words", "/chiefyatzy/": "Yatzy"}, "groups_max": 3, "play_now": [{"name": "ChiefBits", "url": "/chiefbits/?start=1"}, {"name": "ChiefStars", "url": "/chiefstars/?start=1"}, {"name": "ChiefSix", "url": "/chiefsix/?start=1"}, {"name": "ChiefCode", "url": "/chiefcode/?start=1"}, {"name": "ChiefWords", "url": "/chiefwords/?start=1"}, {"name": "ChiefDaily", "url": "/chiefdaily/guess/"}, {"name": "ChiefPairs", "url": "/chiefpairs/?start=1"}, {"name": "ChiefRami", "url": "/chieframi/?start=1"}, {"name": "ChiefMahjong", "url": "/chiefmahjong/?start=1"}, {"name": "ChiefSolitaire", "url": "/chiefsolitaire/?start=1"}, {"name": "ChiefHearts", "url": "/chiefhearts/?start=1"}, {"name": "ChiefKingen", "url": "/chiefkingen/?start=1&lang=en"}, {"name": "ChiefJINX", "url": "/chiefjinx/?start=1"}, {"name": "ChiefYatzy", "url": "/chiefyatzy/?start=1"}], "rooms": ["/chiefjinx/api/open-rooms", "/chiefyatzy/api/open-rooms", "/chiefshuffle/api/open-rooms", "/chiefwords/api/open-rooms"], "status": "/chiefke/api/status", "t": {"group_only": "You play with your group. Anyone who isn't in it yet taps your link and just types a name.", "grp_chat": "Chat", "grp_family": "Family", "grp_invite": "Invite someone", "grp_member1": "1 member", "grp_members": "{n} members", "grp_new": "Make a group", "grp_text_profile": "Make a group and invite them with a link. Your tables and results stay, and you can chat between games too.", "rooms_join": "Join", "rooms_line": "{game} · {host} is waiting · {n} free", "rooms_none": "No open room right now", "rooms_title": "Open rooms in {group}", "today_all": "All {m} done ✓", "today_done": "{k} of {m} done", "today_new": "15 new ones every day", "today_streak": "{n} days in a row", "today_streak1": "1 day in a row"}, "timeout": 2500}</script>
 <!-- HUBDATA:END -->
 <!-- TODAYCORE:START -->
 <script>
@@ -1250,6 +1256,38 @@ function groupCard(groups,page,chat){
   if(chat&&groups.length>1){const row=el("div","pill-row is-apart");row.append(talk());out.push(row)}
   return out;
 }
+const R={line:null,list:null,last:[],seq:0,sig:"",groups:[]};
+const gameOf=r=>D.games[String(r.path).split("r/")[0]];
+function roomRow(r){
+  const row=el("div","room-line"),a=pill("a",T.rooms_join,r.path),name=gameOf(r);
+  a.setAttribute("aria-label",T.rooms_join+": "+name+", "+r.host);
+  row.append(el("span","",fmt(T.rooms_line,{game:name,host:r.host,n:r.free})),a);
+  return row;
+}
+function drawRooms(){
+  const rows=R.last.flatMap(x=>x||[]).filter(r=>r&&inner(r.path)&&gameOf(r)).sort((a,b)=>b.created-a.created).slice(0,10);
+  const known=R.last.some(x=>x),sig=JSON.stringify([known,rows]);
+  if(sig===R.sig)return;                                                         // niets nieuws: de knop onder een vinger blijft staan
+  R.sig=sig;
+  const none=()=>{const e=el("div","room-line muted");e.append(el("span","",known?T.rooms_none:""));return e};
+  const first=rows.length?roomRow(rows[0]):none();
+  R.line.replaceWith(first);R.line=first;
+  const out=[];
+  for(const g of R.groups){
+    const mine=rows.filter(r=>r.group===g.id);
+    if(mine.length)out.push(el("h3","",fmt(T.rooms_title,{group:g.kind==="family"?T.grp_family:g.name})),...mine.map(roomRow));
+  }
+  R.list.replaceChildren(...(out.length?out:[none()]));
+}
+function loadRooms(){
+  if(!R.line)return;
+  const seq=++R.seq;
+  Promise.all(D.rooms.map(getJson)).then(ds=>{
+    if(seq!==R.seq)return;
+    R.last=ds.map((d,i)=>d&&Array.isArray(d.rooms)?d.rooms:R.last[i]||null);
+    drawRooms();
+  });
+}
 function account(){
   const me=$("hub-me"),card=$("friends-card");
   if(!window.fetch||!inner(D.status)){groupOut();return}
@@ -1274,8 +1312,14 @@ function account(){
         S.status="profile";
         return;
       }
-      card.replaceChildren(...groupCard(groups,page,!!d.chat));
-      groupIn(groupCard(groups,page,!!d.chat));
+      const home=groupCard(groups,page,!!d.chat),all=groupCard(groups,page,!!d.chat);
+      if(D.rooms.length){
+        R.groups=p.groups;R.line=el("div","room-line");R.list=el("div","room-list");
+        home.push(R.line);all.push(R.list);
+      }
+      card.replaceChildren(...all);
+      groupIn(home);
+      loadRooms();
       $("no-account").className="muted";$("no-account").textContent=T.group_only;
       S.status="group";
     });
@@ -1283,6 +1327,7 @@ function account(){
 }
 
 addEventListener("pageshow",e=>{if(e.persisted){window.ChiefHubRunning();loadToday()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadRooms()});
 window.ChiefHub={state:()=>({view:root.dataset.view,who:root.dataset.who,running:window.ChiefHubRunning(),done:S.done,ms:S.ms,status:S.status}),choose,loadToday};
 loadToday();account();
 })();

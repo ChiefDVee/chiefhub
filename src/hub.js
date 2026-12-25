@@ -168,6 +168,41 @@ function groupCard(groups,page,chat){
   if(chat&&groups.length>1){const row=el("div","pill-row is-apart");row.append(talk());out.push(row)}
   return out;
 }
+/* Open kamers van mijn groepen: één GET per app (D.rooms, uit de mountmap) bij het laden en als het tabblad weer in beeld komt. Startpagina: één
+   regel met een vaste hoogte, de nieuwste kamer of "Nu geen kamer open"; tot het antwoord er is, staat ze leeg op haar plaats. "Met vrienden": alles.
+   Antwoordt een app niet, dan blijft haar vorige stand staan. */
+const R={line:null,list:null,last:[],seq:0,sig:"",groups:[]};
+const gameOf=r=>D.games[String(r.path).split("r/")[0]];
+function roomRow(r){
+  const row=el("div","room-line"),a=pill("a",T.rooms_join,r.path),name=gameOf(r);
+  a.setAttribute("aria-label",T.rooms_join+": "+name+", "+r.host);
+  row.append(el("span","",fmt(T.rooms_line,{game:name,host:r.host,n:r.free})),a);
+  return row;
+}
+function drawRooms(){
+  const rows=R.last.flatMap(x=>x||[]).filter(r=>r&&inner(r.path)&&gameOf(r)).sort((a,b)=>b.created-a.created).slice(0,10);
+  const known=R.last.some(x=>x),sig=JSON.stringify([known,rows]);
+  if(sig===R.sig)return;                                                         // niets nieuws: de knop onder een vinger blijft staan
+  R.sig=sig;
+  const none=()=>{const e=el("div","room-line muted");e.append(el("span","",known?T.rooms_none:""));return e};
+  const first=rows.length?roomRow(rows[0]):none();
+  R.line.replaceWith(first);R.line=first;
+  const out=[];
+  for(const g of R.groups){
+    const mine=rows.filter(r=>r.group===g.id);
+    if(mine.length)out.push(el("h3","",fmt(T.rooms_title,{group:g.kind==="family"?T.grp_family:g.name})),...mine.map(roomRow));
+  }
+  R.list.replaceChildren(...(out.length?out:[none()]));
+}
+function loadRooms(){
+  if(!R.line)return;
+  const seq=++R.seq;
+  Promise.all(D.rooms.map(getJson)).then(ds=>{
+    if(seq!==R.seq)return;
+    R.last=ds.map((d,i)=>d&&Array.isArray(d.rooms)?d.rooms:R.last[i]||null);
+    drawRooms();
+  });
+}
 function account(){
   const me=$("hub-me"),card=$("friends-card");
   if(!window.fetch||!inner(D.status)){groupOut();return}
@@ -192,8 +227,14 @@ function account(){
         S.status="profile";
         return;
       }
-      card.replaceChildren(...groupCard(groups,page,!!d.chat));
-      groupIn(groupCard(groups,page,!!d.chat));
+      const home=groupCard(groups,page,!!d.chat),all=groupCard(groups,page,!!d.chat);
+      if(D.rooms.length){
+        R.groups=p.groups;R.line=el("div","room-line");R.list=el("div","room-list");
+        home.push(R.line);all.push(R.list);
+      }
+      card.replaceChildren(...all);
+      groupIn(home);
+      loadRooms();
       $("no-account").className="muted";$("no-account").textContent=T.group_only;
       S.status="group";
     });
@@ -202,6 +243,7 @@ function account(){
 
 /* terug uit de bfcache = verse stand (er kan intussen gespeeld zijn) */
 addEventListener("pageshow",e=>{if(e.persisted){window.ChiefHubRunning();loadToday()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadRooms()});
 /* test- en consolehaak (headless-check) */
 window.ChiefHub={state:()=>({view:root.dataset.view,who:root.dataset.who,running:window.ChiefHubRunning(),done:S.done,ms:S.ms,status:S.status}),choose,loadToday};
 loadToday();account();

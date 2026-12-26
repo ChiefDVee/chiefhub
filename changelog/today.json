@@ -3,6 +3,18 @@
   "launched": "2026-11-28",
   "entries": [
     {
+      "date": "2026-12-26",
+      "kind": "new",
+      "en": "Your group on the home page now shows which game is going on, with whom, and if it's your turn.",
+      "nl": "Bij je groep op de startpagina zie je nu welk spel bezig is, met wie, en of het jouw beurt is."
+    },
+    {
+      "date": "2026-12-26",
+      "kind": "new",
+      "en": "Play together next to your group: pick a game and play with that group right away.",
+      "nl": "Speel samen bij je groep: kies een spel en je speelt meteen met die groep."
+    },
+    {
       "date": "2026-12-25",
       "kind": "improved",
       "en": "Your group on the home page now shows if a room is open, so you can join right away.",

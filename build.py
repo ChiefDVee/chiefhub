@@ -259,7 +259,7 @@ CONTINUE_KEY_DENY = re.compile(r"family|code|token|profile|nick|room|dev|session
 CONTINUE_PATTERN_RE = re.compile(r"^\^\[[A-Za-z0-9-]+\]\{\d{1,2},\d{1,2}\}\$$")   # bv. ^[a-z0-9]{6,32}$ (JS + Python)
 # Alle zichtbare hubteksten op één plek, letterlijk uit de goedgekeurde schets (2026-12-25); {n} = het aantal dagpuzzels (dailies.json, build.py),
 # andere {plaatshouders} vult build.py (spelers) of hub.js in. Enkel wat een gast kan, "online" enkel bij de spellen in guest_online, geen merknamen.
-# group_only = de enige plaats die zegt dat een lid nu altijd een groepstafel maakt (met gasten via de link). rooms_* = open kamers van mijn groepen.
+# group_only = de enige plaats die zegt dat een lid nu altijd een groepstafel maakt (met gasten via de link). rooms_* = spellen en open kamers van mijn groepen.
 HUB_TEXT = {
     "me_label": "Your profile",
     "lang_label": "Language",
@@ -316,8 +316,13 @@ HUB_TEXT = {
     "grp_family": "Family",
     "grp_chat": "Chat",
     "grp_invite": "Invite someone",
-    "rooms_none": "No open room right now",
-    "rooms_title": "Open rooms in {group}",
+    "who": "Who are you playing with?",
+    "play": "Play together",
+    "rooms_none": "No game going on right now",
+    "rooms_with": "with {names}",
+    "rooms_turn": "your turn",
+    "rooms_own": "{game} · your room is waiting for players",
+    "rooms_open": "Open",
     "rooms_line": "{game} · {host} is waiting · {n} free",
     "rooms_join": "Join",
     "solo_lead": "Pick a game and start. No other people needed.",
@@ -340,7 +345,7 @@ HUB_TEXT = {
     "q4": "Can we chat too?",
     "a4": "Yes. Every online table has 💬. In a group you can chat even when nobody is playing.",
     "q5": "What is a group?",
-    "a5": "The people you always play with. Your tables, results and chat are in one place. You invite someone with a link.",
+    "a5": "The people you always play with, with your own stats and chat. A room is one table of one game. If you are in more than one group, you choose who to play with each time.",
     "q6": "I don't know the rules",
     "a6": "Every game has its own ? with the rules, and usually a short video too.",
     "help_friends": "Play with friends",
@@ -419,8 +424,13 @@ HUB_TEXT_NL = {
     "grp_family": "Familie",
     "grp_chat": "Chat",
     "grp_invite": "Nodig iemand uit",
-    "rooms_none": "Nu geen kamer open",
-    "rooms_title": "Open kamers in {group}",
+    "who": "Met wie speel je?",
+    "play": "Speel samen",
+    "rooms_none": "Nu geen spel bezig",
+    "rooms_with": "met {names}",
+    "rooms_turn": "jouw beurt",
+    "rooms_own": "{game} · jullie kamer wacht nog op spelers",
+    "rooms_open": "Openen",
     "rooms_line": "{game} · {host} wacht · {n} vrij",
     "rooms_join": "Doe mee",
     "solo_lead": "Kies een spel en begin. Andere mensen zijn niet nodig.",
@@ -443,7 +453,7 @@ HUB_TEXT_NL = {
     "q4": "Kunnen we ook chatten?",
     "a4": "Ja. Aan elke online tafel staat 💬. In een groep chat je ook als er niemand speelt.",
     "q5": "Wat is een groep?",
-    "a5": "Je vaste speelmaten. Jullie tafels, uitslagen en chat staan bij elkaar. Je nodigt iemand uit met een link.",
+    "a5": "Je vaste speelmaten, met een eigen stand en chat. Een kamer is één tafel van één spel. Zit je in meer dan één groep, dan kies je telkens met wie je speelt.",
     "q6": "Ik ken de regels niet",
     "a6": "Elk spel heeft zijn eigen ? met de regels, en meestal ook een korte video.",
     "help_friends": "Speel met vrienden",
@@ -468,7 +478,7 @@ HUB_TEXT_NL = {
 HUB_TEXTS = {"en": HUB_TEXT, "nl": HUB_TEXT_NL}
 # teksten die hub.js zelf nodig heeft (#hub-data); al de rest staat in de HTML
 JS_TEXTS = ("today_new", "today_done", "today_all", "today_streak", "today_streak1", "group_only", "grp_text_profile", "grp_new", "grp_members",
-            "grp_member1", "grp_family", "grp_chat", "grp_invite", "rooms_none", "rooms_title", "rooms_line", "rooms_join")
+            "grp_member1", "grp_family", "grp_chat", "grp_invite", "who", "play", "rooms_none", "rooms_line", "rooms_join", "rooms_with", "rooms_turn", "rooms_own", "rooms_open", "again_go")
 # [2026-12-15] Chiefke-kanalen onderaan: (naam, URL). Zelfde URL's als de volgrij in de footer (brand-sync).
 FOLLOW = (
     ("Facebook", "https://www.facebook.com/playchiefgames"),
@@ -1041,16 +1051,17 @@ def view_boot_js(apps):
     """[2026-12-25] Vóór de eerste render op <html>, zodat er niets verspringt: class js, data-view (scherm uit het #anker), data-who (back = er staat een
     localStorage-sleutel chief<spel>.… van een spel uit together of solo op dit toestel; enkel de namen worden gelezen, niets bewaard of verstuurd),
     data-note (de melding uit notice.json is nog geldig, datum van het toestel) en, voor wie al speelde, data-group + --hub-group-h: de hoogte van de
-    groepskaart bij het vorige bezoek (chiefhub.group_h, enkel een getal in px; hub.js schrijft het), zodat die plaats al vrij is."""
+    groepskaart bij het vorige bezoek (chiefhub.group_h, enkel een getal in px; hub.js schrijft het), zodat die plaats al vrij is. [2026-12-26] Idem
+    data-whos + --hub-who-h voor "Met wie speel je?" (chiefhub.who_h). #friends-<groep> (Speel samen) is hetzelfde scherm als #friends."""
     names = "|".join(app_path(a).strip("/")[len("chief"):] for g in ("together", "solo") for a in tiles_of(apps, g, "nl"))
     note, js = load_notice(), ""
     if note:
         js = ('var t=new Date();if([t.getFullYear(),("0"+(t.getMonth()+1)).slice(-2),("0"+t.getDate()).slice(-2)].join("-")<="%s")'
               'd.setAttribute("data-note","");' % note["until"])
-    return ('(function(){var d=document.documentElement,w="new",i,m=/^#(%s)$/.exec(location.hash);d.classList.add("js");'
+    return ('(function(){var d=document.documentElement,w="new",i,m=/^#(%s)$/.exec(location.hash.replace(/^#friends-.+/,"#friends"));d.classList.add("js");'
             'd.setAttribute("data-view",m?m[1]:"home");try{for(i=0;i<localStorage.length;i++)if(/^chief(%s)\\./.test(localStorage.key(i)))'
-            '{w="back";break}i=localStorage.getItem("chiefhub.group_h");if(w==="back"&&/^[1-9][0-9]{1,2}$/.test(i)){'
-            'd.style.setProperty("--hub-group-h",i+"px");d.setAttribute("data-group","")}}catch(e){}d.setAttribute("data-who",w);%s})();' % ("|".join(VIEWS), names, js))
+            '{w="back";break}if(w==="back")[["group",""],["who","s"]].forEach(function(p){var h=localStorage.getItem("chiefhub."+p[0]+"_h");'
+            'if(/^[1-9][0-9]{1,2}$/.test(h)){d.style.setProperty("--hub-"+p[0]+"-h",h+"px");d.setAttribute("data-"+p[0]+p[1],"")}})}catch(e){}d.setAttribute("data-who",w);%s})();' % ("|".join(VIEWS), names, js))
 
 
 def render_langboot(nl, indent, lang="en", apps=()):
@@ -1209,7 +1220,8 @@ def render_views(apps, nl, indent, lang="en"):
             i2 + '  <div class="view-head"><h2 class="view-title" tabindex="-1">%s</h2><p class="muted">%s</p></div></div>' % (T("friends", lang), T("friends_lead", lang)),
             i2 + '<ol class="steps">'] + [render_step(i2 + "  ", n, lang) for n in (1, 2, 3)] + [
             i2 + "</ol>",
-            i2 + '<p class="check" id="no-account">%s<span>%s</span></p>' % (icon("check", 22), T("no_account", lang))]
+            i2 + '<p class="check" id="no-account">%s<span>%s</span></p>' % (icon("check", 22), T("no_account", lang)),
+            i2 + '<section id="friends-who"></section>']
     out += render_group(nl, i2, "which", [render_tile(a, "friends", lang) for a in tiles_of(apps, "together", lang)]
                         + [text_tile("is-wide not-wide", "one_device", "one_device_sub", lang)], lang, h="h2", cls="section-title")
     out += [i2 + '<section class="card" id="friends-card"><div><h2>%s</h2><p class="muted small" id="grp-text">%s</p></div><div class="pill-row">'

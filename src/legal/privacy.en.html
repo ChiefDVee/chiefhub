@@ -62,7 +62,7 @@ the results and stats of the group the guest appears as "Guest 1", never with th
 guest to the group. We then store which seat it was for, who invited, a hash of the key and, once the guest has joined, which profile it
 became. Such an invite works once and for 24 hours, and is deleted after that. Only with that invite does the guest see the name of the group.</p>
 <p>Rooms, rankings and stats of a group are for that group: its members see each other's rooms, scores and stats in the
-games. A guest only sees the one table they sit at, and can read the chat of that table. That includes games you played alone or against bots. Someone who leaves or is removed no longer sees them from that moment on; the results of games you already played stay
+games. That includes games you played alone or against bots. A guest only sees the one table they sit at, and can read the chat of that table. Someone who leaves or is removed no longer sees them from that moment on; the results of games you already played stay
 with the group and with your own profile. With each room, game and result we store which group it belongs to.</p>
 <p id="chat">Chat: you can write messages in your groups and at the table of an online room, there also as a guest. There is no open chat for everyone and there
 are no private messages. We store the text, the time and who wrote it: your profile, or for a guest the name at the table with a hash of the seat key. Group
@@ -127,7 +127,7 @@ there is no cookie banner. Cookies are first-party, HttpOnly where possible, Sam
 <p>The home page looks on your device whether you played a game before, so it can show your running games and today's puzzles first.
 That is never sent anywhere.</p>
 <p>If your profile is in a group, your device remembers how tall your group's card on the start page is (<code>chiefhub.group_h</code>: only a number,
-never sent anywhere), so the page doesn't jump.</p>
+never sent anywhere), so the page doesn't jump. If you are in more than one group, it does the same for the row with your groups on With friends (<code>chiefhub.who_h</code>).</p>
 <p>Your browser also stores some data on your device (localStorage), for example your language (<code>chiefke.lang</code>),
 the group you picked in a game (<code>chief&lt;game&gt;.group</code>, for example <code>chiefhearts.group</code>: a random group number, sent along
 to that game so it shows the right group), the chat you opened last (<code>chiefke.chattab</code>, a random group number, sent along while that chat is open),

@@ -56,6 +56,8 @@
   .js[data-who="back"][data-note] .hub-note { display: flex; }
   .js:not([data-group]) #group { display: none; }                       /* groepskaart: data-group = er is er een, of er was er een bij het vorige bezoek */
   #group-card { min-height: var(--hub-group-h, 0); }                    /* tot het antwoord er is, even hoog als toen (LANGBOOT) */
+  #friends-who { display: none; flex-direction: column; gap: 10px; min-height: var(--hub-who-h, 0); scroll-margin-top: var(--chief-space-4); }
+  .js[data-whos] #friends-who { display: flex; }                        /* "Met wie speel je?": idem, enkel met twee groepen of meer */
   .js[data-who="back"] .choices, .js:not([data-who="back"]) .t-back, .js[data-who="back"] .t-new { display: none; }
   html:not(.js) .t-back { display: none; }
   .js[data-who="back"] .hero { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -120,6 +122,8 @@
   .pill-row { display: flex; flex-wrap: wrap; gap: var(--chief-space-2); }
   .pill-link { display: inline-flex; align-items: center; min-height: var(--chief-tap); padding: 0 var(--chief-space-4); border: 1px solid var(--chief-border-strong);
     border-radius: var(--chief-radius-pill); background: var(--chief-surface); color: var(--chief-text); font-family: inherit; font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); cursor: pointer; }
+  .pill-link.is-key { border-color: var(--chief-accent); color: var(--chief-accent); }
+  .pill-link[aria-pressed="true"],
   .pill-link.is-hot { border-color: var(--chief-accent); background: var(--chief-accent); color: var(--chief-accent-ink); }
   .text-link { display: inline-flex; align-items: center; min-height: var(--chief-tap); padding: 0 var(--chief-space-2); color: var(--chief-accent); font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
   .btn-random { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--chief-tap-big); padding: 0 var(--chief-space-5);
@@ -141,12 +145,17 @@
   @media (max-width: 374px) { .js[data-who="back"] #no-account { min-height: calc(3 * var(--chief-lh-body) * var(--chief-fs-md)); } }
   /* open kamers van de groep: op de startpagina één regel met een vaste hoogte (de kaart blijft even hoog, met of zonder kamer) */
   .room-line { display: flex; align-items: center; gap: var(--chief-space-3); height: var(--chief-tap); font-size: var(--chief-fs-sm); }
-  .room-line > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .room-line > span { display: -webkit-box; flex: 1; min-width: 0; overflow: hidden; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .who-name { display: inline-block; max-width: 8em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; white-space: nowrap; }
   .room-line > a { flex: none; }
   .room-list { display: grid; gap: var(--chief-space-2); }
   .room-list .room-line { height: auto; min-height: var(--chief-tap); }
-  .room-list .room-line > span { white-space: normal; overflow-wrap: anywhere; }
-  .pill-row.is-apart { border-top: 1px solid var(--chief-border); padding-top: var(--chief-space-3); }
+  .room-list .room-line > span { display: block; overflow-wrap: anywhere; }
+  .room-list .who-name { display: inline; white-space: normal; }
+  .grp { display: flex; flex-direction: column; gap: var(--chief-space-3); }
+  .grp .pill-row { gap: 6px; }                                          /* de drie knoppen naast elkaar op een gsm van 390 px */
+  .grp .pill-link { padding: 0 10px; }
+  .grp + .grp { border-top: 1px solid var(--chief-border); padding-top: var(--chief-space-4); }
   .again { flex-direction: column; gap: 10px; }
   .hub-note { align-items: center; min-height: var(--chief-tap); margin-bottom: calc(-1 * var(--chief-space-3)); color: var(--chief-accent); font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
   .again-title { font-size: var(--chief-fs-title); font-weight: var(--chief-fw-heavy); line-height: var(--chief-lh-tight); letter-spacing: -0.02em; }
@@ -183,7 +192,9 @@
     .pill-link:hover { border-color: var(--chief-accent); }
     .fold-body li > a:hover b { color: var(--chief-accent); }
   }
-  @media (max-width: 374px) { .top-in, .top-right { gap: var(--chief-space-1); } .wordmark { font-size: var(--chief-fs-lg); } .tile { padding: 4px 4px var(--chief-space-2); } }
+  @media (max-width: 374px) { .room-line .who-name { max-width: 5em; } .top-in, .top-right { gap: var(--chief-space-1); } .wordmark { font-size: var(--chief-fs-lg); } .tile { padding: 4px 4px var(--chief-space-2); } }
+  /* 💬 komt pas na het antwoord: ook dan past de kop op één rij */
+  @media (max-width: 339px) { .top-in { padding-left: var(--chief-space-2); padding-right: var(--chief-space-2); } .top .wordmark { font-size: var(--chief-fs-md); } }
   @media (max-width: 359px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .is-wide, .is-row { grid-column: 1 / -1; } }
   @media (max-width: 1039px) {
     .js:not([data-view="home"]) .side { display: none; }

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- taal (NL-hub 2026-12-05): LANGBOOT vóór CSS en eerste render, HEAD = title/canonical/hreflang/og per taal; build.py -->
 <!-- LANGBOOT:START -->
-<script>(function (W) { try { var L = W.location, s = L.search; if (!/[?&]ref(=|&|$)/.test(s)) { return; } var q = s.replace(/^\?/, "").split("&").filter(function (p) { return p && !/^ref(=|$)/.test(p); }); W.history.replaceState(W.history.state, "", L.pathname + (q.length ? "?" + q.join("&") : "") + L.hash); } catch (e) {  } })(window);(function(){var K="chiefke.lang";function s(v){try{localStorage.setItem(K,v)}catch(e){}}document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest(".hub-lang a[data-lang]"):null;if(!a)return;s(a.getAttribute("data-lang"));if(location.hash){e.preventDefault();location.href=a.getAttribute("href")+location.hash}});var q=null;try{var m=/[?&]lang=([^&#]*)/.exec(location.search);q=m?decodeURIComponent(m[1]):null}catch(e){}if(q==="nl"){var r=location.search.replace(/([?&])lang=[^&#]*&?/,"$1").replace(/[?&]$/,"");location.replace("/nl/"+r+location.hash);return}if(q==="en"){s("en");return}var v=null;try{v=localStorage.getItem(K)}catch(e){}if(v==="nl")location.replace("/nl/"+location.search+location.hash)})();(function(){var d=document.documentElement,w="new",i,m=/^#(friends|solo|help)$/.exec(location.hash);d.classList.add("js");d.setAttribute("data-view",m?m[1]:"home");try{for(i=0;i<localStorage.length;i++)if(/^chief(kingen|hearts|rami|jinx|yatzy|words|pairs|solitaire|mahjong|daily|bits|stars|six|code)\./.test(localStorage.key(i))){w="back";break}i=localStorage.getItem("chiefhub.group_h");if(w==="back"&&/^[1-9][0-9]{1,2}$/.test(i)){d.style.setProperty("--hub-group-h",i+"px");d.setAttribute("data-group","")}}catch(e){}d.setAttribute("data-who",w);var t=new Date();if([t.getFullYear(),("0"+(t.getMonth()+1)).slice(-2),("0"+t.getDate()).slice(-2)].join("-")<="2026-12-29")d.setAttribute("data-note","");})();</script>
+<script>(function (W) { try { var L = W.location, s = L.search; if (!/[?&]ref(=|&|$)/.test(s)) { return; } var q = s.replace(/^\?/, "").split("&").filter(function (p) { return p && !/^ref(=|$)/.test(p); }); W.history.replaceState(W.history.state, "", L.pathname + (q.length ? "?" + q.join("&") : "") + L.hash); } catch (e) {  } })(window);(function(){var K="chiefke.lang";function s(v){try{localStorage.setItem(K,v)}catch(e){}}document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest(".hub-lang a[data-lang]"):null;if(!a)return;s(a.getAttribute("data-lang"));if(location.hash){e.preventDefault();location.href=a.getAttribute("href")+location.hash}});var q=null;try{var m=/[?&]lang=([^&#]*)/.exec(location.search);q=m?decodeURIComponent(m[1]):null}catch(e){}if(q==="nl"){var r=location.search.replace(/([?&])lang=[^&#]*&?/,"$1").replace(/[?&]$/,"");location.replace("/nl/"+r+location.hash);return}if(q==="en"){s("en");return}var v=null;try{v=localStorage.getItem(K)}catch(e){}if(v==="nl")location.replace("/nl/"+location.search+location.hash)})();(function(){var d=document.documentElement,w="new",i,m=/^#(friends|solo|help)$/.exec(location.hash.replace(/^#friends-.+/,"#friends"));d.classList.add("js");d.setAttribute("data-view",m?m[1]:"home");try{for(i=0;i<localStorage.length;i++)if(/^chief(kingen|hearts|rami|jinx|yatzy|words|pairs|solitaire|mahjong|daily|bits|stars|six|code)\./.test(localStorage.key(i))){w="back";break}if(w==="back")[["group",""],["who","s"]].forEach(function(p){var h=localStorage.getItem("chiefhub."+p[0]+"_h");if(/^[1-9][0-9]{1,2}$/.test(h)){d.style.setProperty("--hub-"+p[0]+"-h",h+"px");d.setAttribute("data-"+p[0]+p[1],"")}})}catch(e){}d.setAttribute("data-who",w);var t=new Date();if([t.getFullYear(),("0"+(t.getMonth()+1)).slice(-2),("0"+t.getDate()).slice(-2)].join("-")<="2026-12-29")d.setAttribute("data-note","");})();</script>
 <!-- LANGBOOT:END -->
 <!-- HEAD:START -->
 <title>Chiefke — free games &amp; daily puzzles</title>
@@ -518,6 +518,8 @@
   .js[data-who="back"][data-note] .hub-note { display: flex; }
   .js:not([data-group]) #group { display: none; }
   #group-card { min-height: var(--hub-group-h, 0); }
+  #friends-who { display: none; flex-direction: column; gap: 10px; min-height: var(--hub-who-h, 0); scroll-margin-top: var(--chief-space-4); }
+  .js[data-whos] #friends-who { display: flex; }
   .js[data-who="back"] .choices, .js:not([data-who="back"]) .t-back, .js[data-who="back"] .t-new { display: none; }
   html:not(.js) .t-back { display: none; }
   .js[data-who="back"] .hero { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -579,6 +581,8 @@
   .pill-row { display: flex; flex-wrap: wrap; gap: var(--chief-space-2); }
   .pill-link { display: inline-flex; align-items: center; min-height: var(--chief-tap); padding: 0 var(--chief-space-4); border: 1px solid var(--chief-border-strong);
     border-radius: var(--chief-radius-pill); background: var(--chief-surface); color: var(--chief-text); font-family: inherit; font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); cursor: pointer; }
+  .pill-link.is-key { border-color: var(--chief-accent); color: var(--chief-accent); }
+  .pill-link[aria-pressed="true"],
   .pill-link.is-hot { border-color: var(--chief-accent); background: var(--chief-accent); color: var(--chief-accent-ink); }
   .text-link { display: inline-flex; align-items: center; min-height: var(--chief-tap); padding: 0 var(--chief-space-2); color: var(--chief-accent); font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
   .btn-random { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--chief-tap-big); padding: 0 var(--chief-space-5);
@@ -596,12 +600,17 @@
   .js[data-who="back"] #no-account { min-height: calc(2 * var(--chief-lh-body) * var(--chief-fs-md)); }
   @media (max-width: 374px) { .js[data-who="back"] #no-account { min-height: calc(3 * var(--chief-lh-body) * var(--chief-fs-md)); } }
   .room-line { display: flex; align-items: center; gap: var(--chief-space-3); height: var(--chief-tap); font-size: var(--chief-fs-sm); }
-  .room-line > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .room-line > span { display: -webkit-box; flex: 1; min-width: 0; overflow: hidden; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .who-name { display: inline-block; max-width: 8em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; white-space: nowrap; }
   .room-line > a { flex: none; }
   .room-list { display: grid; gap: var(--chief-space-2); }
   .room-list .room-line { height: auto; min-height: var(--chief-tap); }
-  .room-list .room-line > span { white-space: normal; overflow-wrap: anywhere; }
-  .pill-row.is-apart { border-top: 1px solid var(--chief-border); padding-top: var(--chief-space-3); }
+  .room-list .room-line > span { display: block; overflow-wrap: anywhere; }
+  .room-list .who-name { display: inline; white-space: normal; }
+  .grp { display: flex; flex-direction: column; gap: var(--chief-space-3); }
+  .grp .pill-row { gap: 6px; }
+  .grp .pill-link { padding: 0 10px; }
+  .grp + .grp { border-top: 1px solid var(--chief-border); padding-top: var(--chief-space-4); }
   .again { flex-direction: column; gap: 10px; }
   .hub-note { align-items: center; min-height: var(--chief-tap); margin-bottom: calc(-1 * var(--chief-space-3)); color: var(--chief-accent); font-size: var(--chief-fs-sm); font-weight: var(--chief-fw-bold); }
   .again-title { font-size: var(--chief-fs-title); font-weight: var(--chief-fw-heavy); line-height: var(--chief-lh-tight); letter-spacing: -0.02em; }
@@ -637,7 +646,8 @@
     .pill-link:hover { border-color: var(--chief-accent); }
     .fold-body li > a:hover b { color: var(--chief-accent); }
   }
-  @media (max-width: 374px) { .top-in, .top-right { gap: var(--chief-space-1); } .wordmark { font-size: var(--chief-fs-lg); } .tile { padding: 4px 4px var(--chief-space-2); } }
+  @media (max-width: 374px) { .room-line .who-name { max-width: 5em; } .top-in, .top-right { gap: var(--chief-space-1); } .wordmark { font-size: var(--chief-fs-lg); } .tile { padding: 4px 4px var(--chief-space-2); } }
+  @media (max-width: 339px) { .top-in { padding-left: var(--chief-space-2); padding-right: var(--chief-space-2); } .top .wordmark { font-size: var(--chief-fs-md); } }
   @media (max-width: 359px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .is-wide, .is-row { grid-column: 1 / -1; } }
   @media (max-width: 1039px) {
     .js:not([data-view="home"]) .side { display: none; }
@@ -841,6 +851,7 @@
         <li class="step"><svg class="step-img" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-step-play"/></svg><div><h3><b>3</b> Play and chat together</h3><p>Not enough people? Add bots.</p></div></li>
       </ol>
       <p class="check" id="no-account"><svg class="icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Nobody needs an account.</span></p>
+      <section id="friends-who"></section>
       <div class="group"><div class="group-head"><h2 class="section-title">Which game?</h2></div>
         <ul class="tiles">
           <li><a class="tile" href="https://www.chiefke.com/chiefhearts/" data-go="/chiefhearts/?start=online"><svg class="tile-img" viewBox="0 0 96 64" aria-hidden="true" focusable="false"><use href="#th-hearts"/></svg><span class="tile-name">Hearts</span> <span class="tile-line">4 players</span></a></li>
@@ -897,7 +908,7 @@
         <div><h3>Do I need an account?</h3><p>No. You can play right away, also together with friends. If you want to keep your results, there is a free profile: a name is enough, no email or password.</p></div>
         <div><h3>How do I play with friends?</h3><p>Tap With friends, pick a game and send the link. They tap it, type their name and sit at your table.</p></div>
         <div><h3>Can we chat too?</h3><p>Yes. Every online table has 💬. In a group you can chat even when nobody is playing.</p></div>
-        <div><h3>What is a group?</h3><p>The people you always play with. Your tables, results and chat are in one place. You invite someone with a link.</p></div>
+        <div><h3>What is a group?</h3><p>The people you always play with, with your own stats and chat. A room is one table of one game. If you are in more than one group, you choose who to play with each time.</p></div>
         <div><h3>I don't know the rules</h3><p>Every game has its own ? with the rules, and usually a short video too.</p></div>
       </div>
       <div class="pill-row"><a class="pill-link is-hot" href="#friends">Play with friends</a> <a class="pill-link" href="#solo">Play solo</a> <a class="pill-link wide-view" href="/" data-home>Show all games</a></div>
@@ -911,11 +922,11 @@
   <details class="fold fold--news" id="latest" open><summary><h2>Latest news</h2><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
     <ol class="fold-body">
       <li><a class="latest-item" href="https://www.chiefke.com/chiefbingo/updates/"><b>ChiefBingo</b> <time datetime="2026-12-26">26 December 2026</time> <span>Play by your own rules: choose the points, the patterns and the double numbers, or draw your own pattern.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefhearts/updates/"><b>ChiefHearts · ChiefJINX · ChiefKingen · ChiefPairs · ChiefRami · ChiefWords · ChiefYatzy</b> <time datetime="2026-12-25">25 December 2026</time> <span>Anyone who gets your room link can join with just a name, even when you play with a group.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chiefmahjong/updates/"><b>ChiefMahjong</b> <time datetime="2026-12-25">25 December 2026</time> <span>A pair is now always two identical tiles. Flowers and seasons no longer mix: each board has four of the same.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chieftoday/updates/"><b>ChiefToday</b> <time datetime="2026-12-25">25 December 2026</time> <span>Your group on the home page now shows if a room is open, so you can join right away.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefhearts/updates/"><b>ChiefHearts · ChiefJINX · ChiefKingen · ChiefMahjong · ChiefPairs · ChiefRami · ChiefWords · ChiefYatzy</b> <time datetime="2026-12-26">26 December 2026</time> <span>In more than one group? You now choose who to play with when you open a room.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chieftoday/updates/"><b>ChiefToday</b> <time datetime="2026-12-26">26 December 2026</time> <span>Your group on the home page now shows which game is going on, with whom, and if it's your turn.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefbits/updates/"><b>ChiefBits</b> <time datetime="2026-12-22">22 December 2026</time> <span>On phones, the last column is no longer cut off, not even in the big 10×10 grid.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefcode/updates/"><b>ChiefCode · ChiefDaily · ChiefSolitaire</b> <time datetime="2026-12-22">22 December 2026</time> <span>Fair rankings: if the solution of a daily was already shown on your device, a later result isn't ranked. It does count for your streak.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefcount/updates/"><b>ChiefCount · ChiefDice · ChiefPick</b> <time datetime="2026-12-22">22 December 2026</time> <span>This page opens more smoothly: dark from the first moment.</span></a></li>
     </ol>
   </details>
   <!-- LATEST:END -->
@@ -986,7 +997,7 @@
 <!-- CHIEF-FOOTER:END -->
 
 <!-- HUBDATA:START -->
-<script type="application/json" id="hub-data">{"games": {"/chiefdaily/": "Word puzzles", "/chiefhearts/": "Hearts", "/chiefjinx/": "JINX", "/chiefkingen/": "Kingen", "/chiefmahjong/": "Mahjong", "/chiefpairs/": "Pairs", "/chieframi/": "Rummy", "/chiefsolitaire/": "Solitaire", "/chiefwords/": "Words", "/chiefyatzy/": "Yatzy"}, "groups_max": 3, "play_now": [{"name": "ChiefBits", "url": "/chiefbits/?start=1"}, {"name": "ChiefStars", "url": "/chiefstars/?start=1"}, {"name": "ChiefSix", "url": "/chiefsix/?start=1"}, {"name": "ChiefCode", "url": "/chiefcode/?start=1"}, {"name": "ChiefWords", "url": "/chiefwords/?start=1"}, {"name": "ChiefDaily", "url": "/chiefdaily/guess/"}, {"name": "ChiefPairs", "url": "/chiefpairs/?start=1"}, {"name": "ChiefRami", "url": "/chieframi/?start=1"}, {"name": "ChiefMahjong", "url": "/chiefmahjong/?start=1"}, {"name": "ChiefSolitaire", "url": "/chiefsolitaire/?start=1"}, {"name": "ChiefHearts", "url": "/chiefhearts/?start=1"}, {"name": "ChiefKingen", "url": "/chiefkingen/?start=1&lang=en"}, {"name": "ChiefJINX", "url": "/chiefjinx/?start=1"}, {"name": "ChiefYatzy", "url": "/chiefyatzy/?start=1"}], "rooms": ["/chiefjinx/api/open-rooms", "/chiefyatzy/api/open-rooms", "/chiefshuffle/api/open-rooms", "/chiefwords/api/open-rooms"], "status": "/chiefke/api/status", "t": {"group_only": "You play with your group. Anyone who isn't in it yet taps your link and just types a name.", "grp_chat": "Chat", "grp_family": "Family", "grp_invite": "Invite someone", "grp_member1": "1 member", "grp_members": "{n} members", "grp_new": "Make a group", "grp_text_profile": "Make a group and invite them with a link. Your tables and results stay, and you can chat between games too.", "rooms_join": "Join", "rooms_line": "{game} · {host} is waiting · {n} free", "rooms_none": "No open room right now", "rooms_title": "Open rooms in {group}", "today_all": "All {m} done ✓", "today_done": "{k} of {m} done", "today_new": "15 new ones every day", "today_streak": "{n} days in a row", "today_streak1": "1 day in a row"}, "timeout": 2500}</script>
+<script type="application/json" id="hub-data">{"games": {"/chiefdaily/": "Word puzzles", "/chiefhearts/": "Hearts", "/chiefjinx/": "JINX", "/chiefkingen/": "Kingen", "/chiefmahjong/": "Mahjong", "/chiefpairs/": "Pairs", "/chieframi/": "Rummy", "/chiefsolitaire/": "Solitaire", "/chiefwords/": "Words", "/chiefyatzy/": "Yatzy"}, "groups_max": 3, "play_now": [{"name": "ChiefBits", "url": "/chiefbits/?start=1"}, {"name": "ChiefStars", "url": "/chiefstars/?start=1"}, {"name": "ChiefSix", "url": "/chiefsix/?start=1"}, {"name": "ChiefCode", "url": "/chiefcode/?start=1"}, {"name": "ChiefWords", "url": "/chiefwords/?start=1"}, {"name": "ChiefDaily", "url": "/chiefdaily/guess/"}, {"name": "ChiefPairs", "url": "/chiefpairs/?start=1"}, {"name": "ChiefRami", "url": "/chieframi/?start=1"}, {"name": "ChiefMahjong", "url": "/chiefmahjong/?start=1"}, {"name": "ChiefSolitaire", "url": "/chiefsolitaire/?start=1"}, {"name": "ChiefHearts", "url": "/chiefhearts/?start=1"}, {"name": "ChiefKingen", "url": "/chiefkingen/?start=1&lang=en"}, {"name": "ChiefJINX", "url": "/chiefjinx/?start=1"}, {"name": "ChiefYatzy", "url": "/chiefyatzy/?start=1"}], "rooms": ["/chiefjinx/api/open-rooms", "/chiefyatzy/api/open-rooms", "/chiefshuffle/api/open-rooms", "/chiefwords/api/open-rooms"], "status": "/chiefke/api/status", "t": {"again_go": "Continue", "group_only": "You play with your group. Anyone who isn't in it yet taps your link and just types a name.", "grp_chat": "Chat", "grp_family": "Family", "grp_invite": "Invite someone", "grp_member1": "1 member", "grp_members": "{n} members", "grp_new": "Make a group", "grp_text_profile": "Make a group and invite them with a link. Your tables and results stay, and you can chat between games too.", "play": "Play together", "rooms_join": "Join", "rooms_line": "{game} · {host} is waiting · {n} free", "rooms_none": "No game going on right now", "rooms_open": "Open", "rooms_own": "{game} · your room is waiting for players", "rooms_turn": "your turn", "rooms_with": "with {names}", "today_all": "All {m} done ✓", "today_done": "{k} of {m} done", "today_new": "15 new ones every day", "today_streak": "{n} days in a row", "today_streak1": "1 day in a row", "who": "Who are you playing with?"}, "timeout": 2500}</script>
 <!-- HUBDATA:END -->
 <!-- TODAYCORE:START -->
 <script>
@@ -1114,22 +1125,42 @@ function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 try{localStorage.removeItem("chiefke.hubfilter")}catch(e){}                     // sleutel van de vroegere filterknoppen
 if(back){$("today").removeAttribute("id");$("today-card").id="today"}
 
-const GROUP_H="chiefhub.group_h";
-let grouped=false;
-function keepGroupH(){const h=Math.round($("group-card").getBoundingClientRect().height);if(grouped&&h)lsSet(GROUP_H,h)}
+const GROUP_H="chiefhub.group_h",WHO_H="chiefhub.who_h";
+let grouped=false,whos=false;
+const tall=id=>Math.round($(id).getBoundingClientRect().height);
+function keepH(){
+  const g=grouped&&tall("group-card"),w=whos&&tall("friends-who");
+  if(g)lsSet(GROUP_H,g);
+  if(w)lsSet(WHO_H,w);
+}
 function groupIn(nodes){
   $("group-card").replaceChildren(...nodes);
   root.style.removeProperty("--hub-group-h");root.dataset.group="";
-  grouped=true;keepGroupH();
+  grouped=true;keepH();
+}
+function whoOut(forget){
+  root.style.removeProperty("--hub-who-h");delete root.dataset.whos;whos=false;
+  if(forget)lsDel(WHO_H);
 }
 function groupOut(forget){
+  whoOut(forget);
   root.style.removeProperty("--hub-group-h");delete root.dataset.group;
   if(forget)lsDel(GROUP_H);
+  if(forget&&pick){pick=null;keep();go()}
 }
 
 const VIEWS=["friends","solo","help"];
 let homeY=0,depth=0;
 const anchor=()=>location.hash.slice(1);
+const WHO=/^#friends-([A-Za-z0-9_-]{1,64})$/;
+let pick=null,arrived=false;
+function keep(){history.replaceState(pick?{hub:depth,who:pick}:{hub:depth},"")}
+function go(){
+  const v=now(),to=v==="friends"&&pick?"#group="+encodeURIComponent(pick):"";
+  for(const a of all(".view--"+v+" [data-go]"))a.setAttribute("href",a.dataset.go+to);
+  for(const b of all("#friends-who button"))b.setAttribute("aria-pressed",String(b.dataset.who===pick));
+}
+function aim(){if(!wide.matches)($("friends-who").offsetHeight?$("friends-who"):document.querySelector(".view--friends .group")).scrollIntoView()}
 const now=()=>VIEWS.includes(anchor())?anchor():"home";
 function show(focus){
   const v=now(),old=root.dataset.view;
@@ -1138,10 +1169,10 @@ function show(focus){
     const to=a.getAttribute("href").slice(1);
     if(to===v)a.setAttribute("aria-current","true");else if(VIEWS.includes(to))a.removeAttribute("aria-current");
   }
-  for(const a of all(".view--"+v+" [data-go]"))a.setAttribute("href",a.dataset.go);
-  if(v===old)return;
+  go();
+  if(v===old&&!arrived)return;
   if(v==="home"){
-    keepGroupH();
+    keepH();
     const at=anchor()&&$(anchor());
     if(at)at.scrollIntoView();else scrollTo(0,homeY);
     return;
@@ -1149,11 +1180,15 @@ function show(focus){
   const h=document.querySelector(".view--"+v+" .view-title");
   if(!wide.matches||h.getBoundingClientRect().top<0)scrollTo(0,0);
   if(focus)h.focus({preventScroll:true});
+  keepH();
+  if(arrived){aim();arrived=waiting}
 }
 function step(){                                                                  // een nieuwe stap heeft nog geen telling, een oude wel
-  const s=history.state;
-  if(s&&Number.isInteger(s.hub))depth=s.hub;
-  else{depth++;history.replaceState({hub:depth},"")}
+  const s=history.state,old=s&&Number.isInteger(s.hub),m=WHO.exec(location.hash);
+  if(old)depth=s.hub;else depth++;
+  pick=m?m[1]:old&&typeof s.who==="string"?s.who:null;
+  if(m){arrived=true;history.replaceState(null,"",location.pathname+location.search+"#friends")}
+  if(m||!old)keep();
 }
 function home(){history.pushState({hub:0},"",location.pathname+location.search);depth=0;show(true)}
 addEventListener("scroll",()=>{if(root.dataset.view==="home"&&now()==="home")homeY=scrollY},{passive:true});
@@ -1172,11 +1207,12 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented&&now()==
 function news(){$("latest").open=wide.matches||anchor()==="latest";$("latest").firstElementChild.tabIndex=wide.matches?-1:0}
 wide.addEventListener("change",news);
 news();
+let waiting=true;                                                                       // nog geen antwoord over de groepen
 depth=-1;step();
 show(false);
 
 let D=null;
-try{D=JSON.parse($("hub-data").textContent)}catch(e){groupOut();return}
+try{D=JSON.parse($("hub-data").textContent)}catch(e){waiting=false;groupOut();return}
 const C=window.ChiefTodayCore,T=D.t;
 const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!==undefined?String(o[k]):m);
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
@@ -1228,70 +1264,98 @@ function getJson(url){
   return fetch(url,{credentials:"same-origin",cache:"no-store",signal:ctl?ctl.signal:undefined}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{clearTimeout(t);return d});
 }
 function pill(tag,text,href){const e=el(tag,"pill-link",text);if(href)e.setAttribute("href",href);else e.type="button";return e}
-function openChat(){
-  const c=window.ChiefChat,t0=Date.now();
+function openChat(id){
+  const c=window.ChiefChat,t0=Date.now(),key="group:"+id;
   if(!c)return;
+  lsSet("chiefke.chattab",key);
+  if(c.state().open&&c.state().tab!==key)c.close();
   c.tick();
-  (function go(){
+  (function wait(){
     const s=c.state();
     if(s.open)return;
-    if(s.channels.length)c.open();else if(Date.now()-t0<4000)setTimeout(go,150);
+    if(s.channels.some(x=>x.key===key))c.open();else if(Date.now()-t0<4000)setTimeout(wait,150);
   })();
 }
-function groupCard(groups,page,chat){
-  const out=[],talk=()=>{const b=pill("button",T.grp_chat);b.addEventListener("click",openChat);return b};
-  for(const g of groups){
-    const head=el("div","card-head"),row=el("div","pill-row"),name=g.kind==="family"?T.grp_family:g.name;
-    head.append(document.querySelector(".choice--friends .icon").cloneNode(true),el("b","",name),
-      el("span","muted small",g.members===1?T.grp_member1:fmt(T.grp_members,{n:g.members})));
-    if(chat&&groups.length===1)row.append(talk());
-    if(g.role==="owner"||g.role==="admin"){
-      const a=pill("a",T.grp_invite,page+"#invite-"+encodeURIComponent(g.id));
-      if(groups.length>1)a.setAttribute("aria-label",T.grp_invite+": "+name);
-      row.append(a);
-    }
-    out.push(head);
-    if(row.firstChild)out.push(row);
+const nameOf=g=>g.kind==="family"?T.grp_family:g.name;
+function groupBlock(g,many,page,chat,list){
+  const box=el("div","grp"),head=el("div","card-head"),row=el("div","pill-row"),name=nameOf(g),label=(e,s)=>{if(many)e.setAttribute("aria-label",s+": "+name);return e};
+  head.append(document.querySelector(".choice--friends .icon").cloneNode(true),el("b","",name),
+    el("span","muted small",g.members===1?T.grp_member1:fmt(T.grp_members,{n:g.members})));
+  box.append(head);
+  if(D.rooms.length){
+    const spot=el("div",list?"room-list":"room-line");
+    box.append(spot);R.spots.push({id:String(g.id),el:spot,list,sig:""});
   }
-  if(chat&&groups.length>1){const row=el("div","pill-row is-apart");row.append(talk());out.push(row)}
-  return out;
+  if(!list){const a=pill("a",T.play,"#friends-"+encodeURIComponent(g.id));a.classList.add("is-key");row.append(label(a,T.play))}
+  if(chat&&g.chat!==false){const b=pill("button",T.grp_chat);b.addEventListener("click",()=>openChat(g.id));row.append(label(b,T.grp_chat))}
+  if(g.role==="owner"||g.role==="admin")row.append(label(pill("a",T.grp_invite,page+"#invite-"+encodeURIComponent(g.id)),T.grp_invite));
+  if(row.firstChild)box.append(row);
+  return box;
 }
-const R={line:null,list:null,last:[],seq:0,sig:"",groups:[]};
+function whoRow(groups){
+  if(pick&&!groups.some(g=>String(g.id)===pick)){pick=null;keep()}
+  if(groups.length<2)whoOut(true);
+  else{
+    const row=el("div","pill-row");
+    row.append(...groups.map(g=>{
+      const b=pill("button",nameOf(g));
+      b.dataset.who=String(g.id);
+      b.addEventListener("click",()=>{pick=pick===b.dataset.who?null:b.dataset.who;keep();go()});
+      return b;
+    }));
+    $("friends-who").replaceChildren(el("h2","section-title",T.who),row);
+    root.style.removeProperty("--hub-who-h");root.dataset.whos="";whos=true;keepH();
+  }
+  go();
+}
+const R={spots:[],last:[],seq:0};
 const gameOf=r=>D.games[String(r.path).split("r/")[0]];
+const rank=r=>r.is==="game"?(r.turn?0:2):r.seated?3:1;
+function say(into,text,vars){
+  for(const s of String(text).split(/(\{\w+\})/)){
+    const k=s.slice(1,-1);
+    if(s.charAt(0)!=="{"||vars[k]===undefined)into.append(s);
+    else into.append(k==="names"||k==="host"?el("span","who-name",vars[k]):String(vars[k]));
+  }
+  return into;
+}
 function roomRow(r){
-  const row=el("div","room-line"),a=pill("a",T.rooms_join,r.path),name=gameOf(r);
-  a.setAttribute("aria-label",T.rooms_join+": "+name+", "+r.host);
-  row.append(el("span","",fmt(T.rooms_line,{game:name,host:r.host,n:r.free})),a);
+  const row=el("div","room-line"),game=gameOf(r),n=Array.isArray(r.names)?r.names:[],vars={game,host:r.host,n:r.free,names:n.length>1?n[0]+" +"+(n.length-1):n[0]};
+  const own=r.is==="room"&&r.seated,text=r.is==="room"&&!own?T.rooms_line:own&&r.free?T.rooms_own:
+    ["{game}"].concat(n.length?T.rooms_with:[],r.turn?T.rooms_turn:[]).join(" · ");
+  const label=own?T.rooms_open:r.is==="game"?T.again_go:T.rooms_join,a=pill("a",label,r.path);
+  a.setAttribute("aria-label",label+": "+game+(own||!(r.host||n.length)?"":", "+(r.is==="game"?vars.names:r.host)));
+  row.append(say(el("span"),text,vars),a);
   return row;
 }
 function drawRooms(){
-  const rows=R.last.flatMap(x=>x||[]).filter(r=>r&&inner(r.path)&&gameOf(r)).sort((a,b)=>b.created-a.created).slice(0,10);
-  const known=R.last.some(x=>x),sig=JSON.stringify([known,rows]);
-  if(sig===R.sig)return;                                                         // niets nieuws: de knop onder een vinger blijft staan
-  R.sig=sig;
-  const none=()=>{const e=el("div","room-line muted");e.append(el("span","",known?T.rooms_none:""));return e};
-  const first=rows.length?roomRow(rows[0]):none();
-  R.line.replaceWith(first);R.line=first;
-  const out=[];
-  for(const g of R.groups){
-    const mine=rows.filter(r=>r.group===g.id);
-    if(mine.length)out.push(el("h3","",fmt(T.rooms_title,{group:g.kind==="family"?T.grp_family:g.name})),...mine.map(roomRow));
+  const known=R.last.some(x=>x),rows=R.last.flatMap(x=>x||[]).filter(r=>inner(r.path)&&gameOf(r)&&(r.is==="game"||r.seated||r.free>0))
+    .sort((a,b)=>rank(a)-rank(b)||(b.at||b.created||0)-(a.at||a.created||0));
+  for(const s of R.spots){
+    const mine=rows.filter(r=>String(r.group)===s.id).slice(0,s.list?10:1),sig=JSON.stringify([known,mine]);
+    if(sig===s.sig)continue;                                                     // niets nieuws: de knop onder een vinger blijft staan
+    s.sig=sig;
+    const had=s.el.contains(document.activeElement),none=el("div","room-line muted");
+    none.append(el("span","",known?T.rooms_none:""));
+    const out=mine.length?mine.map(roomRow):[none];
+    if(s.list)s.el.replaceChildren(...out);else{s.el.replaceWith(out[0]);s.el=out[0]}
+    if(had&&s.el.querySelector("a"))s.el.querySelector("a").focus({preventScroll:true});
   }
-  R.list.replaceChildren(...(out.length?out:[none()]));
 }
 function loadRooms(){
-  if(!R.line)return;
-  const seq=++R.seq;
+  if(!R.spots.length)return;
+  const seq=++R.seq,of=(d,k,is)=>(Array.isArray(d[k])?d[k]:[]).filter(r=>r).map(r=>({...r,is}));
   Promise.all(D.rooms.map(getJson)).then(ds=>{
     if(seq!==R.seq)return;
-    R.last=ds.map((d,i)=>d&&Array.isArray(d.rooms)?d.rooms:R.last[i]||null);
+    R.last=ds.map((d,i)=>d&&Array.isArray(d.rooms)?of(d,"rooms","room").concat(of(d,"games","game")):R.last[i]||null);
     drawRooms();
   });
 }
 function account(){
   const me=$("hub-me"),card=$("friends-card");
-  if(!window.fetch||!inner(D.status)){groupOut();return}
+  if(!window.fetch||!inner(D.status)){waiting=false;groupOut();return}
   getJson(D.status).then(d=>{
+    if(!d||d.mode!=="on"||!d.profile)waiting=arrived=false;
     if(!d){groupOut();S.status="none";return}                                                // geen antwoord = de stand zonder profiel
     if(d.mode!=="on"||!inner(d.page)){me.classList.add("is-off");card.classList.add("is-off");groupOut(true);S.status="off";return}
     const chat=()=>{if(window.ChiefChat)window.ChiefChat.me(d)};                 // assets/chat/chat.js is defer: kan na dit antwoord pas geladen zijn
@@ -1303,8 +1367,9 @@ function account(){
     if(d.profile.emoji)me.textContent=d.profile.emoji;
     if(d.profile.name){me.setAttribute("aria-label",d.profile.name);me.title=d.profile.name}
     getJson(D.status.replace(/status$/,"profiles")).then(p=>{
+      waiting=false;
       if(!p||!Array.isArray(p.groups)){groupOut();return}
-      const groups=p.groups.slice(0,D.groups_max);
+      const groups=p.groups;
       if(!groups.length){
         groupOut(true);
         $("grp-text").textContent=T.grp_text_profile;
@@ -1312,13 +1377,12 @@ function account(){
         S.status="profile";
         return;
       }
-      const home=groupCard(groups,page,!!d.chat),all=groupCard(groups,page,!!d.chat);
-      if(D.rooms.length){
-        R.groups=p.groups;R.line=el("div","room-line");R.list=el("div","room-list");
-        home.push(R.line);all.push(R.list);
-      }
-      card.replaceChildren(...all);
-      groupIn(home);
+      const blocks=(gs,list)=>gs.map(g=>groupBlock(g,groups.length>1,page,!!d.chat,list));
+      card.replaceChildren(...blocks(groups,true));
+      groupIn(blocks(groups.slice(0,D.groups_max),false));
+      whoRow(groups);
+      if(arrived&&now()==="friends")aim();
+      arrived=false;
       loadRooms();
       $("no-account").className="muted";$("no-account").textContent=T.group_only;
       S.status="group";
@@ -1326,7 +1390,7 @@ function account(){
   });
 }
 
-addEventListener("pageshow",e=>{if(e.persisted){window.ChiefHubRunning();loadToday()}});
+addEventListener("pageshow",e=>{if(e.persisted){window.ChiefHubRunning();loadToday();loadRooms()}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadRooms()});
 window.ChiefHub={state:()=>({view:root.dataset.view,who:root.dataset.who,running:window.ChiefHubRunning(),done:S.done,ms:S.ms,status:S.status}),choose,loadToday};
 loadToday();account();

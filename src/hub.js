@@ -12,19 +12,31 @@ try{localStorage.removeItem("chiefke.hubfilter")}catch(e){}                     
 /* #today = de knop bovenaan; voor wie al speelde staat daar de kaart met de dagstand */
 if(back){$("today").removeAttribute("id");$("today-card").id="today"}
 
-/* ---- Plaats voor de groepskaart. chiefhub.group_h = hoe hoog ze de vorige keer was (enkel een getal, in px); het script in <head> hield die plaats
-   al vrij met een lege kaart (data-group). in = gevuld en gemeten, enkel als ze zichtbaar is; anders gaat de kaart weg, en zonder groep ook de sleutel. */
-const GROUP_H="chiefhub.group_h";
-let grouped=false;
-function keepGroupH(){const h=Math.round($("group-card").getBoundingClientRect().height);if(grouped&&h)lsSet(GROUP_H,h)}
+/* ---- Plaats voor de groepskaart en voor "Met wie speel je?" (Met vrienden, enkel met twee groepen of meer). chiefhub.group_h en chiefhub.who_h = hoe
+   hoog ze de vorige keer waren (enkel een getal, in px); het script in <head> hield die plaats al vrij (data-group, data-whos). in = gevuld en gemeten,
+   enkel als ze zichtbaar zijn; anders gaan ze weg, en zonder groep ook de sleutels. */
+const GROUP_H="chiefhub.group_h",WHO_H="chiefhub.who_h";
+let grouped=false,whos=false;
+const tall=id=>Math.round($(id).getBoundingClientRect().height);
+function keepH(){
+  const g=grouped&&tall("group-card"),w=whos&&tall("friends-who");
+  if(g)lsSet(GROUP_H,g);
+  if(w)lsSet(WHO_H,w);
+}
 function groupIn(nodes){
   $("group-card").replaceChildren(...nodes);
   root.style.removeProperty("--hub-group-h");root.dataset.group="";
-  grouped=true;keepGroupH();
+  grouped=true;keepH();
+}
+function whoOut(forget){
+  root.style.removeProperty("--hub-who-h");delete root.dataset.whos;whos=false;
+  if(forget)lsDel(WHO_H);
 }
 function groupOut(forget){
+  whoOut(forget);
   root.style.removeProperty("--hub-group-h");delete root.dataset.group;
   if(forget)lsDel(GROUP_H);
+  if(forget&&pick){pick=null;keep();go()}
 }
 
 /* ---- Schermen. Gewone links naar #friends, #solo en #help, dus Terug van de browser werkt. homeY = waar de bezoeker op de startpagina stond,
@@ -34,6 +46,18 @@ function groupOut(forget){
 const VIEWS=["friends","solo","help"];
 let homeY=0,depth=0;
 const anchor=()=>location.hash.slice(1);
+/* Met wie: #friends-<groep> (Speel samen) opent Met vrienden met die groep gekozen; het adres wordt meteen #friends, de keuze staat bij de stap zelf
+   (history.state.who), dus Terug en herladen houden ze. De groep gaat enkel in het fragment van de spellinks mee, nooit in de HTML of een query. */
+const WHO=/^#friends-([A-Za-z0-9_-]{1,64})$/;
+let pick=null,arrived=false;
+function keep(){history.replaceState(pick?{hub:depth,who:pick}:{hub:depth},"")}
+function go(){
+  const v=now(),to=v==="friends"&&pick?"#group="+encodeURIComponent(pick):"";
+  for(const a of all(".view--"+v+" [data-go]"))a.setAttribute("href",a.dataset.go+to);
+  for(const b of all("#friends-who button"))b.setAttribute("aria-pressed",String(b.dataset.who===pick));
+}
+/* van Speel samen kom je om een spel te kiezen: op een gsm staan de vraag en de tegels dan meteen in beeld */
+function aim(){if(!wide.matches)($("friends-who").offsetHeight?$("friends-who"):document.querySelector(".view--friends .group")).scrollIntoView()}
 const now=()=>VIEWS.includes(anchor())?anchor():"home";
 function show(focus){
   const v=now(),old=root.dataset.view;
@@ -42,10 +66,10 @@ function show(focus){
     const to=a.getAttribute("href").slice(1);
     if(to===v)a.setAttribute("aria-current","true");else if(VIEWS.includes(to))a.removeAttribute("aria-current");
   }
-  for(const a of all(".view--"+v+" [data-go]"))a.setAttribute("href",a.dataset.go);
-  if(v===old)return;
+  go();
+  if(v===old&&!arrived)return;
   if(v==="home"){
-    keepGroupH();
+    keepH();
     const at=anchor()&&$(anchor());
     if(at)at.scrollIntoView();else scrollTo(0,homeY);
     return;
@@ -53,11 +77,15 @@ function show(focus){
   const h=document.querySelector(".view--"+v+" .view-title");
   if(!wide.matches||h.getBoundingClientRect().top<0)scrollTo(0,0);
   if(focus)h.focus({preventScroll:true});
+  keepH();
+  if(arrived){aim();arrived=waiting}
 }
 function step(){                                                                  // een nieuwe stap heeft nog geen telling, een oude wel
-  const s=history.state;
-  if(s&&Number.isInteger(s.hub))depth=s.hub;
-  else{depth++;history.replaceState({hub:depth},"")}
+  const s=history.state,old=s&&Number.isInteger(s.hub),m=WHO.exec(location.hash);
+  if(old)depth=s.hub;else depth++;
+  pick=m?m[1]:old&&typeof s.who==="string"?s.who:null;
+  if(m){arrived=true;history.replaceState(null,"",location.pathname+location.search+"#friends")}
+  if(m||!old)keep();
 }
 function home(){history.pushState({hub:0},"",location.pathname+location.search);depth=0;show(true)}
 addEventListener("scroll",()=>{if(root.dataset.view==="home"&&now()==="home")homeY=scrollY},{passive:true});
@@ -77,11 +105,12 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented&&now()==
 function news(){$("latest").open=wide.matches||anchor()==="latest";$("latest").firstElementChild.tabIndex=wide.matches?-1:0}
 wide.addEventListener("change",news);
 news();
+let waiting=true;                                                                       // nog geen antwoord over de groepen
 depth=-1;step();
 show(false);
 
 let D=null;
-try{D=JSON.parse($("hub-data").textContent)}catch(e){groupOut();return}
+try{D=JSON.parse($("hub-data").textContent)}catch(e){waiting=false;groupOut();return}
 const C=window.ChiefTodayCore,T=D.t;
 const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!==undefined?String(o[k]):m);
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
@@ -139,74 +168,108 @@ function getJson(url){
   return fetch(url,{credentials:"same-origin",cache:"no-store",signal:ctl?ctl.signal:undefined}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{clearTimeout(t);return d});
 }
 function pill(tag,text,href){const e=el(tag,"pill-link",text);if(href)e.setAttribute("href",href);else e.type="button";return e}
-/* de kanalen van de chat komen pas na haar eerste antwoord binnen: tot dan (hoogstens 4 s) wacht de tik */
-function openChat(){
-  const c=window.ChiefChat,t0=Date.now();
+/* Chat opent het tabblad van die groep: chat.js kiest bij het openen het kanaal in chiefke.chattab. De kanalen komen pas na haar eerste antwoord
+   binnen: tot dan (hoogstens 4 s) wacht de tik. */
+function openChat(id){
+  const c=window.ChiefChat,t0=Date.now(),key="group:"+id;
   if(!c)return;
+  lsSet("chiefke.chattab",key);
+  if(c.state().open&&c.state().tab!==key)c.close();
   c.tick();
-  (function go(){
+  (function wait(){
     const s=c.state();
     if(s.open)return;
-    if(s.channels.length)c.open();else if(Date.now()-t0<4000)setTimeout(go,150);
+    if(s.channels.some(x=>x.key===key))c.open();else if(Date.now()-t0<4000)setTimeout(wait,150);
   })();
 }
-function groupCard(groups,page,chat){
-  const out=[],talk=()=>{const b=pill("button",T.grp_chat);b.addEventListener("click",openChat);return b};
-  for(const g of groups){
-    const head=el("div","card-head"),row=el("div","pill-row"),name=g.kind==="family"?T.grp_family:g.name;
-    head.append(document.querySelector(".choice--friends .icon").cloneNode(true),el("b","",name),
-      el("span","muted small",g.members===1?T.grp_member1:fmt(T.grp_members,{n:g.members})));
-    if(chat&&groups.length===1)row.append(talk());
-    if(g.role==="owner"||g.role==="admin"){
-      const a=pill("a",T.grp_invite,page+"#invite-"+encodeURIComponent(g.id));
-      if(groups.length>1)a.setAttribute("aria-label",T.grp_invite+": "+name);
-      row.append(a);
-    }
-    out.push(head);
-    if(row.firstChild)out.push(row);
+const nameOf=g=>g.kind==="family"?T.grp_family:g.name;
+/* Eén blok per groep: naam en aantal leden, haar spellen (R.spots), en de knoppen. Op de startpagina precies één regel en eerst Speel samen;
+   op Met vrienden (list) alle regels, en geen Speel samen: daar kies je al een spel. */
+function groupBlock(g,many,page,chat,list){
+  const box=el("div","grp"),head=el("div","card-head"),row=el("div","pill-row"),name=nameOf(g),label=(e,s)=>{if(many)e.setAttribute("aria-label",s+": "+name);return e};
+  head.append(document.querySelector(".choice--friends .icon").cloneNode(true),el("b","",name),
+    el("span","muted small",g.members===1?T.grp_member1:fmt(T.grp_members,{n:g.members})));
+  box.append(head);
+  if(D.rooms.length){
+    const spot=el("div",list?"room-list":"room-line");
+    box.append(spot);R.spots.push({id:String(g.id),el:spot,list,sig:""});
   }
-  if(chat&&groups.length>1){const row=el("div","pill-row is-apart");row.append(talk());out.push(row)}
-  return out;
+  if(!list){const a=pill("a",T.play,"#friends-"+encodeURIComponent(g.id));a.classList.add("is-key");row.append(label(a,T.play))}
+  if(chat&&g.chat!==false){const b=pill("button",T.grp_chat);b.addEventListener("click",()=>openChat(g.id));row.append(label(b,T.grp_chat))}
+  if(g.role==="owner"||g.role==="admin")row.append(label(pill("a",T.grp_invite,page+"#invite-"+encodeURIComponent(g.id)),T.grp_invite));
+  if(row.firstChild)box.append(row);
+  return box;
 }
-/* Open kamers van mijn groepen: één GET per app (D.rooms, uit de mountmap) bij het laden en als het tabblad weer in beeld komt. Startpagina: één
-   regel met een vaste hoogte, de nieuwste kamer of "Nu geen kamer open"; tot het antwoord er is, staat ze leeg op haar plaats. "Met vrienden": alles.
-   Antwoordt een app niet, dan blijft haar vorige stand staan. */
-const R={line:null,list:null,last:[],seq:0,sig:"",groups:[]};
+/* "Met wie speel je?" boven de tegels, enkel met twee groepen of meer. Nog een tik op de gekozen groep maakt de keuze ongedaan. */
+function whoRow(groups){
+  if(pick&&!groups.some(g=>String(g.id)===pick)){pick=null;keep()}
+  if(groups.length<2)whoOut(true);
+  else{
+    const row=el("div","pill-row");
+    row.append(...groups.map(g=>{
+      const b=pill("button",nameOf(g));
+      b.dataset.who=String(g.id);
+      b.addEventListener("click",()=>{pick=pick===b.dataset.who?null:b.dataset.who;keep();go()});
+      return b;
+    }));
+    $("friends-who").replaceChildren(el("h2","section-title",T.who),row);
+    root.style.removeProperty("--hub-who-h");root.dataset.whos="";whos=true;keepH();
+  }
+  go();
+}
+/* Spellen en open kamers van mijn groepen: één GET per app (D.rooms, uit de mountmap) bij het laden en als het tabblad weer in beeld komt. Startpagina:
+   per groep één regel met een vaste hoogte, het eerste dat geldt: een spel waar ik aan de beurt ben, een kamer van een ander met een vrije plaats, een
+   spel dat bezig is, een kamer waar ik al in zit. "Met vrienden": alles, hoogstens 10 per groep. Tot het eerste antwoord staat de regel leeg op haar
+   plaats; antwoordt een app niet, dan blijft haar vorige stand staan. */
+const R={spots:[],last:[],seq:0};
 const gameOf=r=>D.games[String(r.path).split("r/")[0]];
+const rank=r=>r.is==="game"?(r.turn?0:2):r.seated?3:1;
+/* tekst met {plaatshouders}; een naam krijgt een eigen stuk, zodat enkel zij ingekort wordt (hub.css) */
+function say(into,text,vars){
+  for(const s of String(text).split(/(\{\w+\})/)){
+    const k=s.slice(1,-1);
+    if(s.charAt(0)!=="{"||vars[k]===undefined)into.append(s);
+    else into.append(k==="names"||k==="host"?el("span","who-name",vars[k]):String(vars[k]));
+  }
+  return into;
+}
 function roomRow(r){
-  const row=el("div","room-line"),a=pill("a",T.rooms_join,r.path),name=gameOf(r);
-  a.setAttribute("aria-label",T.rooms_join+": "+name+", "+r.host);
-  row.append(el("span","",fmt(T.rooms_line,{game:name,host:r.host,n:r.free})),a);
+  const row=el("div","room-line"),game=gameOf(r),n=Array.isArray(r.names)?r.names:[],vars={game,host:r.host,n:r.free,names:n.length>1?n[0]+" +"+(n.length-1):n[0]};
+  const own=r.is==="room"&&r.seated,text=r.is==="room"&&!own?T.rooms_line:own&&r.free?T.rooms_own:
+    ["{game}"].concat(n.length?T.rooms_with:[],r.turn?T.rooms_turn:[]).join(" · ");
+  const label=own?T.rooms_open:r.is==="game"?T.again_go:T.rooms_join,a=pill("a",label,r.path);
+  a.setAttribute("aria-label",label+": "+game+(own||!(r.host||n.length)?"":", "+(r.is==="game"?vars.names:r.host)));
+  row.append(say(el("span"),text,vars),a);
   return row;
 }
 function drawRooms(){
-  const rows=R.last.flatMap(x=>x||[]).filter(r=>r&&inner(r.path)&&gameOf(r)).sort((a,b)=>b.created-a.created).slice(0,10);
-  const known=R.last.some(x=>x),sig=JSON.stringify([known,rows]);
-  if(sig===R.sig)return;                                                         // niets nieuws: de knop onder een vinger blijft staan
-  R.sig=sig;
-  const none=()=>{const e=el("div","room-line muted");e.append(el("span","",known?T.rooms_none:""));return e};
-  const first=rows.length?roomRow(rows[0]):none();
-  R.line.replaceWith(first);R.line=first;
-  const out=[];
-  for(const g of R.groups){
-    const mine=rows.filter(r=>r.group===g.id);
-    if(mine.length)out.push(el("h3","",fmt(T.rooms_title,{group:g.kind==="family"?T.grp_family:g.name})),...mine.map(roomRow));
+  const known=R.last.some(x=>x),rows=R.last.flatMap(x=>x||[]).filter(r=>inner(r.path)&&gameOf(r)&&(r.is==="game"||r.seated||r.free>0))
+    .sort((a,b)=>rank(a)-rank(b)||(b.at||b.created||0)-(a.at||a.created||0));
+  for(const s of R.spots){
+    const mine=rows.filter(r=>String(r.group)===s.id).slice(0,s.list?10:1),sig=JSON.stringify([known,mine]);
+    if(sig===s.sig)continue;                                                     // niets nieuws: de knop onder een vinger blijft staan
+    s.sig=sig;
+    const had=s.el.contains(document.activeElement),none=el("div","room-line muted");
+    none.append(el("span","",known?T.rooms_none:""));
+    const out=mine.length?mine.map(roomRow):[none];
+    if(s.list)s.el.replaceChildren(...out);else{s.el.replaceWith(out[0]);s.el=out[0]}
+    if(had&&s.el.querySelector("a"))s.el.querySelector("a").focus({preventScroll:true});
   }
-  R.list.replaceChildren(...(out.length?out:[none()]));
 }
 function loadRooms(){
-  if(!R.line)return;
-  const seq=++R.seq;
+  if(!R.spots.length)return;
+  const seq=++R.seq,of=(d,k,is)=>(Array.isArray(d[k])?d[k]:[]).filter(r=>r).map(r=>({...r,is}));
   Promise.all(D.rooms.map(getJson)).then(ds=>{
     if(seq!==R.seq)return;
-    R.last=ds.map((d,i)=>d&&Array.isArray(d.rooms)?d.rooms:R.last[i]||null);
+    R.last=ds.map((d,i)=>d&&Array.isArray(d.rooms)?of(d,"rooms","room").concat(of(d,"games","game")):R.last[i]||null);
     drawRooms();
   });
 }
 function account(){
   const me=$("hub-me"),card=$("friends-card");
-  if(!window.fetch||!inner(D.status)){groupOut();return}
+  if(!window.fetch||!inner(D.status)){waiting=false;groupOut();return}
   getJson(D.status).then(d=>{
+    if(!d||d.mode!=="on"||!d.profile)waiting=arrived=false;
     if(!d){groupOut();S.status="none";return}                                                // geen antwoord = de stand zonder profiel
     if(d.mode!=="on"||!inner(d.page)){me.classList.add("is-off");card.classList.add("is-off");groupOut(true);S.status="off";return}
     const chat=()=>{if(window.ChiefChat)window.ChiefChat.me(d)};                 // assets/chat/chat.js is defer: kan na dit antwoord pas geladen zijn
@@ -218,8 +281,9 @@ function account(){
     if(d.profile.emoji)me.textContent=d.profile.emoji;
     if(d.profile.name){me.setAttribute("aria-label",d.profile.name);me.title=d.profile.name}
     getJson(D.status.replace(/status$/,"profiles")).then(p=>{
+      waiting=false;
       if(!p||!Array.isArray(p.groups)){groupOut();return}
-      const groups=p.groups.slice(0,D.groups_max);
+      const groups=p.groups;
       if(!groups.length){
         groupOut(true);
         $("grp-text").textContent=T.grp_text_profile;
@@ -227,13 +291,12 @@ function account(){
         S.status="profile";
         return;
       }
-      const home=groupCard(groups,page,!!d.chat),all=groupCard(groups,page,!!d.chat);
-      if(D.rooms.length){
-        R.groups=p.groups;R.line=el("div","room-line");R.list=el("div","room-list");
-        home.push(R.line);all.push(R.list);
-      }
-      card.replaceChildren(...all);
-      groupIn(home);
+      const blocks=(gs,list)=>gs.map(g=>groupBlock(g,groups.length>1,page,!!d.chat,list));
+      card.replaceChildren(...blocks(groups,true));
+      groupIn(blocks(groups.slice(0,D.groups_max),false));
+      whoRow(groups);
+      if(arrived&&now()==="friends")aim();
+      arrived=false;
       loadRooms();
       $("no-account").className="muted";$("no-account").textContent=T.group_only;
       S.status="group";
@@ -242,7 +305,7 @@ function account(){
 }
 
 /* terug uit de bfcache = verse stand (er kan intussen gespeeld zijn) */
-addEventListener("pageshow",e=>{if(e.persisted){window.ChiefHubRunning();loadToday()}});
+addEventListener("pageshow",e=>{if(e.persisted){window.ChiefHubRunning();loadToday();loadRooms()}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadRooms()});
 /* test- en consolehaak (headless-check) */
 window.ChiefHub={state:()=>({view:root.dataset.view,who:root.dataset.who,running:window.ChiefHubRunning(),done:S.done,ms:S.ms,status:S.status}),choose,loadToday};

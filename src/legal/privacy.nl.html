@@ -65,7 +65,7 @@ de tafel kan een gast uitnodigen in de groep. We bewaren dan voor welke plaats d
 de gast lid is, welk profiel het werd. Zo'n uitnodiging werkt één keer en 24 uur, en wordt daarna gewist. Pas met die uitnodiging ziet
 de gast de naam van de groep.</p>
 <p>Kamers, klassementen en statistieken van een groep zijn voor die groep: de leden zien elkaars kamers, scores en
-statistieken in de spellen. Een gast ziet enkel de ene tafel waar hij aan zit, en leest daar de chat van die tafel. Dat geldt ook voor spellen die je alleen of tegen bots speelde. Wie vertrekt of verwijderd wordt, ziet ze vanaf dat moment niet meer; de uitslagen van spellen die je al
+statistieken in de spellen. Dat geldt ook voor spellen die je alleen of tegen bots speelde. Een gast ziet enkel de ene tafel waar hij aan zit, en leest daar de chat van die tafel. Wie vertrekt of verwijderd wordt, ziet ze vanaf dat moment niet meer; de uitslagen van spellen die je al
 speelde, blijven bij de groep en bij je eigen profiel. Bij elke kamer, elk spel en elke uitslag bewaren we bij welke groep het hoort.</p>
 <p id="chat">Chat: je kan berichten schrijven in je groepen en aan de tafel van een online kamer, daar ook als gast. Er is geen open chat voor iedereen en er
 zijn geen privéberichten. We bewaren de tekst, het tijdstip en wie het schreef: je profiel, of bij een gast de naam aan tafel met een hash van de plaatssleutel.
@@ -134,7 +134,7 @@ dezelfde cookie.</p>
 <p>De startpagina kijkt op je toestel of je al eens een spel speelde, om je lopende spellen en de puzzels van vandaag eerst te tonen.
 Dat wordt nooit verstuurd.</p>
 <p>Zit je met je profiel in een groep, dan onthoudt je toestel hoe hoog de kaart van je groep op de startpagina is (<code>chiefhub.group_h</code>: enkel een getal,
-nooit verstuurd), zodat de pagina niet verspringt.</p>
+nooit verstuurd), zodat de pagina niet verspringt. Zit je in meer dan één groep, dan doet het dat ook voor de rij met je groepen op Met vrienden (<code>chiefhub.who_h</code>).</p>
 <p>Je browser bewaart ook wat gegevens op je toestel (localStorage), bijvoorbeeld je taal (<code>chiefke.lang</code>),
 de groep die je in een spel koos (<code>chief&lt;spel&gt;.group</code>, bijvoorbeeld <code>chiefhearts.group</code>: een willekeurig groepsnummer dat
 meegaat naar dat spel, zodat het de juiste groep toont), de chat die je het laatst opende (<code>chiefke.chattab</code>, een willekeurig groepsnummer dat meegaat zolang die chat openstaat),
@@ -142,7 +142,7 @@ spelinstellingen (zoals het tempo van de tafel in Hearts en Kingen, <code>chiefh
 <code>chiefkingen.tempo</code>), of je de korte uitleg in ChiefCode al zag (<code>chiefcode.introSeen</code>, nooit verstuurd), of je een puzzelspel al eens opende
 (<code>chiefbits.seen</code>, <code>chiefstars.seen</code>, <code>chiefsix.seen</code> en <code>chiefcode.seen</code>: enkel een 1, zodat een eerste bezoek meteen een spel kan starten; nooit verstuurd), wanneer je de regel over onze Facebook-pagina na een dagpuzzel laatst zag
 (<code>chiefke.follow</code>: een datum, of <code>off</code> zodra je hem verbergt of aantikt; nooit verstuurd), een lopend spel, Bingo-kaarten en je eigen bingoregels, je laatste worpen in Dice, je lijsten, tombola, formaten en
-historiek in ChiefPick (<code>chiefpick.*</code>, nooit verstuurd; een bestand dat je in een lijst van ChiefPick laadt, wordt enkel op je toestel gelezen en nooit verstuurd), QOTD-favorieten, en de plaatssleutel en bijnaam voor online rooms
+historiek in ChiefPick (<code>chiefpick.*</code>, nooit verstuurd; een bestand dat je in een lijst van ChiefPick laadt, wordt enkel op je toestel gelezen en nooit verstuurd), QOTD-favorieten, en de plaatssleutel en bijnaam voor online kamers
 (zoals <code>chiefyatzy.tokens</code> en <code>chiefyatzy.nick</code>, of <code>chiefwords.tokens</code>, voor hoogstens
 20 kamers, en <code>chiefwords.nick</code>). Dat
 blijft op je toestel en wordt enkel naar ons gestuurd als het spel het nodig heeft (bijvoorbeeld om je plaats terug te

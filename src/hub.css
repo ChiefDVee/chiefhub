@@ -103,6 +103,7 @@
   .tile--note b { color: inherit; }
   .tile--note span { color: var(--chief-muted); }
   .is-narrow .tile--text { padding: var(--chief-space-3) 10px; }
+  .is-row { grid-column: 1 / -1; }
   .only-wide, .only-mid-up { display: none !important; }
 
   /* met vrienden */
@@ -209,7 +210,8 @@
     .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .is-wide { grid-column: span 3; }
     .is-wide-2 { grid-column: span 2; }
-    .is-row { grid-column: 1 / -1; }
+    .is-row { grid-column: span 4; }
+    .not-mid-up { display: none !important; }
     .only-mid-up { display: flex !important; }
     .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .step { flex-direction: column; align-items: stretch; gap: var(--chief-space-3); padding: var(--chief-space-4); }
@@ -263,5 +265,6 @@
     .is-wide-4 { grid-column: span 4; }
     .is-wide, .is-wide-2 { grid-column: span 2; }
     .is-wide.is-wide-4, .is-wide-2.is-wide-4 { grid-column: span 4; }
-    .is-row { grid-column: span 2; }
+    .is-wide-2.is-wide-6 { grid-column: span 6; }
+    .is-row { grid-column: auto; }
   }

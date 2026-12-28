@@ -152,6 +152,35 @@
       ]
     },
     {
+      "name": "ChiefNine",
+      "section": "puzzles",
+      "plain": "Digits 9×9",
+      "plain_nl": "Cijfers 9×9",
+      "line": "fill in 1 to 9",
+      "line_nl": "vul 1 tot 9 in",
+      "group": "solo",
+      "solo": "puzzles",
+      "short": "1 to 9, once in every line and box",
+      "short_nl": "1 tot 9, één keer per lijn en blok",
+      "thumb": "nine",
+      "url": "https://www.chiefke.com/chiefnine/",
+      "play_now": "/chiefnine/?start=1",
+      "tag": "Logic puzzle",
+      "tag_nl": "Logicapuzzel",
+      "category": "GameApplication",
+      "desc": "Put 1 to 9 in every row, column and box of a 9×9 grid. A new daily puzzle, free play at three levels, and a climb of 12 levels that keep getting harder.",
+      "desc_nl": "Zet 1 tot 9 in elke rij, kolom en elk blok van een 9×9-rooster. Elke dag een nieuwe puzzel, vrij spel op drie niveaus, en een klim van 12 levels die steeds zwaarder worden.",
+      "points": [
+        "A new daily grid, the same for everyone",
+        "Climb 12 levels: win to go up, give up to go down",
+        "Pencil notes that tidy themselves"
+      ],
+      "points_nl": [
+        "Elke dag een nieuw rooster, voor iedereen hetzelfde",
+        "Klim 12 levels: winnen is omhoog, opgeven is omlaag"
+      ]
+    },
+    {
       "name": "ChiefCode",
       "section": "puzzles",
       "plain": "Code breaker",
@@ -558,12 +587,12 @@
       "points": [
         "Pick numbers, draw a raffle or spin a wheel",
         "Name picker and fair teams from your own list",
-        "Crypto-random, nothing leaves your device"
+        "Truly random, nothing leaves your device"
       ],
       "points_nl": [
         "Kies getallen, hou een tombola of draai aan het rad",
         "Namenkiezer en eerlijke teams uit je eigen lijst",
-        "Cryptografisch toeval, er verlaat niets je toestel"
+        "Echt toeval, er verlaat niets je toestel"
       ]
     },
     {
@@ -578,15 +607,15 @@
       "tag": "Bitcoin",
       "tag_nl": "Bitcoin",
       "category": "FinanceApplication",
-      "desc": "Backtest a Bitcoin DCA strategy against real price history.",
-      "desc_nl": "Test een Bitcoin-DCA-strategie op de echte koershistoriek.",
+      "desc": "What if you had bought a little Bitcoin every week or month? See it with real prices.",
+      "desc_nl": "Wat als je elke week of maand wat Bitcoin had gekocht? Bekijk het met de echte koersen.",
       "points": [
-        "Pick amount, interval and start date",
-        "See what stacking sats would've done",
-        "Real price history, no hindsight fairy tales"
+        "Pick an amount, how often and a start date",
+        "See what it would be worth today"
       ],
       "points_nl": [
-        "Kies bedrag, interval en startdatum"
+        "Kies een bedrag, hoe vaak en een startdatum",
+        "Zie wat het nu waard zou zijn"
       ]
     },
     {
@@ -601,15 +630,15 @@
       "tag": "Bitcoin",
       "tag_nl": "Bitcoin",
       "category": "FinanceApplication",
-      "desc": "Live Bitcoin fees and mempool. Know before you overpay.",
-      "desc_nl": "Live Bitcoin-fees en mempool. Weet het voor je te veel betaalt.",
+      "desc": "See what sending Bitcoin costs right now, so you don't overpay.",
+      "desc_nl": "Zie wat Bitcoin versturen nu kost, zodat je niet te veel betaalt.",
       "points": [
-        "Current sat/vB per priority",
-        "Next block, hashrate, difficulty",
-        "Fee calculator for your transaction"
+        "Price for fast, normal or slow",
+        "Work out the cost of your own payment"
       ],
       "points_nl": [
-        "Actuele sat/vB per prioriteit"
+        "Prijs voor snel, gewoon of traag",
+        "Reken de kost van je eigen betaling uit"
       ]
     },
     {
@@ -646,15 +675,15 @@
       "tag": "Trainer",
       "tag_nl": "Trainer",
       "category": "GameApplication",
-      "desc": "Blackjack basic strategy trainer. The house still wins, just slower.",
-      "desc_nl": "Trainer voor de basisstrategie van blackjack. Het huis wint nog altijd, alleen trager.",
+      "desc": "Learn the best move for every blackjack hand. The house still wins, just slower.",
+      "desc_nl": "Leer bij elke blackjackhand de beste zet. Het huis wint nog altijd, alleen trager.",
       "points": [
-        "Drill basic strategy hand by hand",
-        "Instant feedback on every decision",
-        "Practice without losing actual money"
+        "Feedback after every choice",
+        "No real money"
       ],
       "points_nl": [
-        "Oefen de basisstrategie hand per hand"
+        "Meteen uitleg na elke keuze",
+        "Zonder echt geld"
       ]
     },
     {
@@ -669,15 +698,17 @@
       "tag": "Privacy",
       "tag_nl": "Privacy",
       "category": "SecurityApplication",
-      "desc": "Password-based AES-256 encryption for text and files. Not a coin mixer — it's for messages, not money.",
-      "desc_nl": "AES-256-versleuteling met wachtwoord voor tekst en bestanden. Geen coin mixer: voor berichten, niet voor geld.",
+      "desc": "Lock a text or file with a password. Only someone with that password can open it.",
+      "desc_nl": "Zet een tekst of bestand op slot met een wachtwoord. Enkel wie het wachtwoord kent, kan het openen.",
       "points": [
-        "Encrypt text or files with a password",
-        "Runs in your browser — server never sees your text or key",
-        "No account, no uploads, no cloud"
+        "Works in your browser",
+        "We never see your text or password",
+        "Not a coin mixer: for messages, not money"
       ],
       "points_nl": [
-        "Versleutel tekst of bestanden met een wachtwoord"
+        "Werkt in je browser",
+        "Wij zien je tekst en wachtwoord nooit",
+        "Geen coin mixer: voor berichten, niet voor geld"
       ]
     }
   ]

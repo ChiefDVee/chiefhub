@@ -24,7 +24,7 @@ const GROUPS=[
   {id:"words",thumb:"words",title:["Word puzzles","Woordpuzzels"],desc:["Six small word puzzles","Zes kleine woordpuzzels"]},
   {id:"solitaire",thumb:"solitaire",title:["Solitaire","Solitaire"],desc:["Three daily deals, always solvable","Drie dagelijkse deals, altijd oplosbaar"]},
   {id:"hearts",thumb:"hearts",title:["Hearts and Kingen","Harten en Kingen"],desc:["The same cards for everyone","Voor iedereen dezelfde kaarten"]},
-  {id:"logic",thumb:"logic",title:["Logic puzzles","Logicapuzzels"],desc:["Three grids and a code to crack","Drie roosters en een code om te kraken"]}
+  {id:"logic",thumb:"logic",title:["Logic puzzles","Logicapuzzels"],desc:["Four grids and a code to crack","Vier roosters en een code om te kraken"]}
 ];
 const SOURCES=[
   {id:"daily",group:"words",name:"ChiefDaily",short:["Daily","Daily"],api:"/chiefdaily/api/today-status",home:"/chiefdaily/",family:"/chiefdaily/family",pl:true,
@@ -46,6 +46,7 @@ const SOURCES=[
    items:[["bits","ChiefBits","ChiefBits","0s and 1s, balanced lines","0 en 1, elke lijn in balans","bits"],
           ["stars","ChiefStars","ChiefStars","One star per row and region","Eén ster per rij en gebied","stars"],
           ["six","ChiefSix","ChiefSix","1 to 6 in every row and box","1 tot 6 in elke rij en blok","six"],
+          ["nine","ChiefNine","ChiefNine","Fill in 1 to 9","Vul 1 tot 9 in","nine"],
           ["code","ChiefCode","ChiefCode","Crack the code of shapes","Kraak de code van vormen","code"]],link:id=>"/chief"+id+"/"}
 ];
 const DAYS=60,LS_PL="chiefdaily.pl";

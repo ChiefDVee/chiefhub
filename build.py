@@ -196,6 +196,7 @@ CHANGELOGS = (
     ("stars", "ChiefStars", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/stars.json",
      "https://www.chiefke.com/chiefstars/updates/", None),
     ("six", "ChiefSix", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/six.json", "https://www.chiefke.com/chiefsix/updates/", None),
+    ("nine", "ChiefNine", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/nine.json", "https://www.chiefke.com/chiefnine/updates/", None),
     ("code", "ChiefCode", "../22_CHIEFPUZZLE/chiefpuzzle/web/changelog/code.json", "https://www.chiefke.com/chiefcode/updates/", None),
     ("dice", "ChiefDice", "changelog/dice.json", "https://www.chiefke.com/chiefdice/updates/", "dice"),
     ("bingo", "ChiefBingo", "changelog/bingo.json", "https://www.chiefke.com/chiefbingo/updates/", "bingo"),
@@ -238,12 +239,12 @@ GROUPS = ("together", "solo", "table")       # apps[].group; together = exact gu
 SOLO = ("cards", "puzzles", "tiles")         # apps[].solo
 TILE_ORDER = {
     "together": ("ChiefKingen", "ChiefHearts", "ChiefRami", "ChiefJINX", "ChiefYatzy", "ChiefWords", "ChiefPairs"),
-    "solo": ("ChiefSolitaire", "ChiefMahjong", "ChiefDaily", "ChiefBits", "ChiefStars", "ChiefSix", "ChiefCode"),
+    "solo": ("ChiefSolitaire", "ChiefMahjong", "ChiefDaily", "ChiefBits", "ChiefStars", "ChiefSix", "ChiefNine", "ChiefCode"),
     "table": ("ChiefDice", "ChiefBingo", "ChiefPick"),
 }
 SOLO_ORDER = {
     "cards": ("ChiefSolitaire", "ChiefKingen", "ChiefHearts", "ChiefRami", "ChiefJINX", "ChiefPairs"),
-    "puzzles": ("ChiefDaily", "ChiefBits", "ChiefStars", "ChiefSix", "ChiefCode"),
+    "puzzles": ("ChiefDaily", "ChiefBits", "ChiefStars", "ChiefSix", "ChiefNine", "ChiefCode"),
     "tiles": ("ChiefMahjong", "ChiefYatzy", "ChiefWords"),
 }
 # [2026-12-28] De toolspagina /tools/: welke tools, in deze volgorde (check_tools). Droge quotes en The Invisible System staan er bewust niet op.
@@ -1234,7 +1235,9 @@ def render_views(apps, nl, indent, lang="en"):
     home = {g: [render_tile(a, "home", lang) for a in tiles_of(apps, g, lang)] for g in GROUPS}
     solo = {s: [render_tile(by[n], "solo", lang) for n in SOLO_ORDER[s]] for s in SOLO}
     home["together"].append(text_tile("is-wide not-wide", "w_friends", "w_friends_sub", lang, "#friends", " tile--hot"))
-    home["solo"].append(text_tile("is-wide not-wide", "today", "w_today_sub", lang, today_url(lang)))
+    # [2026-12-29] acht tegels: gsm 3 × 3 met de korte tekst, tablet 2 × 5, breed 7 + 1 met een brede tegel ernaast (nooit een tegel alleen)
+    home["solo"].append(text_tile("is-narrow not-mid-up", "t_today", "t_today_sub", lang, today_url(lang)))
+    home["solo"].append(text_tile("is-wide-2 is-wide-6 only-mid-up", "today", "w_today_sub", lang, today_url(lang)))
     home["table"].append(text_tile("is-wide-2 is-wide-4 only-mid-up", "random", "random_sub", lang, first, "", " data-random"))
     solo["cards"].append(text_tile("is-narrow only-wide", "random_short", "random_short_sub", lang, first, " tile--hot", " data-random"))
     solo["puzzles"].append(text_tile("is-narrow is-row", "t_today", "t_today_sub", lang, today_url(lang)))
@@ -2117,7 +2120,7 @@ def render_updates_page(cfg, data, footer, lang="en"):
 # zijn URL) die chiefke.lang zetten; ⌂ = de hub in de taal van de pagina ("/" of "/nl/", NL-hub 2026-12-05). Inventaris achter de tekst: 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md.
 LEGAL_SRC = os.path.join(HERE, "src", "legal")
 LEGAL_ORIGIN = "https://www.chiefke.com"
-LEGAL_UPDATED = ("2026-12-27", {"en": "Last updated: 27 December 2026", "nl": "Laatst bijgewerkt: 27 december 2026"})   # [fouttekst via Gmail]
+LEGAL_UPDATED = ("2026-12-29", {"en": "Last updated: 29 December 2026", "nl": "Laatst bijgewerkt: 29 december 2026"})   # [ChiefNine: Climb]
 LEGAL_DOCS = ("privacy", "terms")
 LEGAL_LANGS = ("en", "nl")
 LEGAL_META = {   # (h1 + og-titel, <title>, meta description ≤ META_MAX, in de taal van de pagina)

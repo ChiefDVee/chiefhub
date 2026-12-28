@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.chiefke.com/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chiefbingo/</loc>
@@ -38,7 +38,7 @@
   </url>
   <url>
     <loc>https://www.chiefke.com/nl/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/nl/privacy/</loc>
@@ -47,6 +47,10 @@
   <url>
     <loc>https://www.chiefke.com/nl/terms/</loc>
     <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/nl/tools/</loc>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chiefpick/</loc>
@@ -91,5 +95,9 @@
   <url>
     <loc>https://www.chiefke.com/chieftoday/updates/</loc>
     <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/tools/</loc>
+    <lastmod>2026-12-28</lastmod>
   </url>
 </urlset>

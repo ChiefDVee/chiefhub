@@ -120,6 +120,9 @@
 # [2026-12-20, P45] short/short_nl zegt wat het spel eigen maakt en begint nooit met het woord van de eigen tag
 # (check_short → exit 2). Latest updates: zelfde datum + zelfde tekst in de taal van de pagina = één nieuwtje met alle spelnamen,
 # pas daarna LATEST_N (latest_entries).
+# [2026-12-28, toolspagina] /tools/ en /nl/tools/ (tools_pages): grote tegels met uitleg voor de tools in TOOL_ORDER, alles uit apps.json (plain, desc,
+# points, thumb), CSS in src/tools.css. Een app uit TOOL_SECTIONS (bitcoin, tools) die niet in TOOL_ORDER staat, of een tool zonder thumb → exit 2
+# (check_tools). De startpagina linkt ernaar onder "Ook van Chief" en houdt haar eigen sprite (used_thumbs: enkel tegels en stappen).
 # Gebruik : /usr/bin/python3 build.py [--check]
 #           /usr/bin/python3 build.py --target chiefke --out <map> [--urlmap <pad>] [--check]
 #           --check = enkel controleren of index.html, het Latest-blok, de UPDLINK-blokken en de updates-pagina's
@@ -225,7 +228,8 @@ INLINE_SOURCES = {"HUBCSS": ("style", os.path.join(HERE, "src", "hub.css")),
                   "HUBJS": ("script", os.path.join(HERE, "src", "hub.js")),
                   "PAGECSS": ("style", os.path.join(HERE, "src", "today-page.css")),
                   "PAGEJS": ("script", os.path.join(HERE, "src", "today-page.js")),
-                  "HOFJS": ("script", os.path.join(HERE, "src", "today-hof.js"))}
+                  "HOFJS": ("script", os.path.join(HERE, "src", "today-hof.js")),
+                  "TOOLSCSS": ("style", os.path.join(HERE, "src", "tools.css"))}
 HUB_TODAY_TIMEOUT_MS = 2500     # Today-blok op de hub: harde bovengrens per bron (ChiefToday zelf: 8 s)
 CONTINUE_MAX = 3
 # [2026-12-25] De tegels. Volgorde op één plek: TILE_ORDER (startpagina en "Met vrienden") en SOLO_ORDER (scherm Alleen); een spel in apps.json dat
@@ -242,6 +246,9 @@ SOLO_ORDER = {
     "puzzles": ("ChiefDaily", "ChiefBits", "ChiefStars", "ChiefSix", "ChiefCode"),
     "tiles": ("ChiefMahjong", "ChiefYatzy", "ChiefWords"),
 }
+# [2026-12-28] De toolspagina /tools/: welke tools, in deze volgorde (check_tools). Droge quotes en The Invisible System staan er bewust niet op.
+TOOL_ORDER = ("ChiefPick", "ChiefMix", "ChiefDCA", "ChiefFees", "ChiefCount")
+TOOL_SECTIONS = ("bitcoin", "tools")         # elke app uit deze secties hoort in TOOL_ORDER
 GROUP_ID = {"together": "together", "solo": "alone", "table": "table"}       # id van de groep op de startpagina (#solo is het scherm)
 OLD_ANCHORS = {"together": ("cards", "words", "board"), "solo": ("puzzles",), "table": ("dice",)}      # ankers van de vroegere secties (redirects)
 VIEWS = ("friends", "solo", "help")          # de schermen naast de startpagina = ankers, gelijk in beide talen
@@ -361,6 +368,7 @@ HUB_TEXT = {
     "latest_title": "Latest news",
     "follow_title": "Follow Chiefke",
     "also_title": "Also by Chief",
+    "tools_link": "All tools explained →",
     "what_title": "What is what? Every game in short",
     "why_title": "Why these exist",
     "why_p1": "Everyone I know — me included — was going mad from the ads. Pop-ups, banners, \"watch this video to continue\", \"create an account first\". Just to roll some dice or play a game of cards.",
@@ -469,6 +477,7 @@ HUB_TEXT_NL = {
     "latest_title": "Laatste nieuwtjes",
     "follow_title": "Volg Chiefke",
     "also_title": "Ook van Chief",
+    "tools_link": "Alle tools, met uitleg →",
     "what_title": "Wat is wat? Elk spel in het kort",
     "why_title": "Waarom deze spellen bestaan",
     "why_p1": "Iedereen die ik ken, ikzelf incluis, werd gek van de advertenties. Pop-ups, banners, \"bekijk deze video om verder te gaan\", \"maak eerst een account aan\". Gewoon om wat dobbelstenen te gooien of een spelletje kaart te spelen.",
@@ -595,6 +604,7 @@ def load_apps():
         fail("apps.json: game cards share a thumb (each game card needs its own src/thumbs/<key>.svg): %s"
              % "; ".join("%s → %s" % (k, ", ".join(v)) for k, v in sorted(dup.items())))
     check_tiles(apps, compact_ids)
+    check_tools(apps)
     for i, app in enumerate(apps):
         if app["section"] not in compact_ids:
             check_short(i, app)
@@ -667,6 +677,20 @@ def check_tiles(apps, compact_ids):
     if lost:
         fail("no tile for the daily path(s) of today-core SOURCES: %s" % ", ".join(lost))
     check_together(tiles)
+
+
+def check_tools(apps):
+    """[2026-12-28] TOOL_ORDER = de toolspagina: elke app uit TOOL_SECTIONS staat erin, elke naam bestaat één keer en heeft een thumb. Fout → exit 2."""
+    by = {a["name"]: a for a in apps}
+    lost = [a["name"] for a in apps if a["section"] in TOOL_SECTIONS and a["name"] not in TOOL_ORDER]
+    if lost:
+        fail("apps.json: %s in section %s but not in TOOL_ORDER (build.py, page /tools/)" % (", ".join(lost), "/".join(TOOL_SECTIONS)))
+    unknown = [n for n in TOOL_ORDER if n not in by]
+    if unknown or len(set(TOOL_ORDER)) != len(TOOL_ORDER):
+        fail("TOOL_ORDER in build.py: not in apps.json: %s; or a double name" % (", ".join(unknown) or "-"))
+    bare = [n for n in TOOL_ORDER if not by[n].get("thumb")]
+    if bare:
+        fail("apps.json: %s in TOOL_ORDER needs a thumb (src/thumbs/<key>.svg)" % ", ".join(bare))
 
 
 def first_word(text):
@@ -846,6 +870,19 @@ ORG_NAME = "Chiefke"
 SAME_AS = ["https://x.com/ChiefXBelgium", "https://www.facebook.com/playchiefgames"]
 
 
+def software_item(app, url, lang):
+    """schema.org-regel van één app (JSON-LD van de hub en van de toolspagina)."""
+    return {
+        "@type": "SoftwareApplication",
+        "name": app["name"],
+        "url": url,
+        "description": tr(app, "desc", lang),
+        "applicationCategory": app["category"],
+        "operatingSystem": "Web",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+    }
+
+
 def render_jsonld(apps, nl, indent, lang="en"):
     org = {
         "@context": "https://schema.org",
@@ -867,15 +904,7 @@ def render_jsonld(apps, nl, indent, lang="en"):
             {
                 "@type": "ListItem",
                 "position": i + 1,
-                "item": {
-                    "@type": "SoftwareApplication",
-                    "name": app["name"],
-                    "url": app["url"],
-                    "description": tr(app, "desc", lang),
-                    "applicationCategory": app["category"],
-                    "operatingSystem": "Web",
-                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
-                },
+                "item": software_item(app, app["url"], lang),
             }
             for i, app in enumerate(apps)
         ],
@@ -1018,20 +1047,20 @@ def render_header(nl, indent, lang="en"):
 
 
 # Taalscript in <head>, vóór CSS en eerste render. Geen Accept-Language: zonder ?lang= en zonder opgeslagen keuze = EN.
-LANG_CLICK_JS = ('document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('
-                 '".hub-lang a[data-lang]"):null;if(!a)return;s(a.getAttribute("data-lang"));if(location.hash){'
-                 'e.preventDefault();location.href=a.getAttribute("href")+location.hash}});')
-LANGBOOT_JS = {
-    "en": ('(function(){var K="chiefke.lang";function s(v){try{localStorage.setItem(K,v)}catch(e){}}' + LANG_CLICK_JS +
-           'var q=null;try{var m=/[?&]lang=([^&#]*)/.exec(location.search);q=m?decodeURIComponent(m[1]):null}catch(e){}'
-           'if(q==="nl"){var r=location.search.replace(/([?&])lang=[^&#]*&?/,"$1").replace(/[?&]$/,"");'
-           'location.replace("/nl/"+r+location.hash);return}'
-           'if(q==="en"){s("en");return}'
-           'var v=null;try{v=localStorage.getItem(K)}catch(e){}'
-           'if(v==="nl")location.replace("/nl/"+location.search+location.hash)})();'),
-    "nl": ('(function(){var K="chiefke.lang";function s(v){try{localStorage.setItem(K,v)}catch(e){}}' + LANG_CLICK_JS +
-           's("nl")})();'),
-}
+def langboot_js(lang, nl_path="/nl/", nav=".hub-lang"):
+    """Taalgedrag van een pagina met een eigen adres per taal (hub, toolspagina); nl_path = het NL-adres, nav = de EN|NL-links."""
+    save = ('(function(){var K="chiefke.lang";function s(v){try{localStorage.setItem(K,v)}catch(e){}}'
+            'document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('
+            '"' + nav + ' a[data-lang]"):null;if(!a)return;s(a.getAttribute("data-lang"));if(location.hash){'
+            'e.preventDefault();location.href=a.getAttribute("href")+location.hash}});')
+    if lang != "en":
+        return save + 's("%s")})();' % lang
+    return (save + 'var q=null;try{var m=/[?&]lang=([^&#]*)/.exec(location.search);q=m?decodeURIComponent(m[1]):null}catch(e){}'
+            'if(q==="nl"){var r=location.search.replace(/([?&])lang=[^&#]*&?/,"$1").replace(/[?&]$/,"");'
+            'location.replace("' + nl_path + '"+r+location.hash);return}'
+            'if(q==="en"){s("en");return}'
+            'var v=null;try{v=localStorage.getItem(K)}catch(e){}'
+            'if(v==="nl")location.replace("' + nl_path + '"+location.search+location.hash)})();')
 
 
 REF_STRIP_SRC = os.path.join(HERE, "src", "ref-strip.js")
@@ -1065,7 +1094,7 @@ def view_boot_js(apps):
 
 
 def render_langboot(nl, indent, lang="en", apps=()):
-    return indent + "<script>%s%s%s</script>" % (ref_strip_js(), LANGBOOT_JS[lang], view_boot_js(apps))
+    return indent + "<script>%s%s%s</script>" % (ref_strip_js(), langboot_js(lang), view_boot_js(apps))
 
 
 def render_refstrip(nl, indent):
@@ -1285,12 +1314,12 @@ def play_now_list(apps):
     return [(a["name"], a["play_now"]) for a in apps if a.get("play_now")]
 
 
-def render_pills(nl, indent, sid, title, rows, lang):
-    """Rij met enkel namen. rows = [(naam, URL, extern)]."""
+def render_pills(nl, indent, sid, title, rows, lang, after=None):
+    """Rij met enkel namen. rows = [(naam, URL, extern)]; after = regel onder de rij."""
     return nl.join([indent + '<section id="%s"><h2>%s</h2>' % (sid, T(title, lang)), indent + '  <ul class="pill-row">']
                    + [indent + '    <li><a class="pill-link" href="%s"%s>%s</a></li>'
                       % (html.escape(url), ' target="_blank" rel="noopener"' if ext else "", html.escape(name, quote=False)) for name, url, ext in rows]
-                   + [indent + "  </ul>", indent + "</section>"])
+                   + [indent + "  </ul>"] + ([indent + "  " + after] if after else []) + [indent + "</section>"])
 
 
 def render_follow(nl, indent, lang="en"):
@@ -1298,14 +1327,19 @@ def render_follow(nl, indent, lang="en"):
     return render_pills(nl, indent, "follow", "follow_title", [(n, u, True) for n, u in FOLLOW], lang)
 
 
+def own_address(app, lang):
+    """→ (URL, heeft een adres in die taal). [2026-12-17, ronde 3c] een tool met een adres in die taal (langs in mounts.json) →
+    rechtstreeks; Count en QOTD blijven Engels."""
+    if lang == "en" or app_path(app) not in lang_paths(lang):
+        return app["url"], lang == "en"
+    return lang_url(app["url"], lang), True
+
+
 def render_also(apps, nl, indent, lang="en"):
-    """"Ook van Chief": de gewone naam van elke app in een compacte sectie, daarna ALSO_EXTERNAL."""
-    rows = []
-    for app in apps:
-        # [2026-12-17, ronde 3c] een tool met een adres in die taal (langs in mounts.json) → rechtstreeks; Count en QOTD blijven Engels
-        path = app["url"].replace("https://www.chiefke.com", "", 1)
-        rows.append((tr(app, "plain", lang), lang_url(app["url"], lang) if lang != "en" and path in lang_paths(lang) else app["url"], False))
-    return render_pills(nl, indent, "also", "also_title", rows + [(r["name"], r["url"], True) for r in ALSO_EXTERNAL], lang)
+    """"Ook van Chief": de gewone naam van elke app in een compacte sectie, daarna ALSO_EXTERNAL; eronder de link naar de toolspagina."""
+    rows = [(tr(app, "plain", lang), own_address(app, lang)[0], False) for app in apps] + [(r["name"], r["url"], True) for r in ALSO_EXTERNAL]
+    return render_pills(nl, indent, "also", "also_title", rows, lang,
+                        '<a class="text-link" href="%s">%s</a>' % (tools_path(lang), T("tools_link", lang)))
 
 
 def hub_data(apps, origin=None, lang="en"):
@@ -2131,31 +2165,30 @@ def legal_fragment(doc, lang):
     return text
 
 
-def render_legal_page(doc, lang, footer):
-    """Volledige statische pagina <doc>/index.html of nl/<doc>/index.html. canonical/hreflang/og absoluut op www."""
-    h1, title, desc = LEGAL_META[(doc, lang)]
+def static_head(lang, paths, note, h1, title, desc, img):
+    """[2026-12-28] <!doctype> t/m twitter:image van een statische pagina met een adres per taal (legal, tools). paths = {taal: pad};
+    canonical, hreflang en og absoluut op www; note = waar de pagina vandaan komt."""
     if len(desc) > META_MAX:
-        fail("legal: description %s/%s > %d tekens" % (doc, lang, META_MAX))
-    e = lambda x: html.escape(x, quote=False)
+        fail("%s: description > %d tekens" % (paths[lang], META_MAX))
     a = html.escape
-    url = LEGAL_ORIGIN + legal_path(doc, lang)
-    up = "../" * legal_path(doc, lang).strip("/").count("/") + "../"
-    lines = [
+    url = LEGAL_ORIGIN + paths[lang]
+    up = "../" * (paths[lang].strip("/").count("/") + 1)
+    return [
         "<!doctype html>",
         '<html lang="%s">' % lang,
         "<head>",
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
         '<meta name="theme-color" content="#0a0a0a">',
-        "<!-- GENERATED by build.py uit src/legal/%s.%s.html (enkel het footerblok komt van chief-brand-sync) -->" % (doc, lang),
+        "<!-- GENERATED by build.py uit %s (enkel het footerblok komt van chief-brand-sync) -->" % note,
         '<link rel="icon" href="%sfavicon.ico" sizes="16x16 32x32 48x48">' % up,
         '<link rel="icon" href="%sfavicon.svg" type="image/svg+xml">' % up,
         '<link rel="icon" type="image/png" sizes="32x32" href="%sfavicon-32.png">' % up,
         '<link rel="apple-touch-icon" href="%sapple-touch-icon.png">' % up,
-        "<title>%s</title>" % e(title),
+        "<title>%s</title>" % html.escape(title, quote=False),
         '<meta name="description" content="%s">' % a(desc),
         '<link rel="canonical" href="%s">' % a(url),
-    ] + ['<link rel="alternate" hreflang="%s" href="%s">' % (hl, a(LEGAL_ORIGIN + legal_path(doc, l)))
+    ] + ['<link rel="alternate" hreflang="%s" href="%s">' % (hl, a(LEGAL_ORIGIN + paths[l]))
          for hl, l in (("en", "en"), ("nl", "nl"), ("x-default", "en"))] + [
         '<meta property="og:type" content="website">',
         '<meta property="og:url" content="%s">' % a(url),
@@ -2163,34 +2196,47 @@ def render_legal_page(doc, lang, footer):
         '<meta property="og:description" content="%s">' % a(desc),
         '<meta property="og:site_name" content="chiefke">',
         '<meta property="og:locale" content="%s">' % LEGAL_LOCALE[lang],
-        '<meta property="og:image" content="https://www.chiefke.com/assets/og/chiefke.png">',
+        '<meta property="og:image" content="https://www.chiefke.com/assets/og/%s">' % img,
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
         '<meta name="twitter:card" content="summary_large_image">',
         '<meta name="twitter:site" content="@ChiefXBelgium">',
         '<meta name="twitter:title" content="%s">' % a(h1),
         '<meta name="twitter:description" content="%s">' % a(desc),
-        '<meta name="twitter:image" content="https://www.chiefke.com/assets/og/chiefke.png">',
-        '<link rel="stylesheet" href="%sassets/brand/chief-tokens.css">' % up,
-        '<link rel="stylesheet" href="%sassets/brand/chief-gamebar.css">' % up,
-        '<link rel="stylesheet" href="%sassets/brand/chief-footer.css">' % up,
-        '<link rel="stylesheet" href="%sassets/legal/legal.css">' % up,
-        "</head>",
-        "<body>",
+        '<meta name="twitter:image" content="https://www.chiefke.com/assets/og/%s">' % img,
+    ] + ['<link rel="stylesheet" href="%sassets/brand/chief-%s.css">' % (up, x) for x in ("tokens", "gamebar", "footer")]
+
+
+def static_bar(lang, paths):
+    """Kop van zo'n pagina: wordmark, EN|NL (twee links) en ⌂ naar de hub in de taal van de pagina."""
+    return [
         '<header class="chief-gamebar">',
         '  <a class="chief-wordmark" href="%s">chief<span>ke</span></a>' % HUB_PATH[lang],     # [NL-hub] /nl/ op NL
         '  <div class="chief-gamebar__actions">',
         '    <nav class="chief-lang" aria-label="%s">%s</nav>' % ("Language" if lang == "en" else "Taal", "".join(
             '<a href="%s" hreflang="%s" lang="%s" data-lang="%s"%s>%s</a>'
-            % (legal_path(doc, l), l, l, l, ' aria-current="page"' if l == lang else "", l.upper()) for l in LEGAL_LANGS)),
+            % (paths[l], l, l, l, ' aria-current="page"' if l == lang else "", l.upper()) for l in LEGAL_LANGS)),
         '    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="%s" aria-label="%s" title="%s">⌂</a>'
         % (HUB_PATH[lang], LEGAL_HOME[lang], LEGAL_HOME[lang]),
         "  </div>",
         "</header>",
         "",
+    ]
+
+
+def render_legal_page(doc, lang, footer):
+    """Volledige statische pagina <doc>/index.html of nl/<doc>/index.html."""
+    h1, title, desc = LEGAL_META[(doc, lang)]
+    paths = {l: legal_path(doc, l) for l in LEGAL_LANGS}
+    up = "../" * (paths[lang].strip("/").count("/") + 1)
+    lines = static_head(lang, paths, "src/legal/%s.%s.html" % (doc, lang), h1, title, desc, "chiefke.png") + [
+        '<link rel="stylesheet" href="%sassets/legal/legal.css">' % up,
+        "</head>",
+        "<body>",
+    ] + static_bar(lang, paths) + [
         '<main class="legal">',
-        "<h1>%s</h1>" % e(h1),
-        '<p class="legal-updated"><time datetime="%s">%s</time></p>' % (LEGAL_UPDATED[0], e(LEGAL_UPDATED[1][lang])),
+        "<h1>%s</h1>" % html.escape(h1, quote=False),
+        '<p class="legal-updated"><time datetime="%s">%s</time></p>' % (LEGAL_UPDATED[0], html.escape(LEGAL_UPDATED[1][lang], quote=False)),
         legal_fragment(doc, lang),
         "</main>",
         "",
@@ -2203,21 +2249,83 @@ def render_legal_page(doc, lang, footer):
     return "\n".join(lines)
 
 
+def with_old_footer(path, render):
+    """→ (pad, oude inhoud of None, nieuwe inhoud); render(footerblok): het bestaande blok blijft (chief-brand-sync)."""
+    old = read_text(path) or None
+    m = FOOTER_RE.search(old or "")
+    return path, old, render(m.group(0) if m else EMPTY_FOOTER)
+
+
 def build_legal_page(doc, lang):
-    """→ (pad, oude inhoud of None, nieuwe inhoud); het bestaande footerblok blijft (chief-brand-sync)."""
-    path = legal_file(doc, lang)
-    old, footer = None, EMPTY_FOOTER
-    if os.path.isfile(path):
-        with open(path, encoding="utf-8", newline="") as f:
-            old = f.read()
-        m = FOOTER_RE.search(old)
-        if m:
-            footer = m.group(0)
-    return path, old, render_legal_page(doc, lang, footer)
+    return with_old_footer(legal_file(doc, lang), lambda footer: render_legal_page(doc, lang, footer))
 
 
 def legal_pages():
     return [build_legal_page(d, l) for d in LEGAL_DOCS for l in LEGAL_LANGS]
+
+
+# ---------------------------------------------------------------------- toolspagina /tools/ + /nl/tools/ (2026-12-28)
+TOOLS_META = {   # (h1 + og-titel, <title>, meta description ≤ META_MAX); "online" enkel in de <title>
+    "en": ("Tools", "Free online tools, no sign-up | Chiefke",
+           "Free tools in your browser: a random picker, text and file encryption, a Bitcoin DCA backtest, live Bitcoin fees and a blackjack trainer."),
+    "nl": ("Tools", "Gratis online tools, zonder account | Chiefke",
+           "Gratis tools in je browser: loting, tekst en bestanden versleutelen, Bitcoin-DCA narekenen, Bitcoin-fees live en een blackjack-trainer."),
+}
+TOOLS_TEXT = {
+    "en": {"lead": "Free, no account needed.", "open": "Open", "other": "In English"},
+    "nl": {"lead": "Gratis en zonder account.", "open": "Openen", "other": "In het Engels"},
+}
+TOOLS_OG = {"en": "tools.png", "nl": "tools-nl.png"}
+
+
+def tools_path(lang):
+    return "/tools/" if lang == "en" else "/%s/tools/" % lang
+
+
+def render_tool(app, lang):
+    """Eén grote tegel = één link naar de landing in de taal van de pagina. Geen adres in die taal → klein "In het Engels"."""
+    e = lambda x: html.escape(x, quote=False)
+    url, own = own_address(app, lang)
+    key, tx = app["thumb"], TOOLS_TEXT[lang]
+    return ['<li><a class="tool" href="%s"%s aria-labelledby="tool-%s" aria-describedby="tool-%s-desc">'
+            % (html.escape(url), "" if own else ' hreflang="en"', key, key),
+            "  " + thumb_svg(key, "tool-img"),
+            '  <h2 class="tool-name" id="tool-%s">%s</h2>' % (key, e(tr(app, "plain", lang))),
+            '  <p class="tool-desc" id="tool-%s-desc">%s</p>' % (key, e(tr(app, "desc", lang))),
+            '  <ul class="tool-points">%s</ul>' % "".join("<li>%s</li>" % e(x) for x in tr(app, "points", lang)),
+            '  <div class="tool-foot"><span class="tool-btn">%s</span>%s</div>'
+            % (e(tx["open"]), "" if own else ' <span class="tool-note">%s</span>' % e(tx["other"])),
+            "</a></li>"]
+
+
+def render_tools_page(apps, lang, footer):
+    """Volledige statische pagina tools/index.html of nl/tools/index.html; apps = de tools in TOOL_ORDER."""
+    h1, title, desc = TOOLS_META[lang]
+    paths = {l: tools_path(l) for l in LEGAL_LANGS}
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "url": LEGAL_ORIGIN + paths[lang], "description": desc,
+          "inLanguage": lang, "isAccessibleForFree": True, "publisher": {"@type": "Organization", "name": ORG_NAME, "url": LEGAL_ORIGIN + "/"},
+          "mainEntity": {"@type": "ItemList", "itemListElement": [
+              {"@type": "ListItem", "position": i + 1, "item": software_item(app, own_address(app, lang)[0], lang)} for i, app in enumerate(apps)]}}
+    lines = static_head(lang, paths, "apps.json + src/tools.css", h1, title, desc, TOOLS_OG[lang])
+    lines += ["<script>%s%s</script>" % (ref_strip_js(), langboot_js(lang, paths["nl"], ".chief-lang")),
+              render_inline("TOOLSCSS")("\n", ""),
+              '<script type="application/ld+json">', json.dumps(ld, ensure_ascii=False, indent=2).replace("</", "<\\/"), "</script>",
+              "</head>",
+              "<body>",
+              render_sprite(sorted(a["thumb"] for a in apps), "\n", "", load_thumbs())] + static_bar(lang, paths)
+    lines += ['<main class="tools-page">',
+              "<h1>%s</h1>" % html.escape(h1, quote=False),
+              '<p class="tools-lead">%s</p>' % html.escape(TOOLS_TEXT[lang]["lead"], quote=False),
+              '<ul class="tools">'] + [x for app in apps for x in render_tool(app, lang)] + ["</ul>", "</main>", "", footer, "</body>", "</html>", ""]
+    return "\n".join(lines)
+
+
+def tools_pages(groups):
+    """→ [(pad, oud, nieuw)] voor /tools/ en /nl/tools/."""
+    by = {a["name"]: a for a in flat(groups)}
+    apps = [by[n] for n in TOOL_ORDER]
+    return [with_old_footer(os.path.join(HERE, *tools_path(l).strip("/").split("/"), "index.html"),
+                            lambda footer, l=l: render_tools_page(apps, l, footer)) for l in LEGAL_LANGS]
 
 
 def updates_page_path(own, lang="en"):
@@ -2954,7 +3062,7 @@ def main_target(a):
             continue
         for path, _old, new in build_own_page(cfg, data) + build_updates_pages(cfg, data):
             generated[path] = new
-    for path, _old, new in legal_pages():                         # [2026-12-05] /privacy/, /terms/ (+ /nl/)
+    for path, _old, new in legal_pages() + tools_pages(groups):   # [2026-12-05] /privacy/, /terms/, [2026-12-28] /tools/ (+ /nl/)
         generated[path] = new
     generated = {p: with_first_paint(p, text) for p, text in generated.items()}
     return build_target(generated, a["out"], a["urlmap"], a["check"], groups)
@@ -2988,7 +3096,7 @@ def main():
         if cfg[4] is None:
             continue
         todo += build_own_page(cfg, data) + build_updates_pages(cfg, data)
-    todo += legal_pages()                                          # [2026-12-05] /privacy/, /terms/ (+ /nl/)
+    todo += legal_pages() + tools_pages(groups)                    # [2026-12-05] /privacy/, /terms/, [2026-12-28] /tools/ (+ /nl/)
     # [og-cachebust] ?v= op de og-beelden van elk gegenereerd bestand en van elke andere hub-pagina met og:image (qotd/)
     stamp = hub_og_stamp()
     todo = [(p, old, stamp(with_first_paint(p, new)) if p.endswith(".html") else new) for p, old, new in todo]

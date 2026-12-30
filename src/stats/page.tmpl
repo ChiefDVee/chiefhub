@@ -42,13 +42,13 @@
     <h2 id="ranking-h" data-i18n="t_ranking"></h2>
     <div class="tools js-only">
       <input type="search" id="q-ranking" autocomplete="off" placeholder="" aria-label="" data-i18n-ph="find_country" data-i18n-aria="find_country">
-      <button type="button" class="chip" id="next" aria-pressed="false" data-i18n="next"></button>
+      <button type="button" class="chip swap" id="next"></button>
     </div>
     <p class="note" id="next-note" hidden></p>
     <table class="t t-rank" id="tb-ranking">
 {{RANKING}}
     </table>
-    <p class="note" data-i18n="legend"></p>
+    <p class="note"><span data-i18n="legend"></span> <span id="legend-places" data-i18n="legend_places"></span></p>
     <p class="note" data-i18n="disclaimer"></p>
   </section>
 
@@ -63,7 +63,12 @@
   <section class="view" id="season" aria-labelledby="season-h">
     <h2 id="season-h" data-i18n="t_season"></h2>
     <p class="note" data-i18n="season_note"></p>
-    <div class="tools js-only"><input type="search" id="q-season" autocomplete="off" placeholder="" aria-label="" data-i18n-ph="find_country" data-i18n-aria="find_country"></div>
+    <p class="note" id="season-when" hidden></p>
+    <div class="tools js-only">
+      <input type="search" id="q-season" autocomplete="off" placeholder="" aria-label="" data-i18n-ph="find_country" data-i18n-aria="find_country">
+      <button type="button" class="chip swap" id="bonus" hidden></button>
+    </div>
+    <p class="note" id="bonus-note" aria-live="polite" hidden></p>
     <table class="t t-season" id="tb-season">
 {{SEASON}}
     </table>
@@ -73,6 +78,7 @@
   <section class="view" id="clubs" aria-labelledby="clubs-h">
     <h2 id="clubs-h" data-i18n="t_clubs"></h2>
     <p class="note" data-i18n="clubs_note"></p>
+    <p class="note" data-i18n="clubs_out_note"></p>
     <div class="tools js-only">
       <input type="search" id="q-clubs" autocomplete="off" placeholder="" aria-label="" data-i18n-ph="find_club" data-i18n-aria="find_club">
       <select id="club-country" aria-label="" data-i18n-aria="by_country"></select>

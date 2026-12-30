@@ -3321,8 +3321,8 @@ def stats_tables(data, tx, names, lang):
         % (r["sp"], name(r["c"]), '<span class="tag">%s</span>' % say("extra") if r["sp"] <= 2 else "", num(r["s"][4]),
            "<small>%s ÷ %d</small>" % (num(r["p"], True), r["n"]) if r["n"] else "") for r in sorted(data["rows"], key=lambda r: r["sp"])])
     clubs = table([("l", tx["c_club"]), ("l", tx["c_country"]), ("b", tx["c_points"])], [
-        '<th scope="row" class="l">%s<small>%s</small></th><td class="l">%s</td><td class="b">%s</td>'
-        % (a(c[0], quote=False), say("club_in" if c[3] else "club_out"), name(c[1]), num(c[2], True)) for c in data["clubs"]])
+        '<th scope="row" class="l">%s%s</th><td class="l">%s</td><td class="b">%s</td>'
+        % (a(c[0], quote=False), "" if c[3] else "<small>%s</small>" % say("club_out"), name(c[1]), num(c[2])) for c in data["clubs"]])
     games = "\n".join('      <li><div class="g-t"><b>%s %s %s</b><small>%s</small></div></li>'
                       % (a(g["h"], quote=False), "%d-%d" % tuple(g["r"]) if g.get("r") else "–", a(g["a"], quote=False), say(g["k"])) for g in data["games"])
     r = next(x for x in data["rows"] if x["c"] == ("BEL" if lang == "nl" else "ENG"))

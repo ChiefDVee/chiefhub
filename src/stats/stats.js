@@ -5,8 +5,13 @@
 /* ---------------------------------------------------------------- rekenkern, zonder DOM */
 window.ChiefStatsCalc = (function () {
   "use strict";
-  /* afstand van een land (low, met clubs clubs) tot een land erboven: coëfficiënt, clubpunten en zeges, als de andere stilstaat */
-  function gap(low, high, clubs) { var d = high - low; return clubs ? { gap: d, points: d * clubs, wins: Math.max(1, Math.ceil(d * clubs / 2000)) } : { gap: d, points: null, wins: null }; }
+  /* afstand van een land (low, met clubs clubs) tot een land erboven: coëfficiënt, clubpunten en zeges, als de andere geen punten meer pakt.
+     even = de deling komt precies uit: dan sta je gelijk en is er nog één zege nodig om erover te gaan */
+  function gap(low, high, clubs) { var d = high - low, p = d * clubs; return clubs ? { gap: d, points: p, wins: Math.floor(p / 2000) + 1, even: p % 2000 === 0 } : { gap: d, points: null, wins: null, even: false }; }
+  /* de helft van een aantal duizendsten, exact: 20750 → "10.375" */
+  function half(v, lang) { var a = Math.floor(v / 2000), b = ("000" + v % 2000 * 5).slice(-4).replace(/0+$/, ""); return a + (b ? (lang === "nl" ? "," : ".") + b : ""); }
+  /* 18 → "18e" of "18th" (1st, 2nd, 3rd, 11th, 21st) */
+  function ord(n, lang) { var t = n % 100, u = n % 10; return n + (lang === "nl" ? "e" : t > 10 && t < 14 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"); }
   function win(clubs) { return clubs ? Math.floor(2000 / clubs) : 0; }
   /* 67675 → "67.675"; trim = overbodige nullen weg (punten van een club) */
   function fmt(v, lang, trim) {
@@ -18,7 +23,7 @@ window.ChiefStatsCalc = (function () {
   /* is er nu een match bezig (of begint er een binnen 10 minuten)? */
   function on(d, now) { return d.games.some(function (g) { return g.s === "l" || (g.s === "n" && now >= g.t - 600 && now <= g.t + 11700); }); }
   function plain(s) { s = s.toLowerCase(); return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ø/g, "o").replace(/ı/g, "i") : s; }
-  return { gap: gap, win: win, fmt: fmt, valid: valid, on: on, plain: plain };
+  return { gap: gap, half: half, ord: ord, win: win, fmt: fmt, valid: valid, on: on, plain: plain };
 })();
 
 (function () {
@@ -26,7 +31,7 @@ window.ChiefStatsCalc = (function () {
   if (window.PageLang.leaving()) { return; }
   var D = document, C = window.ChiefStatsCalc, T = window.PageLang.t, KEY = "chiefstats.country";
   var NAMES = JSON.parse($("names").textContent), API = "/stats/api/live.json";
-  var data = JSON.parse($("data").textContent), next = false, open = {}, busy = false;
+  var data = JSON.parse($("data").textContent), next = false, bonus = false, open = {}, busy = false;
   var sort = { ranking: ["pos", 1], season: ["pos", 1], clubs: ["points", -1] }, VIEWS = ["ranking", "tonight", "season", "clubs", "how"];
 
   function $(id) { return D.getElementById(id); }
@@ -40,6 +45,9 @@ window.ChiefStatsCalc = (function () {
     (kids || []).forEach(function (c) { if (c !== null) { e.appendChild(typeof c === "string" ? D.createTextNode(c) : c); } });
     return e;
   }
+  /* de stand met de verwachte bonus erbij (engine: projection), of null: dan zijn de knop en de regel weg */
+  function proj() { return data.proj && data.proj.rows && data.proj.clubs ? data.proj : null; }
+  function place(n) { return lang() === "nl" ? n : C.ord(n, "en"); }
   function row(code) { return data.rows.filter(function (r) { return r.c === code; })[0] || null; }
   function clubsOf(code) { return data.clubs.filter(function (c) { return c[1] === code; }); }
 
@@ -65,14 +73,14 @@ window.ChiefStatsCalc = (function () {
     if (!r) { box.replaceChildren(); return; }
     var pos = next ? "np" : "pos", tot = next ? "nt" : "t", s = next ? r.s.slice(1) : r.s;
     var above = data.rows.filter(function (x) { return x[pos] === r[pos] - 1; })[0], below = data.rows.filter(function (x) { return x[pos] === r[pos] + 1; })[0];
-    var out = [withSum("m-pos", T(next ? "mine_pos_next" : "mine_pos", { country: name(c), pos: r[pos], total: N(r[tot]) }), s.map(N).join(" + ") + " = " + N(r[tot]))];
+    var out = [withSum("m-pos", T(next ? "mine_pos_next" : "mine_pos", { country: name(c), pos: next ? place(r[pos]) : r[pos], total: N(r[tot]) }), s.map(N).join(" + ") + " = " + N(r[tot]))];
     function chase(low, high, id, one, many, vars) {
       var g = C.gap(low[tot], high[tot], low.n);
       if (g.wins === null) { return null; }
       vars.n = g.wins;
-      return withSum(id, T(g.wins === 1 ? one : many, vars), T("gap_sum", { high: N(high[tot]), low: N(low[tot]), gap: N(g.gap), clubs: low.n, points: P(g.points), n: g.wins }));
+      return withSum(id, T(g.wins === 1 ? one : many, vars), T((g.even ? "gap_even" : "gap_sum") + (g.wins === 1 ? "_one" : ""), { high: N(high[tot]), low: N(low[tot]), gap: N(g.gap), clubs: low.n, points: P(g.points), per: C.half(g.points, lang()), n: g.wins }));
     }
-    out.push(above ? chase(r, above, "m-up", "mine_up_one", "mine_up", { other: name(above.c) }) : el("p", { text: T("mine_top") }));
+    out.push(above ? chase(r, above, "m-up", "mine_up_one", "mine_up", { other: name(above.c), country: name(c) }) : el("p", { text: T("mine_top") }));
     out.push(below ? chase(below, r, "m-down", "mine_down_one", "mine_down", { other: name(below.c), country: name(c) }) : el("p", { text: T("mine_last") }));
     box.replaceChildren.apply(box, out.filter(Boolean));
   }
@@ -81,54 +89,71 @@ window.ChiefStatsCalc = (function () {
   var COLS = {
     ranking: function () {
       return [["pos", "c_pos", "p"], ["name", "c_country", "l"], ["total", "c_total", "b"]].concat(
-        data.labels.map(function (l, i) { return ["s" + i, l, "w", true]; }).slice(next ? 1 : 0), [["in", "c_in", "w"], ["places", "c_places", "w"]]);
+        data.labels.map(function (l, i) { return ["s" + i, l, "w", true]; }).slice(next ? 1 : 0), [["in", "c_in", "w"]], next ? [] : [["places", "c_places", "w"]]);
     },
-    season: function () { return [["pos", "c_pos", "p"], ["name", "c_country", "l"], ["total", "c_season", "b"]]; },
+    season: function () { return [["pos", "c_pos", "p"], ["name", "c_country", "l"], ["total", bonus ? "c_bonus" : "c_season", "b"]]; },
     clubs: function () { return [["name", "c_club", "l"], ["country", "c_country", "l"], ["points", "c_points", "b"]]; }
   };
   function value(view, x, k) {
     if (view === "clubs") { return k === "name" ? x[0] : k === "country" ? name(x[1]) : x[2]; }
     if (k === "name") { return name(x.c); }
+    if (view === "season" && bonus) { return proj().rows[x.c][k === "pos" ? 1 : 0]; }
     if (k === "pos") { return view === "season" ? x.sp : next ? x.np : x.pos; }
     if (k === "total") { return view === "season" ? x.s[4] : next ? x.nt : x.t; }
     if (k === "in") { return x.a; }
-    if (k === "places") { var e = next ? x.ne : x.e; return e[0] * 10000 + e[1] * 100 + e[2]; }
+    if (k === "places") { var e = x.e; return e[0] * 10000 + e[1] * 100 + e[2]; }
     return x.s[+k.slice(1)];
   }
+  /* de gekozen sortering blijft bewaard, ook als haar kolom er in deze weergave niet is: dan even op plaats */
+  function order(view) { return COLS[view]().some(function (c) { return c[0] === sort[view][0]; }) ? sort[view] : ["pos", 1]; }
   function sorted(view, list) {
-    var k = sort[view][0], dir = sort[view][1];
+    var k = order(view)[0], dir = order(view)[1];
     return list.slice().sort(function (a, b) {
       var x = value(view, a, k), y = value(view, b, k), d = typeof x === "string" ? x.localeCompare(y, lang()) : x - y;
       return d * dir || (view === "clubs" ? b[2] - a[2] : value(view, a, "pos") - value(view, b, "pos"));
     });
   }
   function head(view) {
+    var by = order(view);
     return el("thead", {}, [el("tr", {}, COLS[view]().map(function (c) {
-      var on = sort[view][0] === c[0], b = el("button", { type: "button", text: c[3] ? c[1] : T(c[1]) });
+      var on = by[0] === c[0], b = el("button", { type: "button", text: c[3] ? c[1] : T(c[1]) });
       b.onclick = function () {
-        sort[view] = on ? [c[0], -sort[view][1]] : [c[0], c[0] === "pos" || c[0] === "name" || c[0] === "country" ? 1 : -1];
+        sort[view] = on ? [c[0], -by[1]] : [c[0], c[0] === "pos" || c[0] === "name" || c[0] === "country" ? 1 : -1];
         draw(view);
         var again = $("tb-" + view).querySelector('th[data-k="' + c[0] + '"] button'); if (again) { again.focus({ preventScroll: true }); }
       };
-      return el("th", { scope: "col", "class": c[2], "data-k": c[0], "aria-sort": on ? (sort[view][1] > 0 ? "ascending" : "descending") : "none" }, [b]);
+      return el("th", { scope: "col", "class": c[2], "data-k": c[0], "aria-sort": on ? (by[1] > 0 ? "ascending" : "descending") : "none" }, [b]);
     }))]);
   }
   function trend(n) {
     return el("span", { "class": "tr" + (n > 0 ? " tr-u" : n < 0 ? " tr-d" : ""), role: "img", "aria-label": n ? T(n > 0 ? "up_n" : "down_n", { n: Math.abs(n) }) : T("same"), text: n > 0 ? "▲" + n : n < 0 ? "▼" + -n : "" });
   }
-  function opener(id, text) { return el("button", { type: "button", "class": "open", "aria-expanded": open[id] ? "true" : "false", text: text }); }
+  function opener(id, text, label) { return el("button", { type: "button", "class": "open", "aria-expanded": open[id] ? "true" : "false" }, [text, label || null]); }
   function dl(pairs) { return el("dl", {}, pairs.reduce(function (a, p) { return p ? a.concat([el("dt", { text: p[0] }), el("dd", {}, [].concat(p[1]))]) : a; }, [])); }
   function clubList(code) { return el("ul", {}, clubsOf(code).map(function (c) { return el("li", { "class": c[3] ? null : "is-out" }, [el("span", { text: c[0] }), el("span", { text: P(c[2]) })]); })); }
   function division(r) { return P(r.p) + " ÷ " + r.n + " = " + N(r.s[4]); }
+  function bonusSum(r) { return "(" + P(r.p) + " + " + P(proj().rows[r.c][2]) + ") ÷ " + r.n; }
+  function bonusClubs(code) {
+    var got = {};
+    proj().clubs.forEach(function (x) { if (x[1] === code) { got[x[0]] = x; } });
+    return el("ul", {}, clubsOf(code).sort(function (a, b) { return (got[b[0]] ? got[b[0]][4] : -1) - (got[a[0]] ? got[a[0]][4] : -1); }).map(function (c) {
+      var x = got[c[0]];
+      return el("li", { text: x ? T("bonus_club", { club: c[0], place: C.ord(x[3], lang()), comp: T(x[2]), points: P(x[4]) }) : T("bonus_club_none", { club: c[0] }) });
+    }));
+  }
+  function seasonDetail(r) {
+    if (!r.n) { return dl([[T("d_season"), T("noclubs")]]); }
+    return dl(bonus ? [[T("c_bonus"), bonusSum(r) + " = " + N(proj().rows[r.c][0])], [T("d_bonus"), bonusClubs(r.c)]] : [[T("d_season"), division(r)], [T("d_clubs"), clubList(r.c)]]);
+  }
   function countryDetail(r) {
-    var e = next ? r.ne : r.e, narrow = el("ul", { "class": "n" }, data.labels.map(function (l, i) { return el("li", {}, [el("span", { text: l }), el("span", { text: N(r.s[i]) })]); }));
+    var narrow = el("ul", { "class": "n" }, data.labels.map(function (l, i) { return el("li", {}, [el("span", { text: l }), el("span", { text: N(r.s[i]) })]); }));
     return dl([
       [T("d_total"), [narrow, next ? r.s.slice(1).map(N).join(" + ") + " = " + N(r.nt) : r.s.map(N).join(" + ") + " = " + N(r.t)]],
       [T("d_season"), r.n ? division(r) : T("noclubs")],
       r.n ? [T("d_clubs"), clubList(r.c)] : null,
       r.n ? [T("d_win"), T("win_sum", { clubs: r.n, win: N(C.win(r.n)) })] : null,
       [T("d_summer"), T("summer_sum", { total: N(r.t), first: N(r.s[0]), label: data.labels[0], next: N(r.nt), pos: r.np })],
-      [T("d_places"), T("places_sum", { pos: next ? r.np : r.pos, cl: e[0], el: e[1], ecl: e[2] })]]);
+      next ? null : [T("d_places"), T("places_sum", { pos: r.pos, cl: r.e[0], el: r.e[1], ecl: r.e[2] })]]);
   }
   function clubLine(x) {
     var k = x[0], comp = T(x[1]);
@@ -136,25 +161,25 @@ window.ChiefStatsCalc = (function () {
     return k === "start" ? T("b_start", { comp: comp }) : k === "rank" ? T("b_rank", { comp: comp, r: x[2] }) : T("b_round", { comp: comp, round: T(x[2]) });
   }
   function clubDetail(c) {
-    return el("ul", {}, c[4].map(function (x) { return el("li", {}, [el("span", { text: clubLine(x) }), el("span", { text: P(x[x.length - 1]) })]); })
-      .concat([el("li", { "class": "b" }, [el("span", { text: c[4].map(function (x) { return P(x[x.length - 1]); }).join(" + ") + " =" }), el("span", { text: P(c[2]) })])]));
+    return el("ul", {}, c[4].map(function (x) { return el("li", {}, [el("span", { text: clubLine(x) }), el("span", { text: N(x[x.length - 1]) })]); })
+      .concat([el("li", { "class": "b" }, [el("span", { text: c[4].map(function (x) { return P(x[x.length - 1]); }).join(" + ") + " =" }), el("span", { text: N(c[2]) })])]));
   }
   var CELLS = {
     ranking: function (r, id) {
-      var e = next ? r.ne : r.e;
       return [el("td", { "class": "p" }, [String(next ? r.np : r.pos), next ? null : trend(r.tr)]), el("th", { scope: "row", "class": "l" }, [opener(id, name(r.c))]), el("td", { "class": "b", text: N(next ? r.nt : r.t) })]
         .concat(r.s.slice(next ? 1 : 0).map(function (v) { return el("td", { "class": "w", text: N(v) }); }),
-          [el("td", { "class": "w", text: r.a + "/" + r.n }), el("td", { "class": "w", text: e.join(" · ") })]);
+          [el("td", { "class": "w", text: r.a + "/" + r.n })], next ? [] : [el("td", { "class": "w", text: r.e.join(" · ") })]);
     },
     season: function (r, id) {
-      return [el("td", { "class": "p", text: String(r.sp) }), el("th", { scope: "row", "class": "l" }, [opener(id, name(r.c)), r.sp <= 2 ? el("span", { "class": "tag", text: T("extra") }) : null]),
-        el("td", { "class": "b" }, [N(r.s[4]), r.n ? el("small", { text: P(r.p) + " ÷ " + r.n }) : null])];
+      var x = bonus ? proj().rows[r.c] : null, pos = x ? x[1] : r.sp;
+      return [el("td", { "class": "p" }, [String(pos), x ? trend(r.sp - pos) : null]), el("th", { scope: "row", "class": "l" }, [opener(id, name(r.c), pos <= 2 ? el("span", { "class": "tag", text: T("extra") }) : null)]),
+        el("td", { "class": "b" }, [N(x ? x[0] : r.s[4]), r.n ? el("small", { text: x ? bonusSum(r) : P(r.p) + " ÷ " + r.n }) : null])];
     },
     clubs: function (c, id) {
-      return [el("th", { scope: "row", "class": "l" }, [opener(id, c[0]), el("small", { text: T(c[3] ? "club_in" : "club_out") })]), el("td", { "class": "l", text: name(c[1]) }), el("td", { "class": "b", text: P(c[2]) })];
+      return [el("th", { scope: "row", "class": "l" }, [opener(id, c[0], c[3] ? null : el("small", { text: T("club_out") }))]), el("td", { "class": "l", text: name(c[1]) }), el("td", { "class": "b", text: N(c[2]) })];
     }
   };
-  function detail(view, x) { return view === "clubs" ? clubDetail(x) : view === "season" ? dl([[T("d_season"), x.n ? division(x) : T("noclubs")], x.n ? [T("d_clubs"), clubList(x.c)] : null]) : countryDetail(x); }
+  function detail(view, x) { return view === "clubs" ? clubDetail(x) : view === "season" ? seasonDetail(x) : countryDetail(x); }
   function draw(view) {
     var tb = $("tb-" + view), old = {}, q = C.plain($("q-" + view).value.trim()), only = $("club-country").value, me = mine(), cols = COLS[view]().length;
     var list = sorted(view, view === "clubs" ? data.clubs : data.rows).filter(function (x) {
@@ -215,10 +240,31 @@ window.ChiefStatsCalc = (function () {
     ["sa", "sb", "sc", "sd", "se"].forEach(function (k, i) { v[k] = N(r.s[i]); });
     $("how-text").querySelectorAll("[data-how]").forEach(function (e) { e.textContent = T(e.getAttribute("data-how"), v); });
   }
+  /* knop met twee standen: de tekst wisselt, de breedte is die van de langste (data-alt staat er onzichtbaar bij, zie .swap) */
+  function swap(id, on, text) { var a = T(text), b = T("back"); $(id).textContent = on ? b : a; $(id).setAttribute("data-alt", on ? a : b); }
+  /* "27 en 28 januari" uit de laatste speeldagen; leeg zolang een ervan niet in de kalender staat */
+  function lastDays(p) {
+    var ts = Object.keys(p.end).map(function (k) { return p.end[k]; }).sort(), dm = function (t) { return date(t, { day: "numeric", month: "long" }); };
+    if (ts.some(function (t) { return !t; })) { return ""; }
+    ts = ts.filter(function (t, i) { return !i || dm(t) !== dm(ts[i - 1]); });
+    var month = date(ts[0], { month: "long" }), same = ts.every(function (t) { return date(t, { month: "long" }) === month; });
+    return " (" + ts.map(function (t, i) { return same && i < ts.length - 1 ? date(t, { day: "numeric" }) : dm(t); }).join(T("and")) + ")";
+  }
+  function drawBonus() {
+    var p = proj(), c = mine(), r = row(c);
+    if (!p) { bonus = false; }
+    $("bonus").hidden = !p; $("season-when").hidden = !p || bonus; $("bonus-note").hidden = !bonus;
+    swap("bonus", bonus, "bonus_btn");
+    if (!p) { return; }
+    var comps = ["cl", "el", "ecl"].filter(function (k) { return k in p.end; }).map(function (k) { return T(k); });
+    $("season-when").textContent = T("season_when", { comps: comps.length > 2 ? comps[0] + ", " + comps.slice(1).join(T("and_the")) : comps.join(T("and_the")), when: lastDays(p) });
+    var v = r ? { country: name(c), new: place(p.rows[c][1]), old: place(r.sp) } : null;
+    $("bonus-note").replaceChildren.apply($("bonus-note"), [r ? el("strong", { text: v.new === v.old ? T("bonus_mine_same", v) : T("bonus_mine", v) }) : "", " " + T("bonus_note_now")]);
+  }
   function drawTop() {
     $("stand").replaceChildren(T("stand", { when: date(data.updated, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) }), data.live ? el("span", { "class": "live", text: T("live") }) : "");
-    $("next").setAttribute("aria-pressed", next ? "true" : "false");
-    $("next-note").hidden = !next;
+    swap("next", next, "next");
+    $("next-note").hidden = !next; $("legend-places").hidden = next;
     $("next-note").textContent = T("next_note", { old: data.labels[0], year: data.year });
     $("tabs").replaceChildren.apply($("tabs"), VIEWS.map(function (v) {
       var b = el("button", { type: "button", "class": "chip", "aria-current": v === view ? "true" : "false", "data-v": v, text: T("t_" + v) });
@@ -227,7 +273,7 @@ window.ChiefStatsCalc = (function () {
     }));
   }
   function drawAll(move) {
-    drawTop(); drawMine(); drawGames(); drawHow();
+    drawTop(); drawBonus(); drawMine(); drawGames(); drawHow();
     countryOptions($("club-country"), T("all_countries"), $("club-country").value);
     var slides = ["ranking", "season", "clubs"].map(function (v) { return draw(v); });
     if (move) { slides.forEach(function (f) { f(); }); }
@@ -241,6 +287,7 @@ window.ChiefStatsCalc = (function () {
   }
   $("mine").onchange = function () { pick = this.value; try { localStorage.setItem(KEY, pick); } catch (e) { /* privémodus */ } drawAll(); };
   $("next").onclick = function () { next = !next; drawTop(); drawMine(); draw("ranking")(); };
+  $("bonus").onclick = function () { bonus = !bonus; drawBonus(); draw("season")(); };
   ["ranking", "season", "clubs"].forEach(function (v) { $("q-" + v).addEventListener("input", function () { draw(v); }); });
   $("club-country").onchange = function () { draw("clubs"); };
   window.addEventListener("hashchange", function () { show(location.hash.slice(1)); });

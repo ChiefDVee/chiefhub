@@ -692,6 +692,31 @@
       ]
     },
     {
+      "name": "ChiefStats",
+      "section": "tools",
+      "plain": "Football ranking",
+      "plain_nl": "Voetbalranking",
+      "short": "European football, country by country",
+      "short_nl": "Europees voetbal, land per land",
+      "thumb": "stats",
+      "url": "https://www.chiefke.com/chiefstats/",
+      "tag": "Live",
+      "tag_nl": "Live",
+      "category": "UtilitiesApplication",
+      "desc": "European football's country ranking, live and readable. Every number shows its sum.",
+      "desc_nl": "De Europese landenranking, live en leesbaar. Elk getal toont zijn som.",
+      "points": [
+        "Moves along during the matches",
+        "Pick your country and see how many wins it needs",
+        "Shows who gains when the oldest season drops out"
+      ],
+      "points_nl": [
+        "Beweegt mee tijdens de matchen",
+        "Kies je land en zie hoeveel zeges het nodig heeft",
+        "Toont wie wint als het oudste seizoen wegvalt"
+      ]
+    },
+    {
       "name": "ChiefCount",
       "section": "tools",
       "plain": "Blackjack trainer",

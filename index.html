@@ -451,6 +451,23 @@
       "position": 24,
       "item": {
         "@type": "SoftwareApplication",
+        "name": "ChiefStats",
+        "url": "https://www.chiefke.com/chiefstats/",
+        "description": "European football's country ranking, live and readable. Every number shows its sum.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 25,
+      "item": {
+        "@type": "SoftwareApplication",
         "name": "ChiefCount",
         "url": "https://www.chiefke.com/chiefcount/",
         "description": "Learn the best move for every blackjack hand. The house still wins, just slower.",
@@ -465,7 +482,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 25,
+      "position": 26,
       "item": {
         "@type": "SoftwareApplication",
         "name": "ChiefMix",
@@ -965,11 +982,11 @@
   <details class="fold fold--news" id="latest" open><summary><h2>Latest news</h2><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
     <ol class="fold-body">
       <li><a class="latest-item" href="https://www.chiefke.com/chiefscore/updates/"><b>ChiefScore</b> <time datetime="2026-12-30">30 December 2026</time> <span>ChiefScore launched.</span></a></li>
+      <li><a class="latest-item" href="https://www.chiefke.com/chiefstats/updates/"><b>ChiefStats</b> <time datetime="2026-12-30">30 December 2026</time> <span>ChiefStats launched.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefbits/updates/"><b>ChiefBits · ChiefCode · ChiefSix · ChiefSolitaire · ChiefStars</b> <time datetime="2026-12-29">29 December 2026</time> <span>The clock now stops as soon as you leave the page.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefmahjong/updates/"><b>ChiefMahjong</b> <time datetime="2026-12-29">29 December 2026</time> <span>The clock now stops as soon as you leave the page. In a race it keeps running.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefnine/updates/"><b>ChiefNine</b> <time datetime="2026-12-29">29 December 2026</time> <span>New: a short video shows how ChiefNine works.</span></a></li>
       <li><a class="latest-item" href="https://www.chiefke.com/chiefpairs/updates/"><b>ChiefPairs</b> <time datetime="2026-12-29">29 December 2026</time> <span>Solo: the clock now stops as soon as you leave the page.</span></a></li>
-      <li><a class="latest-item" href="https://www.chiefke.com/chieframi/updates/"><b>ChiefRami</b> <time datetime="2026-12-27">27 December 2026</time> <span>Much more room for the groups on a phone: the buttons now sit next to the piles, so you rarely need to scroll the table.</span></a></li>
     </ol>
   </details>
   <!-- LATEST:END -->
@@ -988,6 +1005,7 @@
       <li><a class="pill-link" href="https://www.chiefke.com/chiefdca/">Bitcoin DCA</a></li>
       <li><a class="pill-link" href="https://www.chiefke.com/chieffees/">Bitcoin fees</a></li>
       <li><a class="pill-link" href="https://www.chiefke.com/chiefqotd/">Dry quotes</a></li>
+      <li><a class="pill-link" href="https://www.chiefke.com/chiefstats/">Football ranking</a></li>
       <li><a class="pill-link" href="https://www.chiefke.com/chiefcount/">Blackjack trainer</a></li>
       <li><a class="pill-link" href="https://www.chiefke.com/chiefmix/">Encryption</a></li>
       <li><a class="pill-link" href="https://www.youtube.com/@invisiblesystemai" target="_blank" rel="noopener">The Invisible System</a></li>
@@ -1081,7 +1099,7 @@ const SOURCES=[
 const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
 function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
-const NL_PATHS=["/chiefpairs/","/chieframi/","/chiefmahjong/","/chiefsolitaire/","/chiefhearts/","/chiefwords/","/chiefdaily/","/chiefbits/","/chiefstars/","/chiefsix/","/chiefnine/","/chiefcode/","/chiefyatzy/","/chiefjinx/","/chiefmix/","/chiefdca/","/chiefdice/","/chiefbingo/","/chieftoday/","/chiefpick/","/chiefscore/","/chieffees/"];
+const NL_PATHS=["/chiefpairs/","/chieframi/","/chiefmahjong/","/chiefsolitaire/","/chiefhearts/","/chiefwords/","/chiefdaily/","/chiefbits/","/chiefstars/","/chiefsix/","/chiefnine/","/chiefcode/","/chiefyatzy/","/chiefjinx/","/chiefmix/","/chiefdca/","/chiefdice/","/chiefbingo/","/chieftoday/","/chiefpick/","/chiefscore/","/chiefstats/","/chieffees/"];
 const OWN_LANG={"/chiefkingen/":"nl"};
 const addLang=(u,lang)=>u.replace(/^([^#]*)/,b=>b+(b.indexOf("?")<0?"?":"&")+"lang="+lang);
 function langPath(u,lang){

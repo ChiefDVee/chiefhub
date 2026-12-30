@@ -2,6 +2,7 @@
   "game": "stats",
   "launched": "2026-12-30",
   "entries": [
+    {"date": "2026-12-30", "kind": "improved", "en": "European places now show how many clubs start directly in the league phase and how many have to get through qualifying first.", "nl": "Bij de Europese plaatsen zie je nu hoeveel clubs rechtstreeks in de competitiefase beginnen en hoeveel er eerst door de voorrondes moeten."},
     {"date": "2026-12-30", "kind": "new", "en": "This season: see the table as if the league phase ended now, with the expected bonus points per club. The sums and texts are clearer too.", "nl": "Dit seizoen: bekijk de stand alsof de competitiefase nu stopte, met de verwachte bonuspunten per club. Ook de sommen en teksten zijn duidelijker."},
     {"date": "2026-12-30", "kind": "new", "en": "ChiefStats launched.", "nl": "ChiefStats gelanceerd."}
   ]

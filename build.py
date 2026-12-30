@@ -3266,7 +3266,7 @@ def build_score_pages(cfg, log):
 # src/stats/data.json (de stand, geschreven door 00_SCRIPTS/engines/chief_stats_engine.py --bake). De tabellen staan in de HTML; stats.js tekent
 # daarna dezelfde rijen opnieuw met de live stand. In de teksten vult build.py [season] en [later] in → 06_NOTES/SCRIPTS/CHIEFS_STATS_COMMAND.md.
 STATS_SRC = os.path.join(HERE, "src", "stats")
-STATS_ROW = {"c", "s", "t", "nt", "p", "n", "pos", "np", "sp", "e", "ne", "a", "tr"}
+STATS_ROW = {"c", "s", "t", "nt", "p", "n", "pos", "np", "sp", "e", "d", "ne", "a", "tr"}
 STATS_DAYS = {"en": ("Monday Tuesday Wednesday Thursday Friday Saturday Sunday", "January February March April May June July August September October November December"),
               "nl": ("maandag dinsdag woensdag donderdag vrijdag zaterdag zondag", "januari februari maart april mei juni juli augustus september oktober november december")}
 
@@ -3312,9 +3312,17 @@ def stats_tables(data, tx, names, lang):
 
     def trend(n):
         return '<span class="tr%s">%s</span>' % (" tr-u" if n > 0 else " tr-d" if n < 0 else "", "▲%d" % n if n > 0 else "▼%d" % -n if n < 0 else "")
+
+    def places(r):
+        """De cel Plaatsen (placesCell in stats.js): "1+1* · 2* · 1*", voluit voor een screenreader; zonder clubs = geschorst."""
+        if not r["n"]:
+            return say("pl_banned")
+        split = [(d, e - d) for e, d in zip(r["e"], r["d"])]
+        full = ". ".join("%s: %s" % (say(k), ", ".join([say("pl_direct", n=d)] * (d > 0) + [say("pl_via", n=q)] * (q > 0)) or say("pl_none")) for k, (d, q) in zip(("cl", "el", "ecl"), split))
+        return '<span role="img" aria-label="%s">%s</span>' % (full, " · ".join("+".join(["%d" % d] * (d > 0) + ["%d*" % q] * (q > 0)) or "0" for d, q in split))
     ranking = table([("p", tx["c_pos"]), ("l", tx["c_country"]), ("b", tx["c_total"])] + [("w", l) for l in data["labels"]] + [("w", tx["c_in"]), ("w", tx["c_places"])], [
-        '<td class="p">%d%s</td><th scope="row" class="l">%s</th><td class="b">%s</td>%s<td class="w">%d/%d</td><td class="w">%s</td>'
-        % (r["pos"], trend(r["tr"]), name(r["c"]), num(r["t"]), "".join('<td class="w">%s</td>' % num(v) for v in r["s"]), r["a"], r["n"], " · ".join(map(str, r["e"])))
+        '<td class="p">%d%s</td><th scope="row" class="l">%s</th><td class="b">%s</td>%s<td class="w">%d/%d</td><td class="w e">%s</td>'
+        % (r["pos"], trend(r["tr"]), name(r["c"]), num(r["t"]), "".join('<td class="w">%s</td>' % num(v) for v in r["s"]), r["a"], r["n"], places(r))
         for r in sorted(data["rows"], key=lambda r: r["pos"])])
     season = table([("p", tx["c_pos"]), ("l", tx["c_country"]), ("b", tx["c_season"])], [
         '<td class="p">%d</td><th scope="row" class="l">%s%s</th><td class="b">%s%s</td>'

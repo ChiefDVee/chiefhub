@@ -76,13 +76,17 @@ input::placeholder{color:var(--chief-muted);opacity:1}
 .t tr.d dd{margin:0;overflow-wrap:anywhere}
 .t tr.d ul{margin:0;padding:0;list-style:none}
 .t tr.d li{display:flex;justify-content:space-between;gap:var(--chief-space-3)}
+.t .pl span:first-child{white-space:nowrap}
+.t .pl span:last-child{text-align:right}
 .t-bonus{max-width:640px;table-layout:fixed}
 .t-bonus th,.t-bonus td{height:auto;padding:var(--chief-space-2) var(--chief-space-1)}
 .t-bonus thead th{position:static;padding:var(--chief-space-2) var(--chief-space-1);font-size:var(--chief-fs-xs);white-space:normal}
 .t-bonus th:first-child{width:34%}
 .t-bonus tbody th{text-align:left}
+@media (min-width:820px){.t-rank .e{white-space:nowrap}}
 @media (max-width:767px){.t-rank .w{display:none}}
 @media (min-width:768px){.t-rank .n{display:none}}
+@media (min-width:768px) and (max-width:899px){.t-rank .w,.t-rank .w button,.t-rank .w span{padding-left:var(--chief-space-1);padding-right:var(--chief-space-1)}.t-rank thead .w{padding:0}}
 /* matchen */
 .games{margin:var(--chief-space-3) 0 0;padding:0;list-style:none}
 .games li{padding:var(--chief-space-3) 0;border-bottom:1px solid var(--chief-border)}

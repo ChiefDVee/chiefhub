@@ -19,7 +19,8 @@ window.ChiefStatsCalc = (function () {
     var a = s.slice(0, -3), b = s.slice(-3); if (trim) { b = b.replace(/0+$/, ""); }
     return (v < 0 ? "−" : "") + a + (b ? (lang === "nl" ? "," : ".") + b : "");
   }
-  function valid(d) { return !!d && d.v === 1 && Array.isArray(d.rows) && d.rows.length === 55 && Array.isArray(d.clubs) && Array.isArray(d.games) && Array.isArray(d.labels) && d.labels.length === 5 && typeof d.updated === "number"; }
+  /* een stand zonder d (rechtstreekse plaatsen, van vóór 2026-12-30) telt niet: dan blijft die van de pagina staan */
+  function valid(d) { return !!d && d.v === 1 && Array.isArray(d.rows) && d.rows.length === 55 && d.rows.every(function (r) { return Array.isArray(r.d); }) && Array.isArray(d.clubs) && Array.isArray(d.games) && Array.isArray(d.labels) && d.labels.length === 5 && typeof d.updated === "number"; }
   /* is er nu een match bezig (of begint er een binnen 10 minuten)? */
   function on(d, now) { return d.games.some(function (g) { return g.s === "l" || (g.s === "n" && now >= g.t - 600 && now <= g.t + 11700); }); }
   function plain(s) { s = s.toLowerCase(); return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ø/g, "o").replace(/ı/g, "i") : s; }
@@ -50,6 +51,11 @@ window.ChiefStatsCalc = (function () {
   function place(n) { return lang() === "nl" ? n : C.ord(n, "en"); }
   function row(code) { return data.rows.filter(function (r) { return r.c === code; })[0] || null; }
   function clubsOf(code) { return data.clubs.filter(function (c) { return c[1] === code; }); }
+
+  /* Europese plaatsen: e = samen, d = rechtstreeks, telkens [CL, EL, ECL]. Zonder clubs dit seizoen = geschorst */
+  function placesShort(r) { return r.n ? r.e.map(function (n, i) { var d = r.d[i], q = n - d; return [d || "", q ? q + "*" : ""].filter(String).join("+") || "0"; }).join(" · ") : T("pl_banned"); }
+  function placesList(r) { return ["cl", "el", "ecl"].map(function (k, i) { var d = r.d[i], q = r.e[i] - d; return [T(k), [d ? T("pl_direct", { n: d }) : "", q ? T("pl_via", { n: q }) : ""].filter(String).join(", ") || T("pl_none")]; }); }
+  function placesCell(r) { return el("td", { "class": "w e" }, [r.n ? el("span", { role: "img", "aria-label": placesList(r).map(function (x) { return x.join(": "); }).join(". "), text: placesShort(r) }) : placesShort(r)]); }
 
   /* -------------------------------------------------------- mijn land */
   function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -153,7 +159,7 @@ window.ChiefStatsCalc = (function () {
       r.n ? [T("d_clubs"), clubList(r.c)] : null,
       r.n ? [T("d_win"), T("win_sum", { clubs: r.n, win: N(C.win(r.n)) })] : null,
       [T("d_summer"), T("summer_sum", { total: N(r.t), first: N(r.s[0]), label: data.labels[0], next: N(r.nt), pos: r.np })],
-      next ? null : [T("d_places"), T("places_sum", { pos: r.pos, cl: r.e[0], el: r.e[1], ecl: r.e[2] })]]);
+      next ? null : [T("d_places", { pos: place(r.pos) }), r.n ? el("ul", { "class": "pl" }, placesList(r).map(function (x) { return el("li", {}, [el("span", { text: x[0] }), el("span", { text: x[1].replace(/ (?!\d)/g, "\u00a0") })]); })) : T("pl_banned")]]);
   }
   function clubLine(x) {
     var k = x[0], comp = T(x[1]);
@@ -168,7 +174,7 @@ window.ChiefStatsCalc = (function () {
     ranking: function (r, id) {
       return [el("td", { "class": "p" }, [String(next ? r.np : r.pos), next ? null : trend(r.tr)]), el("th", { scope: "row", "class": "l" }, [opener(id, name(r.c))]), el("td", { "class": "b", text: N(next ? r.nt : r.t) })]
         .concat(r.s.slice(next ? 1 : 0).map(function (v) { return el("td", { "class": "w", text: N(v) }); }),
-          [el("td", { "class": "w", text: r.a + "/" + r.n })], next ? [] : [el("td", { "class": "w", text: r.e.join(" · ") })]);
+          [el("td", { "class": "w", text: r.a + "/" + r.n })], next ? [] : [placesCell(r)]);
     },
     season: function (r, id) {
       var x = bonus ? proj().rows[r.c] : null, pos = x ? x[1] : r.sp;

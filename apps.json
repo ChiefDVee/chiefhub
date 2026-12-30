@@ -596,6 +596,34 @@
       ]
     },
     {
+      "name": "ChiefScore",
+      "section": "dice",
+      "plain": "Score sheets",
+      "plain_nl": "Scorebladen",
+      "line": "add up points",
+      "line_nl": "punten optellen",
+      "group": "table",
+      "short": "Your phone or paper keeps score",
+      "short_nl": "Je gsm of papier houdt de stand bij",
+      "thumb": "score",
+      "url": "https://www.chiefke.com/chiefscore/",
+      "tag": "Tool",
+      "tag_nl": "Tool",
+      "category": "UtilitiesApplication",
+      "desc": "Score sheets for Kingen, Hearts, Rummy, Yatzy and more. Your phone adds up the points, or you print a sheet.",
+      "desc_nl": "Scorebladen voor Kingen, Hartenjagen, Rami, Yatzy en meer. Je gsm telt de punten op, of je drukt een blad af.",
+      "points": [
+        "Nine sheets, one blank for any game",
+        "Fill in on your phone or print with your names",
+        "Names and points stay on your device"
+      ],
+      "points_nl": [
+        "Negen bladen, één vrij blad voor elk spel",
+        "Invullen op je gsm of afdrukken met jullie namen",
+        "Namen en punten blijven op je toestel"
+      ]
+    },
+    {
       "name": "ChiefDCA",
       "section": "bitcoin",
       "plain": "Bitcoin DCA",

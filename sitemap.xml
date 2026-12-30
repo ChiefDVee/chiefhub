@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.chiefke.com/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chiefbingo/</loc>
@@ -38,19 +38,19 @@
   </url>
   <url>
     <loc>https://www.chiefke.com/nl/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/nl/privacy/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/nl/terms/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/nl/tools/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chiefpick/</loc>
@@ -70,23 +70,111 @@
   </url>
   <url>
     <loc>https://www.chiefke.com/privacy/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chiefqotd/</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
+    <loc>https://www.chiefke.com/chiefscore/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/blank/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/dubbelkingen/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/hearts/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/jinx/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/kingen/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/nl/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/nl/blank/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/nl/dubbelkingen/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/nl/hearts/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/nl/jinx/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/nl/kingen/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/nl/pairs/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/nl/rami/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/nl/updates/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/nl/words/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/nl/yatzy/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/pairs/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/rami/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/updates/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/words/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefscore/yatzy/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
     <loc>https://www.chiefke.com/terms/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chieftoday/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chieftoday/nl/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chieftoday/nl/updates/</loc>
@@ -98,6 +186,6 @@
   </url>
   <url>
     <loc>https://www.chiefke.com/tools/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
 </urlset>

@@ -1,0 +1,215 @@
+{
+ "groups": ["cards", "dice", "other"],
+ "rules": {
+  "kingen": {
+   "values": {"tricks": -1, "hearts": -1, "queens": -2, "kings_jacks": -1, "king_hearts": -5, "seventh": -2, "last": -3, "trump_trick": 1},
+   "presets": {"standard": {}, "king4": {"king_hearts": -4, "seventh": -3, "last": -3}},
+   "minus": [-26, -1],
+   "plus": [1, 13]
+  }
+ },
+ "sheets": [
+  {
+   "id": "kingen",
+   "icon": "M4 19h16M5 15.5L3.5 6 8 10l4-6 4 6 4.5-4-1.5 9.5z",
+   "kind": "fixed",
+   "players": [4, 4, 4],
+   "win": "high",
+   "rules": "kingen",
+   "rows": [
+    {"id": "tricks", "parts": [{"rule": "tricks", "n": 13}]},
+    {"id": "hearts", "parts": [{"rule": "hearts", "n": 13}]},
+    {"id": "queens", "parts": [{"rule": "queens", "n": 4}]},
+    {"id": "kings_jacks", "parts": [{"rule": "kings_jacks", "n": 8}]},
+    {"id": "king_hearts", "parts": [{"rule": "king_hearts", "n": 1}]},
+    {"id": "seventh_last", "parts": [{"rule": "seventh", "n": 1}, {"rule": "last", "n": 1}]},
+    {"id": "trump", "parts": [{"rule": "trump_trick", "n": 13}], "suits": true},
+    {"id": "trump", "parts": [{"rule": "trump_trick", "n": 13}], "suits": true},
+    {"id": "trump", "parts": [{"rule": "trump_trick", "n": 13}], "suits": true},
+    {"id": "trump", "parts": [{"rule": "trump_trick", "n": 13}], "suits": true}
+   ],
+   "subtotal": 6,
+   "group": "cards",
+   "app": "ChiefKingen",
+   "path": "/chiefkingen/"
+  },
+  {
+   "id": "dubbelkingen",
+   "icon": "M5 21h14M6 18l-1-6 4 2.5L12 11l3 3.5 4-2.5-1 6zM7 8L6.3 3.5 9.5 5.5 12 3l2.5 2.5L17.7 3.5 17 8",
+   "kind": "fixed",
+   "players": [4, 4, 4],
+   "win": "high",
+   "rules": "kingen",
+   "rows": [
+    {"id": "tricks", "parts": [{"rule": "tricks", "n": 13}]},
+    {"id": "hearts", "parts": [{"rule": "hearts", "n": 13}]},
+    {"id": "queens", "parts": [{"rule": "queens", "n": 4}]},
+    {"id": "kings_jacks", "parts": [{"rule": "kings_jacks", "n": 8}]},
+    {"id": "king_hearts", "parts": [{"rule": "king_hearts", "n": 1}]},
+    {"id": "seventh_last", "parts": [{"rule": "seventh", "n": 1}, {"rule": "last", "n": 1}]},
+    {"id": "tricks", "parts": [{"rule": "tricks", "n": 13}]},
+    {"id": "hearts", "parts": [{"rule": "hearts", "n": 13}]},
+    {"id": "queens", "parts": [{"rule": "queens", "n": 4}]},
+    {"id": "kings_jacks", "parts": [{"rule": "kings_jacks", "n": 8}]},
+    {"id": "king_hearts", "parts": [{"rule": "king_hearts", "n": 1}]},
+    {"id": "seventh_last", "parts": [{"rule": "seventh", "n": 1}, {"rule": "last", "n": 1}]},
+    {"id": "trump", "parts": [{"rule": "trump_trick", "n": 13}], "suits": true},
+    {"id": "trump", "parts": [{"rule": "trump_trick", "n": 13}], "suits": true},
+    {"id": "trump", "parts": [{"rule": "trump_trick", "n": 13}], "suits": true},
+    {"id": "trump", "parts": [{"rule": "trump_trick", "n": 13}], "suits": true},
+    {"id": "trump", "parts": [{"rule": "trump_trick", "n": 13}], "suits": true},
+    {"id": "trump", "parts": [{"rule": "trump_trick", "n": 13}], "suits": true},
+    {"id": "trump", "parts": [{"rule": "trump_trick", "n": 13}], "suits": true},
+    {"id": "trump", "parts": [{"rule": "trump_trick", "n": 13}], "suits": true}
+   ],
+   "subtotal": 12,
+   "dealer": true,
+   "group": "cards",
+   "app": "ChiefKingen",
+   "path": "/chiefkingen/"
+  },
+  {
+   "id": "hearts",
+   "icon": "M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z",
+   "kind": "rounds",
+   "group": "cards",
+   "app": "ChiefHearts",
+   "path": "/chiefhearts/",
+   "players": [4, 4, 4],
+   "win": "low",
+   "sum": 26,
+   "all": true,
+   "goals": [100, 50]
+  },
+  {
+   "id": "rami",
+   "icon": "M8 4h8a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM3.5 7v10M20.5 7v10",
+   "kind": "rounds",
+   "group": "cards",
+   "app": "ChiefRami",
+   "path": "/chieframi/",
+   "players": [2, 6, 4],
+   "win": "low",
+   "quick": [-20, -100, 100],
+   "sign": true
+  },
+  {
+   "id": "jinx",
+   "icon": "M7.5 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12.5 20.5l4.5-8 4.5 8zM4 15h5.5v5.5H4z",
+   "kind": "rounds",
+   "group": "cards",
+   "app": "ChiefJINX",
+   "path": "/chiefjinx/",
+   "players": [2, 4, 4],
+   "win": "high",
+   "goals": [500, 250]
+  },
+  {
+   "id": "pairs",
+   "icon": "M4 4h8v12H4zM15 8h5v12h-8v-1",
+   "kind": "rounds",
+   "group": "cards",
+   "app": "ChiefPairs",
+   "path": "/chiefpairs/",
+   "players": [2, 6, 2],
+   "win": "high"
+  },
+  {
+   "id": "yatzy",
+   "icon": "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01",
+   "kind": "boxes",
+   "group": "dice",
+   "app": "ChiefYatzy",
+   "path": "/chiefyatzy/",
+   "players": [1, 6, 4],
+   "win": "high",
+   "variants": {
+    "classic": {
+     "dice": 5,
+     "columns": [1],
+     "bonus": [63, 35],
+     "extra": ["chief", 100],
+     "rows": [
+      {"id": "ones", "upper": true, "face": 1},
+      {"id": "twos", "upper": true, "face": 2},
+      {"id": "threes", "upper": true, "face": 3},
+      {"id": "fours", "upper": true, "face": 4},
+      {"id": "fives", "upper": true, "face": 5},
+      {"id": "sixes", "upper": true, "face": 6},
+      {"id": "three_kind", "sum": [5, 30, 1], "of": "all"},
+      {"id": "four_kind", "sum": [5, 30, 1], "of": "all"},
+      {"id": "full_house", "fixed": 25},
+      {"id": "small_straight", "fixed": 30},
+      {"id": "large_straight", "fixed": 40},
+      {"id": "chief", "fixed": 50},
+      {"id": "chance", "sum": [5, 30, 1], "of": "all"}
+     ]
+    },
+    "triple": {
+     "dice": 5,
+     "columns": [1, 2, 3],
+     "bonus": [63, 35],
+     "extra": ["chief", 100],
+     "rows": [
+      {"id": "ones", "upper": true, "face": 1},
+      {"id": "twos", "upper": true, "face": 2},
+      {"id": "threes", "upper": true, "face": 3},
+      {"id": "fours", "upper": true, "face": 4},
+      {"id": "fives", "upper": true, "face": 5},
+      {"id": "sixes", "upper": true, "face": 6},
+      {"id": "three_kind", "sum": [5, 30, 1], "of": "all"},
+      {"id": "four_kind", "sum": [5, 30, 1], "of": "all"},
+      {"id": "full_house", "fixed": 25},
+      {"id": "small_straight", "fixed": 30},
+      {"id": "large_straight", "fixed": 40},
+      {"id": "chief", "fixed": 50},
+      {"id": "chance", "sum": [5, 30, 1], "of": "all"}
+     ],
+     "per_page": 3
+    },
+    "maxi": {
+     "dice": 6,
+     "columns": [1],
+     "bonus": [84, 50],
+     "extra": ["chief", 100],
+     "rows": [
+      {"id": "ones", "upper": true, "face": 1},
+      {"id": "twos", "upper": true, "face": 2},
+      {"id": "threes", "upper": true, "face": 3},
+      {"id": "fours", "upper": true, "face": 4},
+      {"id": "fives", "upper": true, "face": 5},
+      {"id": "sixes", "upper": true, "face": 6},
+      {"id": "one_pair", "sum": [2, 12, 2], "of": "used"},
+      {"id": "two_pairs", "sum": [4, 24, 2], "of": "used"},
+      {"id": "three_pairs", "sum": [6, 36, 2], "of": "used"},
+      {"id": "three_kind", "sum": [3, 18, 3], "of": "used"},
+      {"id": "four_kind", "sum": [4, 24, 4], "of": "used"},
+      {"id": "five_kind", "sum": [5, 30, 5], "of": "used"},
+      {"id": "small_straight", "fixed": 30},
+      {"id": "large_straight", "fixed": 40},
+      {"id": "full_straight", "fixed": 50},
+      {"id": "full_house", "fixed": 25},
+      {"id": "castle", "fixed": 35},
+      {"id": "tower", "fixed": 40},
+      {"id": "chance", "sum": [6, 36, 1], "of": "all"},
+      {"id": "chief", "fixed": 100}
+     ]
+    }
+   }
+  },
+  {
+   "id": "words",
+   "icon": "M4 4h16v16H4zM8 9l1.5 6L12 10l2.5 5L16 9",
+   "kind": "rounds",
+   "group": "dice",
+   "app": "ChiefWords",
+   "path": "/chiefwords/",
+   "players": [2, 4, 2],
+   "win": "high",
+   "row": "turn",
+   "sign": true,
+   "end": true
+  },
+  {"id": "blank", "icon": "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", "kind": "rounds", "group": "other", "players": [2, 6, 3], "win": "choose", "sign": true, "title": true}
+ ]
+}

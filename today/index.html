@@ -560,7 +560,7 @@ const SOURCES=[
 const DAYS=60,LS_PL="chiefdaily.pl";
 const okLang=v=>v==="en"||v==="nl";
 function puzzleLang(ui){try{const v=localStorage.getItem(LS_PL);if(okLang(v))return v}catch(e){}return okLang(ui)?ui:"en"}
-const NL_PATHS=["/chiefpairs/","/chieframi/","/chiefmahjong/","/chiefsolitaire/","/chiefhearts/","/chiefwords/","/chiefdaily/","/chiefbits/","/chiefstars/","/chiefsix/","/chiefnine/","/chiefcode/","/chiefyatzy/","/chiefjinx/","/chiefmix/","/chiefdca/","/chiefdice/","/chiefbingo/","/chieftoday/","/chiefpick/","/chieffees/"];
+const NL_PATHS=["/chiefpairs/","/chieframi/","/chiefmahjong/","/chiefsolitaire/","/chiefhearts/","/chiefwords/","/chiefdaily/","/chiefbits/","/chiefstars/","/chiefsix/","/chiefnine/","/chiefcode/","/chiefyatzy/","/chiefjinx/","/chiefmix/","/chiefdca/","/chiefdice/","/chiefbingo/","/chieftoday/","/chiefpick/","/chiefscore/","/chieffees/"];
 const OWN_LANG={"/chiefkingen/":"nl"};
 const addLang=(u,lang)=>u.replace(/^([^#]*)/,b=>b+(b.indexOf("?")<0?"?":"&")+"lang="+lang);
 function langPath(u,lang){

@@ -202,6 +202,7 @@ CHANGELOGS = (
     ("bingo", "ChiefBingo", "changelog/bingo.json", "https://www.chiefke.com/chiefbingo/updates/", "bingo"),
     ("today", "ChiefToday", "changelog/today.json", "https://www.chiefke.com/chieftoday/updates/", "today"),
     ("pick", "ChiefPick", "changelog/pick.json", "https://www.chiefke.com/chiefpick/updates/", "pick"),    # [2026-12-09] tool, EN|NL
+    ("score", "ChiefScore", "changelog/score.json", "https://www.chiefke.com/chiefscore/updates/", "score"),  # [2026-12-30] scorebladen
 )
 # [2026-11-28] ChiefToday is tweetalig (EN|NL, gedeelde chiefke.lang): zijn updates-pagina en de UPDLINK in de ?-sheet krijgen
 # beide talen in de server-HTML ([data-l="en"|"nl"], updates.css kiest via <html lang>) + EN|NL-toggle. [2026-12-16] dice/bingo
@@ -230,7 +231,9 @@ INLINE_SOURCES = {"HUBCSS": ("style", os.path.join(HERE, "src", "hub.css")),
                   "PAGECSS": ("style", os.path.join(HERE, "src", "today-page.css")),
                   "PAGEJS": ("script", os.path.join(HERE, "src", "today-page.js")),
                   "HOFJS": ("script", os.path.join(HERE, "src", "today-hof.js")),
-                  "TOOLSCSS": ("style", os.path.join(HERE, "src", "tools.css"))}
+                  "TOOLSCSS": ("style", os.path.join(HERE, "src", "tools.css")),
+                  "SCORECSS": ("style", os.path.join(HERE, "src", "score", "score.css")),
+                  "SCOREJS": ("script", os.path.join(HERE, "src", "score", "score.js"))}
 HUB_TODAY_TIMEOUT_MS = 2500     # Today-blok op de hub: harde bovengrens per bron (ChiefToday zelf: 8 s)
 CONTINUE_MAX = 3
 # [2026-12-25] De tegels. Volgorde op één plek: TILE_ORDER (startpagina en "Met vrienden") en SOLO_ORDER (scherm Alleen); een spel in apps.json dat
@@ -240,7 +243,7 @@ SOLO = ("cards", "puzzles", "tiles")         # apps[].solo
 TILE_ORDER = {
     "together": ("ChiefKingen", "ChiefHearts", "ChiefRami", "ChiefJINX", "ChiefYatzy", "ChiefWords", "ChiefPairs"),
     "solo": ("ChiefSolitaire", "ChiefMahjong", "ChiefDaily", "ChiefBits", "ChiefStars", "ChiefSix", "ChiefNine", "ChiefCode"),
-    "table": ("ChiefDice", "ChiefBingo", "ChiefPick"),
+    "table": ("ChiefDice", "ChiefBingo", "ChiefPick", "ChiefScore"),
 }
 SOLO_ORDER = {
     "cards": ("ChiefSolitaire", "ChiefKingen", "ChiefHearts", "ChiefRami", "ChiefJINX", "ChiefPairs"),
@@ -248,7 +251,7 @@ SOLO_ORDER = {
     "tiles": ("ChiefMahjong", "ChiefYatzy", "ChiefWords"),
 }
 # [2026-12-28] De toolspagina /tools/: welke tools, in deze volgorde (check_tools). Droge quotes en The Invisible System staan er bewust niet op.
-TOOL_ORDER = ("ChiefPick", "ChiefMix", "ChiefDCA", "ChiefFees", "ChiefCount")
+TOOL_ORDER = ("ChiefPick", "ChiefScore", "ChiefMix", "ChiefDCA", "ChiefFees", "ChiefCount")
 TOOL_SECTIONS = ("bitcoin", "tools")         # elke app uit deze secties hoort in TOOL_ORDER
 GROUP_ID = {"together": "together", "solo": "alone", "table": "table"}       # id van de groep op de startpagina (#solo is het scherm)
 OLD_ANCHORS = {"together": ("cards", "words", "board"), "solo": ("puzzles",), "table": ("dice",)}      # ankers van de vroegere secties (redirects)
@@ -762,6 +765,7 @@ def flat(groups):
 
 _DIR_LANGS = {}      # [2026-12-16] {map: (pad op www, [talen])} van de hubpagina's (sites in mounts.json), samen met _LANG_PATHS
 _OWN_LANG = {}       # [2026-12-16, ronde 2b] {productpad: taal} van een spel dat op zijn eigen pad niet Engels is (langs ["nl"]: ChiefKingen)
+_MAP_PATH = []                                                       # [2026-12-30] mountmap uit --urlmap (main_target), anders die naast de hub
 _LANG_PATHS = {}                                                     # cache van lang_paths(); main_target zet hem uit --urlmap
 
 
@@ -2120,7 +2124,7 @@ def render_updates_page(cfg, data, footer, lang="en"):
 # zijn URL) die chiefke.lang zetten; ⌂ = de hub in de taal van de pagina ("/" of "/nl/", NL-hub 2026-12-05). Inventaris achter de tekst: 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md.
 LEGAL_SRC = os.path.join(HERE, "src", "legal")
 LEGAL_ORIGIN = "https://www.chiefke.com"
-LEGAL_UPDATED = ("2026-12-29", {"en": "Last updated: 29 December 2026", "nl": "Laatst bijgewerkt: 29 december 2026"})   # [ChiefNine: Climb]
+LEGAL_UPDATED = ("2026-12-30", {"en": "Last updated: 30 December 2026", "nl": "Laatst bijgewerkt: 30 december 2026"})   # [ChiefScore]
 LEGAL_DOCS = ("privacy", "terms")
 LEGAL_LANGS = ("en", "nl")
 LEGAL_META = {   # (h1 + og-titel, <title>, meta description ≤ META_MAX, in de taal van de pagina)
@@ -2270,9 +2274,9 @@ def legal_pages():
 # ---------------------------------------------------------------------- toolspagina /tools/ + /nl/tools/ (2026-12-28)
 TOOLS_META = {   # (h1 + og-titel, <title>, meta description ≤ META_MAX); "online" enkel in de <title>
     "en": ("Tools", "Free online tools, no sign-up | Chiefke",
-           "Free tools in your browser: a random picker, text and file encryption, a Bitcoin DCA backtest, live Bitcoin fees and a blackjack trainer."),
+           "Free tools in your browser: a random picker, score sheets, text and file encryption, a Bitcoin DCA backtest, Bitcoin fees and a blackjack trainer."),
     "nl": ("Tools", "Gratis online tools, zonder account | Chiefke",
-           "Gratis tools in je browser: loting, tekst en bestanden versleutelen, Bitcoin-DCA narekenen, Bitcoin-fees live en een blackjack-trainer."),
+           "Gratis tools in je browser: loting, scorebladen, tekst en bestanden versleutelen, Bitcoin-DCA narekenen, Bitcoin-fees en een blackjack-trainer."),
 }
 TOOLS_TEXT = {
     "en": {"lead": "Free, no account needed.", "open": "Open", "other": "In English"},
@@ -2846,6 +2850,7 @@ PAGE_LD = {
                                                  "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}},
     "today": {"type": "WebPage", "extra": {"isAccessibleForFree": True}},
 }
+PAGE_LD["score"] = PAGE_LD["pick"]                                    # [2026-12-30] zelfde soort: gratis tool in de browser
 I18N_RX = re.compile(r'<script type="application/json" id="i18n">(.*?)</script>', re.S)
 I18N_VAR_RX = re.compile(r"\{([a-z]+)\}")
 I18N_ATTRS = (("aria", "aria-label"), ("title", "title"), ("ph", "placeholder"), ("hint", "data-hint"), ("empty", "data-empty"))
@@ -2912,11 +2917,13 @@ def page_texts(rel, src, langs):
     return texts
 
 
-def render_headmeta(cfg, texts, langs, lang, nl, indent):
-    """title, description, canonical naar zichzelf, hreflang + x-default, og/twitter en og:locale in de taal van de pagina."""
+def render_headmeta(cfg, texts, langs, lang, nl, indent, sub="", title=None):
+    """title, description, canonical naar zichzelf, hreflang + x-default, og/twitter en og:locale in de taal van de pagina.
+    [2026-12-30] sub = "kingen/": een subpagina met een eigen adres (ChiefScore), title = haar korte naam in og en JSON-LD."""
     gid, name, rel, upd_url, own = cfg
     a = html.escape
-    base = upd_url[:-len("updates/")]
+    base = upd_url[:-len("updates/")] + sub
+    name = title or name
     url, desc = a(lang_url(base, lang)), a(texts[lang]["meta_desc"])
     img = "https://www.chiefke.com/assets/og/%s.png" % (own if lang == langs[0] else "%s-%s" % (own, lang))
     icons = "/assets/icons/%s/" % own
@@ -2953,7 +2960,7 @@ def render_headmeta(cfg, texts, langs, lang, nl, indent):
     return nl.join(indent + l for l in lines)
 
 
-def localize(cfg, src, texts, langs, lang):
+def localize(cfg, src, texts, langs, lang, sub="", title=None):
     """Eén pagina in één taal uit de template (<own>/index.html): <html>-tag, HEADMETA, PAGELANG, vaste teksten en attributen,
     data-lang-href en de EN|NL-knoppen. Scripts blijven byte-identiek. Idempotent: EN → EN verandert niets."""
     own = cfg[4]
@@ -2998,23 +3005,262 @@ def localize(cfg, src, texts, langs, lang):
         part = I18N_N_RX.sub(lambda m: m.group(1) + html.escape(tx[m.group(2)].replace("{n}", m.group(3)), quote=False), part)
         part = I18N_TEXT_RX.sub(lambda m: m.group(1) + html.escape(tx[m.group(3)], quote=False) + m.group(5), part)
         return TAG_RX.sub(attrs, part)
-    out = replace_block(src, "HEADMETA", lambda n, i: render_headmeta(cfg, texts, langs, lang, n, i), nl)
+    out = replace_block(src, "HEADMETA", lambda n, i: render_headmeta(cfg, texts, langs, lang, n, i, sub, title), nl)
     out = replace_block(out, "PAGELANG", render_pagelang, nl)
-    out, n = PAGE_HTML_RX.subn(lambda m: html_tag(own, lang, ""), out, count=1)
+    out, n = PAGE_HTML_RX.subn(lambda m: html_tag(own, lang, sub), out, count=1)
     parts, pos = [], 0
     for m in SCRIPT_BLOCK_RX.finditer(out):
         parts += [markup(out[pos:m.start()]), m.group(0)]
         pos = m.end()
     out = "".join(parts) + markup(out[pos:])
     if lang != langs[0]:
-        out = re.sub(r"\A(<!doctype html>)(\r?\n)", lambda m: m.group(0) + "<!-- GENERATED by build.py from %s/index.html — never "
-                     "edit by hand (footer: chief-brand-sync) -->" % own + m.group(2), out, count=1, flags=re.I)
+        out = re.sub(r"\A(<!doctype html>)(\r?\n)", lambda m: m.group(0) + "<!-- GENERATED by build.py from %s — never "
+                     "edit by hand (footer: chief-brand-sync) -->" % ("src/score/" if own == "score" else own + "/index.html") + m.group(2), out, count=1, flags=re.I)
+    return out
+
+
+# ---------------------------------------------------------------------- ChiefScore (2026-12-30): scorebladen
+# Alles onder score/ (behalve sheets.json, het manifest en de footerblokken) is gegenereerd: de startpagina en per blad een eigen pagina, EN + NL.
+# Bronnen: score/sheets.json (bladen + punten), src/score/{page.tmpl,score.css,score.js,i18n.json} en src/score/qr/<spel>-<taal>.svg.
+# Een blad toevoegen = een regel in sheets.json + teksten + lang_subs in mounts.json, geen code → 06_NOTES/SCRIPTS/CHIEFS_SCORE.md.
+SCORE_DATA = os.path.join(HERE, "score", "sheets.json")
+SCORE_SRC = os.path.join(HERE, "src", "score")
+SCORE_KINDS = ("fixed", "rounds", "boxes")
+SCORE_TEXTS = ("name", "tile", "about", "sub", "promo", "note1", "note2", "doc", "title", "desc", "rule1")
+SCORE_REF = "blad"                                                     # ?ref= in de QR-code (chiefke_ref_sources.json)
+SCORE_ORIGIN = "https://www.chiefke.com"
+SCORE_QR_RX = re.compile(r'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 (\d+) \1" data-url="([^"]+)"><path d="([Mhvz0-9 -]+)"/></svg>\n')
+
+
+def score_json(path, what):
+    try:
+        return json.loads(read_text(path))
+    except ValueError as e:
+        fail("%s ontbreekt of is geen geldige JSON: %s" % (what, e))
+
+
+def score_target(sheet, lang):
+    """(pad van de link, adres in de QR-code, leesbaar adres op papier) van het spel bij een blad; zonder spel = ChiefScore zelf."""
+    link = lang_url(sheet.get("path") or "/chiefscore/", lang)
+    return link, "%s%s%sref=%s" % (SCORE_ORIGIN, link, "&" if "?" in link else "?", SCORE_REF), "www.chiefke.com" + link.split("?")[0].rstrip("/")
+
+
+def score_qr(sheet, lang):
+    """De vaste QR-code (src/score/qr/): ontbreekt hij of wijst hij naar een ander adres → exit 2."""
+    slug = (sheet.get("path") or "/chiefscore/").strip("/")
+    rel = "src/score/qr/%s-%s.svg" % (slug, lang)
+    m = SCORE_QR_RX.fullmatch(read_text(os.path.join(HERE, *rel.split("/"))))
+    link, want, address = score_target(sheet, lang)
+    if not m:
+        fail("%s ontbreekt of heeft een andere vorm (nodig voor blad %s; maken → CHIEFS_SCORE.md)" % (rel, sheet["id"]))
+    if html.unescape(m.group(2)) != want:
+        fail("%s wijst naar %s, verwacht %s" % (rel, html.unescape(m.group(2)), want))
+    return {"size": int(m.group(1)) - 4, "d": m.group(3), "address": address}
+
+
+def load_score():
+    """→ (sheets.json, teksten), gecontroleerd. Elke fout = exit 2 met het blad en het veld."""
+    data, texts = score_json(SCORE_DATA, "score/sheets.json"), score_json(os.path.join(SCORE_SRC, "i18n.json"), "src/score/i18n.json")
+    langs, sheets = page_langs("score"), data.get("sheets")
+    if not isinstance(sheets, list) or not sheets or sorted(texts) != sorted(langs):
+        fail("score: sheets.json heeft een lijst \"sheets\" nodig en i18n.json exact de talen %s" % "/".join(langs))
+    ids = [s.get("id") for s in sheets]
+    mounts = score_json(_MAP_PATH[0] if _MAP_PATH else os.path.join(CHANGELOG_BASE, "..", "21_CHIEFKE", "chiefke", "mounts.json"), "mounts.json")
+    subs = next((s.get("lang_subs", ["updates/"]) for s in mounts["sites"] if s.get("dir") == "score"), [])
+    if sorted(subs) != sorted(["updates/"] + ["%s/" % i for i in ids]):
+        fail("score: lang_subs in mounts.json (%s) is niet gelijk aan updates/ + de bladen in sheets.json (%s)" % (", ".join(subs), ", ".join(ids)))
+    for sheet in sheets:
+        sid = sheet["id"]
+
+        def bad(msg, sid=sid):
+            fail("score/sheets.json (%s): %s" % (sid, msg))
+        if not re.fullmatch(r"[a-z]+", sid or "") or sid in ("updates", "nl") or ids.count(sid) > 1:
+            bad("id: enkel a-z, uniek, niet updates of nl")
+        if sheet.get("kind") not in SCORE_KINDS or sheet.get("group") not in data["groups"] or sheet.get("win") not in ("high", "low", "choose"):
+            bad("kind (%s), group (%s) of win (high/low/choose) klopt niet" % ("/".join(SCORE_KINDS), "/".join(data["groups"])))
+        p = sheet.get("players")
+        if not (isinstance(p, list) and len(p) == 3 and all(type(n) is int for n in p) and 1 <= p[0] <= p[2] <= p[1] <= 6):
+            bad("players = [min, max, standaard], 1 tot 6")
+        if not re.fullmatch(r"[MmLlHhVvAaCcSsQqZz0-9 .-]+", sheet.get("icon") or ""):
+            bad("icon = een SVG-pad (24 x 24)")
+        need = ["%s_%s" % (sid, k) for k in SCORE_TEXTS] + (["%s_link" % sid] if sheet.get("path") else [])
+        rows = []
+        if sheet["kind"] == "fixed":
+            rule = data["rules"].get(sheet.get("rules"))
+            if not rule or not sheet.get("rows"):
+                bad("een vast blad heeft rules en rows nodig")
+            rows = sheet["rows"]
+            for row in rows:
+                need += ["r_" + row["id"], "s_" + row["id"]]
+                for q in row["parts"]:
+                    if q["rule"] not in rule["values"]:
+                        bad("rij %s: regel %s staat niet in rules" % (row["id"], q["rule"]))
+                    need.append(("u_" if q["n"] > 1 else "w_") + q["rule"])
+        elif sheet["kind"] == "rounds":
+            need += [sheet.get("row", "round"), "p_" + sheet.get("row", "round")]
+        else:
+            for name, v in sheet["variants"].items():
+                need += ["o_" + name] + ["r_" + row["id"] for row in v["rows"]]
+        for k in need:
+            for l in langs:
+                if not text_ok(texts[l].get(k)):
+                    fail("src/score/i18n.json: %s.%s ontbreekt of is leeg (blad %s)" % (l, k, sid))
+    return data, texts
+
+
+def score_text(texts, key, **v):
+    return I18N_VAR_RX.sub(lambda m: str(v[m.group(1)]) if m.group(1) in v else m.group(0), texts[key])
+
+
+def score_static(data, sheet, tx):
+    """Het lege blad als gewone tabel met de puntentelling: staat in elke bladpagina, ook zonder JavaScript."""
+    e = lambda s: html.escape(s, quote=False)
+    pts = lambda n: "+%d" % n if n > 0 else str(n).replace("-", "\u2212")
+
+    def dyn(tag, key, row=None, **v):
+        return "<%s data-t=\"%s\"%s data-v=\"%s\">%s</%s>" % (tag, key, "" if row is None else ' data-row="%d"' % row, html.escape(json.dumps(v, ensure_ascii=False)),
+                                                        e(score_text(tx, key, **v)), tag)
+
+    def fix(tag, key, attr=""):
+        return "<%s%s data-i18n=\"%s\">%s</%s>" % (tag, attr, key, e(tx[key]), tag)
+    n, empty = sheet["players"][2], "<td></td>"
+    head, body = {"fixed": "p_game", "rounds": "p_" + sheet.get("row", "round"), "boxes": "upper"}[sheet["kind"]], []
+
+    def row(cells, cls=""):
+        body.append("<tr%s><th scope=\"row\">%s</th>%s</tr>" % (' class="%s"' % cls if cls else "", cells, empty * n))
+    if sheet["kind"] == "fixed":
+        val = data["rules"][sheet["rules"]]["values"]
+        for r, x in enumerate(sheet["rows"]):
+            q = x["parts"]
+            row(fix("b", "r_" + x["id"]) + dyn("small", "s_" + x["id"], r, v=pts(val[q[0]["rule"]]), w=pts(val[q[1]["rule"]]) if len(q) > 1 else ""))
+    elif sheet["kind"] == "rounds":
+        for r in range(1, 11):
+            row(dyn("b", sheet.get("row", "round"), n=r))
+        if sheet.get("end"):
+            row(fix("b", "end") + fix("small", "end_sub"))
+    else:
+        v = next(iter(sheet["variants"].values()))
+        up = [x for x in v["rows"] if x.get("upper")]
+        for x in v["rows"]:
+            row(fix("b", "r_" + x["id"]) + ("<small>%d</small>" % x["fixed"] if x.get("fixed") else fix("small", "sum_" + x["of"]) if x.get("sum") else ""))
+            if up and x is up[-1]:
+                row(fix("b", "bonus") + dyn("small", "bonus_paper", v=v["bonus"][1], n=v["bonus"][0]))
+        if v.get("extra"):
+            row(fix("b", "extra") + dyn("small", "extra_sub", v=v["extra"][1]))
+    row(fix("b", "p_final"), "tot")
+    rules = "\n".join("    " + fix("li", "%s_rule%d" % (sheet["id"], i)) for i in range(1, 10) if "%s_rule%d" % (sheet["id"], i) in tx)
+    return ("  <section class=\"sec\">\n    <h2 data-i18n=\"sheet_h\"></h2>\n    <ul class=\"rules\">\n%s\n    </ul>\n    <table class=\"stat\" id=\"static\"><thead><tr>%s%s</tr></thead><tbody>\n%s\n"
+            "    </tbody></table>\n  </section>" % (rules, fix("th", head, ' scope="col"'), "".join(
+                "<th scope=\"col\">%s</th>" % dyn("span", "player", n=i) for i in range(1, n + 1)), "\n".join(body)))
+
+
+def score_main(data, sheet, tx):
+    """Inhoud van <main>: de startpagina (sheet = None) of een bladpagina."""
+    if sheet is None:
+        out = ['<h1 data-i18n="h1"></h1>']
+        for g in data["groups"]:
+            out += ['<section class="grp" aria-labelledby="g-%s"><h2 id="g-%s" data-i18n="g_%s"></h2><ul class="tiles">' % (g, g, g)]
+            for s in data["sheets"]:
+                if s["group"] == g:
+                    out.append('  <li><a class="tl" href="/score/%s/" data-lang-href="%s/" data-sheet="%s" data-kind="%s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+                               'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="%s"/></svg><span><span class="tl-n" data-i18n="%s_name"></span>'
+                               '<span class="tl-s" data-i18n="%s_tile"></span></span></a></li>' % (s["id"], s["id"], s["id"], s["kind"], s["icon"], s["id"], s["id"]))
+            out.append("</ul></section>")
+        return "\n".join(out + ['<p class="note sec" data-i18n="start_note"></p>'])
+    sid = sheet["id"]
+    play = ('  <p class="nojs-any"><a class="play" id="play-link" href="%s" data-lang-product data-i18n="%s_link"></a></p>\n' % (sheet["path"], sid)) if sheet.get("path") else ""
+    return """<p class="err" id="save-err" role="alert" data-i18n="save_err" hidden></p>
+<div id="v-names">
+  <h1 data-i18n="%(id)s_name"></h1>
+  <p class="lead" data-i18n="%(id)s_about"></p>
+  <noscript><p class="note" data-i18n="noscript"></p></noscript>
+  <div class="nojs-hide">
+    <div id="opts"></div>
+    <div class="np-row" id="np-row" hidden><h2 data-i18n="how_many"></h2><div class="np" id="np"></div></div>
+    <p class="note is-warn" id="np-msg" role="status" hidden></p>
+    <h2 class="sec" data-i18n="who"></h2>
+    <div id="names"></div>
+    <div class="cta">
+      <button type="button" class="go" id="go-fill" data-i18n="to_fill"></button>
+      <p class="new-row" id="new-row" hidden><button type="button" class="txt" id="go-new" data-i18n="new_sheet"></button></p>
+      <button type="button" class="go2" id="go-print" data-i18n="to_print"></button>
+    </div>
+    <p class="note" data-i18n="stays"></p>
+  </div>
+%(play)s%(static)s
+</div>
+<div id="v-fill" class="fill" hidden>
+  <div class="main">
+    <div class="f-top"><div><h2 id="fill-h"></h2><p class="st" id="st" role="status"></p></div><button type="button" class="pill" id="fill-names" data-i18n="players_btn"></button></div>
+    <div class="tabs" id="tabs" hidden></div>
+    <div class="scroll" id="scroll"><table class="tbl" id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  </div>
+  <div class="bar" id="bar"><button type="button" class="go2" id="bar-print" data-i18n="print_btn"></button><button type="button" class="go2" id="bar-clear" data-i18n="clear"></button></div>
+  <section class="panel" id="panel" aria-labelledby="ed-h" hidden>
+    <div class="ed-t"><div><h2 id="ed-h"></h2><p class="ed-s" id="ed-s" role="status"></p></div><button type="button" class="pill pill--go" id="ed-done" data-i18n="done"></button></div>
+    <div class="ed-b" id="ed-b"></div>
+  </section>
+</div>
+<div id="v-print" hidden>
+  <div class="p-top no-print"><h2 id="print-h"></h2><button type="button" class="pill" id="print-names" data-i18n="players_btn"></button></div>
+  <div class="modes no-print" id="modes"></div>
+  <div class="paper" id="paper" role="group" aria-label="" data-i18n-aria="p_preview"></div>
+  <button type="button" class="go no-print" id="print-go" data-i18n="print_go"></button>
+  <p class="note no-print" id="print-msg" role="status"></p>
+</div>""" % {"id": sid, "play": play, "static": score_static(data, sheet, tx)}
+
+
+def score_page(cfg, log, data, texts, sheet, lang):
+    """→ (bron van de pagina, de teksten van enkel deze pagina)."""
+    langs, sid = page_langs("score"), sheet["id"] if sheet else None
+    ids = tuple(s["id"] + "_" for s in data["sheets"])
+    mine = {}
+    for l in langs:
+        t = {k: v for k, v in texts[l].items() if not k.startswith(ids) or (k.startswith(sid + "_") if sid else k.endswith(("_name", "_tile")))}
+        if sid:
+            t["meta_title"], t["meta_desc"] = t.pop(sid + "_title"), t.pop(sid + "_desc")
+        mine[l] = t
+    tag = ""
+    if sheet:
+        info = {k: v for k, v in sheet.items() if k not in ("icon", "group", "app", "path", "rules")}
+        if sheet.get("rules"):
+            info["rules"] = data["rules"][sheet["rules"]]
+        info["link"] = {l: score_target(sheet, l)[0] for l in langs}
+        info["qr"] = {l: score_qr(sheet, l) for l in langs}
+        tag = '<script type="application/json" id="sheet">%s</script>' % json.dumps(info, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    home = ('<a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="%s" aria-label="" title="" data-i18n-aria="%s" data-i18n-title="%s">⌂</a>'
+            % (('/score/" data-lang-href="', "home_sheets", "home_sheets") if sheet else ("https://chiefke.com/", "home", "home")))
+    fill = {"CSS": strip_css(read_inline("SCORECSS")).strip("\n"), "JS": strip_js(read_inline("SCOREJS")).strip("\n"), "HOME": home, "SHEET": tag,
+            "BODY": "is-sheet" if sheet else "is-start", "FLAG": ',"has-sheet"' if sheet else "", "MAIN": score_main(data, sheet, texts[lang]),
+            "HOWTO": "\n".join('      <li data-i18n="howto_%d"></li>' % i for i in range(1, 20) if "howto_%d" % i in texts[lang]),
+            "I18N": json.dumps(mine, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}
+    src = re.sub(r"\{\{([A-Z0-9]+)\}\}", lambda m: fill[m.group(1)], read_text(os.path.join(SCORE_SRC, "page.tmpl")))
+    return replace_block(src, "UPDLINK", lambda n, i: render_updlink(cfg, log, n, i), "\n")
+
+
+def build_score_pages(cfg, log):
+    """→ [(pad, oud of None, nieuw)] van de startpagina en elk blad, per taal; het footerblok van een bestaande pagina blijft (chief-brand-sync)."""
+    data, texts = load_score()
+    langs, out = page_langs("score"), []
+    for sheet in [None] + data["sheets"]:
+        for lang in langs:
+            sub = sheet["id"] + "/" if sheet else ""
+            path = os.path.join(HERE, "score", *([] if lang == langs[0] else [lang]) + ([sheet["id"]] if sheet else []) + ["index.html"])
+            src, title = score_page(cfg, log, data, texts, sheet, lang), "%s: %s" % (cfg[1], texts[lang][sheet["id"] + "_name"]) if sheet else None
+            text = localize(cfg, src, page_texts("src/score (%s)" % (sub or "start"), src, langs), langs, lang, sub, title)
+            old = read_text(path)
+            foot = FOOTER_RE.search(old)
+            if foot:
+                text = FOOTER_RE.sub(lambda _m: foot.group(0), text, count=1)
+            out.append((path, old or None, text))
     return out
 
 
 def build_own_page(cfg, data):
     """dice/bingo/today/pick index.html: UPDLINK (+ TODAYCORE en THUMBS voor today). → [(pad, oud, nieuw)]; [2026-12-16] een
     pagina met een NL-adres (page_langs) levert ook <own>/nl/index.html (oud = None zolang die niet bestaat)."""
+    if cfg[4] == "score":
+        return build_score_pages(cfg, data)
     page = os.path.join(HERE, cfg[4], "index.html")
     with open(page, encoding="utf-8", newline="") as f:
         psrc = f.read()
@@ -3053,6 +3299,7 @@ def main_target(a):
     origin, pairs, dirs = load_urlmap(a["urlmap"])
     _LANG_PATHS.clear()
     _LANG_PATHS.update(load_lang_paths(a["urlmap"]))
+    _MAP_PATH[:] = [a["urlmap"]]
     rewrite = url_rewriter(pairs, dirs)
     groups = [(sec, [dict(app, url=rewrite(app["url"])) for app in grp]) for sec, grp in groups]
     logs = load_changelogs()

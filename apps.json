@@ -699,7 +699,7 @@
       "short": "European football, country by country",
       "short_nl": "Europees voetbal, land per land",
       "thumb": "stats",
-      "url": "https://www.chiefke.com/chiefstats/",
+      "url": "https://www.chiefke.com/chiefstats/football/",
       "tag": "Live",
       "tag_nl": "Live",
       "category": "UtilitiesApplication",
@@ -714,6 +714,31 @@
         "Beweegt mee tijdens de matchen",
         "Kies je land en zie hoeveel zeges het nodig heeft",
         "Toont wie wint als het oudste seizoen wegvalt"
+      ]
+    },
+    {
+      "name": "ChiefStats Darts",
+      "section": "tools",
+      "plain": "Darts ranking",
+      "plain_nl": "Dartsranking",
+      "short": "The world ranking of darts, in pounds",
+      "short_nl": "De wereldranking darts, in ponden",
+      "thumb": "darts",
+      "url": "https://www.chiefke.com/chiefstats/darts/",
+      "tag": "Live",
+      "tag_nl": "Live",
+      "category": "UtilitiesApplication",
+      "desc": "The darts world ranking in pounds, updated daily and live during the World Championship.",
+      "desc_nl": "De wereldranking darts in ponden, dagelijks bijgewerkt en live tijdens het WK.",
+      "points": [
+        "Pick your player and see the gap to the next place",
+        "Shows who makes the top 16, 32 and 64",
+        "See what every World Championship match is worth"
+      ],
+      "points_nl": [
+        "Kies je speler en zie de afstand tot een plaats hoger",
+        "Toont wie de top 16, 32 en 64 haalt",
+        "Zie wat elke WK-match waard is"
       ]
     },
     {

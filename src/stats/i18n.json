@@ -1,5 +1,6 @@
 {
   "en": {
+    "more": "More from ChiefStats",
     "meta_title": "UEFA Coefficient Ranking [season] Live | ChiefStats",
     "meta_desc": "The UEFA country coefficient ranking for [season], calculated live from the match results. Tap any number to see the sum behind it.",
     "h1": "European football's country ranking",
@@ -134,6 +135,7 @@
     "howto_5": "During matches the numbers refresh by themselves every minute."
   },
   "nl": {
+    "more": "Meer van ChiefStats",
     "meta_title": "UEFA-coëfficiënten [season]: live landenranking | ChiefStats",
     "meta_desc": "De UEFA-coëfficiënten per land voor [season], live berekend uit de uitslagen. Tik op een getal en je ziet de som erachter.",
     "h1": "De Europese landenranking",

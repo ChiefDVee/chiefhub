@@ -14,6 +14,7 @@ button{cursor:pointer}
 .app h3{margin:var(--chief-space-5) 0 0;font-size:var(--chief-fs-md);font-weight:var(--chief-fw-heavy)}
 .lead,.note{margin:var(--chief-space-2) 0 0;color:var(--chief-muted)}
 .note,.stand{font-size:var(--chief-fs-sm)}
+.more{display:inline-flex;align-items:center;min-height:var(--chief-tap);color:var(--chief-accent)}
 .stand{margin:var(--chief-space-3) 0 0}
 .live{display:inline-block;margin-left:var(--chief-space-2);padding:0 var(--chief-space-2);border-radius:var(--chief-radius-pill);background:var(--chief-accent);color:var(--chief-accent-ink);font-size:var(--chief-fs-xs);font-weight:var(--chief-fw-bold)}
 html:not(.js) .js-only{display:none}

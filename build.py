@@ -237,7 +237,11 @@ INLINE_SOURCES = {"HUBCSS": ("style", os.path.join(HERE, "src", "hub.css")),
                   "SCORECSS": ("style", os.path.join(HERE, "src", "score", "score.css")),
                   "SCOREJS": ("script", os.path.join(HERE, "src", "score", "score.js")),
                   "STATSCSS": ("style", os.path.join(HERE, "src", "stats", "stats.css")),
-                  "STATSJS": ("script", os.path.join(HERE, "src", "stats", "stats.js"))}
+                  "STATSJS": ("script", os.path.join(HERE, "src", "stats", "stats.js")),
+                  "SHEETJS": ("script", os.path.join(HERE, "src", "stats", "sheet.js")),
+                  "STARTCSS": ("style", os.path.join(HERE, "src", "stats", "start", "start.css")),
+                  "DARTSCSS": ("style", os.path.join(HERE, "src", "stats", "darts", "darts.css")),
+                  "DARTSJS": ("script", os.path.join(HERE, "src", "stats", "darts", "darts.js"))}
 HUB_TODAY_TIMEOUT_MS = 2500     # Today-blok op de hub: harde bovengrens per bron (ChiefToday zelf: 8 s)
 CONTINUE_MAX = 3
 # [2026-12-25] De tegels. Volgorde op één plek: TILE_ORDER (startpagina en "Met vrienden") en SOLO_ORDER (scherm Alleen); een spel in apps.json dat
@@ -255,7 +259,7 @@ SOLO_ORDER = {
     "tiles": ("ChiefMahjong", "ChiefYatzy", "ChiefWords"),
 }
 # [2026-12-28] De toolspagina /tools/: welke tools, in deze volgorde (check_tools). Droge quotes en The Invisible System staan er bewust niet op.
-TOOL_ORDER = ("ChiefPick", "ChiefScore", "ChiefStats", "ChiefMix", "ChiefDCA", "ChiefFees", "ChiefCount")
+TOOL_ORDER = ("ChiefPick", "ChiefScore", "ChiefStats", "ChiefStats Darts", "ChiefMix", "ChiefDCA", "ChiefFees", "ChiefCount")
 TOOL_SECTIONS = ("bitcoin", "tools")         # elke app uit deze secties hoort in TOOL_ORDER
 GROUP_ID = {"together": "together", "solo": "alone", "table": "table"}       # id van de groep op de startpagina (#solo is het scherm)
 OLD_ANCHORS = {"together": ("cards", "words", "board"), "solo": ("puzzles",), "table": ("dice",)}      # ankers van de vroegere secties (redirects)
@@ -1341,7 +1345,8 @@ def render_follow(nl, indent, lang="en"):
 def own_address(app, lang):
     """→ (URL, heeft een adres in die taal). [2026-12-17, ronde 3c] een tool met een adres in die taal (langs in mounts.json) →
     rechtstreeks; Count en QOTD blijven Engels."""
-    if lang == "en" or app_path(app) not in lang_paths(lang):
+    m = LANG_PAGE_RX.fullmatch(app["url"])                         # [2026-12-31] ook een subpagina van een product (/chiefstats/darts/)
+    if lang == "en" or not m or m.group(2) not in lang_paths(lang):
         return app["url"], lang == "en"
     return lang_url(app["url"], lang), True
 
@@ -2128,7 +2133,7 @@ def render_updates_page(cfg, data, footer, lang="en"):
 # zijn URL) die chiefke.lang zetten; ⌂ = de hub in de taal van de pagina ("/" of "/nl/", NL-hub 2026-12-05). Inventaris achter de tekst: 06_NOTES/SCRIPTS/CHIEFS_PRIVACY.md.
 LEGAL_SRC = os.path.join(HERE, "src", "legal")
 LEGAL_ORIGIN = "https://www.chiefke.com"
-LEGAL_UPDATED = ("2026-12-30", {"en": "Last updated: 30 December 2026", "nl": "Laatst bijgewerkt: 30 december 2026"})   # [ChiefScore]
+LEGAL_UPDATED = ("2026-12-31", {"en": "Last updated: 31 December 2026", "nl": "Laatst bijgewerkt: 31 december 2026"})   # [ChiefStats darts]
 LEGAL_DOCS = ("privacy", "terms")
 LEGAL_LANGS = ("en", "nl")
 LEGAL_META = {   # (h1 + og-titel, <title>, meta description ≤ META_MAX, in de taal van de pagina)
@@ -2922,15 +2927,15 @@ def page_texts(rel, src, langs):
     return texts
 
 
-def render_headmeta(cfg, texts, langs, lang, nl, indent, sub="", title=None):
+def render_headmeta(cfg, texts, langs, lang, nl, indent, sub="", title=None, og=None):
     """title, description, canonical naar zichzelf, hreflang + x-default, og/twitter en og:locale in de taal van de pagina.
-    [2026-12-30] sub = "kingen/": een subpagina met een eigen adres (ChiefScore), title = haar korte naam in og en JSON-LD."""
+    [2026-12-30] sub = "kingen/": een subpagina met een eigen adres (ChiefScore), title = haar korte naam in og en JSON-LD, og = haar eigen beeld."""
     gid, name, rel, upd_url, own = cfg
     a = html.escape
     base = upd_url[:-len("updates/")] + sub
     name = title or name
     url, desc = a(lang_url(base, lang)), a(texts[lang]["meta_desc"])
-    img = "https://www.chiefke.com/assets/og/%s.png" % (own if lang == langs[0] else "%s-%s" % (own, lang))
+    img = "https://www.chiefke.com/assets/og/%s.png" % ((og or own) if lang == langs[0] else "%s-%s" % (og or own, lang))
     icons = "/assets/icons/%s/" % own
     svg = os.path.isfile(os.path.join(HERE, "assets", "icons", own, "favicon.svg"))
     lines = ['<link rel="icon" href="%sfavicon.ico" sizes="16x16 32x32 48x48">' % icons] + (
@@ -2965,7 +2970,7 @@ def render_headmeta(cfg, texts, langs, lang, nl, indent, sub="", title=None):
     return nl.join(indent + l for l in lines)
 
 
-def localize(cfg, src, texts, langs, lang, sub="", title=None):
+def localize(cfg, src, texts, langs, lang, sub="", title=None, og=None):
     """Eén pagina in één taal uit de template (<own>/index.html): <html>-tag, HEADMETA, PAGELANG, vaste teksten en attributen,
     data-lang-href en de EN|NL-knoppen. Scripts blijven byte-identiek. Idempotent: EN → EN verandert niets."""
     own = cfg[4]
@@ -3010,7 +3015,7 @@ def localize(cfg, src, texts, langs, lang, sub="", title=None):
         part = I18N_N_RX.sub(lambda m: m.group(1) + html.escape(tx[m.group(2)].replace("{n}", m.group(3)), quote=False), part)
         part = I18N_TEXT_RX.sub(lambda m: m.group(1) + html.escape(tx[m.group(3)], quote=False) + m.group(5), part)
         return TAG_RX.sub(attrs, part)
-    out = replace_block(src, "HEADMETA", lambda n, i: render_headmeta(cfg, texts, langs, lang, n, i, sub, title), nl)
+    out = replace_block(src, "HEADMETA", lambda n, i: render_headmeta(cfg, texts, langs, lang, n, i, sub, title, og), nl)
     out = replace_block(out, "PAGELANG", render_pagelang, nl)
     out, n = PAGE_HTML_RX.subn(lambda m: html_tag(own, lang, sub), out, count=1)
     parts, pos = [], 0
@@ -3063,6 +3068,12 @@ def score_qr(sheet, lang):
     return {"size": int(m.group(1)) - 4, "d": m.group(3), "address": address}
 
 
+def mount_subs(own):
+    """lang_subs van een hubpagina in de mountmap: haar subpagina's met een adres per taal."""
+    mounts = score_json(_MAP_PATH[0] if _MAP_PATH else os.path.join(CHANGELOG_BASE, "..", "21_CHIEFKE", "chiefke", "mounts.json"), "mounts.json")
+    return next((s.get("lang_subs", ["updates/"]) for s in mounts["sites"] if s.get("dir") == own), [])
+
+
 def load_score():
     """→ (sheets.json, teksten), gecontroleerd. Elke fout = exit 2 met het blad en het veld."""
     data, texts = score_json(SCORE_DATA, "score/sheets.json"), score_json(os.path.join(SCORE_SRC, "i18n.json"), "src/score/i18n.json")
@@ -3070,8 +3081,7 @@ def load_score():
     if not isinstance(sheets, list) or not sheets or sorted(texts) != sorted(langs):
         fail("score: sheets.json heeft een lijst \"sheets\" nodig en i18n.json exact de talen %s" % "/".join(langs))
     ids = [s.get("id") for s in sheets]
-    mounts = score_json(_MAP_PATH[0] if _MAP_PATH else os.path.join(CHANGELOG_BASE, "..", "21_CHIEFKE", "chiefke", "mounts.json"), "mounts.json")
-    subs = next((s.get("lang_subs", ["updates/"]) for s in mounts["sites"] if s.get("dir") == "score"), [])
+    subs = mount_subs("score")
     if sorted(subs) != sorted(["updates/"] + ["%s/" % i for i in ids]):
         fail("score: lang_subs in mounts.json (%s) is niet gelijk aan updates/ + de bladen in sheets.json (%s)" % (", ".join(subs), ", ".join(ids)))
     for sheet in sheets:
@@ -3262,7 +3272,7 @@ def build_score_pages(cfg, log):
 
 
 # ---------------------------------------------------------------------- ChiefStats (2026-12-30): Europese landenranking
-# stats/index.html + stats/nl/index.html zijn volledig gegenereerd uit src/stats/{page.tmpl,stats.css,stats.js,i18n.json,countries.json} en
+# stats/football/index.html + stats/nl/football/index.html zijn volledig gegenereerd uit src/stats/{page.tmpl,stats.css,stats.js,i18n.json,countries.json} en
 # src/stats/data.json (de stand, geschreven door 00_SCRIPTS/engines/chief_stats_engine.py --bake). De tabellen staan in de HTML; stats.js tekent
 # daarna dezelfde rijen opnieuw met de live stand. In de teksten vult build.py [season] en [later] in → 06_NOTES/SCRIPTS/CHIEFS_STATS_COMMAND.md.
 STATS_SRC = os.path.join(HERE, "src", "stats")
@@ -3346,24 +3356,167 @@ def stats_tables(data, tx, names, lang):
             "STAND": say("stand", when=stats_date(data["updated"], lang, False))}
 
 
-def build_stats_pages(cfg, log):
-    """→ [(pad, oud of None, nieuw)] van /stats/ en /stats/nl/; het footerblok van een bestaande pagina blijft (chief-brand-sync)."""
-    langs, out = page_langs("stats"), []
+# [2026-12-31] ChiefStats heeft een adres per onderwerp: de startpagina (/stats/) en src/stats/start/topics.json = een kaart en een subpagina per
+# onderwerp. Voetbal: src/stats/*, darts: src/stats/darts/*. Een onderwerp erbij = een regel in topics.json + lang_subs in mounts.json (de controle
+# hieronder vergelijkt ze) + een regel in STATS_PAGES.
+STATS_JS = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")    # noqa: E731
+DARTS_ROUNDS = ("", "ra", "rb", "rc", "rd", "re", "rf", "rg", "rh")
+DARTS_TOP, DARTS_LINES = 100, {16: "line_a", 32: "line_b", 64: "line_c"}
+DARTS_ROW = {"n", "cc", "p", "q", "t"}
+DARTS_WC = {"b", "w", "o", "st", "in", "c"}                             # enkel tijdens het toernooi
+
+
+def darts_load(langs):
+    data, texts, names = (score_json(os.path.join(STATS_SRC, "darts", f), "src/stats/darts/" + f) for f in ("data.json", "i18n.json", "countries.json"))
+    rows, want = data.get("rows") or [], DARTS_ROW | (DARTS_WC if data.get("wc") else set())
+    if data.get("v") != 1 or len(rows) < DARTS_TOP or any(set(r) != want for r in rows) or len(data.get("prizes") or ()) != 8:
+        fail("src/stats/darts/data.json is geen dartsstand (opnieuw maken: chief-stats.command --bake --sport darts)")
+    if [r["n"] for r in rows[DARTS_TOP:] if r["cc"] != "be" and not r.get("in")]:
+        fail("src/stats/darts/data.json: buiten de top %d enkel wie nog meespeelt en de Belgen" % DARTS_TOP)
+    if any(not str((n or {}).get(l) or "").strip() for n in names.values() for l in langs):
+        fail("src/stats/darts/countries.json: een land zonder naam in %s" % "/".join(langs))
+    return data, texts, names
+
+
+def darts_money(v, lang):
+    """2547500 → £2.547.500 (money in darts.js)."""
+    return "£" + format(v, ",").replace(",", "." if lang == "nl" else ",")
+
+
+def darts_ord(n, lang):
+    if lang == "nl":
+        return "%de" % n
+    return "%d%s" % (n, "th" if 10 < n % 100 < 14 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th"))
+
+
+def darts_flag(cc, names, lang):
+    """De vlag als emoji met de landnaam (flag in darts.js); een land zonder emoji of naam krijgt zijn code."""
+    if not cc:
+        return ""
+    name = html.escape((names.get(cc) or {}).get(lang) or cc.upper())
+    if cc in ("gb-eng", "gb-sct", "gb-wls"):
+        text = "\U0001F3F4" + "".join(chr(0xE0000 + ord(c)) for c in "gb" + cc[3:] + "\x7f")
+    elif len(cc) == 2:
+        text = "".join(chr(0x1F1E6 + ord(c) - 65) for c in cc.upper())
+    else:
+        return '<span class="fl fl-t" role="img" aria-label="%s">%s</span>' % (name, html.escape(cc[-3:].upper()))
+    return '<span class="fl" role="img" aria-label="%s">%s</span>' % (name, text)
+
+
+def darts_tables(data, tx, names, lang):
+    """De ranking, matchen, uitleg en prijzentabel in de server-HTML: zelfde rijen en tekst als darts.js."""
+    a, wc = html.escape, data["wc"]
+    say = lambda k, **v: a(I18N_VAR_RX.sub(lambda m: str(v[m.group(1)]), tx[k]), quote=False)       # noqa: E731
+    gbp, cap = lambda v: darts_money(v, lang), lambda s: s[0].upper() + s[1:]                       # noqa: E731
+
+    def head(cols):
+        return "      <thead><tr>%s</tr></thead>" % "".join('<th scope="col" class="%s"><span>%s</span></th>' % (c, say(k)) for k, c in cols)
+
+    def trend(n):
+        return '<span class="tr%s" role="img" aria-label="%s">%s</span>' % (
+            " tr-u" if n > 0 else " tr-d" if n < 0 else "", say("up_n" if n > 0 else "down_n", n=abs(n)) if n else say("same"),
+            "▲%d" % n if n > 0 else "▼%d" % -n if n < 0 else "")
+
+    def status(r):
+        return say("s_none") if not r["st"] else say("s_in") if r["in"] else say("s_champion") if r["st"] == 8 else say("s_out", round=tx[DARTS_ROUNDS[r["st"]]])
+    cols = [("c_pos", "p"), ("c_player", "l"), ("c_total", "b")] + ([("c_before", "w"), ("c_wc", "w"), ("c_status", "w")] if wc else [])
+    body, by = [], {r["n"]: r for r in data["rows"]}
+    for i, r in enumerate(data["rows"], 1):
+        if i == DARTS_TOP + 1:
+            body.append('        <tr class="rest"><td colspan="%d">%s</td></tr>' % (len(cols), say("rest")))
+        body.append('        <tr><td class="p">%d%s%s</td><th scope="row" class="l">%s%s</th><td class="b">%s</td>%s</tr>' % (
+            r["p"], "=" if r["q"] else "", trend(r["o"] - r["p"]) if wc else "", darts_flag(r["cc"], names, lang), a(r["n"], quote=False), gbp(r["t"]),
+            '<td class="w">%s</td><td class="w">%s</td><td class="w s">%s</td>' % (gbp(r["b"]), gbp(r["w"]) if r["w"] else "–", status(r)) if wc else ""))
+        if i in DARTS_LINES:
+            body.append('        <tr class="cut"><td colspan="%d">%s</td></tr>' % (len(cols), say(DARTS_LINES[i])))
+
+    def stakes(name, k, final):
+        me, out = by[name], []
+        for i, (amount, place) in enumerate(k):
+            if i == 1 and final:
+                continue
+            line = next((n for n in sorted(DARTS_LINES) if place <= n < me["p"]), 0)
+            out.append("<div><dt>%s</dt><dd>%s → %s%s%s</dd></div>" % (say(("k_lose", "k_win", "k_champion")[i]), gbp(amount), darts_ord(place, lang),
+                       trend(me["p"] - place) if place < me["p"] else "", "<small>%s</small>" % say("k_top", n=line) if line else ""))
+        return "<div><h3>%s</h3><p>%s</p><dl>%s</dl></div>" % (a(name, quote=False), say("k_now", pos=darts_ord(me["p"], lang), total=gbp(me["t"])), "".join(out))
+
+    def clock(g):
+        if g["s"] in "fx":
+            return say("ended" if g["s"] == "f" else "off")
+        t = datetime.datetime.fromtimestamp(g["t"], zoneinfo.ZoneInfo("Europe/Brussels" if lang == "nl" else "Europe/London")).strftime("%H.%M" if lang == "nl" else "%H:%M")
+        return say("from" if sum(x["t"] == g["t"] for x in data["games"]) > 1 else "at", time=t)
+    games = "\n".join('      <li><div class="g-t"><b>%s %s %s</b><small>%s%s</small>%s</div>%s</li>' % (
+        a(g["h"], quote=False), "%d-%d" % tuple(g["sc"]) if g.get("sc") else "–", a(g["a"], quote=False), cap(say(DARTS_ROUNDS[g["r"]])), "" if g["s"] == "l" else " · " + clock(g),
+        '<span class="live">%s</span>' % say("live") if g["s"] == "l" else "",
+        '<div class="g-w">%s%s</div>' % (stakes(g["h"], g["k"][0], g["r"] == 7), stakes(g["a"], g["k"][1], g["r"] == 7)) if g.get("k") else "") for g in data["games"])
+    how = "\n".join('    <p><strong data-i18n="how_%s_t"></strong> <span data-i18n="how_%s"></span></p>' % (k, k) for k in "abcde")
+    prizes = head([("c_out", "l"), ("c_prize", "b")]) + "\n      <tbody>\n" + "\n".join(
+        '        <tr><th scope="row" class="l">%s</th><td class="b">%s</td></tr>' % (say("p_win") if i == 7 else cap(say(DARTS_ROUNDS[i + 1])), gbp(v))
+        for i, v in enumerate(data["prizes"])) + "\n      </tbody>"
+    return {"RANKING": head(cols) + "\n      <tbody>\n" + "\n".join(body) + "\n      </tbody>", "GAMES": games, "HOW": how, "PRIZES": prizes,
+            "PRIZEHEAD": say("prize_h", label=data["label"]), "DAYHEAD": cap(stats_date(data["games"][0]["t"], lang, True)) if data["games"] else say("t_stake"),
+            "STAND": say("stand", when=stats_date(data["updated"], lang, False)), "HOWTO": stats_howto(tx)}
+
+
+def stats_howto(tx):
+    return "\n".join('      <li data-i18n="howto_%d"></li>' % i for i in range(1, 20) if "howto_%d" % i in tx)
+
+
+def stats_football(langs, topics):
     data, texts, names = stats_load(langs)
-    js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")    # noqa: E731
-    fixed = {"CSS": strip_css(read_inline("STATSCSS")).strip("\n"), "JS": strip_js(read_inline("STATSJS")).strip("\n"), "I18N": js(texts), "DATA": js(data),
-             "NAMES": js(names), "LASTMOD": data["last"] or "%d-07-01" % (data["year"] - 1)}
-    for lang in langs:
-        path = os.path.join(HERE, "stats", *([] if lang == langs[0] else [lang]) + ["index.html"])
-        fill = dict(fixed, **stats_tables(data, texts[lang], names, lang))
-        src = re.sub(r"\{\{([A-Z0-9]+)\}\}", lambda m: fill[m.group(1)], read_text(os.path.join(STATS_SRC, "page.tmpl")))
-        src = replace_block(src, "UPDLINK", lambda n, i: render_updlink(cfg, log, n, i), "\n")
-        text = localize(cfg, src, page_texts("src/stats", src, langs), langs, lang)
-        old = read_text(path)
-        foot = FOOTER_RE.search(old)
-        if foot:
-            text = FOOTER_RE.sub(lambda _m: foot.group(0), text, count=1)
-        out.append((path, old or None, text))
+    return texts, {"DATA": STATS_JS(data), "NAMES": STATS_JS(names), "LASTMOD": data["last"] or "%d-07-01" % (data["year"] - 1)}, lambda l: stats_tables(data, texts[l], names, l)
+
+
+def stats_darts(langs, topics):
+    data, texts, names = darts_load(langs)
+    return texts, {"DATA": STATS_JS(data), "NAMES": STATS_JS(names), "LASTMOD": data["last"]}, lambda l: darts_tables(data, texts[l], names, l)
+
+
+def stats_start(langs, topics):
+    texts = score_json(os.path.join(STATS_SRC, "start", "i18n.json"), "src/stats/start/i18n.json")
+    for t in topics:
+        for l in langs:
+            texts[l]["topic_%s_t" % t["id"]], texts[l]["topic_%s_p" % t["id"]] = t[l]
+    cards = "\n".join('    <li><a class="topic" href="/stats/%(id)s/" data-lang-href="%(id)s/">%(svg)s<h2 data-i18n="topic_%(id)s_t"></h2><p data-i18n="topic_%(id)s_p"></p></a></li>'
+                      % {"id": t["id"], "svg": thumb_svg(t["thumb"], "topic-img")} for t in topics)
+    fill = {"TOPICS": cards, "SPRITE": render_sprite(sorted(t["thumb"] for t in topics), "\n", "", load_thumbs())}
+    return texts, fill, lambda l: {"HOWTO": stats_howto(texts[l])}
+
+
+# subpagina: (map van page.tmpl in src/stats/, og-beeld, korte naam in og en JSON-LD, CSS, JS, vulling)
+STATS_PAGES = {"": ("start", "stats", "ChiefStats", ("STATSCSS", "STARTCSS"), ("SHEETJS",), stats_start),
+               "football": ("", "stats-football", "ChiefStats", ("STATSCSS",), ("SHEETJS", "STATSJS"), stats_football),
+               "darts": ("darts", "stats-darts", "ChiefStats darts", ("STATSCSS", "DARTSCSS"), ("SHEETJS", "DARTSJS"), stats_darts)}
+
+
+def stats_topics(langs):
+    """topics.json, gecontroleerd: elk onderwerp heeft een pagina, een tekening en een adres in mounts.json."""
+    topics = score_json(os.path.join(STATS_SRC, "start", "topics.json"), "src/stats/start/topics.json")
+    ids = [t.get("id") for t in topics]
+    if sorted(ids) != sorted(k for k in STATS_PAGES if k) or any(set(t) != {"id", "thumb"} | set(langs) or any(len(t[l]) != 2 for l in langs) for t in topics):
+        fail("src/stats/start/topics.json: per onderwerp id, thumb en [naam, zin] in %s; de id's zijn die van STATS_PAGES in build.py" % "/".join(langs))
+    if sorted(mount_subs("stats")) != sorted(["updates/"] + ["%s/" % i for i in ids]):
+        fail("stats: lang_subs in mounts.json (%s) is niet gelijk aan updates/ + de onderwerpen (%s)" % (", ".join(mount_subs("stats")), ", ".join(ids)))
+    return topics
+
+
+def build_stats_pages(cfg, log):
+    """→ [(pad, oud of None, nieuw)] van /stats/ en elk onderwerp, per taal; het footerblok van een bestaande pagina blijft (chief-brand-sync)."""
+    langs, out = page_langs("stats"), []
+    topics = stats_topics(langs)
+    for sub, (folder, og, title, css, scripts, load) in STATS_PAGES.items():
+        texts, fixed, per_lang = load(langs, topics)
+        fixed = dict(fixed, CSS="\n".join(strip_css(read_inline(k)).strip("\n") for k in css), JS="\n".join(strip_js(read_inline(k)).strip("\n") for k in scripts), I18N=STATS_JS(texts))
+        for lang in langs:
+            path = os.path.join(HERE, "stats", *([] if lang == langs[0] else [lang]) + ([sub] if sub else []) + ["index.html"])
+            fill = dict(fixed, **per_lang(lang))
+            src = re.sub(r"\{\{([A-Z0-9]+)\}\}", lambda m, fill=fill: fill[m.group(1)], read_text(os.path.join(STATS_SRC, folder, "page.tmpl")))
+            src = replace_block(src, "UPDLINK", lambda n, i: render_updlink(cfg, log, n, i), "\n")
+            text = localize(cfg, src, page_texts("src/stats/%s" % folder, src, langs), langs, lang, sub + "/" if sub else "", title, og)
+            foot = FOOTER_RE.search(read_text(path))
+            if foot:
+                text = FOOTER_RE.sub(lambda _m, foot=foot: foot.group(0), text, count=1)
+            out.append((path, read_text(path) or None, text))
     return out
 
 

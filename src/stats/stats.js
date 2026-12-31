@@ -1,4 +1,4 @@
-/* stats.js — ChiefStats (2026-12-30). build.py zet dit bestand (zonder commentaar) inline. Data: <script id="data"> (stand van de laatste deploy) en
+/* stats.js — ChiefStats, voetbal (2026-12-30; ?-blad in sheet.js). build.py zet dit bestand (zonder commentaar) inline. Data: <script id="data"> (stand van de laatste deploy) en
    daarna /stats/api/live.json (op chiefke.com /chiefstats/api/live.json; geschreven door chief_stats_engine.py, geen reload). Getallen zijn gehele
    duizendsten. Alles gaat via textContent. De HTML van de server toont dezelfde rijen (stats_tables in build.py); de headless test vergelijkt ze. */
 
@@ -308,18 +308,6 @@ window.ChiefStatsCalc = (function () {
   function due() { return !D.hidden && C.on(data, Date.now() / 1000); }
   setInterval(function () { if (due()) { load(); } }, 60000);
   D.addEventListener("visibilitychange", function () { if (due()) { load(); } });
-
-  /* -------------------------------------------------------- ?-blad */
-  var help = $("help"), helpBtn = $("btn-help");
-  function placeHelp() { D.body.style.setProperty("--chief-gamebar-h", Math.max(0, Math.ceil($("hdr").getBoundingClientRect().bottom)) + "px"); }
-  function openHelp() { placeHelp(); help.hidden = false; helpBtn.setAttribute("aria-expanded", "true"); $("btn-help-close").focus({ preventScroll: true }); }
-  function closeHelp() { if (help.hidden) { return; } help.hidden = true; helpBtn.setAttribute("aria-expanded", "false"); helpBtn.focus({ preventScroll: true }); }
-  helpBtn.onclick = function () { if (help.hidden) { openHelp(); } else { closeHelp(); } };
-  $("btn-help-close").onclick = closeHelp;
-  help.addEventListener("click", function (e) { if (e.target === help) { closeHelp(); } });
-  window.addEventListener("resize", function () { if (!help.hidden) { placeHelp(); } });
-  D.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeHelp(); } });
-  $("btn-home").addEventListener("click", function (e) { if (!help.hidden) { e.preventDefault(); closeHelp(); } });
 
   window.PageLang.on(function () { drawAll(); });
   /* test/console-haak (headless controle) */

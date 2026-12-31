@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en" data-langs="en nl" data-lang-base="/stats/" data-lang-sub="darts/">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<style>@media screen{html{background:#0a0a0a}}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<!-- PAGELANG:START -->
+<script id="page-lang">
+(function (W) { try { var L = W.location, s = L.search; if (!/[?&]ref(=|&|$)/.test(s)) { return; } var q = s.replace(/^\?/, "").split("&").filter(function (p) { return p && !/^ref(=|$)/.test(p); }); W.history.replaceState(W.history.state, "", L.pathname + (q.length ? "?" + q.join("&") : "") + L.hash); } catch (e) {  } })(window);
+(function (W) {
+  "use strict";
+  var D = W.document, H = D.documentElement, LS = "chiefke.lang";
+  var LANGS = (H.getAttribute("data-langs") || "en").split(" ");
+  var BASE = H.getAttribute("data-lang-base") || "/", SUB = H.getAttribute("data-lang-sub") || "";
+  var ATTRS = { aria: "aria-label", title: "title", ph: "placeholder", hint: "data-hint", empty: "data-empty" };
+  var current = H.getAttribute("lang"), leaving = false, texts = null, subs = [];
+
+  function ok(l) { return LANGS.indexOf(l) >= 0; }
+  function read() { try { return W.localStorage.getItem(LS); } catch (e) { return null; } }
+  function save(l) { try { W.localStorage.setItem(LS, l); } catch (e) {  } }
+  function query() {
+    try {
+      var q = /[?&]lang=([^&#]*)/.exec(W.location.search), v = q ? decodeURIComponent(q[1]) : null;
+      return ok(v) ? v : null;
+    } catch (e) { return null; }
+  }
+  function bare() {
+    var keep = W.location.search.replace(/^\?/, "").split("&").filter(function (p) { return p && !/^lang(=|$)/.test(p); });
+    return keep.length ? "?" + keep.join("&") : "";
+  }
+  function page(sub, l) {
+    l = l || current;
+    return BASE + (l === LANGS[0] ? "" : l + "/") + (sub || "");
+  }
+  function table() {
+    if (!texts) {
+      var el = D.getElementById("i18n");
+      texts = el ? JSON.parse(el.textContent) : {};
+    }
+    return texts[current] || {};
+  }
+  function t(key, vars) {
+    var s = table()[key];
+    if (s === undefined) { return key; }
+    return s.replace(/\{([a-z]+)\}/g, function (m, k) { return vars && vars[k] !== undefined ? String(vars[k]) : m; });
+  }
+  function each(root, sel, fn) {
+    var list = root.querySelectorAll(sel), i;
+    for (i = 0; i < list.length; i++) { fn(list[i]); }
+  }
+  function fill(root) {
+    each(root, "[data-i18n]", function (e) { e.textContent = t(e.getAttribute("data-i18n")); });
+    Object.keys(ATTRS).forEach(function (k) {
+      each(root, "[data-i18n-" + k + "]", function (e) { e.setAttribute(ATTRS[k], t(e.getAttribute("data-i18n-" + k))); });
+    });
+    each(root, "template", function (e) { fill(e.content); });
+  }
+  function paint() {
+    fill(D);
+    each(D, "[data-lang-href]", function (e) { e.setAttribute("href", page(e.getAttribute("data-lang-href"))); });
+    each(D, "[data-lang-to]", function (e) {
+      e.setAttribute("href", e.getAttribute("data-lang-to") + (current === LANGS[0] ? "" : current + "/"));
+    });
+    each(D, "[data-aria-nl]", function (e) {
+      if (!e.hasAttribute("data-aria-en")) { e.setAttribute("data-aria-en", e.getAttribute("aria-label")); }
+      e.setAttribute("aria-label", e.getAttribute(current === "nl" ? "data-aria-nl" : "data-aria-en"));
+    });
+    each(D, ".chief-lang [data-lang]", function (b) {
+      var on = b.getAttribute("data-lang") === current;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on && b.getAttribute("data-title")) { D.title = b.getAttribute("data-title"); }
+    });
+  }
+  function set(l) {
+    if (!ok(l) || l === current) { return; }
+    current = l;
+    save(l);
+    H.setAttribute("lang", l);
+    paint();
+    try {
+      W.history.replaceState(W.history.state, "", page(SUB) + bare() + W.location.hash);
+    } catch (e) {  }
+    subs.forEach(function (fn) { fn(l); });
+  }
+
+  if (current !== LANGS[0]) {
+    save(current);
+  } else {
+    var want = query(), stored = read();
+    if (want) { save(want); }
+    want = want || (ok(stored) ? stored : current);
+    if (want !== current) {
+      leaving = true;
+      H.hidden = true;
+      W.location.replace(page(SUB, want) + bare() + W.location.hash);
+    }
+  }
+  D.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest(".chief-lang [data-lang]") : null;
+    if (b) { set(b.getAttribute("data-lang")); }
+  });
+  W.PageLang = { lang: function () { return current; }, set: set, setLang: set, t: t, page: page, fill: fill,
+    on: function (fn) { subs.push(fn); }, leaving: function () { return leaving; } };
+})(window);
+</script>
+<!-- PAGELANG:END -->
+<link rel="manifest" href="/stats/darts/manifest.webmanifest">
+<!-- HEADMETA:START -->
+<link rel="icon" href="/assets/icons/stats/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/stats/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/stats/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/icons/stats/apple-touch-icon.png">
+<title>Darts World Rankings Live: PDC Order of Merit | ChiefStats</title>
+<meta name="description" content="The darts world rankings in pounds, live during the World Championship: top 16, 32 and 64, the PDC Order of Merit and what every match is worth.">
+<link rel="canonical" href="https://www.chiefke.com/chiefstats/darts/">
+<link rel="alternate" hreflang="en" href="https://www.chiefke.com/chiefstats/darts/">
+<link rel="alternate" hreflang="nl" href="https://www.chiefke.com/chiefstats/nl/darts/">
+<link rel="alternate" hreflang="x-default" href="https://www.chiefke.com/chiefstats/darts/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.chiefke.com/chiefstats/darts/">
+<meta property="og:title" content="ChiefStats darts">
+<meta property="og:description" content="The darts world rankings in pounds, live during the World Championship: top 16, 32 and 64, the PDC Order of Merit and what every match is worth.">
+<meta property="og:site_name" content="chiefke">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="nl_BE">
+<meta property="og:image" content="https://www.chiefke.com/assets/og/stats-darts.png?v=d1d68339f7">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ChiefStats darts">
+<meta name="twitter:image" content="https://www.chiefke.com/assets/og/stats-darts.png?v=d1d68339f7">
+<meta name="twitter:site" content="@ChiefXBelgium">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"ChiefStats darts","url":"https://www.chiefke.com/chiefstats/darts/","description":"The darts world rankings in pounds, live during the World Championship: top 16, 32 and 64, the PDC Order of Merit and what every match is worth.","inLanguage":"en","isAccessibleForFree":true,"image":"https://www.chiefke.com/assets/og/stats-darts.png?v=d1d68339f7","publisher":{"@type":"Organization","name":"Chiefke","url":"https://chiefke.com/"}}
+</script>
+<!-- HEADMETA:END -->
+<meta property="article:modified_time" content="2026-12-30">
+<link rel="stylesheet" href="/assets/brand/chief-tokens.css">
+<link rel="stylesheet" href="/assets/brand/chief-gamebar.css">
+<link rel="stylesheet" href="/assets/brand/chief-footer.css">
+<link rel="stylesheet" href="/assets/updates/updates.css">
+<style>
+html{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--chief-bg);color:var(--chief-text);font-family:var(--chief-font-body);font-size:var(--chief-fs-md);line-height:var(--chief-lh-body);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button,a,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--chief-accent);outline-offset:2px}
+.app{flex:1 0 auto;width:100%;max-width:960px;margin:0 auto;padding:var(--chief-space-5) max(var(--chief-space-4),env(safe-area-inset-right)) var(--chief-space-7) max(var(--chief-space-4),env(safe-area-inset-left))}
+.app h1{margin:0;font-size:var(--chief-fs-title);line-height:var(--chief-lh-tight);font-weight:var(--chief-fw-heavy);letter-spacing:-.01em}
+.app h2{margin:0;font-size:var(--chief-fs-lg);line-height:1.3;font-weight:var(--chief-fw-heavy)}
+.app h3{margin:var(--chief-space-5) 0 0;font-size:var(--chief-fs-md);font-weight:var(--chief-fw-heavy)}
+.lead,.note{margin:var(--chief-space-2) 0 0;color:var(--chief-muted)}
+.note,.stand{font-size:var(--chief-fs-sm)}
+.more{display:inline-flex;align-items:center;min-height:var(--chief-tap);color:var(--chief-accent)}
+.stand{margin:var(--chief-space-3) 0 0}
+.live{display:inline-block;margin-left:var(--chief-space-2);padding:0 var(--chief-space-2);border-radius:var(--chief-radius-pill);background:var(--chief-accent);color:var(--chief-accent-ink);font-size:var(--chief-fs-xs);font-weight:var(--chief-fw-bold)}
+html:not(.js) .js-only{display:none}
+.view{margin-top:var(--chief-space-5)}
+.js .view{display:none}
+.js .view.is-on{display:block}
+.mine{margin-top:var(--chief-space-4);padding:var(--chief-space-3) var(--chief-space-4);border:1px solid var(--chief-border);border-radius:var(--chief-radius);background:var(--chief-surface)}
+.mine-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--chief-space-2) var(--chief-space-3)}
+.mine-top label{font-weight:var(--chief-fw-bold)}
+.mine p{margin:0;padding:10px 0}
+select,input[type=search]{min-width:0;height:var(--chief-tap);padding:0 var(--chief-space-3);border:1px solid var(--chief-border-strong);border-radius:var(--chief-radius-sm);background:var(--chief-surface);-webkit-appearance:none;appearance:none}
+.mine select{flex:1;max-width:320px}
+input::placeholder{color:var(--chief-muted);opacity:1}
+.sum{display:block;width:100%;position:relative;z-index:1;min-height:var(--chief-tap);padding:10px 0;border:0;background:none;text-align:left;text-decoration:underline dotted var(--chief-border-strong);text-underline-offset:4px}
+.why{display:block;margin-top:-8px;padding-bottom:10px;color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+.tabs{display:flex;flex-wrap:wrap;gap:var(--chief-space-2);margin-top:var(--chief-space-4)}
+.chip{min-height:var(--chief-tap);padding:0 var(--chief-space-4);border:1px solid var(--chief-border-strong);border-radius:var(--chief-radius-pill);background:var(--chief-surface);font-weight:var(--chief-fw-bold)}
+.swap{display:inline-grid;align-content:center;justify-items:center}
+.swap::after{content:attr(data-alt);height:0;overflow:hidden;visibility:hidden}
+.chip[aria-current="true"]{border-color:var(--chief-accent);background:var(--chief-accent);color:var(--chief-accent-ink)}
+.tools{display:flex;flex-wrap:wrap;gap:var(--chief-space-2);margin-top:var(--chief-space-3)}
+.tools input,.tools select{flex:1 1 150px}
+@media (max-width:599px){#bonus{flex:1 1 100%}}
+@media (max-width:479px){.tabs{gap:6px}.tabs .chip{flex:1 1 auto;padding:0 var(--chief-space-3);font-size:var(--chief-fs-sm)}}
+.t{width:100%;margin-top:var(--chief-space-3);border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.t th,.t td{padding:0 var(--chief-space-2);height:var(--chief-tap);border-bottom:1px solid var(--chief-border);text-align:right;font-weight:400}
+.t thead th{position:sticky;top:0;z-index:2;padding:0;background:var(--chief-bg);color:var(--chief-muted);font-size:var(--chief-fs-sm);white-space:nowrap}
+.t thead button,.t thead span{display:block;width:100%;min-height:var(--chief-tap);padding:0 var(--chief-space-2);border:0;background:none;text-align:inherit;line-height:var(--chief-tap)}
+.t thead th[aria-sort] button::after{content:"";display:inline-block;width:1em;text-align:center}
+.t thead th[aria-sort="ascending"] button::after{content:"↑"}
+.t thead th[aria-sort="descending"] button::after{content:"↓"}
+.t thead th[aria-sort="ascending"],.t thead th[aria-sort="descending"]{color:var(--chief-text)}
+.t .p{width:64px;text-align:left;white-space:nowrap}
+.t .l{text-align:left}
+.t th.l button{text-align:left}
+.t tbody .l{overflow-wrap:anywhere}
+.t .b{font-weight:var(--chief-fw-heavy)}
+.t tr.r{background:var(--chief-bg);cursor:pointer}
+.t tr.r:hover td,.t tr.r:hover th{background:var(--chief-surface)}
+.t tr.is-mine td,.t tr.is-mine th{background:var(--chief-accent-dim)}
+.t tr.is-mine .p{box-shadow:inset 3px 0 0 var(--chief-accent)}
+.open{width:100%;min-height:var(--chief-tap);padding:6px 0;border:0;background:none;text-align:left;font-weight:var(--chief-fw-bold)}
+.t-season td.b{padding-top:6px;padding-bottom:6px}
+.t small{display:block;color:var(--chief-muted);font-size:var(--chief-fs-xs);font-weight:400}
+.tr{margin-left:var(--chief-space-1);font-size:var(--chief-fs-xs)}
+.tr-u{color:var(--chief-ok)}
+.tr-d{color:var(--chief-err)}
+.is-out{color:var(--chief-muted)}
+.open small,.open .tag{line-height:1.3}
+.tag{display:block;width:fit-content;white-space:nowrap;font-weight:400;padding:0 var(--chief-space-2);border-radius:var(--chief-radius-pill);background:var(--chief-accent-dim);color:var(--chief-accent);font-size:var(--chief-fs-xs)}
+.t tr.d td{height:auto;padding:var(--chief-space-3) var(--chief-space-2) var(--chief-space-4);background:var(--chief-surface);text-align:left}
+.t tr.d dl{margin:0}
+.t tr.d dt{margin-top:var(--chief-space-3);color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+.t tr.d dt:first-child{margin-top:0}
+.t tr.d dd{margin:0;overflow-wrap:anywhere}
+.t tr.d ul{margin:0;padding:0;list-style:none}
+.t tr.d li{display:flex;justify-content:space-between;gap:var(--chief-space-3)}
+.t .pl span:first-child{white-space:nowrap}
+.t .pl span:last-child{text-align:right}
+.t-bonus{max-width:640px;table-layout:fixed}
+.t-bonus th,.t-bonus td{height:auto;padding:var(--chief-space-2) var(--chief-space-1)}
+.t-bonus thead th{position:static;padding:var(--chief-space-2) var(--chief-space-1);font-size:var(--chief-fs-xs);white-space:normal}
+.t-bonus th:first-child{width:34%}
+.t-bonus tbody th{text-align:left}
+@media (min-width:820px){.t-rank .e{white-space:nowrap}}
+@media (max-width:767px){.t-rank .w{display:none}}
+@media (min-width:768px){.t-rank .n{display:none}}
+@media (min-width:768px) and (max-width:899px){.t-rank .w,.t-rank .w button,.t-rank .w span{padding-left:var(--chief-space-1);padding-right:var(--chief-space-1)}.t-rank thead .w{padding:0}}
+.games{margin:var(--chief-space-3) 0 0;padding:0;list-style:none}
+.games li{padding:var(--chief-space-3) 0;border-bottom:1px solid var(--chief-border)}
+.g-t{display:flex;flex-wrap:wrap;gap:0 var(--chief-space-3);align-items:baseline}
+.g-t b{overflow-wrap:anywhere}
+.g-t small{color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+.g-p{margin:0;font-variant-numeric:tabular-nums}
+.g-p .sum{color:var(--chief-ok)}
+.how p,.how ol{margin:var(--chief-space-3) 0 0;max-width:68ch}
+.how ol{padding-left:var(--chief-space-5)}
+.how li{margin-top:var(--chief-space-1)}
+.howto{margin:0;padding-left:var(--chief-space-5)}
+.howto li{margin-top:var(--chief-space-2)}
+.t .p{width:74px}
+.fl{margin-right:var(--chief-space-2)}
+.fl-t{display:inline-block;padding:0 4px;border-radius:var(--chief-radius-sm);background:var(--chief-surface-2);color:var(--chief-muted);font-size:var(--chief-fs-xs);line-height:1.5}
+.t th.l{padding-top:6px;padding-bottom:6px}
+.t td.s{color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+.t tr.cut td{height:auto;padding:var(--chief-space-1) var(--chief-space-2) var(--chief-space-2);border-top:2px solid var(--chief-accent);border-bottom:1px solid var(--chief-border);color:var(--chief-accent);font-size:var(--chief-fs-sm);font-weight:var(--chief-fw-bold);text-align:left}
+.t tr.rest td{height:auto;padding:var(--chief-space-3) var(--chief-space-2) var(--chief-space-1);color:var(--chief-muted);font-size:var(--chief-fs-sm);text-align:left}
+.g-w{display:grid;gap:var(--chief-space-3) var(--chief-space-5);margin-top:var(--chief-space-2)}
+.app .g-w h3{margin:0}
+.g-w p{margin:0;color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+.g-w dl{margin:var(--chief-space-1) 0 0}
+.g-w dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--chief-space-3);padding:var(--chief-space-1) 0;border-top:1px solid var(--chief-border)}
+.g-w dd{margin:0;margin-left:auto;text-align:right;font-weight:var(--chief-fw-bold);font-variant-numeric:tabular-nums}
+.g-w dd small{display:block;color:var(--chief-ok);font-size:var(--chief-fs-xs);font-weight:400}
+@media (min-width:640px){.g-w{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ko{display:grid;gap:var(--chief-space-3);margin-top:var(--chief-space-3)}
+.app .ko h3{margin:0 0 var(--chief-space-1);color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+.duo{display:grid;gap:4px;margin-top:var(--chief-space-2)}
+.pickb{display:block;width:100%;min-height:var(--chief-tap);padding:6px var(--chief-space-3);border:1px solid var(--chief-border-strong);border-radius:var(--chief-radius-sm);background:var(--chief-surface);text-align:left;overflow-wrap:anywhere}
+.pickb[aria-pressed="true"]{border-color:var(--chief-accent);background:var(--chief-accent-dim);color:var(--chief-accent);font-weight:var(--chief-fw-bold)}
+.pickb:disabled{cursor:default}
+.pickb:disabled:not([aria-pressed="true"]){color:var(--chief-muted)}
+@media (min-width:700px){.ko{grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}}
+.t-prize{max-width:420px}
+.t-prize tbody th{text-align:left}
+</style>
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<header class="chief-gamebar" id="hdr">
+  <a class="chief-wordmark" href="/stats/" data-lang-href="">Chief<span>Stats</span></a>
+  <div class="chief-gamebar__actions">
+    <div class="chief-lang" role="group" aria-label="Language" data-i18n-aria="language"><button type="button" data-lang="en" aria-pressed="true" data-title="Darts World Rankings Live: PDC Order of Merit | ChiefStats">EN</button><button type="button" data-lang="nl" aria-pressed="false" data-title="Wereldranking darts live: PDC Order of Merit | ChiefStats">NL</button></div>
+    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="How this page works" data-i18n-aria="help" aria-haspopup="dialog" aria-controls="help" aria-expanded="false">?</button>
+    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="https://chiefke.com/" aria-label="All games" title="All games" data-i18n-aria="home" data-i18n-title="home">⌂</a>
+  </div>
+</header>
+<main class="app" id="app">
+  <h1 data-i18n="h1">Darts world ranking</h1>
+  <p class="lead" data-i18n="lead">In pounds, updated after every World Championship match. Tap a player to see the sum.</p>
+  <p class="stand" id="stand" role="status">Standing of 31 December 2026</p>
+  <section class="mine js-only" aria-labelledby="mine-h">
+    <div class="mine-top"><label id="mine-h" for="mine" data-i18n="mine">My player</label><select id="mine"></select></div>
+    <div id="mine-card" aria-live="polite"></div>
+  </section>
+  <nav class="tabs js-only" id="tabs" aria-label="Parts of this page" data-i18n-aria="sections"></nav>
+
+  <section class="view" id="ranking" aria-labelledby="ranking-h">
+    <h2 id="ranking-h" data-i18n="t_ranking">Ranking</h2>
+    <div class="tools js-only">
+      <input type="search" id="q" autocomplete="off" placeholder="Find a player" aria-label="Find a player" data-i18n-ph="find" data-i18n-aria="find">
+    </div>
+    <table class="t t-rank" id="tb-ranking">
+      <thead><tr><th scope="col" class="p"><span>#</span></th><th scope="col" class="l"><span>Player</span></th><th scope="col" class="b"><span>Total</span></th><th scope="col" class="w"><span>Before</span></th><th scope="col" class="w"><span>World Ch.</span></th><th scope="col" class="w"><span>Status</span></th></tr></thead>
+      <tbody>
+        <tr><td class="p">1<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Luke Littler</th><td class="b">£2,547,500</td><td class="w">£2,447,500</td><td class="w">£100,000</td><td class="w s">still in</td></tr>
+        <tr><td class="p">2<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Gian van Veen</th><td class="b">£1,151,250</td><td class="w">£1,116,250</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">3<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Luke Humphries</th><td class="b">£1,034,500</td><td class="w">£934,500</td><td class="w">£100,000</td><td class="w s">still in</td></tr>
+        <tr><td class="p">4<span class="tr tr-d" role="img" aria-label="down 1">▼1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Wales">🏴󠁧󠁢󠁷󠁬󠁳󠁿</span>Gerwyn Price</th><td class="b">£999,500</td><td class="w">£984,500</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">5<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Ross Smith</th><td class="b">£767,000</td><td class="w">£667,000</td><td class="w">£100,000</td><td class="w s">still in</td></tr>
+        <tr><td class="p">6<span class="tr tr-d" role="img" aria-label="down 1">▼1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Wales">🏴󠁧󠁢󠁷󠁬󠁳󠁿</span>Jonny Clayton</th><td class="b">£726,750</td><td class="w">£711,750</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">7<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>James Wade</th><td class="b">£678,000</td><td class="w">£663,000</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">8<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Germany">🇩🇪</span>Martin Schindler</th><td class="b">£643,000</td><td class="w">£583,000</td><td class="w">£60,000</td><td class="w s">out in the last 16</td></tr>
+        <tr><td class="p">9<span class="tr tr-d" role="img" aria-label="down 1">▼1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Wessel Nijman</th><td class="b">£609,250</td><td class="w">£584,250</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">10<span class="tr tr-u" role="img" aria-label="up 5">▲5</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Scotland">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span>Gary Anderson</th><td class="b">£604,500</td><td class="w">£504,500</td><td class="w">£100,000</td><td class="w s">still in</td></tr>
+        <tr><td class="p">11<span class="tr tr-d" role="img" aria-label="down 1">▼1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Nathan Aspinall</th><td class="b">£599,000</td><td class="w">£574,000</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">12<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Ryan Searle</th><td class="b">£591,000</td><td class="w">£566,000</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">13<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Danny Noppert</th><td class="b">£587,000</td><td class="w">£562,000</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">14<span class="tr tr-d" role="img" aria-label="down 3">▼3</span></td><th scope="row" class="l"><span class="fl fl-t" role="img" aria-label="Northern Ireland">NIR</span>Josh Rock</th><td class="b">£584,250</td><td class="w">£569,250</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">15<span class="tr tr-d" role="img" aria-label="down 1">▼1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Stephen Bunting</th><td class="b">£582,750</td><td class="w">£522,750</td><td class="w">£60,000</td><td class="w s">out in the last 16</td></tr>
+        <tr><td class="p">16<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Jermaine Wattimena</th><td class="b">£546,000</td><td class="w">£486,000</td><td class="w">£60,000</td><td class="w s">out in the last 16</td></tr>
+        <tr class="cut"><td colspan="6">Top 16: straight into the World Matchplay and World Grand Prix</td></tr>
+        <tr><td class="p">17<span class="tr tr-d" role="img" aria-label="down 1">▼1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Kevin Doets</th><td class="b">£526,750</td><td class="w">£491,750</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">18<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Michael van Gerwen</th><td class="b">£519,500</td><td class="w">£484,500</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">19<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Poland">🇵🇱</span>Krzysztof Ratajski</th><td class="b">£512,750</td><td class="w">£477,750</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">20<span class="tr tr-d" role="img" aria-label="down 1">▼1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Luke Woodhouse</th><td class="b">£508,000</td><td class="w">£483,000</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">21<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Chris Dobey</th><td class="b">£490,000</td><td class="w">£475,000</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">22<span class="tr tr-u" role="img" aria-label="up 2">▲2</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Rob Cross</th><td class="b">£479,250</td><td class="w">£379,250</td><td class="w">£100,000</td><td class="w s">still in</td></tr>
+        <tr><td class="p">23<span class="tr tr-u" role="img" aria-label="up 4">▲4</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Andrew Gilding</th><td class="b">£434,500</td><td class="w">£334,500</td><td class="w">£100,000</td><td class="w s">still in</td></tr>
+        <tr><td class="p">24<span class="tr tr-u" role="img" aria-label="up 4">▲4</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Ryan Joyce</th><td class="b">£430,250</td><td class="w">£330,250</td><td class="w">£100,000</td><td class="w s">still in</td></tr>
+        <tr><td class="p">25<span class="tr tr-d" role="img" aria-label="down 3">▼3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Australia">🇦🇺</span>Damon Heta</th><td class="b">£423,750</td><td class="w">£398,750</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">26<span class="tr tr-d" role="img" aria-label="down 3">▼3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Dirk van Duijvenbode</th><td class="b">£413,750</td><td class="w">£388,750</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">27<span class="tr tr-d" role="img" aria-label="down 1">▼1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Niels Zonneveld</th><td class="b">£393,750</td><td class="w">£358,750</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">28<span class="tr tr-d" role="img" aria-label="down 3">▼3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Scotland">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span>Cameron Menzies</th><td class="b">£390,000</td><td class="w">£375,000</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">29<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Germany">🇩🇪</span>Niko Springer</th><td class="b">£325,750</td><td class="w">£290,750</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">30<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Dave Chisnall</th><td class="b">£325,250</td><td class="w">£265,250</td><td class="w">£60,000</td><td class="w s">out in the last 16</td></tr>
+        <tr><td class="p">31<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl fl-t" role="img" aria-label="Northern Ireland">NIR</span>Daryl Gurney</th><td class="b">£319,500</td><td class="w">£259,500</td><td class="w">£60,000</td><td class="w s">out in the last 16</td></tr>
+        <tr><td class="p">32<span class="tr tr-d" role="img" aria-label="down 2">▼2</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Ireland">🇮🇪</span>William O'Connor</th><td class="b">£309,000</td><td class="w">£284,000</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr class="cut"><td colspan="6">Top 32: seeded at the World Championship</td></tr>
+        <tr><td class="p">33<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Joe Cullen</th><td class="b">£282,500</td><td class="w">£257,500</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">34<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Justin Hood</th><td class="b">£240,500</td><td class="w">£205,500</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">35<span class="tr tr-u" role="img" aria-label="up 19">▲19</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Scotland">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span>Alan Soutar</th><td class="b">£236,500</td><td class="w">£136,500</td><td class="w">£100,000</td><td class="w s">still in</td></tr>
+        <tr><td class="p">36<span class="tr tr-d" role="img" aria-label="down 1">▼1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Czechia">🇨🇿</span>Karel Sedlacek</th><td class="b">£230,500</td><td class="w">£205,500</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">37<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Michael Smith</th><td class="b">£225,250</td><td class="w">£200,250</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">38<span class="tr tr-d" role="img" aria-label="down 4">▼4</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Belgium">🇧🇪</span>Mike De Decker</th><td class="b">£224,250</td><td class="w">£209,250</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">39<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Germany">🇩🇪</span>Ricardo Pietreczko</th><td class="b">£217,250</td><td class="w">£192,250</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">40<span class="tr tr-d" role="img" aria-label="down 2">▼2</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Poland">🇵🇱</span>Sebastian Bialecki</th><td class="b">£211,250</td><td class="w">£196,250</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">41<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Germany">🇩🇪</span>Gabriel Clemens</th><td class="b">£202,000</td><td class="w">£177,000</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">42<span class="tr tr-d" role="img" aria-label="down 2">▼2</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Belgium">🇧🇪</span>Kim Huybrechts</th><td class="b">£196,500</td><td class="w">£181,500</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">43<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Sweden">🇸🇪</span>Jeffrey de Graaf</th><td class="b">£187,000</td><td class="w">£162,000</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">44<span class="tr tr-u" role="img" aria-label="up 4">▲4</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Raymond van Barneveld</th><td class="b">£186,500</td><td class="w">£151,500</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">45<span class="tr tr-d" role="img" aria-label="down 3">▼3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Scotland">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span>Peter Wright</th><td class="b">£185,000</td><td class="w">£170,000</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">46<span class="tr tr-d" role="img" aria-label="down 3">▼3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>James Hurrell</th><td class="b">£181,500</td><td class="w">£166,500</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">47=<span class="tr tr-d" role="img" aria-label="down 1">▼1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Bradley Brooks</th><td class="b">£180,250</td><td class="w">£155,250</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">47=<span class="tr tr-u" role="img" aria-label="up 3">▲3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Callan Rydz</th><td class="b">£180,250</td><td class="w">£145,250</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">49<span class="tr tr-d" role="img" aria-label="down 2">▼2</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Ricky Evans</th><td class="b">£177,000</td><td class="w">£152,000</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">50<span class="tr tr-u" role="img" aria-label="up 13">▲13</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Cam Crabtree</th><td class="b">£172,750</td><td class="w">£112,750</td><td class="w">£60,000</td><td class="w s">out in the last 16</td></tr>
+        <tr><td class="p">51<span class="tr tr-u" role="img" aria-label="up 2">▲2</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Scott Williams</th><td class="b">£171,750</td><td class="w">£136,750</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">52<span class="tr tr-d" role="img" aria-label="down 7">▼7</span></td><th scope="row" class="l"><span class="fl fl-t" role="img" aria-label="Northern Ireland">NIR</span>Mickey Mansell</th><td class="b">£171,250</td><td class="w">£156,250</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">53<span class="tr tr-d" role="img" aria-label="down 2">▼2</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Austria">🇦🇹</span>Mensur Suljovic</th><td class="b">£169,250</td><td class="w">£144,250</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">54<span class="tr tr-d" role="img" aria-label="down 5">▼5</span></td><th scope="row" class="l"><span class="fl fl-t" role="img" aria-label="Northern Ireland">NIR</span>Brendan Dolan</th><td class="b">£163,250</td><td class="w">£148,250</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">55<span class="tr tr-u" role="img" aria-label="up 13">▲13</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Beau Greaves</th><td class="b">£161,750</td><td class="w">£101,750</td><td class="w">£60,000</td><td class="w s">out in the last 16</td></tr>
+        <tr><td class="p">56<span class="tr tr-d" role="img" aria-label="down 4">▼4</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Latvia">🇱🇻</span>Madars Razma</th><td class="b">£158,750</td><td class="w">£143,750</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">57<span class="tr tr-u" role="img" aria-label="up 2">▲2</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Ritchie Edhouse</th><td class="b">£158,000</td><td class="w">£123,000</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">58<span class="tr tr-d" role="img" aria-label="down 2">▼2</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Ireland">🇮🇪</span>Keane Barry</th><td class="b">£157,000</td><td class="w">£132,000</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">59<span class="tr tr-d" role="img" aria-label="down 2">▼2</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Connor Scutt</th><td class="b">£155,750</td><td class="w">£130,750</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">60<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Germany">🇩🇪</span>Max Hopp</th><td class="b">£155,250</td><td class="w">£120,250</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">61<span class="tr tr-d" role="img" aria-label="down 6">▼6</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Richard Veenstra</th><td class="b">£148,750</td><td class="w">£133,750</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">62<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Germany">🇩🇪</span>Lukas Wenig</th><td class="b">£144,500</td><td class="w">£119,500</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">63<span class="tr tr-d" role="img" aria-label="down 5">▼5</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Maik Kuivenhoven</th><td class="b">£141,250</td><td class="w">£126,250</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">64<span class="tr" role="img" aria-label="unchanged"></span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Ian White</th><td class="b">£137,250</td><td class="w">£112,250</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr class="cut"><td colspan="6">Top 64: keeps the Tour Card</td></tr>
+        <tr><td class="p">65<span class="tr tr-d" role="img" aria-label="down 5">▼5</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Spain">🇪🇸</span>Cristo Reyes</th><td class="b">£136,250</td><td class="w">£121,250</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">66<span class="tr tr-u" role="img" aria-label="up 14">▲14</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Norway">🇳🇴</span>Cor Dekker</th><td class="b">£128,750</td><td class="w">£68,750</td><td class="w">£60,000</td><td class="w s">out in the last 16</td></tr>
+        <tr><td class="p">67<span class="tr tr-u" role="img" aria-label="up 3">▲3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Wales">🏴󠁧󠁢󠁷󠁬󠁳󠁿</span>Rob Owen</th><td class="b">£125,250</td><td class="w">£100,250</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">68<span class="tr tr-d" role="img" aria-label="down 3">▼3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Tommy Morris</th><td class="b">£124,750</td><td class="w">£109,750</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">69<span class="tr tr-d" role="img" aria-label="down 3">▼3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Belgium">🇧🇪</span>Mario Vandenbogaerde</th><td class="b">£122,500</td><td class="w">£107,500</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">70<span class="tr tr-d" role="img" aria-label="down 1">▼1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Tom Sykes</th><td class="b">£116,250</td><td class="w">£101,250</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">71<span class="tr tr-d" role="img" aria-label="down 4">▼4</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Wesley Plaisier</th><td class="b">£103,500</td><td class="w">£103,500</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">72=<span class="tr tr-u" role="img" aria-label="up 5">▲5</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Charlie Manby</th><td class="b">£103,250</td><td class="w">£78,250</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">72=<span class="tr tr-u" role="img" aria-label="up 3">▲3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Tom Bissell</th><td class="b">£103,250</td><td class="w">£88,250</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">74<span class="tr tr-d" role="img" aria-label="down 3">▼3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Belgium">🇧🇪</span>Dimitri Van den Bergh</th><td class="b">£95,250</td><td class="w">£95,250</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">75<span class="tr tr-d" role="img" aria-label="down 3">▼3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Martin Lukeman</th><td class="b">£95,000</td><td class="w">£95,000</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">76<span class="tr tr-d" role="img" aria-label="down 3">▼3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Ryan Meikle</th><td class="b">£94,250</td><td class="w">£94,250</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">77=<span class="tr tr-u" role="img" aria-label="up 2">▲2</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Darryl Pilgrim</th><td class="b">£91,000</td><td class="w">£76,000</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">77=<span class="tr tr-d" role="img" aria-label="down 3">▼3</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Wales">🏴󠁧󠁢󠁷󠁬󠁳󠁿</span>Nick Kenny</th><td class="b">£91,000</td><td class="w">£91,000</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">79=<span class="tr tr-u" role="img" aria-label="up 2">▲2</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Christian Kist</th><td class="b">£82,000</td><td class="w">£67,000</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">79=<span class="tr tr-u" role="img" aria-label="up 5">▲5</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Joe Hunt</th><td class="b">£82,000</td><td class="w">£57,000</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">81<span class="tr tr-u" role="img" aria-label="up 4">▲4</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Henry Coates</th><td class="b">£81,750</td><td class="w">£56,750</td><td class="w">£25,000</td><td class="w s">out in the second round</td></tr>
+        <tr><td class="p">82<span class="tr tr-d" role="img" aria-label="down 6">▼6</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Adam Lipscombe</th><td class="b">£81,250</td><td class="w">£81,250</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">83<span class="tr tr-d" role="img" aria-label="down 5">▼5</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="France">🇫🇷</span>Thibault Tricole</th><td class="b">£77,000</td><td class="w">£77,000</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">84<span class="tr tr-u" role="img" aria-label="up 14">▲14</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Czechia">🇨🇿</span>Adam Gawlas</th><td class="b">£72,000</td><td class="w">£37,000</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">85<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Canada">🇨🇦</span>Jim Long</th><td class="b">£71,500</td><td class="w">£56,500</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">86<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Lithuania">🇱🇹</span>Darius Labanauskas</th><td class="b">£68,250</td><td class="w">£53,250</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">87<span class="tr tr-d" role="img" aria-label="down 5">▼5</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Germany">🇩🇪</span>Dominik Gruellich</th><td class="b">£65,250</td><td class="w">£65,250</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">88<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Jimmy van Schie</th><td class="b">£61,250</td><td class="w">£46,250</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">89<span class="tr tr-d" role="img" aria-label="down 6">▼6</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Scotland">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span>Andy Boulton</th><td class="b">£57,250</td><td class="w">£57,250</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">90<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Alexander Merkx</th><td class="b">£57,000</td><td class="w">£42,000</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">91<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Germany">🇩🇪</span>Leon Weber</th><td class="b">£56,250</td><td class="w">£41,250</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">92<span class="tr tr-u" role="img" aria-label="up 4">▲4</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Owen Bates</th><td class="b">£52,500</td><td class="w">£37,500</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">93<span class="tr tr-u" role="img" aria-label="up 6">▲6</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Jurjen van der Velde</th><td class="b">£50,000</td><td class="w">£35,000</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">94=<span class="tr tr-u" role="img" aria-label="up 6">▲6</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Scotland">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span>Greg Ritchie</th><td class="b">£49,750</td><td class="w">£34,750</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">94=<span class="tr tr-d" role="img" aria-label="down 6">▼6</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Sweden">🇸🇪</span>Oskar Lukasiak</th><td class="b">£49,750</td><td class="w">£49,750</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">96<span class="tr tr-u" role="img" aria-label="up 5">▲5</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Netherlands">🇳🇱</span>Jeffrey De Zwaan</th><td class="b">£49,000</td><td class="w">£34,000</td><td class="w">£15,000</td><td class="w s">out in the first round</td></tr>
+        <tr><td class="p">97<span class="tr tr-d" role="img" aria-label="down 7">▼7</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Thomas Lovely</th><td class="b">£44,250</td><td class="w">£44,250</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">98<span class="tr tr-u" role="img" aria-label="up 53">▲53</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="England">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>Archie Self</th><td class="b">£41,250</td><td class="w">£6,250</td><td class="w">£35,000</td><td class="w s">out in the third round</td></tr>
+        <tr><td class="p">99<span class="tr tr-d" role="img" aria-label="down 6">▼6</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Sweden">🇸🇪</span>Viktor Tingstrom</th><td class="b">£41,000</td><td class="w">£41,000</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">100<span class="tr tr-d" role="img" aria-label="down 6">▼6</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Ireland">🇮🇪</span>Shane McGuirk</th><td class="b">£39,250</td><td class="w">£39,250</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr class="rest"><td colspan="6">Outside the top 100: players still in, and all Belgians</td></tr>
+        <tr><td class="p">143<span class="tr tr-d" role="img" aria-label="down 14">▼14</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Belgium">🇧🇪</span>Stefaan Henderyck</th><td class="b">£18,000</td><td class="w">£18,000</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">180=<span class="tr tr-d" role="img" aria-label="down 37">▼37</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Belgium">🇧🇪</span>Andy Baetens</th><td class="b">£11,500</td><td class="w">£11,500</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">208=<span class="tr tr-d" role="img" aria-label="down 32">▼32</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Belgium">🇧🇪</span>Francois Schweyen</th><td class="b">£2,000</td><td class="w">£2,000</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">208=<span class="tr tr-d" role="img" aria-label="down 32">▼32</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Belgium">🇧🇪</span>Jaimy Jacobs</th><td class="b">£2,000</td><td class="w">£2,000</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">208=<span class="tr tr-d" role="img" aria-label="down 32">▼32</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Belgium">🇧🇪</span>Jeroen Caron</th><td class="b">£2,000</td><td class="w">£2,000</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">208=<span class="tr tr-d" role="img" aria-label="down 32">▼32</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Belgium">🇧🇪</span>Kevin Lankhuizen</th><td class="b">£2,000</td><td class="w">£2,000</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+        <tr><td class="p">208=<span class="tr tr-d" role="img" aria-label="down 32">▼32</span></td><th scope="row" class="l"><span class="fl" role="img" aria-label="Belgium">🇧🇪</span>Pascal Devroey</th><td class="b">£2,000</td><td class="w">£2,000</td><td class="w">–</td><td class="w s">not at this World Championship</td></tr>
+      </tbody>
+    </table>
+    <p class="note" id="legend" data-i18n="legend">▲▼ compared with before the World Championship, without the money that dropped out. 47= means the same amount as another player.</p>
+    <p class="note" data-i18n="disclaimer">Unofficial, not affiliated with the PDC.</p>
+  </section>
+
+  <section class="view" id="stake" aria-labelledby="stake-h">
+    <h2 id="stake-h">Friday 1 January</h2>
+    <p class="note" data-i18n="stake_note">Based on the table as it stands now.</p>
+    <ul class="games" id="games">
+      <li><div class="g-t"><b>Luke Littler – Rob Cross</b><small>Quarter-final · from 12:30 UK time</small></div><div class="g-w"><div><h3>Luke Littler</h3><p>now 1st with £2,547,500</p><dl><div><dt>Loses</dt><dd>£2,547,500 → 1st</dd></div><div><dt>Wins</dt><dd>£2,647,500 → 1st</dd></div><div><dt>Becomes world champion</dt><dd>£3,447,500 → 1st</dd></div></dl></div><div><h3>Rob Cross</h3><p>now 22nd with £479,250</p><dl><div><dt>Loses</dt><dd>£479,250 → 22nd</dd></div><div><dt>Wins</dt><dd>£579,250 → 16th<span class="tr tr-u" role="img" aria-label="up 6">▲6</span><small>moves into the top 16</small></dd></div><div><dt>Becomes world champion</dt><dd>£1,379,250 → 2nd<span class="tr tr-u" role="img" aria-label="up 20">▲20</span><small>moves into the top 16</small></dd></div></dl></div></div></li>
+      <li><div class="g-t"><b>Luke Humphries – Andrew Gilding</b><small>Quarter-final · from 12:30 UK time</small></div><div class="g-w"><div><h3>Luke Humphries</h3><p>now 3rd with £1,034,500</p><dl><div><dt>Loses</dt><dd>£1,034,500 → 3rd</dd></div><div><dt>Wins</dt><dd>£1,134,500 → 3rd</dd></div><div><dt>Becomes world champion</dt><dd>£1,934,500 → 2nd<span class="tr tr-u" role="img" aria-label="up 1">▲1</span></dd></div></dl></div><div><h3>Andrew Gilding</h3><p>now 23rd with £434,500</p><dl><div><dt>Loses</dt><dd>£434,500 → 23rd</dd></div><div><dt>Wins</dt><dd>£534,500 → 17th<span class="tr tr-u" role="img" aria-label="up 6">▲6</span></dd></div><div><dt>Becomes world champion</dt><dd>£1,334,500 → 2nd<span class="tr tr-u" role="img" aria-label="up 21">▲21</span><small>moves into the top 16</small></dd></div></dl></div></div></li>
+      <li><div class="g-t"><b>Alan Soutar – Ryan Joyce</b><small>Quarter-final · 12:45 UK time</small></div><div class="g-w"><div><h3>Alan Soutar</h3><p>now 35th with £236,500</p><dl><div><dt>Loses</dt><dd>£236,500 → 35th</dd></div><div><dt>Wins</dt><dd>£336,500 → 29th<span class="tr tr-u" role="img" aria-label="up 6">▲6</span><small>moves into the top 32</small></dd></div><div><dt>Becomes world champion</dt><dd>£1,136,500 → 3rd<span class="tr tr-u" role="img" aria-label="up 32">▲32</span><small>moves into the top 16</small></dd></div></dl></div><div><h3>Ryan Joyce</h3><p>now 24th with £430,250</p><dl><div><dt>Loses</dt><dd>£430,250 → 24th</dd></div><div><dt>Wins</dt><dd>£530,250 → 17th<span class="tr tr-u" role="img" aria-label="up 7">▲7</span></dd></div><div><dt>Becomes world champion</dt><dd>£1,330,250 → 2nd<span class="tr tr-u" role="img" aria-label="up 22">▲22</span><small>moves into the top 16</small></dd></div></dl></div></div></li>
+      <li><div class="g-t"><b>Gary Anderson – Ross Smith</b><small>Quarter-final · 14:30 UK time</small></div><div class="g-w"><div><h3>Gary Anderson</h3><p>now 10th with £604,500</p><dl><div><dt>Loses</dt><dd>£604,500 → 10th</dd></div><div><dt>Wins</dt><dd>£704,500 → 7th<span class="tr tr-u" role="img" aria-label="up 3">▲3</span></dd></div><div><dt>Becomes world champion</dt><dd>£1,504,500 → 2nd<span class="tr tr-u" role="img" aria-label="up 8">▲8</span></dd></div></dl></div><div><h3>Ross Smith</h3><p>now 5th with £767,000</p><dl><div><dt>Loses</dt><dd>£767,000 → 5th</dd></div><div><dt>Wins</dt><dd>£867,000 → 5th</dd></div><div><dt>Becomes world champion</dt><dd>£1,667,000 → 2nd<span class="tr tr-u" role="img" aria-label="up 3">▲3</span></dd></div></dl></div></div></li>
+    </ul>
+    <p class="note" data-i18n="disclaimer">Unofficial, not affiliated with the PDC.</p>
+  </section>
+
+  <section class="view js-only" id="whatif" aria-labelledby="whatif-h">
+    <h2 id="whatif-h" data-i18n="t_whatif">What if</h2>
+    <p class="note"><strong data-i18n="whatif_mark">Your prediction, not a standing.</strong> <span data-i18n="whatif_note">Tap a winner in every match and the ranking moves along.</span></p>
+    <div class="ko" id="ko"></div>
+    <p><button type="button" class="chip" id="reset" data-i18n="reset">Reset</button></p>
+    <table class="t" id="tb-whatif"></table>
+    <p class="note" data-i18n="whatif_legend">▲▼ compared with now. Without a winner, both players keep what they are sure of.</p>
+  </section>
+
+  <section class="view js-only" id="card" aria-labelledby="card-h">
+    <h2 id="card-h" data-i18n="t_card">Tour Card</h2>
+    <p class="note"><span data-i18n="card_note">The top 64 after the final keep their card. The others go to Q-School, from 4 January.</span> <strong id="settled" data-i18n="settled" hidden>Settled.</strong></p>
+    <table class="t" id="tb-card"></table>
+    <h3 id="be-h" data-i18n="belgians">The other Belgians</h3>
+    <table class="t" id="tb-be"></table>
+    <p class="note" data-i18n="disclaimer">Unofficial, not affiliated with the PDC.</p>
+  </section>
+
+  <section class="view how" id="how" aria-labelledby="how-h">
+    <h2 id="how-h" data-i18n="t_how">How it works</h2>
+    <p><strong data-i18n="how_a_t">No points, just money.</strong> <span data-i18n="how_a">Every pound a player wins at a ranking tournament counts for two years, or 104 weeks to be exact. Add it all up and you have the world ranking.</span></p>
+    <p><strong data-i18n="how_b_t">You get the prize for the round you lose in.</strong> <span data-i18n="how_b">At this World Championship that is £15,000 in the first round and £1,000,000 for the winner. Players still in the tournament already get the amount they are sure of.</span></p>
+    <p><strong data-i18n="how_c_t">Why a player can drop without playing.</strong> <span data-i18n="how_c">Money from two years ago disappears. The 2024/25 World Championship is already gone from this table, so you see how the ranking will look after the final.</span></p>
+    <p><strong data-i18n="how_d_t">Why 16, 32 and 64?</strong> <span data-i18n="how_d">The top 16 go straight into the World Matchplay and the World Grand Prix. The top 32 are seeded at the World Championship. The top 64 keep their Tour Card after the World Championship, the licence for the professional circuit. Outside the top 64, only players with a year left on their card keep it. The others have to win it back in January and start again at £0.</span></p>
+    <p><strong data-i18n="how_e_t">Where do these numbers come from?</strong> <span data-i18n="how_e">The starting amounts come from a specialist darts data service. During the World Championship we add the prize money ourselves, after every match.</span></p>
+    <h3 id="prize-h">Prize money at the 2026/27 World Championship</h3>
+    <table class="t t-prize" id="tb-prize">
+      <thead><tr><th scope="col" class="l"><span>You lose in the</span></th><th scope="col" class="b"><span>Prize</span></th></tr></thead>
+      <tbody>
+        <tr><th scope="row" class="l">First round</th><td class="b">£15,000</td></tr>
+        <tr><th scope="row" class="l">Second round</th><td class="b">£25,000</td></tr>
+        <tr><th scope="row" class="l">Third round</th><td class="b">£35,000</td></tr>
+        <tr><th scope="row" class="l">Last 16</th><td class="b">£60,000</td></tr>
+        <tr><th scope="row" class="l">Quarter-final</th><td class="b">£100,000</td></tr>
+        <tr><th scope="row" class="l">Semi-final</th><td class="b">£200,000</td></tr>
+        <tr><th scope="row" class="l">Final</th><td class="b">£400,000</td></tr>
+        <tr><th scope="row" class="l">You win the final</th><td class="b">£1,000,000</td></tr>
+      </tbody>
+    </table>
+    <p class="note" data-i18n="disclaimer">Unofficial, not affiliated with the PDC.</p>
+  </section>
+  <p class="note"><a class="more" href="/stats/" data-lang-href="" data-i18n="more">More from ChiefStats</a></p>
+</main>
+<div id="help" class="chief-sheet" hidden>
+  <div class="chief-sheet__box" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="chief-sheet__head"><h2 id="help-title" data-i18n="help">How this page works</h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="Close" data-i18n-aria="close">✕</button></div>
+    <ul class="howto">
+      <li data-i18n="howto_1">Every amount is the prize money of the last two years. The most money is number 1.</li>
+      <li data-i18n="howto_2">Tap a player to see the sum and the distance to the next one.</li>
+      <li data-i18n="howto_3">Pick your player at the top. We remember that on this device only.</li>
+      <li data-i18n="howto_4">At stake shows what each player can win or lose on the next day of play.</li>
+      <li data-i18n="howto_5">During the World Championship the ranking changes when a match ends, not during the match.</li>
+    </ul>
+    <!-- UPDLINK:START -->
+    <a id="upd-link" class="chief-upd-link" href="/stats/updates/" data-lang-href="updates/"><span data-l="en">What&#39;s new</span><span data-l="nl">Wat is er nieuw</span></a>
+    <script src="/assets/updates/updates.js" data-game="stats" data-latest="2026-12-31" defer></script>
+    <!-- UPDLINK:END -->
+  </div>
+</div>
+<!-- CHIEF-FOOTER:START -->
+<!-- GENERATED by chief_brand_sync_engine.py — bron chief-assets brand/footer/chief-footer.html sha256:12b914039080 cfg:c8af6598 — NIET MET DE HAND BEWERKEN -->
+<footer class="chief-footer">
+  <div class="cf-inner">
+    <nav class="cf-links" aria-label="Footer"><a class="cf-en" href="https://chiefke.com" rel="noopener">More tools → chiefke.com</a><a class="cf-nl" lang="nl" href="https://chiefke.com/nl/" rel="noopener">Meer spellen en tools → chiefke.com</a></nav>
+    <nav class="cf-links cf-social" aria-label="Chiefke"><a href="https://www.facebook.com/playchiefgames" target="_blank" rel="noopener">Facebook</a><a href="https://www.youtube.com/@playchiefgames" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@playchiefgames" target="_blank" rel="noopener">TikTok</a><a href="https://x.com/ChiefXBelgium" target="_blank" rel="noopener" aria-label="X: @ChiefXBelgium"><span aria-hidden="true">𝕏</span> @ChiefXBelgium</a></nav>
+    <nav class="cf-links cf-legal" aria-label="Privacy &amp; contact"><a class="cf-en" href="https://chiefke.com/privacy/">Privacy</a><a class="cf-nl" lang="nl" href="https://chiefke.com/nl/privacy/">Privacy</a><a class="cf-en" href="https://chiefke.com/terms/">Terms</a><a class="cf-nl" lang="nl" href="https://chiefke.com/nl/terms/">Voorwaarden</a><a href="mailto:info@chiefke.com">info@chiefke.com</a><a href="https://m.me/playchiefgames" target="_blank" rel="noopener">Messenger</a></nav>
+    <p class="cf-meta"><span class="cf-grp">© 2026 ChiefStats</span><span class="cf-sep" aria-hidden="true"> · </span><span class="cf-grp"><span class="cf-en">Made in Belgium</span><span class="cf-nl" lang="nl">Gemaakt in België</span></span></p>
+  </div>
+</footer>
+<!-- CHIEF-FOOTER:END -->
+<script type="application/json" id="i18n">
+{"en":{"meta_title":"Darts World Rankings Live: PDC Order of Merit | ChiefStats","meta_desc":"The darts world rankings in pounds, live during the World Championship: top 16, 32 and 64, the PDC Order of Merit and what every match is worth.","h1":"Darts world ranking","lead":"In pounds, updated after every World Championship match. Tap a player to see the sum.","language":"Language","help":"How this page works","home":"All games","close":"Close","sections":"Parts of this page","more":"More from ChiefStats","t_ranking":"Ranking","t_stake":"At stake","t_whatif":"What if","t_card":"Tour Card","t_how":"How it works","stand":"Standing of {when}","live":"live","mine":"My player","mine_none":"Pick a player","find":"Find a player","nothing":"No player found.","mine_pos":"{player} is {pos} with {total}.","mine_up":"{n} more to pass {other}.","mine_down":"Lead over {other}: {n}.","mine_top":"Nobody above.","c_pos":"#","c_player":"Player","c_total":"Total","c_before":"Before","c_wc":"World Ch.","c_status":"Status","up_n":"up {n}","down_n":"down {n}","same":"unchanged","legend":"▲▼ compared with before the World Championship, without the money that dropped out. 47= means the same amount as another player.","legend_plain":"47= means the same amount as another player.","disclaimer":"Unofficial, not affiliated with the PDC.","line_a":"Top 16: straight into the World Matchplay and World Grand Prix","line_b":"Top 32: seeded at the World Championship","line_c":"Top 64: keeps the Tour Card","rest":"Outside the top 100: players still in, and all Belgians","s_in":"still in","s_out":"out in the {round}","s_champion":"world champion","s_none":"not at this World Championship","ra":"first round","rb":"second round","rc":"third round","rd":"last 16","re":"quarter-final","rf":"semi-final","rg":"final","rh":"winner","sum_wc":"{before} + {wc} World Championship = {total}","d_sum":"The sum","d_gap":"Distance","d_status":"World Championship","gap_up":"{n} behind {other}","gap_down":"{n} ahead of {other}","stake_note":"Based on the table as it stands now.","k_lose":"Loses","k_win":"Wins","k_champion":"Becomes world champion","k_now":"now {pos} with {total}","k_top":"moves into the top {n}","at":"{time} UK time","from":"from {time} UK time","ended":"finished","off":"not played","whatif_mark":"Your prediction, not a standing.","whatif_note":"Tap a winner in every match and the ranking moves along.","whatif_legend":"▲▼ compared with now. Without a winner, both players keep what they are sure of.","reset":"Reset","tbd":"still to be decided","ko_played":"played","card_note":"The top 64 after the final keep their card. The others go to Q-School, from 4 January.","settled":"Settled.","belgians":"The other Belgians","c_line":"To the line","card_safe":"safe","card_lost":"loses the card","card_year":"one more year on the card","card_none":"no Tour Card","how_a_t":"No points, just money.","how_a":"Every pound a player wins at a ranking tournament counts for two years, or 104 weeks to be exact. Add it all up and you have the world ranking.","how_b_t":"You get the prize for the round you lose in.","how_b":"At this World Championship that is £15,000 in the first round and £1,000,000 for the winner. Players still in the tournament already get the amount they are sure of.","how_c_t":"Why a player can drop without playing.","how_c":"Money from two years ago disappears. The 2024/25 World Championship is already gone from this table, so you see how the ranking will look after the final.","how_d_t":"Why 16, 32 and 64?","how_d":"The top 16 go straight into the World Matchplay and the World Grand Prix. The top 32 are seeded at the World Championship. The top 64 keep their Tour Card after the World Championship, the licence for the professional circuit. Outside the top 64, only players with a year left on their card keep it. The others have to win it back in January and start again at £0.","how_e_t":"Where do these numbers come from?","how_e":"The starting amounts come from a specialist darts data service. During the World Championship we add the prize money ourselves, after every match.","prize_h":"Prize money at the {label} World Championship","c_out":"You lose in the","c_prize":"Prize","p_win":"You win the final","howto_1":"Every amount is the prize money of the last two years. The most money is number 1.","howto_2":"Tap a player to see the sum and the distance to the next one.","howto_3":"Pick your player at the top. We remember that on this device only.","howto_4":"At stake shows what each player can win or lose on the next day of play.","howto_5":"During the World Championship the ranking changes when a match ends, not during the match."},"nl":{"meta_title":"Wereldranking darts live: PDC Order of Merit | ChiefStats","meta_desc":"De wereldranking darts in ponden, live tijdens het WK: de top 16, 32 en 64, de PDC Order of Merit en wat elke match waard is.","h1":"Wereldranking darts","lead":"In ponden, bijgewerkt na elke WK-match. Tik op een speler en je ziet de som.","language":"Taal","help":"Zo werkt deze pagina","home":"Alle spellen","close":"Sluiten","sections":"Delen van deze pagina","more":"Meer van ChiefStats","t_ranking":"Ranking","t_stake":"Op het spel","t_whatif":"Wat als","t_card":"Tour Card","t_how":"Hoe werkt het","stand":"Stand van {when}","live":"live","mine":"Mijn speler","mine_none":"Kies een speler","find":"Zoek een speler","nothing":"Geen speler gevonden.","mine_pos":"{player} staat op plaats {pos} met {total}.","mine_up":"Nog {n} om {other} voorbij te gaan.","mine_down":"Voorsprong op {other}: {n}.","mine_top":"Er staat niemand boven.","c_pos":"#","c_player":"Speler","c_total":"Totaal","c_before":"Vóór het WK","c_wc":"WK-geld","c_status":"Status","up_n":"{n} omhoog","down_n":"{n} omlaag","same":"gelijk gebleven","legend":"▲▼ tegenover vóór het WK, zonder het geld dat wegviel. 47= betekent hetzelfde bedrag als een andere speler.","legend_plain":"47= betekent hetzelfde bedrag als een andere speler.","disclaimer":"Niet officieel, geen band met de PDC.","line_a":"Top 16: rechtstreeks naar World Matchplay en World Grand Prix","line_b":"Top 32: geplaatst op het WK","line_c":"Top 64: houdt de Tour Card","rest":"Buiten de top 100: wie nog meespeelt, en alle Belgen","s_in":"nog in het WK","s_out":"eruit in de {round}","s_champion":"wereldkampioen","s_none":"niet op dit WK","ra":"eerste ronde","rb":"tweede ronde","rc":"derde ronde","rd":"achtste finale","re":"kwartfinale","rf":"halve finale","rg":"finale","rh":"winnaar","sum_wc":"{before} + {wc} WK-geld = {total}","d_sum":"De som","d_gap":"Afstand","d_status":"WK","gap_up":"{n} achter {other}","gap_down":"{n} voor {other}","stake_note":"Gerekend met de tabel zoals ze nu staat.","k_lose":"Verliest","k_win":"Wint","k_champion":"Wordt wereldkampioen","k_now":"nu {pos} met {total}","k_top":"komt in de top {n}","at":"{time} uur","from":"vanaf {time} uur","ended":"afgelopen","off":"niet gespeeld","whatif_mark":"Jouw voorspelling, geen stand.","whatif_note":"Tik in elke match een winnaar aan en de ranking schuift mee.","whatif_legend":"▲▼ tegenover nu. Zonder winnaar houden beide spelers wat ze zeker hebben.","reset":"Opnieuw","tbd":"nog niet bekend","ko_played":"gespeeld","card_note":"De eerste 64 na de finale houden hun kaart. De anderen moeten naar Q-School, vanaf 4 januari.","settled":"Beslist.","belgians":"De andere Belgen","c_line":"Tot de lijn","card_safe":"veilig","card_lost":"verliest de kaart","card_year":"kaart loopt nog een jaar","card_none":"geen Tour Card","how_a_t":"Geen punten, gewoon geld.","how_a":"Elk pond dat een speler wint op een rankingtoernooi telt twee jaar mee, om precies te zijn 104 weken. Alles samen is de wereldranking.","how_b_t":"Je krijgt het bedrag van de ronde waarin je verliest.","how_b":"Op dit WK is dat £15.000 in de eerste ronde en £1.000.000 voor de winnaar. Een speler die nog meedoet, krijgt hier al het bedrag dat hij zeker heeft.","how_c_t":"Waarom iemand zakt zonder te spelen.","how_c":"Geld van twee jaar geleden valt weg. Het WK van 2024/25 is in deze tabel al verdwenen. Je ziet dus hoe de ranking eruitziet na de finale.","how_d_t":"Waarom 16, 32 en 64?","how_d":"De eerste 16 gaan rechtstreeks naar de World Matchplay en de World Grand Prix. De eerste 32 zijn geplaatst op het WK. De eerste 64 houden na het WK hun Tour Card, de licentie voor het profcircuit. Wie erbuiten valt, houdt hem enkel als zijn kaart nog een jaar loopt. De anderen moeten hem in januari opnieuw verdienen en beginnen dan op £0.","how_e_t":"Waar komen deze cijfers vandaan?","how_e":"De startbedragen komen van een gespecialiseerde dartsdienst. Tijdens het WK tellen we zelf het prijzengeld erbij, na elke match.","prize_h":"Prijzengeld op het WK {label}","c_out":"Je verliest in de","c_prize":"Bedrag","p_win":"Je wint de finale","howto_1":"Elk bedrag is het prijzengeld van de laatste twee jaar. Het meeste geld staat op 1.","howto_2":"Tik op een speler en je ziet de som en de afstand tot de volgende.","howto_3":"Kies bovenaan je speler. Dat onthouden we enkel op dit toestel.","howto_4":"Op het spel toont wat elke speler op de volgende speeldag kan winnen.","howto_5":"Tijdens het WK verandert de ranking als een match gedaan is, niet tijdens de match."}}
+</script>
+<script type="application/json" id="names">
+{"ar":{"en":"Argentina","nl":"Argentinië"},"at":{"en":"Austria","nl":"Oostenrijk"},"au":{"en":"Australia","nl":"Australië"},"be":{"en":"Belgium","nl":"België"},"br":{"en":"Brazil","nl":"Brazilië"},"ca":{"en":"Canada","nl":"Canada"},"ch":{"en":"Switzerland","nl":"Zwitserland"},"cn":{"en":"China","nl":"China"},"cz":{"en":"Czechia","nl":"Tsjechië"},"de":{"en":"Germany","nl":"Duitsland"},"dk":{"en":"Denmark","nl":"Denemarken"},"ee":{"en":"Estonia","nl":"Estland"},"es":{"en":"Spain","nl":"Spanje"},"fi":{"en":"Finland","nl":"Finland"},"fr":{"en":"France","nl":"Frankrijk"},"gb-eng":{"en":"England","nl":"Engeland"},"gb-nir":{"en":"Northern Ireland","nl":"Noord-Ierland"},"gb-sct":{"en":"Scotland","nl":"Schotland"},"gb-wls":{"en":"Wales","nl":"Wales"},"gi":{"en":"Gibraltar","nl":"Gibraltar"},"gr":{"en":"Greece","nl":"Griekenland"},"hk":{"en":"Hong Kong","nl":"Hongkong"},"hr":{"en":"Croatia","nl":"Kroatië"},"hu":{"en":"Hungary","nl":"Hongarije"},"ie":{"en":"Ireland","nl":"Ierland"},"in":{"en":"India","nl":"India"},"is":{"en":"Iceland","nl":"IJsland"},"it":{"en":"Italy","nl":"Italië"},"jp":{"en":"Japan","nl":"Japan"},"ke":{"en":"Kenya","nl":"Kenia"},"lt":{"en":"Lithuania","nl":"Litouwen"},"lv":{"en":"Latvia","nl":"Letland"},"mn":{"en":"Mongolia","nl":"Mongolië"},"mo":{"en":"Macau","nl":"Macau"},"mt":{"en":"Malta","nl":"Malta"},"nl":{"en":"Netherlands","nl":"Nederland"},"no":{"en":"Norway","nl":"Noorwegen"},"nz":{"en":"New Zealand","nl":"Nieuw-Zeeland"},"ph":{"en":"Philippines","nl":"Filipijnen"},"pl":{"en":"Poland","nl":"Polen"},"pt":{"en":"Portugal","nl":"Portugal"},"ro":{"en":"Romania","nl":"Roemenië"},"rs":{"en":"Serbia","nl":"Servië"},"se":{"en":"Sweden","nl":"Zweden"},"sg":{"en":"Singapore","nl":"Singapore"},"si":{"en":"Slovenia","nl":"Slovenië"},"sk":{"en":"Slovakia","nl":"Slowakije"},"tr":{"en":"Turkey","nl":"Turkije"},"ua":{"en":"Ukraine","nl":"Oekraïne"},"ug":{"en":"Uganda","nl":"Oeganda"},"us":{"en":"United States","nl":"Verenigde Staten"},"za":{"en":"South Africa","nl":"Zuid-Afrika"}}
+</script>
+<script type="application/json" id="data">
+{"date":"2026-12-30","day":"2027-01-01","games":[{"a":"Rob Cross","h":"Luke Littler","id":17642359,"k":[[[2547500,1],[2647500,1],[3447500,1]],[[479250,22],[579250,16],[1379250,2]]],"r":5,"s":"n","t":1798806600},{"a":"Andrew Gilding","h":"Luke Humphries","id":17642362,"k":[[[1034500,3],[1134500,3],[1934500,2]],[[434500,23],[534500,17],[1334500,2]]],"r":5,"s":"n","t":1798806600},{"a":"Ryan Joyce","h":"Alan Soutar","id":17642400,"k":[[[236500,35],[336500,29],[1136500,3]],[[430250,24],[530250,17],[1330250,2]]],"r":5,"s":"n","t":1798807500},{"a":"Ross Smith","h":"Gary Anderson","id":17642399,"k":[[[604500,10],[704500,7],[1504500,2]],[[767000,5],[867000,5],[1667000,2]]],"r":5,"s":"n","t":1798813800}],"ko":{"q":[["Luke Littler","Rob Cross"],["Luke Humphries","Andrew Gilding"],["Gary Anderson","Ross Smith"],["Alan Soutar","Ryan Joyce"]],"w":[null,null,null,null,null,null,null]},"label":"2026/27","last":"2026-12-30","live":false,"prizes":[15000,25000,35000,60000,100000,200000,400000,1000000],"rows":[{"b":2447500,"c":1,"cc":"gb-eng","in":1,"n":"Luke Littler","o":1,"p":1,"q":0,"st":5,"t":2547500,"w":100000},{"b":1116250,"c":1,"cc":"nl","in":0,"n":"Gian van Veen","o":2,"p":2,"q":0,"st":3,"t":1151250,"w":35000},{"b":934500,"c":1,"cc":"gb-eng","in":1,"n":"Luke Humphries","o":4,"p":3,"q":0,"st":5,"t":1034500,"w":100000},{"b":984500,"c":1,"cc":"gb-wls","in":0,"n":"Gerwyn Price","o":3,"p":4,"q":0,"st":1,"t":999500,"w":15000},{"b":667000,"c":1,"cc":"gb-eng","in":1,"n":"Ross Smith","o":6,"p":5,"q":0,"st":5,"t":767000,"w":100000},{"b":711750,"c":1,"cc":"gb-wls","in":0,"n":"Jonny Clayton","o":5,"p":6,"q":0,"st":1,"t":726750,"w":15000},{"b":663000,"c":1,"cc":"gb-eng","in":0,"n":"James Wade","o":7,"p":7,"q":0,"st":1,"t":678000,"w":15000},{"b":583000,"c":1,"cc":"de","in":0,"n":"Martin Schindler","o":9,"p":8,"q":0,"st":4,"t":643000,"w":60000},{"b":584250,"c":1,"cc":"nl","in":0,"n":"Wessel Nijman","o":8,"p":9,"q":0,"st":2,"t":609250,"w":25000},{"b":504500,"c":1,"cc":"gb-sct","in":1,"n":"Gary Anderson","o":15,"p":10,"q":0,"st":5,"t":604500,"w":100000},{"b":574000,"c":1,"cc":"gb-eng","in":0,"n":"Nathan Aspinall","o":10,"p":11,"q":0,"st":2,"t":599000,"w":25000},{"b":566000,"c":1,"cc":"gb-eng","in":0,"n":"Ryan Searle","o":12,"p":12,"q":0,"st":2,"t":591000,"w":25000},{"b":562000,"c":1,"cc":"nl","in":0,"n":"Danny Noppert","o":13,"p":13,"q":0,"st":2,"t":587000,"w":25000},{"b":569250,"c":1,"cc":"gb-nir","in":0,"n":"Josh Rock","o":11,"p":14,"q":0,"st":1,"t":584250,"w":15000},{"b":522750,"c":1,"cc":"gb-eng","in":0,"n":"Stephen Bunting","o":14,"p":15,"q":0,"st":4,"t":582750,"w":60000},{"b":486000,"c":1,"cc":"nl","in":0,"n":"Jermaine Wattimena","o":17,"p":16,"q":0,"st":4,"t":546000,"w":60000},{"b":491750,"c":1,"cc":"nl","in":0,"n":"Kevin Doets","o":16,"p":17,"q":0,"st":3,"t":526750,"w":35000},{"b":484500,"c":1,"cc":"nl","in":0,"n":"Michael van Gerwen","o":18,"p":18,"q":0,"st":3,"t":519500,"w":35000},{"b":477750,"c":1,"cc":"pl","in":0,"n":"Krzysztof Ratajski","o":20,"p":19,"q":0,"st":3,"t":512750,"w":35000},{"b":483000,"c":1,"cc":"gb-eng","in":0,"n":"Luke Woodhouse","o":19,"p":20,"q":0,"st":2,"t":508000,"w":25000},{"b":475000,"c":1,"cc":"gb-eng","in":0,"n":"Chris Dobey","o":21,"p":21,"q":0,"st":1,"t":490000,"w":15000},{"b":379250,"c":1,"cc":"gb-eng","in":1,"n":"Rob Cross","o":24,"p":22,"q":0,"st":5,"t":479250,"w":100000},{"b":334500,"c":1,"cc":"gb-eng","in":1,"n":"Andrew Gilding","o":27,"p":23,"q":0,"st":5,"t":434500,"w":100000},{"b":330250,"c":1,"cc":"gb-eng","in":1,"n":"Ryan Joyce","o":28,"p":24,"q":0,"st":5,"t":430250,"w":100000},{"b":398750,"c":1,"cc":"au","in":0,"n":"Damon Heta","o":22,"p":25,"q":0,"st":2,"t":423750,"w":25000},{"b":388750,"c":1,"cc":"nl","in":0,"n":"Dirk van Duijvenbode","o":23,"p":26,"q":0,"st":2,"t":413750,"w":25000},{"b":358750,"c":1,"cc":"nl","in":0,"n":"Niels Zonneveld","o":26,"p":27,"q":0,"st":3,"t":393750,"w":35000},{"b":375000,"c":1,"cc":"gb-sct","in":0,"n":"Cameron Menzies","o":25,"p":28,"q":0,"st":1,"t":390000,"w":15000},{"b":290750,"c":1,"cc":"de","in":0,"n":"Niko Springer","o":29,"p":29,"q":0,"st":3,"t":325750,"w":35000},{"b":265250,"c":1,"cc":"gb-eng","in":0,"n":"Dave Chisnall","o":31,"p":30,"q":0,"st":4,"t":325250,"w":60000},{"b":259500,"c":1,"cc":"gb-nir","in":0,"n":"Daryl Gurney","o":32,"p":31,"q":0,"st":4,"t":319500,"w":60000},{"b":284000,"c":1,"cc":"ie","in":0,"n":"William O'Connor","o":30,"p":32,"q":0,"st":2,"t":309000,"w":25000},{"b":257500,"c":1,"cc":"gb-eng","in":0,"n":"Joe Cullen","o":33,"p":33,"q":0,"st":2,"t":282500,"w":25000},{"b":205500,"c":1,"cc":"gb-eng","in":0,"n":"Justin Hood","o":35,"p":34,"q":0,"st":3,"t":240500,"w":35000},{"b":136500,"c":1,"cc":"gb-sct","in":1,"n":"Alan Soutar","o":54,"p":35,"q":0,"st":5,"t":236500,"w":100000},{"b":205500,"c":1,"cc":"cz","in":0,"n":"Karel Sedlacek","o":35,"p":36,"q":0,"st":2,"t":230500,"w":25000},{"b":200250,"c":1,"cc":"gb-eng","in":0,"n":"Michael Smith","o":37,"p":37,"q":0,"st":2,"t":225250,"w":25000},{"b":209250,"c":1,"cc":"be","in":0,"n":"Mike De Decker","o":34,"p":38,"q":0,"st":1,"t":224250,"w":15000},{"b":192250,"c":1,"cc":"de","in":0,"n":"Ricardo Pietreczko","o":39,"p":39,"q":0,"st":2,"t":217250,"w":25000},{"b":196250,"c":1,"cc":"pl","in":0,"n":"Sebastian Bialecki","o":38,"p":40,"q":0,"st":1,"t":211250,"w":15000},{"b":177000,"c":1,"cc":"de","in":0,"n":"Gabriel Clemens","o":41,"p":41,"q":0,"st":2,"t":202000,"w":25000},{"b":181500,"c":1,"cc":"be","in":0,"n":"Kim Huybrechts","o":40,"p":42,"q":0,"st":1,"t":196500,"w":15000},{"b":162000,"c":1,"cc":"se","in":0,"n":"Jeffrey de Graaf","o":44,"p":43,"q":0,"st":2,"t":187000,"w":25000},{"b":151500,"c":1,"cc":"nl","in":0,"n":"Raymond van Barneveld","o":48,"p":44,"q":0,"st":3,"t":186500,"w":35000},{"b":170000,"c":1,"cc":"gb-sct","in":0,"n":"Peter Wright","o":42,"p":45,"q":0,"st":1,"t":185000,"w":15000},{"b":166500,"c":1,"cc":"gb-eng","in":0,"n":"James Hurrell","o":43,"p":46,"q":0,"st":1,"t":181500,"w":15000},{"b":155250,"c":1,"cc":"gb-eng","in":0,"n":"Bradley Brooks","o":46,"p":47,"q":1,"st":2,"t":180250,"w":25000},{"b":145250,"c":1,"cc":"gb-eng","in":0,"n":"Callan Rydz","o":50,"p":47,"q":1,"st":3,"t":180250,"w":35000},{"b":152000,"c":1,"cc":"gb-eng","in":0,"n":"Ricky Evans","o":47,"p":49,"q":0,"st":2,"t":177000,"w":25000},{"b":112750,"c":1,"cc":"gb-eng","in":0,"n":"Cam Crabtree","o":63,"p":50,"q":0,"st":4,"t":172750,"w":60000},{"b":136750,"c":1,"cc":"gb-eng","in":0,"n":"Scott Williams","o":53,"p":51,"q":0,"st":3,"t":171750,"w":35000},{"b":156250,"c":1,"cc":"gb-nir","in":0,"n":"Mickey Mansell","o":45,"p":52,"q":0,"st":1,"t":171250,"w":15000},{"b":144250,"c":1,"cc":"at","in":0,"n":"Mensur Suljovic","o":51,"p":53,"q":0,"st":2,"t":169250,"w":25000},{"b":148250,"c":1,"cc":"gb-nir","in":0,"n":"Brendan Dolan","o":49,"p":54,"q":0,"st":1,"t":163250,"w":15000},{"b":101750,"c":2,"cc":"gb-eng","in":0,"n":"Beau Greaves","o":68,"p":55,"q":0,"st":4,"t":161750,"w":60000},{"b":143750,"c":1,"cc":"lv","in":0,"n":"Madars Razma","o":52,"p":56,"q":0,"st":1,"t":158750,"w":15000},{"b":123000,"c":1,"cc":"gb-eng","in":0,"n":"Ritchie Edhouse","o":59,"p":57,"q":0,"st":3,"t":158000,"w":35000},{"b":132000,"c":1,"cc":"ie","in":0,"n":"Keane Barry","o":56,"p":58,"q":0,"st":2,"t":157000,"w":25000},{"b":130750,"c":1,"cc":"gb-eng","in":0,"n":"Connor Scutt","o":57,"p":59,"q":0,"st":2,"t":155750,"w":25000},{"b":120250,"c":1,"cc":"de","in":0,"n":"Max Hopp","o":61,"p":60,"q":0,"st":3,"t":155250,"w":35000},{"b":133750,"c":1,"cc":"nl","in":0,"n":"Richard Veenstra","o":55,"p":61,"q":0,"st":1,"t":148750,"w":15000},{"b":119500,"c":1,"cc":"de","in":0,"n":"Lukas Wenig","o":62,"p":62,"q":0,"st":2,"t":144500,"w":25000},{"b":126250,"c":1,"cc":"nl","in":0,"n":"Maik Kuivenhoven","o":58,"p":63,"q":0,"st":1,"t":141250,"w":15000},{"b":112250,"c":1,"cc":"gb-eng","in":0,"n":"Ian White","o":64,"p":64,"q":0,"st":2,"t":137250,"w":25000},{"b":121250,"c":2,"cc":"es","in":0,"n":"Cristo Reyes","o":60,"p":65,"q":0,"st":1,"t":136250,"w":15000},{"b":68750,"c":1,"cc":"no","in":0,"n":"Cor Dekker","o":80,"p":66,"q":0,"st":4,"t":128750,"w":60000},{"b":100250,"c":1,"cc":"gb-wls","in":0,"n":"Rob Owen","o":70,"p":67,"q":0,"st":2,"t":125250,"w":25000},{"b":109750,"c":0,"cc":"gb-eng","in":0,"n":"Tommy Morris","o":65,"p":68,"q":0,"st":1,"t":124750,"w":15000},{"b":107500,"c":1,"cc":"be","in":0,"n":"Mario Vandenbogaerde","o":66,"p":69,"q":0,"st":1,"t":122500,"w":15000},{"b":101250,"c":2,"cc":"gb-eng","in":0,"n":"Tom Sykes","o":69,"p":70,"q":0,"st":1,"t":116250,"w":15000},{"b":103500,"c":1,"cc":"nl","in":0,"n":"Wesley Plaisier","o":67,"p":71,"q":0,"st":0,"t":103500,"w":0},{"b":78250,"c":2,"cc":"gb-eng","in":0,"n":"Charlie Manby","o":77,"p":72,"q":1,"st":2,"t":103250,"w":25000},{"b":88250,"c":1,"cc":"gb-eng","in":0,"n":"Tom Bissell","o":75,"p":72,"q":1,"st":1,"t":103250,"w":15000},{"b":95250,"c":1,"cc":"be","in":0,"n":"Dimitri Van den Bergh","o":71,"p":74,"q":0,"st":0,"t":95250,"w":0},{"b":95000,"c":1,"cc":"gb-eng","in":0,"n":"Martin Lukeman","o":72,"p":75,"q":0,"st":0,"t":95000,"w":0},{"b":94250,"c":1,"cc":"gb-eng","in":0,"n":"Ryan Meikle","o":73,"p":76,"q":0,"st":0,"t":94250,"w":0},{"b":76000,"c":1,"cc":"gb-eng","in":0,"n":"Darryl Pilgrim","o":79,"p":77,"q":1,"st":1,"t":91000,"w":15000},{"b":91000,"c":1,"cc":"gb-wls","in":0,"n":"Nick Kenny","o":74,"p":77,"q":1,"st":0,"t":91000,"w":0},{"b":67000,"c":1,"cc":"nl","in":0,"n":"Christian Kist","o":81,"p":79,"q":1,"st":1,"t":82000,"w":15000},{"b":57000,"c":0,"cc":"gb-eng","in":0,"n":"Joe Hunt","o":84,"p":79,"q":1,"st":2,"t":82000,"w":25000},{"b":56750,"c":0,"cc":"gb-eng","in":0,"n":"Henry Coates","o":85,"p":81,"q":0,"st":2,"t":81750,"w":25000},{"b":81250,"c":1,"cc":"gb-eng","in":0,"n":"Adam Lipscombe","o":76,"p":82,"q":0,"st":0,"t":81250,"w":0},{"b":77000,"c":1,"cc":"fr","in":0,"n":"Thibault Tricole","o":78,"p":83,"q":0,"st":0,"t":77000,"w":0},{"b":37000,"c":2,"cc":"cz","in":0,"n":"Adam Gawlas","o":98,"p":84,"q":0,"st":3,"t":72000,"w":35000},{"b":56500,"c":1,"cc":"ca","in":0,"n":"Jim Long","o":86,"p":85,"q":0,"st":1,"t":71500,"w":15000},{"b":53250,"c":2,"cc":"lt","in":0,"n":"Darius Labanauskas","o":87,"p":86,"q":0,"st":1,"t":68250,"w":15000},{"b":65250,"c":1,"cc":"de","in":0,"n":"Dominik Gruellich","o":82,"p":87,"q":0,"st":0,"t":65250,"w":0},{"b":46250,"c":2,"cc":"nl","in":0,"n":"Jimmy van Schie","o":89,"p":88,"q":0,"st":1,"t":61250,"w":15000},{"b":57250,"c":1,"cc":"gb-sct","in":0,"n":"Andy Boulton","o":83,"p":89,"q":0,"st":0,"t":57250,"w":0},{"b":42000,"c":2,"cc":"nl","in":0,"n":"Alexander Merkx","o":91,"p":90,"q":0,"st":1,"t":57000,"w":15000},{"b":41250,"c":1,"cc":"de","in":0,"n":"Leon Weber","o":92,"p":91,"q":0,"st":1,"t":56250,"w":15000},{"b":37500,"c":2,"cc":"gb-eng","in":0,"n":"Owen Bates","o":96,"p":92,"q":0,"st":1,"t":52500,"w":15000},{"b":35000,"c":2,"cc":"nl","in":0,"n":"Jurjen van der Velde","o":99,"p":93,"q":0,"st":1,"t":50000,"w":15000},{"b":34750,"c":1,"cc":"gb-sct","in":0,"n":"Greg Ritchie","o":100,"p":94,"q":1,"st":1,"t":49750,"w":15000},{"b":49750,"c":1,"cc":"se","in":0,"n":"Oskar Lukasiak","o":88,"p":94,"q":1,"st":0,"t":49750,"w":0},{"b":34000,"c":2,"cc":"nl","in":0,"n":"Jeffrey De Zwaan","o":101,"p":96,"q":0,"st":1,"t":49000,"w":15000},{"b":44250,"c":1,"cc":"gb-eng","in":0,"n":"Thomas Lovely","o":90,"p":97,"q":0,"st":0,"t":44250,"w":0},{"b":6250,"c":0,"cc":"gb-eng","in":0,"n":"Archie Self","o":151,"p":98,"q":0,"st":3,"t":41250,"w":35000},{"b":41000,"c":1,"cc":"se","in":0,"n":"Viktor Tingstrom","o":93,"p":99,"q":0,"st":0,"t":41000,"w":0},{"b":39250,"c":2,"cc":"ie","in":0,"n":"Shane McGuirk","o":94,"p":100,"q":0,"st":0,"t":39250,"w":0},{"b":18000,"c":1,"cc":"be","in":0,"n":"Stefaan Henderyck","o":129,"p":143,"q":0,"st":0,"t":18000,"w":0},{"b":11500,"c":0,"cc":"be","in":0,"n":"Andy Baetens","o":143,"p":180,"q":1,"st":0,"t":11500,"w":0},{"b":2000,"c":0,"cc":"be","in":0,"n":"Francois Schweyen","o":176,"p":208,"q":1,"st":0,"t":2000,"w":0},{"b":2000,"c":0,"cc":"be","in":0,"n":"Jaimy Jacobs","o":176,"p":208,"q":1,"st":0,"t":2000,"w":0},{"b":2000,"c":0,"cc":"be","in":0,"n":"Jeroen Caron","o":176,"p":208,"q":1,"st":0,"t":2000,"w":0},{"b":2000,"c":0,"cc":"be","in":0,"n":"Kevin Lankhuizen","o":176,"p":208,"q":1,"st":0,"t":2000,"w":0},{"b":2000,"c":0,"cc":"be","in":0,"n":"Pascal Devroey","o":176,"p":208,"q":1,"st":0,"t":2000,"w":0}],"until":"2027-01-05","updated":1798675441,"v":1,"wc":1}
+</script>
+<script>
+(function () {
+  "use strict";
+  if (window.PageLang.leaving()) { return; }
+  var D = document;
+  function $(id) { return D.getElementById(id); }
+  var help = $("help"), helpBtn = $("btn-help");
+  function placeHelp() { D.body.style.setProperty("--chief-gamebar-h", Math.max(0, Math.ceil($("hdr").getBoundingClientRect().bottom)) + "px"); }
+  function openHelp() { placeHelp(); help.hidden = false; helpBtn.setAttribute("aria-expanded", "true"); $("btn-help-close").focus({ preventScroll: true }); }
+  function closeHelp() { if (help.hidden) { return; } help.hidden = true; helpBtn.setAttribute("aria-expanded", "false"); helpBtn.focus({ preventScroll: true }); }
+  helpBtn.onclick = function () { if (help.hidden) { openHelp(); } else { closeHelp(); } };
+  $("btn-help-close").onclick = closeHelp;
+  help.addEventListener("click", function (e) { if (e.target === help) { closeHelp(); } });
+  window.addEventListener("resize", function () { if (!help.hidden) { placeHelp(); } });
+  D.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeHelp(); } });
+  $("btn-home").addEventListener("click", function (e) { if (!help.hidden) { e.preventDefault(); closeHelp(); } });
+})();
+window.ChiefDartsCalc = (function () {
+  "use strict";
+  var STEP = 250, LINES = [16, 32, 64], TOP = 100;
+  function money(v, lang) { return (v < 0 ? "−" : "") + "£" + String(Math.abs(v)).replace(/\B(?=(\d{3})+$)/g, lang === "nl" ? "." : ","); }
+  function ord(n, lang) { var t = n % 100, u = n % 10; return n + (lang === "nl" ? "e" : t > 10 && t < 14 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"); }
+  function plain(s) { s = s.toLowerCase(); return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/ø/g, "o") : s; }
+  function valid(d) { return !!d && d.v === 1 && Array.isArray(d.rows) && d.rows.length >= TOP && Array.isArray(d.games) && Array.isArray(d.prizes) && d.prizes.length === 8 && typeof d.updated === "number"; }
+  function near(rows, i, d) { var j = i + d; return i >= 0 && i < TOP && j >= 0 && j < TOP && rows[j] ? rows[j] : null; }
+  function crossed(a, b) { return LINES.filter(function (n) { return b <= n && a > n; })[0] || 0; }
+  function on(d, now) { var todo = d.games.filter(function (g) { return g.s === "l" || g.s === "n"; }), t = Math.min.apply(null, d.games.map(function (g) { return g.t; })); return todo.length > 0 && (d.live || (now >= t - 600 && now <= t + 50400)); }
+  function bracket(ko, picks) {
+    var out = [];
+    for (var i = 0; i < 7; i++) {
+      var duo = i < 4 ? ko.q[i] : i < 6 ? [out[(i - 4) * 2].w, out[(i - 4) * 2 + 1].w] : [out[4].w, out[5].w], real = ko.w[i] || null;
+      var pick = picks[i] && duo.indexOf(picks[i]) >= 0 && duo[0] && duo[1] ? picks[i] : null;
+      out.push({ a: duo[0], b: duo[1], w: real || pick, fixed: !!real });
+    }
+    return out;
+  }
+  function stages(games) {
+    var out = {};
+    games.forEach(function (g, i) { var r = i < 4 ? 5 : i < 6 ? 6 : 7; [g.a, g.b].forEach(function (n) { if (n) { out[n] = Math.max(out[n] || 0, r + (g.w === n ? 1 : 0)); } }); });
+    return out;
+  }
+  function predict(rows, prizes, stage) {
+    var list = rows.map(function (r, i) { return { r: r, i: i, t: stage[r.n] ? r.b + prizes[stage[r.n] - 1] : r.t }; }), moved = list.filter(function (x) { return x.t !== x.r.t; });
+    list.forEach(function (x) {
+      x.p = moved.indexOf(x) >= 0 ? 1 + list.filter(function (y) { return y.t > x.t; }).length : x.r.p + moved.filter(function (y) { return y.t > x.t && y.r.t <= x.t; }).length;
+    });
+    return list.sort(function (a, b) { return b.t - a.t || a.i - b.i; });
+  }
+  function settled(rows, prizes) { var line = rows[63].t; return !rows.some(function (r, i) { return i > 63 && r["in"] && r.b + prizes[7] > line; }); }
+  function cardKey(r, i) { return i < 64 ? "card_safe" : r.c === 2 ? "card_year" : r.c === 1 ? "card_lost" : "card_none"; }
+  function toLine(rows, r, i) { return r.t - rows[i < 64 ? 64 : 63].t; }
+  return { STEP: STEP, LINES: LINES, TOP: TOP, money: money, ord: ord, plain: plain, valid: valid, near: near, crossed: crossed, on: on, bracket: bracket, stages: stages, predict: predict, settled: settled, cardKey: cardKey, toLine: toLine };
+})();
+
+(function () {
+  "use strict";
+  if (window.PageLang.leaving()) { return; }
+  var D = document, C = window.ChiefDartsCalc, T = window.PageLang.t, KEY = "chiefstats.player", KEY_IF = "chiefstats.whatif";
+  var NAMES = JSON.parse($("names").textContent), API = "/stats/api/darts.json", ROUNDS = ["", "ra", "rb", "rc", "rd", "re", "rf", "rg", "rh"];
+  var data = JSON.parse($("data").textContent), open = {}, busy = false, sort = ["pos", 1], view = "ranking";
+
+  function $(id) { return D.getElementById(id); }
+  function lang() { return window.PageLang.lang(); }
+  function M(v) { return C.money(v, lang()); }
+  function place(n) { return C.ord(n, lang()); }
+  function el(tag, attrs, kids) {
+    var e = D.createElement(tag), k;
+    for (k in attrs || {}) { if (k === "text") { e.textContent = attrs[k]; } else if (attrs[k] !== null) { e.setAttribute(k, attrs[k]); } }
+    (kids || []).forEach(function (c) { if (c !== null) { e.appendChild(typeof c === "string" ? D.createTextNode(c) : c); } });
+    return e;
+  }
+  function date(ts, opt, tz) { opt.timeZone = tz || "Europe/Brussels"; return new Intl.DateTimeFormat(lang() === "nl" ? "nl-BE" : "en-GB", opt).format(new Date(ts * 1000)); }
+  function row(n) { return data.rows.filter(function (r) { return r.n === n; })[0] || null; }
+  function store(key, v) { try { if (v === undefined) { return localStorage.getItem(key); } localStorage.setItem(key, v); } catch (e) {  } return null; }
+
+  function flag(cc) {
+    var name = (NAMES[cc] || {})[lang()] || cc.toUpperCase(), sub = /^gb-(eng|sct|wls)$/.exec(cc), s;
+    if (!cc) { return null; }
+    if (sub) { s = "\uD83C\uDFF4" + ("gb" + sub[1] + "\u007f").split("").map(function (c) { return String.fromCodePoint(0xE0000 + c.charCodeAt(0)); }).join(""); }
+    else if (cc.length === 2) { s = cc.toUpperCase().split("").map(function (c) { return String.fromCodePoint(0x1F1E6 + c.charCodeAt(0) - 65); }).join(""); }
+    else { return el("span", { "class": "fl fl-t", role: "img", "aria-label": name, text: cc.slice(-3).toUpperCase() }); }
+    return el("span", { "class": "fl", role: "img", "aria-label": name, text: s });
+  }
+  function trend(n) {
+    return el("span", { "class": "tr" + (n > 0 ? " tr-u" : n < 0 ? " tr-d" : ""), role: "img", "aria-label": n ? T(n > 0 ? "up_n" : "down_n", { n: Math.abs(n) }) : T("same"), text: n > 0 ? "▲" + n : n < 0 ? "▼" + -n : "" });
+  }
+  function status(r) { return !r.st ? T("s_none") : r["in"] ? T("s_in") : r.st === 8 ? T("s_champion") : T("s_out", { round: T(ROUNDS[r.st]) }); }
+  function pos(r) { return r.p + (r.q ? "=" : ""); }
+
+  var pick = store(KEY);
+  function mine() { return pick === null ? (lang() === "nl" ? data.rows.filter(function (r) { return r.cc === "be"; })[0] : data.rows[0]) || null : row(pick); }
+  function drawMine() {
+    var r = mine(), sel = $("mine"), i = data.rows.indexOf(r), up = C.near(data.rows, i, -1), down = C.near(data.rows, i, 1);
+    var names = data.rows.map(function (x) { return x.n; }).sort(function (a, b) { return a.localeCompare(b, lang()); });
+    sel.replaceChildren.apply(sel, [el("option", { value: "", text: T("mine_none") })].concat(names.map(function (n) { return el("option", { value: n, text: n }); })));
+    sel.value = r ? r.n : "";
+    $("mine-card").replaceChildren.apply($("mine-card"), !r ? [] : [
+      el("p", { text: T("mine_pos", { player: r.n, pos: lang() === "nl" ? r.p : place(r.p), total: M(r.t) }) }),
+      up ? el("p", { text: T("mine_up", { n: M(up.t - r.t + C.STEP), other: up.n }) }) : i === 0 ? el("p", { text: T("mine_top") }) : "",
+      down ? el("p", { text: T("mine_down", { other: down.n, n: M(r.t - down.t) }) }) : ""]);
+  }
+
+  function columns() {
+    return [["pos", "c_pos", "p"], ["name", "c_player", "l"], ["total", "c_total", "b"]].concat(data.wc ? [["before", "c_before", "w"], ["wc", "c_wc", "w"], ["status", "c_status", "w"]] : []);
+  }
+  function value(r, k) { return k === "name" ? r.n : k === "total" ? r.t : k === "before" ? r.b : k === "wc" ? r.w : k === "status" ? r.st * 2 + (r["in"] || 0) : data.rows.indexOf(r); }
+  function sorted() {
+    if (!columns().some(function (c) { return c[0] === sort[0]; })) { sort = ["pos", 1]; }
+    return data.rows.slice().sort(function (a, b) {
+      var x = value(a, sort[0]), y = value(b, sort[0]);
+      return (typeof x === "string" ? x.localeCompare(y, lang()) : x - y) * sort[1] || value(a, "pos") - value(b, "pos");
+    });
+  }
+  function head() {
+    return el("thead", {}, [el("tr", {}, columns().map(function (c) {
+      var on = sort[0] === c[0], b = el("button", { type: "button", text: T(c[1]) });
+      b.onclick = function () {
+        sort = on ? [c[0], -sort[1]] : [c[0], c[0] === "pos" || c[0] === "name" ? 1 : -1];
+        draw();
+        var again = $("tb-ranking").querySelector('th[data-k="' + c[0] + '"] button'); if (again) { again.focus({ preventScroll: true }); }
+      };
+      return el("th", { scope: "col", "class": c[2], "data-k": c[0], "aria-sort": on ? (sort[1] > 0 ? "ascending" : "descending") : "none" }, [b]);
+    }))]);
+  }
+  function detail(r) {
+    var i = data.rows.indexOf(r), up = C.near(data.rows, i, -1), down = C.near(data.rows, i, 1), out = [];
+    function add(k, texts) { if (texts.length) { out.push(el("dt", { text: T(k) })); texts.forEach(function (t) { out.push(el("dd", { text: t })); }); } }
+    if (data.wc) { add("d_sum", [r.w ? T("sum_wc", { before: M(r.b), wc: M(r.w).slice(1), total: M(r.t) }) : M(r.t)]); }
+    add("d_gap", [up ? T("gap_up", { n: M(up.t - r.t), other: up.n }) : "", down ? T("gap_down", { n: M(r.t - down.t), other: down.n }) : ""].filter(String));
+    if (data.wc) { add("d_status", [status(r)]); }
+    return el("dl", {}, out);
+  }
+  function draw() {
+    var tb = $("tb-ranking"), old = {}, q = C.plain($("q").value.trim()), me = mine(), cols = columns().length, lines = !q && sort[0] === "pos" && sort[1] > 0;
+    var list = sorted().filter(function (r) { return !q || C.plain(r.n + " " + ((NAMES[r.cc] || {})[lang()] || "")).indexOf(q) >= 0; });
+    var focus = D.activeElement && tb.contains(D.activeElement) && D.activeElement.closest("tr.r"), fid = focus && focus.getAttribute("data-id"), body = el("tbody");
+    tb.querySelectorAll("tr.r").forEach(function (tr) { old[tr.getAttribute("data-id")] = tr.getBoundingClientRect().top; });
+    list.forEach(function (r, i) {
+      if (lines && i === C.TOP) { body.appendChild(el("tr", { "class": "rest" }, [el("td", { colspan: cols, text: T("rest") })])); }
+      var tr = el("tr", { "class": "r" + (r === me ? " is-mine" : ""), "data-id": r.n }, [
+        el("td", { "class": "p" }, [pos(r), data.wc ? trend(r.o - r.p) : null]),
+        el("th", { scope: "row", "class": "l" }, [el("button", { type: "button", "class": "open", "aria-expanded": open[r.n] ? "true" : "false" }, [flag(r.cc), r.n])]),
+        el("td", { "class": "b", text: M(r.t) })].concat(data.wc ? [el("td", { "class": "w", text: M(r.b) }), el("td", { "class": "w", text: r.w ? M(r.w) : "–" }), el("td", { "class": "w s", text: status(r) })] : [])), more = null;
+      function make() { return el("tr", { "class": "d" }, [el("td", { colspan: cols }, [detail(r)])]); }
+      tr.addEventListener("click", function () {
+        open[r.n] = !open[r.n];
+        tr.querySelector(".open").setAttribute("aria-expanded", open[r.n] ? "true" : "false");
+        if (open[r.n]) { more = make(); tr.after(more); } else if (more) { more.remove(); more = null; }
+      });
+      body.appendChild(tr);
+      if (open[r.n]) { more = make(); body.appendChild(more); }
+      var line = lines ? C.LINES.indexOf(i + 1) : -1;
+      if (line >= 0) { body.appendChild(el("tr", { "class": "cut" }, [el("td", { colspan: cols, text: T(["line_a", "line_b", "line_c"][line]) })])); }
+    });
+    if (!list.length) { body.appendChild(el("tr", {}, [el("td", { colspan: cols, "class": "l", text: T("nothing") })])); }
+    tb.replaceChildren(head(), body);
+    if (fid) { body.querySelectorAll("tr.r").forEach(function (tr) { if (tr.getAttribute("data-id") === fid) { tr.querySelector(".open").focus({ preventScroll: true }); } }); }
+    return function slide() {                                   // rijen schuiven van hun oude naar hun nieuwe plaats
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+      body.querySelectorAll("tr.r").forEach(function (tr) {
+        var was = old[tr.getAttribute("data-id")], d = was === undefined ? 0 : was - tr.getBoundingClientRect().top;
+        if (Math.abs(d) > 1 && tr.animate) { tr.animate([{ transform: "translateY(" + d + "px)" }, { transform: "none" }], { duration: 900, easing: "ease-in-out" }); }
+      });
+    };
+  }
+
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function clock(g) {
+    var same = data.games.filter(function (x) { return x.t === g.t; }).length > 1, t = date(g.t, { hour: "2-digit", minute: "2-digit" }, lang() === "nl" ? "Europe/Brussels" : "Europe/London");
+    return g.s === "f" ? T("ended") : g.s === "x" ? T("off") : T(same ? "from" : "at", { time: lang() === "nl" ? t.replace(":", ".") : t });
+  }
+  function stakes(name, k, round) {
+    var r = row(name);
+    return el("div", {}, [el("h3", { text: name }), el("p", { text: T("k_now", { pos: place(r.p), total: M(r.t) }) }), el("dl", {}, k.map(function (x, i) {
+      if (i === 1 && round === 7) { return null; }                // de finale winnen = wereldkampioen worden
+      var n = r.p - x[1], line = C.crossed(r.p, x[1]);
+      return el("div", {}, [el("dt", { text: T(["k_lose", "k_win", "k_champion"][i]) }), el("dd", {}, [M(x[0]) + " → " + place(x[1]), n > 0 ? trend(n) : null, line ? el("small", { text: T("k_top", { n: line }) }) : null])]);
+    }))]);
+  }
+  function drawGames() {
+    if (!data.games.length) { return; }
+    $("stake-h").textContent = cap(date(data.games[0].t, { weekday: "long", day: "numeric", month: "long" }));
+    $("games").replaceChildren.apply($("games"), data.games.map(function (g) {
+      return el("li", {}, [el("div", { "class": "g-t" }, [el("b", { text: g.h + " " + (g.sc ? g.sc[0] + "-" + g.sc[1] : "–") + " " + g.a }), el("small", { text: cap(T(ROUNDS[g.r])) + (g.s === "l" ? "" : " · " + clock(g)) }),
+        g.s === "l" ? el("span", { "class": "live", text: T("live") }) : null]),
+      g.k ? el("div", { "class": "g-w" }, [stakes(g.h, g.k[0], g.r), stakes(g.a, g.k[1], g.r)]) : null]);
+    }));
+  }
+
+  function picks() { try { var s = JSON.parse(store(KEY_IF) || "null"); return s && s.e === data.label && Array.isArray(s.w) ? s.w.slice(0, 7) : []; } catch (e) { return []; } }
+  var chosen = picks();
+  function choose(i, n) {
+    chosen[i] = chosen[i] === n ? null : n;
+    chosen = C.bracket(data.ko, chosen).map(function (g) { return g.fixed ? null : g.w; });       // een keuze die niet meer kan, valt weg
+    store(KEY_IF, JSON.stringify({ e: data.label, w: chosen }));
+    drawIf(true);
+  }
+  function simple(id, cols, rows) {
+    $(id).replaceChildren(el("thead", {}, [el("tr", {}, cols.map(function (c) { return el("th", { scope: "col", "class": c[1] }, [el("span", { text: T(c[0]) })]); }))]), el("tbody", {}, rows));
+  }
+  function drawIf(refocus) {
+    if (!data.ko) { return; }
+    var games = C.bracket(data.ko, chosen), me = mine(), fid = refocus && D.activeElement && D.activeElement.getAttribute("data-m"), wins = C.predict(data.rows, data.prizes, C.stages(games));
+    $("ko").replaceChildren.apply($("ko"), [["re", 0, 4], ["rf", 4, 6], ["rg", 6, 7]].map(function (c) {
+      return el("section", {}, [el("h3", { text: cap(T(c[0])) })].concat(games.slice(c[1], c[2]).map(function (g, j) {
+        var i = c[1] + j;
+        return el("div", { "class": "duo", role: "group", "aria-label": cap(T(c[0])) + " " + (j + 1) }, [g.a, g.b].map(function (n, s) {
+          var b = el("button", { type: "button", "class": "pickb", "data-m": i + "-" + s, "aria-pressed": n && g.w === n ? "true" : "false", text: n ? n + (g.fixed && g.w === n ? " · " + T("ko_played") : "") : T("tbd") });
+          b.disabled = g.fixed || !g.a || !g.b;
+          b.onclick = function () { choose(i, n); };
+          return b;
+        }));
+      })));
+    }));
+    if (fid) { var again = $("ko").querySelector('[data-m="' + fid + '"]'); if (again) { again.focus({ preventScroll: true }); } }
+    simple("tb-whatif", [["c_pos", "p"], ["c_player", "l"], ["c_total", "b"]], wins.filter(function (x, i) { return i < 20 || x.r === me || x.r["in"]; }).map(function (x) {
+      return el("tr", { "class": x.r === me ? "is-mine" : null }, [el("td", { "class": "p" }, [String(x.p), trend(x.r.p - x.p)]), el("th", { scope: "row", "class": "l" }, [flag(x.r.cc), x.r.n]), el("td", { "class": "b", text: M(x.t) })]);
+    }));
+  }
+  $("reset").onclick = function () { chosen = []; store(KEY_IF, JSON.stringify({ e: data.label, w: [] })); drawIf(); };
+
+  function drawCard() {
+    if (!data.wc) { return; }
+    var rows = data.rows, me = mine(), seen = function (r) { return r.p >= 55 && r.p <= 75; };
+    function line(r) {
+      var i = rows.indexOf(r), d = C.toLine(rows, r, i);
+      return el("tr", { "class": r === me ? "is-mine" : null }, [el("td", { "class": "p", text: pos(r) }), el("th", { scope: "row", "class": "l" }, [flag(r.cc), r.n, el("small", { text: T(C.cardKey(r, i)) })]), el("td", { "class": "b", text: (d >= 0 ? "+" : "") + M(d) })]);
+    }
+    var cols = [["c_pos", "p"], ["c_player", "l"], ["c_line", "b"]], out = [], be = rows.filter(function (r) { return r.cc === "be" && !seen(r); });
+    rows.forEach(function (r, i) {
+      if (seen(r)) { out.push(line(r)); }
+      if (i === 63) { out.push(el("tr", { "class": "cut" }, [el("td", { colspan: 3, text: T("line_c") })])); }
+    });
+    simple("tb-card", cols, out);
+    simple("tb-be", cols, be.map(line));
+    $("be-h").hidden = $("tb-be").hidden = !be.length;
+    $("settled").hidden = !C.settled(rows, data.prizes);
+  }
+
+  function drawPrizes() {
+    $("prize-h").textContent = T("prize_h", { label: data.label });
+    simple("tb-prize", [["c_out", "l"], ["c_prize", "b"]], data.prizes.map(function (v, i) { return el("tr", {}, [el("th", { scope: "row", "class": "l", text: i === 7 ? T("p_win") : cap(T(ROUNDS[i + 1])) }), el("td", { "class": "b", text: M(v) })]); }));
+  }
+
+  function views() {
+    var today = date(Date.now() / 1000, { year: "numeric" }) + "-" + ("0" + date(Date.now() / 1000, { month: "numeric" })).slice(-2) + "-" + ("0" + date(Date.now() / 1000, { day: "numeric" })).slice(-2);
+    return ["ranking"].concat(data.games.length ? ["stake"] : [], data.ko ? ["whatif"] : [], data.wc && today < data.until ? ["card"] : [], ["how"]);
+  }
+  function drawTop() {
+    $("stand").replaceChildren(T("stand", { when: date(data.updated, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) }), data.live ? el("span", { "class": "live", text: T("live") }) : "");
+    $("legend").textContent = T(data.wc ? "legend" : "legend_plain");
+    $("tabs").replaceChildren.apply($("tabs"), views().map(function (v) {
+      var b = el("button", { type: "button", "class": "chip", "aria-current": v === view ? "true" : "false", "data-v": v, text: T("t_" + v) });
+      b.onclick = function () { show(v, true); };
+      return b;
+    }));
+  }
+  function show(v, push) {
+    view = views().indexOf(v) >= 0 ? v : "ranking";
+    ["ranking", "stake", "whatif", "card", "how"].forEach(function (k) { $(k).classList.toggle("is-on", k === view); });
+    $("tabs").querySelectorAll("[data-v]").forEach(function (b) { b.setAttribute("aria-current", b.getAttribute("data-v") === view ? "true" : "false"); });
+    if (push) { try { history.replaceState(history.state, "", location.pathname + location.search + (view === "ranking" ? "" : "#" + view)); } catch (e) {  } }
+  }
+  function drawAll(move) {
+    drawMine(); drawGames(); drawIf(); drawCard(); drawPrizes();
+    var slide = draw();
+    if (move) { slide(); }
+    drawTop(); show(view);
+  }
+  $("mine").onchange = function () { pick = this.value; store(KEY, pick); drawMine(); draw(); drawIf(); drawCard(); };
+  $("q").addEventListener("input", function () { draw(); });
+  window.addEventListener("hashchange", function () { show(location.hash.slice(1)); });
+
+  function take(d) { if (!C.valid(d) || d.updated < data.updated) { return false; } data = d; chosen = picks(); drawAll(true); return true; }
+  function load() {
+    if (busy) { return; }
+    busy = true;
+    fetch(API, { cache: "no-cache", credentials: "omit" }).then(function (r) { return r.status === 200 ? r.json() : null; }).then(function (d) { if (d && d.updated !== data.updated) { take(d); } }).catch(function () {  }).then(function () { busy = false; });
+  }
+  function due() { return !D.hidden && C.on(data, Date.now() / 1000); }
+  setInterval(function () { if (due()) { load(); } }, 60000);
+  D.addEventListener("visibilitychange", function () { if (due()) { load(); } });
+
+  window.PageLang.on(function () { drawAll(); });
+  window.ChiefStats = { data: function () { return data; }, take: take, view: function () { return view; } };
+  view = location.hash.slice(1) || "ranking";
+  drawAll();
+  load();
+})();
+</script>
+</body>
+</html>

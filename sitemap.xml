@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.chiefke.com/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chiefbingo/</loc>
@@ -38,19 +38,19 @@
   </url>
   <url>
     <loc>https://www.chiefke.com/nl/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/nl/privacy/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/nl/terms/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/nl/tools/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chiefpick/</loc>
@@ -70,7 +70,7 @@
   </url>
   <url>
     <loc>https://www.chiefke.com/privacy/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chiefqotd/</loc>
@@ -166,23 +166,39 @@
   </url>
   <url>
     <loc>https://www.chiefke.com/chiefstats/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefstats/darts/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefstats/football/</loc>
     <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chiefstats/nl/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefstats/nl/darts/</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.chiefke.com/chiefstats/nl/football/</loc>
     <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chiefstats/nl/updates/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chiefstats/updates/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/terms/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.chiefke.com/chieftoday/</loc>
@@ -202,6 +218,6 @@
   </url>
   <url>
     <loc>https://www.chiefke.com/tools/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>

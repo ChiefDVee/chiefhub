@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<!-- PAGELANG:START -->
+<!-- PAGELANG:END -->
+<link rel="manifest" href="/stats/darts/manifest.webmanifest">
+<!-- HEADMETA:START -->
+<!-- HEADMETA:END -->
+<meta property="article:modified_time" content="{{LASTMOD}}">
+<link rel="stylesheet" href="/assets/brand/chief-tokens.css">
+<link rel="stylesheet" href="/assets/brand/chief-gamebar.css">
+<link rel="stylesheet" href="/assets/brand/chief-footer.css">
+<link rel="stylesheet" href="/assets/updates/updates.css">
+<style>
+{{CSS}}
+</style>
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<header class="chief-gamebar" id="hdr">
+  <a class="chief-wordmark" href="/stats/" data-lang-href="">Chief<span>Stats</span></a>
+  <div class="chief-gamebar__actions">
+    <div class="chief-lang" role="group" aria-label="" data-i18n-aria="language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="nl" aria-pressed="false">NL</button></div>
+    <button id="btn-help" class="chief-gamebar__btn chief-gamebar__btn--help" type="button" aria-label="" data-i18n-aria="help" aria-haspopup="dialog" aria-controls="help" aria-expanded="false">?</button>
+    <a id="btn-home" class="chief-gamebar__btn chief-gamebar__btn--home" href="https://chiefke.com/" aria-label="" title="" data-i18n-aria="home" data-i18n-title="home">⌂</a>
+  </div>
+</header>
+<main class="app" id="app">
+  <h1 data-i18n="h1"></h1>
+  <p class="lead" data-i18n="lead"></p>
+  <p class="stand" id="stand" role="status">{{STAND}}</p>
+  <section class="mine js-only" aria-labelledby="mine-h">
+    <div class="mine-top"><label id="mine-h" for="mine" data-i18n="mine"></label><select id="mine"></select></div>
+    <div id="mine-card" aria-live="polite"></div>
+  </section>
+  <nav class="tabs js-only" id="tabs" aria-label="" data-i18n-aria="sections"></nav>
+
+  <section class="view" id="ranking" aria-labelledby="ranking-h">
+    <h2 id="ranking-h" data-i18n="t_ranking"></h2>
+    <div class="tools js-only">
+      <input type="search" id="q" autocomplete="off" placeholder="" aria-label="" data-i18n-ph="find" data-i18n-aria="find">
+    </div>
+    <table class="t t-rank" id="tb-ranking">
+{{RANKING}}
+    </table>
+    <p class="note" id="legend" data-i18n="legend"></p>
+    <p class="note" data-i18n="disclaimer"></p>
+  </section>
+
+  <section class="view" id="stake" aria-labelledby="stake-h">
+    <h2 id="stake-h">{{DAYHEAD}}</h2>
+    <p class="note" data-i18n="stake_note"></p>
+    <ul class="games" id="games">
+{{GAMES}}
+    </ul>
+    <p class="note" data-i18n="disclaimer"></p>
+  </section>
+
+  <section class="view js-only" id="whatif" aria-labelledby="whatif-h">
+    <h2 id="whatif-h" data-i18n="t_whatif"></h2>
+    <p class="note"><strong data-i18n="whatif_mark"></strong> <span data-i18n="whatif_note"></span></p>
+    <div class="ko" id="ko"></div>
+    <p><button type="button" class="chip" id="reset" data-i18n="reset"></button></p>
+    <table class="t" id="tb-whatif"></table>
+    <p class="note" data-i18n="whatif_legend"></p>
+  </section>
+
+  <section class="view js-only" id="card" aria-labelledby="card-h">
+    <h2 id="card-h" data-i18n="t_card"></h2>
+    <p class="note"><span data-i18n="card_note"></span> <strong id="settled" data-i18n="settled" hidden></strong></p>
+    <table class="t" id="tb-card"></table>
+    <h3 id="be-h" data-i18n="belgians"></h3>
+    <table class="t" id="tb-be"></table>
+    <p class="note" data-i18n="disclaimer"></p>
+  </section>
+
+  <section class="view how" id="how" aria-labelledby="how-h">
+    <h2 id="how-h" data-i18n="t_how"></h2>
+{{HOW}}
+    <h3 id="prize-h">{{PRIZEHEAD}}</h3>
+    <table class="t t-prize" id="tb-prize">
+{{PRIZES}}
+    </table>
+    <p class="note" data-i18n="disclaimer"></p>
+  </section>
+  <p class="note"><a class="more" href="/stats/" data-lang-href="" data-i18n="more"></a></p>
+</main>
+<div id="help" class="chief-sheet" hidden>
+  <div class="chief-sheet__box" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="chief-sheet__head"><h2 id="help-title" data-i18n="help"></h2><button id="btn-help-close" class="chief-gamebar__btn" type="button" aria-label="" data-i18n-aria="close">✕</button></div>
+    <ul class="howto">
+{{HOWTO}}
+    </ul>
+    <!-- UPDLINK:START -->
+    <!-- UPDLINK:END -->
+  </div>
+</div>
+<!-- CHIEF-FOOTER:START -->
+<!-- CHIEF-FOOTER:END -->
+<script type="application/json" id="i18n">
+{{I18N}}
+</script>
+<script type="application/json" id="names">
+{{NAMES}}
+</script>
+<script type="application/json" id="data">
+{{DATA}}
+</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

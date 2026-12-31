@@ -1,0 +1,29 @@
+/* darts.css — wereldranking darts (2026-12-31). Komt na stats.css, met dezelfde tabel, knoppen en kaarten. */
+.t .p{width:74px}
+.fl{margin-right:var(--chief-space-2)}
+.fl-t{display:inline-block;padding:0 4px;border-radius:var(--chief-radius-sm);background:var(--chief-surface-2);color:var(--chief-muted);font-size:var(--chief-fs-xs);line-height:1.5}
+.t th.l{padding-top:6px;padding-bottom:6px}
+.t td.s{color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+/* de lijnen na plaats 16, 32 en 64 */
+.t tr.cut td{height:auto;padding:var(--chief-space-1) var(--chief-space-2) var(--chief-space-2);border-top:2px solid var(--chief-accent);border-bottom:1px solid var(--chief-border);color:var(--chief-accent);font-size:var(--chief-fs-sm);font-weight:var(--chief-fw-bold);text-align:left}
+.t tr.rest td{height:auto;padding:var(--chief-space-3) var(--chief-space-2) var(--chief-space-1);color:var(--chief-muted);font-size:var(--chief-fs-sm);text-align:left}
+/* op het spel */
+.g-w{display:grid;gap:var(--chief-space-3) var(--chief-space-5);margin-top:var(--chief-space-2)}
+.app .g-w h3{margin:0}
+.g-w p{margin:0;color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+.g-w dl{margin:var(--chief-space-1) 0 0}
+.g-w dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--chief-space-3);padding:var(--chief-space-1) 0;border-top:1px solid var(--chief-border)}
+.g-w dd{margin:0;margin-left:auto;text-align:right;font-weight:var(--chief-fw-bold);font-variant-numeric:tabular-nums}
+.g-w dd small{display:block;color:var(--chief-ok);font-size:var(--chief-fs-xs);font-weight:400}
+@media (min-width:640px){.g-w{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* wat als */
+.ko{display:grid;gap:var(--chief-space-3);margin-top:var(--chief-space-3)}
+.app .ko h3{margin:0 0 var(--chief-space-1);color:var(--chief-muted);font-size:var(--chief-fs-sm)}
+.duo{display:grid;gap:4px;margin-top:var(--chief-space-2)}
+.pickb{display:block;width:100%;min-height:var(--chief-tap);padding:6px var(--chief-space-3);border:1px solid var(--chief-border-strong);border-radius:var(--chief-radius-sm);background:var(--chief-surface);text-align:left;overflow-wrap:anywhere}
+.pickb[aria-pressed="true"]{border-color:var(--chief-accent);background:var(--chief-accent-dim);color:var(--chief-accent);font-weight:var(--chief-fw-bold)}
+.pickb:disabled{cursor:default}
+.pickb:disabled:not([aria-pressed="true"]){color:var(--chief-muted)}
+@media (min-width:700px){.ko{grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}}
+.t-prize{max-width:420px}
+.t-prize tbody th{text-align:left}

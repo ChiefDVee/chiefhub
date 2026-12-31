@@ -3371,6 +3371,8 @@ def darts_load(langs):
     rows, want = data.get("rows") or [], DARTS_ROW | (DARTS_WC if data.get("wc") else set())
     if data.get("v") != 1 or len(rows) < DARTS_TOP or any(set(r) != want for r in rows) or len(data.get("prizes") or ()) != 8:
         fail("src/stats/darts/data.json is geen dartsstand (opnieuw maken: chief-stats.command --bake --sport darts)")
+    if any(g.get("c") not in ("at", "about", "from", "tbc") for g in data["games"]):
+        fail("src/stats/darts/data.json: een match zonder soort uur (opnieuw maken: chief-stats.command --bake --sport darts)")
     if [r["n"] for r in rows[DARTS_TOP:] if r["cc"] != "be" and not r.get("in")]:
         fail("src/stats/darts/data.json: buiten de top %d enkel wie nog meespeelt en de Belgen" % DARTS_TOP)
     if any(not str((n or {}).get(l) or "").strip() for n in names.values() for l in langs):
@@ -3424,7 +3426,7 @@ def darts_tables(data, tx, names, lang):
     for i, r in enumerate(data["rows"], 1):
         if i == DARTS_TOP + 1:
             body.append('        <tr class="rest"><td colspan="%d">%s</td></tr>' % (len(cols), say("rest")))
-        body.append('        <tr><td class="p">%d%s%s</td><th scope="row" class="l">%s%s</th><td class="b">%s</td>%s</tr>' % (
+        body.append('        <tr><td class="p">%d%s%s</td><th scope="row" class="l"><span class="who">%s<span>%s</span></span></th><td class="b">%s</td>%s</tr>' % (
             r["p"], "=" if r["q"] else "", trend(r["o"] - r["p"]) if wc else "", darts_flag(r["cc"], names, lang), a(r["n"], quote=False), gbp(r["t"]),
             '<td class="w">%s</td><td class="w">%s</td><td class="w s">%s</td>' % (gbp(r["b"]), gbp(r["w"]) if r["w"] else "–", status(r)) if wc else ""))
         if i in DARTS_LINES:
@@ -3443,8 +3445,8 @@ def darts_tables(data, tx, names, lang):
     def clock(g):
         if g["s"] in "fx":
             return say("ended" if g["s"] == "f" else "off")
-        t = datetime.datetime.fromtimestamp(g["t"], zoneinfo.ZoneInfo("Europe/Brussels" if lang == "nl" else "Europe/London")).strftime("%H.%M" if lang == "nl" else "%H:%M")
-        return say("from" if sum(x["t"] == g["t"] for x in data["games"]) > 1 else "at", time=t)
+        t = datetime.datetime.fromtimestamp(g["t"], zoneinfo.ZoneInfo("Europe/Brussels" if lang == "nl" else "Europe/London"))
+        return say(g["c"], time=t.strftime("%H.%M") if lang == "nl" else "%d%s%s" % (t.hour % 12 or 12, t.strftime(".%M") if t.minute else "", "am" if t.hour < 12 else "pm"))
     games = "\n".join('      <li><div class="g-t"><b>%s %s %s</b><small>%s%s</small>%s</div>%s</li>' % (
         a(g["h"], quote=False), "%d-%d" % tuple(g["sc"]) if g.get("sc") else "–", a(g["a"], quote=False), cap(say(DARTS_ROUNDS[g["r"]])), "" if g["s"] == "l" else " · " + clock(g),
         '<span class="live">%s</span>' % say("live") if g["s"] == "l" else "",

@@ -79,6 +79,8 @@ window.ChiefDartsCalc = (function () {
     else { return el("span", { "class": "fl fl-t", role: "img", "aria-label": name, text: cc.slice(-3).toUpperCase() }); }
     return el("span", { "class": "fl", role: "img", "aria-label": name, text: s });
   }
+  /* vlag en naam naast elkaar: een tweede regel begint onder de naam, niet onder de vlag */
+  function who(r, note) { return el("span", { "class": "who" }, [flag(r.cc), el("span", {}, [r.n, note ? el("small", { text: note }) : null])]); }
   function trend(n) {
     return el("span", { "class": "tr" + (n > 0 ? " tr-u" : n < 0 ? " tr-d" : ""), role: "img", "aria-label": n ? T(n > 0 ? "up_n" : "down_n", { n: Math.abs(n) }) : T("same"), text: n > 0 ? "▲" + n : n < 0 ? "▼" + -n : "" });
   }
@@ -139,7 +141,7 @@ window.ChiefDartsCalc = (function () {
       if (lines && i === C.TOP) { body.appendChild(el("tr", { "class": "rest" }, [el("td", { colspan: cols, text: T("rest") })])); }
       var tr = el("tr", { "class": "r" + (r === me ? " is-mine" : ""), "data-id": r.n }, [
         el("td", { "class": "p" }, [pos(r), data.wc ? trend(r.o - r.p) : null]),
-        el("th", { scope: "row", "class": "l" }, [el("button", { type: "button", "class": "open", "aria-expanded": open[r.n] ? "true" : "false" }, [flag(r.cc), r.n])]),
+        el("th", { scope: "row", "class": "l" }, [el("button", { type: "button", "class": "open", "aria-expanded": open[r.n] ? "true" : "false" }, [who(r)])]),
         el("td", { "class": "b", text: M(r.t) })].concat(data.wc ? [el("td", { "class": "w", text: M(r.b) }), el("td", { "class": "w", text: r.w ? M(r.w) : "–" }), el("td", { "class": "w s", text: status(r) })] : [])), more = null;
       function make() { return el("tr", { "class": "d" }, [el("td", { colspan: cols }, [detail(r)])]); }
       tr.addEventListener("click", function () {
@@ -166,10 +168,13 @@ window.ChiefDartsCalc = (function () {
 
   /* -------------------------------------------------------- op het spel */
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-  function clock(g) {
-    var same = data.games.filter(function (x) { return x.t === g.t; }).length > 1, t = date(g.t, { hour: "2-digit", minute: "2-digit" }, lang() === "nl" ? "Europe/Brussels" : "Europe/London");
-    return g.s === "f" ? T("ended") : g.s === "x" ? T("off") : T(same ? "from" : "at", { time: lang() === "nl" ? t.replace(":", ".") : t });
+  /* 13.45 (Belgische tijd) of 12.45pm (Britse tijd) */
+  function hour(ts) {
+    var nl = lang() === "nl", t = date(ts, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }, nl ? "Europe/Brussels" : "Europe/London").split(":"), h = Number(t[0]);
+    return nl ? t.join(".") : (h % 12 || 12) + (t[1] === "00" ? "" : "." + t[1]) + (h < 12 ? "am" : "pm");
   }
+  /* c: at = vast uur, about = na de vorige match, from = begin van de sessie, tbc = nog geen uur (clocks in chief_stats_darts.py) */
+  function clock(g) { return g.s === "f" ? T("ended") : g.s === "x" ? T("off") : T(g.c || "tbc", { time: hour(g.t) }); }
   function stakes(name, k, round) {
     var r = row(name);
     return el("div", {}, [el("h3", { text: name }), el("p", { text: T("k_now", { pos: place(r.p), total: M(r.t) }) }), el("dl", {}, k.map(function (x, i) {
@@ -216,7 +221,7 @@ window.ChiefDartsCalc = (function () {
     }));
     if (fid) { var again = $("ko").querySelector('[data-m="' + fid + '"]'); if (again) { again.focus({ preventScroll: true }); } }
     simple("tb-whatif", [["c_pos", "p"], ["c_player", "l"], ["c_total", "b"]], wins.filter(function (x, i) { return i < 20 || x.r === me || x.r["in"]; }).map(function (x) {
-      return el("tr", { "class": x.r === me ? "is-mine" : null }, [el("td", { "class": "p" }, [String(x.p), trend(x.r.p - x.p)]), el("th", { scope: "row", "class": "l" }, [flag(x.r.cc), x.r.n]), el("td", { "class": "b", text: M(x.t) })]);
+      return el("tr", { "class": x.r === me ? "is-mine" : null }, [el("td", { "class": "p" }, [String(x.p), trend(x.r.p - x.p)]), el("th", { scope: "row", "class": "l" }, [who(x.r)]), el("td", { "class": "b", text: M(x.t) })]);
     }));
   }
   $("reset").onclick = function () { chosen = []; store(KEY_IF, JSON.stringify({ e: data.label, w: [] })); drawIf(); };
@@ -227,7 +232,7 @@ window.ChiefDartsCalc = (function () {
     var rows = data.rows, me = mine(), seen = function (r) { return r.p >= 55 && r.p <= 75; };
     function line(r) {
       var i = rows.indexOf(r), d = C.toLine(rows, r, i);
-      return el("tr", { "class": r === me ? "is-mine" : null }, [el("td", { "class": "p", text: pos(r) }), el("th", { scope: "row", "class": "l" }, [flag(r.cc), r.n, el("small", { text: T(C.cardKey(r, i)) })]), el("td", { "class": "b", text: (d >= 0 ? "+" : "") + M(d) })]);
+      return el("tr", { "class": r === me ? "is-mine" : null }, [el("td", { "class": "p", text: pos(r) }), el("th", { scope: "row", "class": "l" }, [who(r, T(C.cardKey(r, i)))]), el("td", { "class": "b", text: (d >= 0 ? "+" : "") + M(d) })]);
     }
     var cols = [["c_pos", "p"], ["c_player", "l"], ["c_line", "b"]], out = [], be = rows.filter(function (r) { return r.cc === "be" && !seen(r); });
     rows.forEach(function (r, i) {

@@ -1,6 +1,10 @@
 /* darts.css — wereldranking darts (2026-12-31). Komt na stats.css, met dezelfde tabel, knoppen en kaarten. */
 .t .p{width:74px}
-.fl{margin-right:var(--chief-space-2)}
+.t .b{white-space:nowrap}
+.who{display:flex;align-items:baseline}
+.fl{flex:none;margin-right:var(--chief-space-2)}
+/* smal scherm: de pijl onder de plaats, zodat er meer ruimte is voor de naam */
+@media (max-width:767px){.t .p{width:40px;padding-right:0}.t tbody .l{padding-right:0}.t tbody .p+.l,.t thead .p+.l button,.t thead .p+.l span,.t tbody .l+.b{padding-left:4px}.t td.p .tr{display:block;margin-left:0;line-height:1.2}.t td.p .tr:empty{display:none}}
 .fl-t{display:inline-block;padding:0 4px;border-radius:var(--chief-radius-sm);background:var(--chief-surface-2);color:var(--chief-muted);font-size:var(--chief-fs-xs);line-height:1.5}
 .t th.l{padding-top:6px;padding-bottom:6px}
 .t td.s{color:var(--chief-muted);font-size:var(--chief-fs-sm)}

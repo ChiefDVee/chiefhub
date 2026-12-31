@@ -2,6 +2,7 @@
   "game": "stats",
   "launched": "2026-12-30",
   "entries": [
+    {"date": "2026-12-31", "kind": "improved", "en": "Darts: each tournament now shows its cut-off date, the day a place in the ranking counts. Tap a player to see what that exact place is worth.", "nl": "Darts: elk toernooi toont nu zijn peildatum, de dag waarop een plaats in de ranking telt. Tik op een speler en je ziet wat die plaats oplevert."},
     {"date": "2026-12-31", "kind": "new", "en": "Darts: a line after place 4 for the Premier League, and a table that shows what each place in the ranking gets a player.", "nl": "Darts: een lijn na plaats 4 voor de Premier League, en een tabel die toont wat elke plaats in de ranking een speler oplevert."},
     {"date": "2026-12-31", "kind": "fixed", "en": "Darts: the start times of the last World Championship matches are now correct, in the right order.", "nl": "Darts: de beginuren van de laatste WK-matchen kloppen nu, in de juiste volgorde."},
     {"date": "2026-12-31", "kind": "new", "en": "Darts: the world ranking in pounds, live during the World Championship. Football and darts now each have their own page.", "nl": "Darts: de wereldranking in ponden, live tijdens het WK. Voetbal en darts hebben nu elk hun eigen pagina."},

@@ -3361,7 +3361,8 @@ def stats_tables(data, tx, names, lang):
 # hieronder vergelijkt ze) + een regel in STATS_PAGES.
 STATS_JS = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")    # noqa: E731
 DARTS_ROUNDS = ("", "ra", "rb", "rc", "rd", "re", "rf", "rg", "rh")
-DARTS_TOP, DARTS_LINES = 100, {4: "line_p", 16: "line_a", 32: "line_b", 64: "line_c"}
+DARTS_TOP, DARTS_LINES = 100, (4, 16, 32, 64)
+DARTS_CUTS = ("wm", "uk", "eo", "mp", "gp", "wc", "et")                 # de toernooien met een peildatum (cutoffs in chief_stats_data/darts.json)
 DARTS_ROW = {"n", "cc", "p", "q", "t"}
 DARTS_WC = {"b", "w", "o", "st", "in", "c"}                             # enkel tijdens het toernooi
 
@@ -3377,6 +3378,8 @@ def darts_load(langs):
         fail("src/stats/darts/data.json: buiten de top %d enkel wie nog meespeelt en de Belgen" % DARTS_TOP)
     if "pl" not in data or (data.get("note") and set(data["note"]) != set(langs) | {"until"}):
         fail("src/stats/darts/data.json: zonder pl of met een noot die niet klopt (opnieuw maken: chief-stats.command --bake --sport darts)")
+    if sorted(c[0] for c in data.get("cuts") or ()) != sorted(DARTS_CUTS) or any(c[1] and not re.fullmatch(r"\d{4}-\d\d-\d\d", c[1]) for c in data["cuts"]):
+        fail("src/stats/darts/data.json: zonder de peildatum van elk toernooi (opnieuw maken: chief-stats.command --bake --sport darts)")
     if any(not str((n or {}).get(l) or "").strip() for n in names.values() for l in langs):
         fail("src/stats/darts/countries.json: een land zonder naam in %s" % "/".join(langs))
     return data, texts, names
@@ -3407,15 +3410,41 @@ def darts_flag(cc, names, lang):
     return '<span class="fl" role="img" aria-label="%s">%s</span>' % (name, text)
 
 
-def darts_places():
-    """"Wat levert je plaats op?" onder de uitleg: een tabel, en voor een smal scherm (darts.css) dezelfde teksten per groep. Teksten: g_* in i18n.json."""
-    rows, groups = range(1, 6), (("a", "1–16"), ("b", "17–32"), ("c", "33–64"))
+def darts_cut(data, tx, lang):
+    """(line, cut) zoals lineText en cutText in darts.js: line(n) = de lijn na plaats n, cut(c, full) = de peildatum in de uitleg.
+    "Vandaag" is hier de dag van de stand: zo geeft dezelfde bron altijd dezelfde HTML. In de browser telt de echte datum."""
+    today, by = datetime.datetime.fromtimestamp(data["updated"], zoneinfo.ZoneInfo("Europe/Brussels")).strftime("%Y-%m-%d"), dict(data["cuts"])
+    say = lambda k, **v: I18N_VAR_RX.sub(lambda m: str(v[m.group(1)]), tx[k])                      # noqa: E731
+    past = lambda iso: bool(iso) and today > iso                                                    # noqa: E731
+    day = lambda iso: "%d %s" % (int(iso[8:]), STATS_DAYS[lang][1].split()[int(iso[5:7]) - 1])      # noqa: E731
+
+    def line(n):
+        if n == 16:
+            left = [i for i in ("mp", "gp") if not past(by[i])]
+            return say("line_a", events=(" %s " % tx["and"]).join(tx["g_" + i] + (" (%s)" % day(by[i]) if left else "") for i in left or ("mp", "gp")))
+        if n == 32:
+            return tx["line_b0"] if past(by["wc"]) else say("line_b", date=day(by["wc"]))
+        return tx["line_p" if n == 4 else "line_c"]
+
+    def cut(c, full):
+        text = day(c[1]) if c[1] else tx["g_each"]
+        return (say("cut_on", date=text) if full else text) + (" " + tx["cut_past"] if past(c[1]) else "")
+    return line, cut
+
+
+def darts_places(data, cut):
+    """"Wat levert je plaats op?" onder de uitleg: een tabel, en voor een smal scherm (darts.css) dezelfde teksten per groep. Teksten: g_* in i18n.json;
+    de peildatums (data-cut) tekent darts.js opnieuw na een taalwissel."""
+    rows, groups = data["cuts"], (("a", "1–16"), ("b", "17–32"), ("c", "33–64"))
+    say = lambda c, full: html.escape(cut(c, full), quote=False)                                    # noqa: E731
     table = ['    <table class="t t-places" aria-labelledby="places-h">',
-             '      <thead><tr><th scope="col" data-i18n="g_c"></th>%s</tr></thead>' % "".join('<th scope="col">%s</th>' % t for _g, t in groups), "      <tbody>"]
-    table += ['        <tr><th scope="row" data-i18n="g_%d"></th>%s</tr>' % (n, "".join('<td data-i18n="g_%d%s"></td>' % (n, g) for g, _t in groups)) for n in rows]
-    small = ['      <section><h4>%s</h4><ul class="places">%s</ul></section>' % (t, "".join('<li><b data-i18n="g_%d"></b><span data-i18n="g_%d%s"></span></li>' % (n, n, g) for n in rows))
+             '      <thead><tr><th scope="col" data-i18n="g_c"></th><th scope="col" data-i18n="g_cut"></th>%s</tr></thead>' % "".join('<th scope="col">%s</th>' % t for _g, t in groups), "      <tbody>"]
+    table += ['        <tr><th scope="row" data-i18n="g_%s"></th><td data-cut="%s">%s</td>%s</tr>' % (c[0], c[0], say(c, False), "".join('<td data-i18n="g_%s_%s"></td>' % (c[0], g) for g, _t in groups))
+              for c in rows]
+    small = ['      <section><h4>%s</h4><ul class="places">%s</ul></section>' % (t, "".join(
+        '<li><b><span data-i18n="g_%s"></span> <small data-cut="%s">%s</small></b><span data-i18n="g_%s_%s"></span></li>' % (c[0], c[0], say(c, True), c[0], g) for c in rows))
              for g, t in groups]
-    return "\n".join(table + ["      </tbody>", "    </table>", '    <div class="places-s">'] + small + ["    </div>"] + ['    <p class="note" data-i18n="g_n%d"></p>' % n for n in (1, 2, 3)])
+    return "\n".join(['    <p data-i18n="g_snap"></p>'] + table + ["      </tbody>", "    </table>", '    <div class="places-s">'] + small + ["    </div>"] + ['    <p class="note" data-i18n="g_n%d"></p>' % n for n in (1, 2, 3)])
 
 
 def darts_tables(data, tx, names, lang):
@@ -3423,6 +3452,7 @@ def darts_tables(data, tx, names, lang):
     a, wc = html.escape, data["wc"]
     say = lambda k, **v: a(I18N_VAR_RX.sub(lambda m: str(v[m.group(1)]), tx[k]), quote=False)       # noqa: E731
     gbp, cap = lambda v: darts_money(v, lang), lambda s: s[0].upper() + s[1:]                       # noqa: E731
+    cut_line, cut = darts_cut(data, tx, lang)
 
     def head(cols):
         return "      <thead><tr>%s</tr></thead>" % "".join('<th scope="col" class="%s"><span>%s</span></th>' % (c, say(k)) for k, c in cols)
@@ -3444,7 +3474,7 @@ def darts_tables(data, tx, names, lang):
             '<td class="w">%s</td><td class="w">%s</td><td class="w s">%s</td>' % (gbp(r["b"]), gbp(r["w"]) if r["w"] else "–", status(r)) if wc else ""))
         if i in DARTS_LINES:
             note = "<small>%s</small>" % a(data["note"][lang], quote=False) if i == 4 and data.get("note") else ""      # de engine laat ze weg na haar einddatum
-            body.append('        <tr class="cut"><td colspan="%d">%s%s</td></tr>' % (len(cols), say(DARTS_LINES[i]), note))
+            body.append('        <tr class="cut"><td colspan="%d"><div>%s</div>%s</td></tr>' % (len(cols), a(cut_line(i), quote=False), note))
 
     def stakes(name, k, final):
         me, out = by[name], []
@@ -3469,7 +3499,7 @@ def darts_tables(data, tx, names, lang):
     prizes = head([("c_out", "l"), ("c_prize", "b")]) + "\n      <tbody>\n" + "\n".join(
         '        <tr><th scope="row" class="l">%s</th><td class="b">%s</td></tr>' % (say("p_win") if i == 7 else cap(say(DARTS_ROUNDS[i + 1])), gbp(v))
         for i, v in enumerate(data["prizes"])) + "\n      </tbody>"
-    return {"RANKING": head(cols) + "\n      <tbody>\n" + "\n".join(body) + "\n      </tbody>", "GAMES": games, "HOW": how, "PLACES": darts_places(), "PRIZES": prizes,
+    return {"RANKING": head(cols) + "\n      <tbody>\n" + "\n".join(body) + "\n      </tbody>", "GAMES": games, "HOW": how, "PLACES": darts_places(data, cut), "PRIZES": prizes,
             "PRIZEHEAD": say("prize_h", label=data["label"]), "DAYHEAD": cap(stats_date(data["games"][0]["t"], lang, True)) if data["games"] else say("t_stake"),
             "STAND": say("stand", when=stats_date(data["updated"], lang, False)), "HOWTO": stats_howto(tx)}
 

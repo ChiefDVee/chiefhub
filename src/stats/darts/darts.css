@@ -12,7 +12,10 @@
 .t tr.cut td{height:auto;padding:var(--chief-space-1) var(--chief-space-2) var(--chief-space-2);border-top:2px solid var(--chief-accent);border-bottom:1px solid var(--chief-border);color:var(--chief-accent);font-size:var(--chief-fs-sm);font-weight:var(--chief-fw-bold);text-align:left}
 .t tr.rest td{height:auto;padding:var(--chief-space-3) var(--chief-space-2) var(--chief-space-1);color:var(--chief-muted);font-size:var(--chief-fs-sm);text-align:left}
 .t tr.cut small{margin-top:2px}
-/* wat levert je plaats op: een tabel, op een smal scherm een blokje per groep; in het detail van een speler enkel zijn groep */
+/* de tekst van een lijn mag de kolommen niet verschuiven; op een gsm klein genoeg voor hoogstens twee regels */
+.t tr.cut div{width:0;min-width:100%}
+@media (max-width:767px){.t tr.cut td{padding-right:0}.t tr.cut div{font-size:var(--chief-fs-xs)}}
+/* wat levert je plaats op: een tabel, op een smal scherm een blokje per groep; in het detail van een speler enkel zijn plaats */
 .t-places{table-layout:fixed}
 .app .t-places th,.app .t-places td{height:auto;padding:var(--chief-space-2);text-align:left;vertical-align:top}
 .t-places tbody th{font-weight:var(--chief-fw-bold)}
@@ -21,8 +24,10 @@
 /* breedte 0 + minstens 100%: de tekst in een open detail mag de kolommen van de tabel niet verschuiven */
 .app .places{width:0;min-width:100%;margin:0;padding:0;list-style:none}
 .app .places li,.t tr.d .places li{display:block;margin-top:var(--chief-space-2)}
-.places b,.places span{display:block}
-.places span{color:var(--chief-muted)}
+.places b,.places li>span{display:block}
+.places li>span{color:var(--chief-muted)}
+.places small{color:var(--chief-muted);font-size:var(--chief-fs-xs);font-weight:400}
+.t tr.d .if{width:0;min-width:100%}
 @media (max-width:699px){.t-places{display:none}}
 @media (min-width:700px){.places-s{display:none}.app .places li,.t tr.d .places li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--chief-space-3)}}
 /* op het spel */

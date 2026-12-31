@@ -5,7 +5,7 @@
 /* ---------------------------------------------------------------- rekenkern, zonder DOM */
 window.ChiefDartsCalc = (function () {
   "use strict";
-  var STEP = 250, LINES = [16, 32, 64], TOP = 100;
+  var STEP = 250, LINES = [4, 16, 32, 64], TOP = 100;
   /* 2547500 → "£2,547,500" of "£2.547.500" */
   function money(v, lang) { return (v < 0 ? "−" : "") + "£" + String(Math.abs(v)).replace(/\B(?=(\d{3})+$)/g, lang === "nl" ? "." : ","); }
   function ord(n, lang) { var t = n % 100, u = n % 10; return n + (lang === "nl" ? "e" : t > 10 && t < 14 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"); }
@@ -14,6 +14,8 @@ window.ChiefDartsCalc = (function () {
   /* de buur in de volledige tabel, enkel binnen de top 100: daarbuiten ontbreken er spelers tussen */
   function near(rows, i, d) { var j = i + d; return i >= 0 && i < TOP && j >= 0 && j < TOP && rows[j] ? rows[j] : null; }
   /* welke lijn iemand passeert die van plaats a naar plaats b gaat: de hoogste */
+  /* de groep van een plaats in "Wat levert je plaats op?" (kolom a, b of c), daarbuiten geen */
+  function group(n) { return n <= 16 ? "a" : n <= 32 ? "b" : n <= 64 ? "c" : ""; }
   function crossed(a, b) { return LINES.filter(function (n) { return b <= n && a > n; })[0] || 0; }
   /* wordt er vandaag gespeeld? van 10 minuten voor de eerste match tot alles van die dag gedaan is */
   function on(d, now) { var todo = d.games.filter(function (g) { return g.s === "l" || g.s === "n"; }), t = Math.min.apply(null, d.games.map(function (g) { return g.t; })); return todo.length > 0 && (d.live || (now >= t - 600 && now <= t + 50400)); }
@@ -46,14 +48,14 @@ window.ChiefDartsCalc = (function () {
   /* veilig, verliest de kaart, kaart loopt nog een jaar, geen Tour Card */
   function cardKey(r, i) { return i < 64 ? "card_safe" : r.c === 2 ? "card_year" : r.c === 1 ? "card_lost" : "card_none"; }
   function toLine(rows, r, i) { return r.t - rows[i < 64 ? 64 : 63].t; }
-  return { STEP: STEP, LINES: LINES, TOP: TOP, money: money, ord: ord, plain: plain, valid: valid, near: near, crossed: crossed, on: on, bracket: bracket, stages: stages, predict: predict, settled: settled, cardKey: cardKey, toLine: toLine };
+  return { STEP: STEP, LINES: LINES, TOP: TOP, money: money, ord: ord, plain: plain, valid: valid, near: near, crossed: crossed, group: group, on: on, bracket: bracket, stages: stages, predict: predict, settled: settled, cardKey: cardKey, toLine: toLine };
 })();
 
 (function () {
   "use strict";
   if (window.PageLang.leaving()) { return; }
   var D = document, C = window.ChiefDartsCalc, T = window.PageLang.t, KEY = "chiefstats.player", KEY_IF = "chiefstats.whatif";
-  var NAMES = JSON.parse($("names").textContent), API = "/stats/api/darts.json", ROUNDS = ["", "ra", "rb", "rc", "rd", "re", "rf", "rg", "rh"];
+  var NAMES = JSON.parse($("names").textContent), API = "/stats/api/darts.json", CUTS = ["line_p", "line_a", "line_b", "line_c"], ROUNDS = ["", "ra", "rb", "rc", "rd", "re", "rf", "rg", "rh"];
   var data = JSON.parse($("data").textContent), open = {}, busy = false, sort = ["pos", 1], view = "ranking";
 
   function $(id) { return D.getElementById(id); }
@@ -85,6 +87,14 @@ window.ChiefDartsCalc = (function () {
     return el("span", { "class": "tr" + (n > 0 ? " tr-u" : n < 0 ? " tr-d" : ""), role: "img", "aria-label": n ? T(n > 0 ? "up_n" : "down_n", { n: Math.abs(n) }) : T("same"), text: n > 0 ? "▲" + n : n < 0 ? "▼" + -n : "" });
   }
   function status(r) { return !r.st ? T("s_none") : r["in"] ? T("s_in") : r.st === 8 ? T("s_champion") : T("s_out", { round: T(ROUNDS[r.st]) }); }
+  function today() { var now = Date.now() / 1000; return date(now, { year: "numeric" }) + "-" + ("0" + date(now, { month: "numeric" })).slice(-2) + "-" + ("0" + date(now, { day: "numeric" })).slice(-2); }
+  /* de lijn onder plaats n; onder die na 4 een tijdelijke noot, tot haar einddatum */
+  function cutRow(n, cols) {
+    var note = n === 4 && data.note && today() < data.note.until ? data.note[lang()] : null;
+    return el("tr", { "class": "cut" }, [el("td", { colspan: cols }, [T(CUTS[C.LINES.indexOf(n)]), note ? el("small", { text: note }) : null])]);
+  }
+  /* de hoogste lijn die iemand passeert. Enkel de stand na het WK telt voor de Premier League (data.pl) */
+  function crossing(a, b) { var n = C.crossed(a, b); return n === 4 && data.pl ? T("k_pl") : n ? T("k_top", { n: n }) : null; }
   function pos(r) { return r.p + (r.q ? "=" : ""); }
 
   /* -------------------------------------------------------- mijn speler */
@@ -130,6 +140,10 @@ window.ChiefDartsCalc = (function () {
     if (data.wc) { add("d_sum", [r.w ? T("sum_wc", { before: M(r.b), wc: M(r.w).slice(1), total: M(r.t) }) : M(r.t)]); }
     add("d_gap", [up ? T("gap_up", { n: M(up.t - r.t), other: up.n }) : "", down ? T("gap_down", { n: M(r.t - down.t), other: down.n }) : ""].filter(String));
     if (data.wc) { add("d_status", [status(r)]); }
+    var g = C.group(i + 1);
+    if (g) {
+      out.push(el("dt", { text: T("g_h") }), el("dd", {}, [el("ul", { "class": "places" }, [1, 2, 3, 4, 5].map(function (n) { return el("li", {}, [el("b", { text: T("g_" + n) }), el("span", { text: T("g_" + n + g) })]); }))]));
+    }
     return el("dl", {}, out);
   }
   function draw() {
@@ -151,8 +165,7 @@ window.ChiefDartsCalc = (function () {
       });
       body.appendChild(tr);
       if (open[r.n]) { more = make(); body.appendChild(more); }
-      var line = lines ? C.LINES.indexOf(i + 1) : -1;
-      if (line >= 0) { body.appendChild(el("tr", { "class": "cut" }, [el("td", { colspan: cols, text: T(["line_a", "line_b", "line_c"][line]) })])); }
+      if (lines && C.LINES.indexOf(i + 1) >= 0) { body.appendChild(cutRow(i + 1, cols)); }
     });
     if (!list.length) { body.appendChild(el("tr", {}, [el("td", { colspan: cols, "class": "l", text: T("nothing") })])); }
     tb.replaceChildren(head(), body);
@@ -179,8 +192,8 @@ window.ChiefDartsCalc = (function () {
     var r = row(name);
     return el("div", {}, [el("h3", { text: name }), el("p", { text: T("k_now", { pos: place(r.p), total: M(r.t) }) }), el("dl", {}, k.map(function (x, i) {
       if (i === 1 && round === 7) { return null; }                // de finale winnen = wereldkampioen worden
-      var n = r.p - x[1], line = C.crossed(r.p, x[1]);
-      return el("div", {}, [el("dt", { text: T(["k_lose", "k_win", "k_champion"][i]) }), el("dd", {}, [M(x[0]) + " → " + place(x[1]), n > 0 ? trend(n) : null, line ? el("small", { text: T("k_top", { n: line }) }) : null])]);
+      var n = r.p - x[1], line = crossing(r.p, x[1]);
+      return el("div", {}, [el("dt", { text: T(["k_lose", "k_win", "k_champion"][i]) }), el("dd", {}, [M(x[0]) + " → " + place(x[1]), n > 0 ? trend(n) : null, line ? el("small", { text: line }) : null])]);
     }))]);
   }
   function drawGames() {
@@ -220,9 +233,12 @@ window.ChiefDartsCalc = (function () {
       })));
     }));
     if (fid) { var again = $("ko").querySelector('[data-m="' + fid + '"]'); if (again) { again.focus({ preventScroll: true }); } }
-    simple("tb-whatif", [["c_pos", "p"], ["c_player", "l"], ["c_total", "b"]], wins.filter(function (x, i) { return i < 20 || x.r === me || x.r["in"]; }).map(function (x) {
-      return el("tr", { "class": x.r === me ? "is-mine" : null }, [el("td", { "class": "p" }, [String(x.p), trend(x.r.p - x.p)]), el("th", { scope: "row", "class": "l" }, [who(x.r)]), el("td", { "class": "b", text: M(x.t) })]);
-    }));
+    var out = [];
+    wins.filter(function (x, i) { return i < 20 || x.r === me || x.r["in"]; }).forEach(function (x, i) {
+      out.push(el("tr", { "class": x.r === me ? "is-mine" : null }, [el("td", { "class": "p" }, [String(x.p), trend(x.r.p - x.p)]), el("th", { scope: "row", "class": "l" }, [who(x.r, C.crossed(x.r.p, x.p) === 4 ? crossing(x.r.p, x.p) : null)]), el("td", { "class": "b", text: M(x.t) })]));
+      if (i === 3) { out.push(cutRow(4, 3)); }
+    });
+    simple("tb-whatif", [["c_pos", "p"], ["c_player", "l"], ["c_total", "b"]], out);
   }
   $("reset").onclick = function () { chosen = []; store(KEY_IF, JSON.stringify({ e: data.label, w: [] })); drawIf(); };
 
@@ -237,7 +253,7 @@ window.ChiefDartsCalc = (function () {
     var cols = [["c_pos", "p"], ["c_player", "l"], ["c_line", "b"]], out = [], be = rows.filter(function (r) { return r.cc === "be" && !seen(r); });
     rows.forEach(function (r, i) {
       if (seen(r)) { out.push(line(r)); }
-      if (i === 63) { out.push(el("tr", { "class": "cut" }, [el("td", { colspan: 3, text: T("line_c") })])); }
+      if (i === 63) { out.push(cutRow(64, 3)); }
     });
     simple("tb-card", cols, out);
     simple("tb-be", cols, be.map(line));
@@ -253,8 +269,7 @@ window.ChiefDartsCalc = (function () {
 
   /* -------------------------------------------------------- kop, tabs en de rest */
   function views() {
-    var today = date(Date.now() / 1000, { year: "numeric" }) + "-" + ("0" + date(Date.now() / 1000, { month: "numeric" })).slice(-2) + "-" + ("0" + date(Date.now() / 1000, { day: "numeric" })).slice(-2);
-    return ["ranking"].concat(data.games.length ? ["stake"] : [], data.ko ? ["whatif"] : [], data.wc && today < data.until ? ["card"] : [], ["how"]);
+    return ["ranking"].concat(data.games.length ? ["stake"] : [], data.ko ? ["whatif"] : [], data.wc && today() < data.until ? ["card"] : [], ["how"]);
   }
   function drawTop() {
     $("stand").replaceChildren(T("stand", { when: date(data.updated, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) }), data.live ? el("span", { "class": "live", text: T("live") }) : "");

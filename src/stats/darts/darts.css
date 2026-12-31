@@ -8,9 +8,23 @@
 .fl-t{display:inline-block;padding:0 4px;border-radius:var(--chief-radius-sm);background:var(--chief-surface-2);color:var(--chief-muted);font-size:var(--chief-fs-xs);line-height:1.5}
 .t th.l{padding-top:6px;padding-bottom:6px}
 .t td.s{color:var(--chief-muted);font-size:var(--chief-fs-sm)}
-/* de lijnen na plaats 16, 32 en 64 */
+/* de lijnen na plaats 4, 16, 32 en 64; onder die na 4 soms een tijdelijke noot */
 .t tr.cut td{height:auto;padding:var(--chief-space-1) var(--chief-space-2) var(--chief-space-2);border-top:2px solid var(--chief-accent);border-bottom:1px solid var(--chief-border);color:var(--chief-accent);font-size:var(--chief-fs-sm);font-weight:var(--chief-fw-bold);text-align:left}
 .t tr.rest td{height:auto;padding:var(--chief-space-3) var(--chief-space-2) var(--chief-space-1);color:var(--chief-muted);font-size:var(--chief-fs-sm);text-align:left}
+.t tr.cut small{margin-top:2px}
+/* wat levert je plaats op: een tabel, op een smal scherm een blokje per groep; in het detail van een speler enkel zijn groep */
+.t-places{table-layout:fixed}
+.app .t-places th,.app .t-places td{height:auto;padding:var(--chief-space-2);text-align:left;vertical-align:top}
+.t-places tbody th{font-weight:var(--chief-fw-bold)}
+.places-s section{margin-top:var(--chief-space-3);padding:var(--chief-space-3) var(--chief-space-4);border:1px solid var(--chief-border);border-radius:var(--chief-radius);background:var(--chief-surface)}
+.app .places-s h4{margin:0;color:var(--chief-accent);font-size:var(--chief-fs-md);font-weight:var(--chief-fw-heavy)}
+/* breedte 0 + minstens 100%: de tekst in een open detail mag de kolommen van de tabel niet verschuiven */
+.app .places{width:0;min-width:100%;margin:0;padding:0;list-style:none}
+.app .places li,.t tr.d .places li{display:block;margin-top:var(--chief-space-2)}
+.places b,.places span{display:block}
+.places span{color:var(--chief-muted)}
+@media (max-width:699px){.t-places{display:none}}
+@media (min-width:700px){.places-s{display:none}.app .places li,.t tr.d .places li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--chief-space-3)}}
 /* op het spel */
 .g-w{display:grid;gap:var(--chief-space-3) var(--chief-space-5);margin-top:var(--chief-space-2)}
 .app .g-w h3{margin:0}

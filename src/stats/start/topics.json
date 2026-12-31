@@ -1,4 +1,4 @@
 [
-  {"id": "football", "thumb": "stats", "en": ["Football", "The European country ranking, club by club and match by match."], "nl": ["Voetbal", "De Europese landenranking, club per club en match per match."]},
-  {"id": "darts", "thumb": "darts", "en": ["Darts", "The world ranking in pounds, and what every World Championship match is worth."], "nl": ["Darts", "De wereldranking in ponden, en wat elke WK-match waard is."]}
+  {"id": "football", "thumb": "football", "en": ["Football", "The European country ranking, club by club and match by match."], "nl": ["Voetbal", "De Europese landenranking, club per club en match per match."]},
+  {"id": "darts", "thumb": "darts", "en": ["Darts", "The world ranking in pounds, and what every match is worth."], "nl": ["Darts", "De wereldranking in ponden, en wat elke match waard is."]}
 ]
